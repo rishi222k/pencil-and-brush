@@ -2,9 +2,9 @@
 
 **Anyone can begin.**
 
-Pencil and Brush is an app designed to help anyone pick up drawing and painting, and get progressively better at it.
+Pencil and Brush is an app designed to help anyone learn the basic techniques of art, and get progressively better at them.
 
-It supports you while you draw on real paper, with live guidance from an agent that sees your page, listens and talks with you. It guides you step by step, so you learn the techniques of art by making real drawings, in your own language.
+It supports you directly while you practice, with live guidance from an agent that sees your page, listens and talks with you. It guides you step by step, in your own language.
 
 The agent is designed to be full duplex: seeing, listening and speaking at the same time. [What works today](#what-works-today) says how far we are.
 
