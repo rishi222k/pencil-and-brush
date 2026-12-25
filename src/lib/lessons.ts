@@ -1,5 +1,5 @@
 export type Stage = {
-  /** What the teacher says to begin this step. */
+  /** What the app says to begin this step. */
   say: string;
   /** What the careful look compares. */
   compare: string;

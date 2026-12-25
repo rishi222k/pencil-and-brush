@@ -6,14 +6,14 @@ type Clip = { said: string; buf: AudioBuffer };
 /** One line being spoken. `from` is when it would have started, had it never been held. */
 type Line = { buf: AudioBuffer; from: number; done: () => void };
 
-/** Bulbul's voice, plus hands-free listening for the all-Sarvam version. Both run at once, so the learner can talk over the teacher. */
+/** Bulbul's voice, plus hands-free listening for the all-Sarvam version. Both run at once, so the learner can talk over it. */
 export class Voice {
   private ctx = new AudioContext();
   private clips = new Map<string, Promise<Clip>>();
   private turn = 0;
   private tail: Promise<void> = Promise.resolve();
   private playing: (Line & { source: AudioBufferSourceNode }) | null = null;
-  /** A line that stopped because someone spoke. It carries on if they were not talking to the teacher. */
+  /** A line that stopped because someone spoke. It carries on if they were talking to someone else. */
   private held: Line | null = null;
   private hearing = false;
   private settleUntil = 0;
@@ -68,7 +68,7 @@ export class Voice {
     this.held = null; this.play(h, this.heldAt);
   }
 
-  /** Lines play in order. A line that would start more than `freshMs` late is dropped, because late coaching is wrong coaching. */
+  /** Lines play in order. A line that would start more than `freshMs` late is dropped, because late advice is wrong advice. */
   say(text: string, lang: Lang, onText: (said: string) => void, freshMs = Infinity) {
     const me = this.turn, asked = performance.now(), clip = this.prepare(text, lang);
     const run = this.tail.then(async () => {
@@ -81,14 +81,14 @@ export class Voice {
     return run;
   }
 
-  /** Listens the whole time, also while the teacher speaks. `onSpeech` gets a recording, or null if it was only a short noise. */
+  /** Listens the whole time, also while the app speaks. `onSpeech` gets a recording, or null if it was only a short noise. */
   listen(mic: MediaStream, onSpeech: (wav: string | null) => void) {
     const c = this.ctx, src = c.createMediaStreamSource(mic), node = c.createScriptProcessor(2048, 1, 1), ms = (2048 / c.sampleRate) * 1000;
     let before: Float32Array[] = [], speech: Float32Array[] | null = null, silence = 0, loud = 0, floor = 0.006, leak = 0.008;
     node.onaudioprocess = (e) => {
       const x = new Float32Array(e.inputBuffer.getChannelData(0)), rms = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
       if (!speech) {
-        // The device removes most of the teacher's own voice from the microphone. `leak` is what is left, and the learner has to be clearly louder.
+        // The device removes most of the app's own voice from the microphone. `leak` is what is left, and the learner has to be clearly louder.
         const talking = !!this.playing || performance.now() < this.settleUntil;
         const on = rms > (talking ? Math.max(0.02, leak * 3) : Math.max(0.014, floor * 3.2));
         if (talking && !on) leak = leak * 0.95 + rms * 0.05; else if (!talking) floor = floor * 0.97 + Math.min(rms, 0.03) * 0.03;
@@ -125,7 +125,7 @@ export function wav(chunks: Float32Array[], rate: number) {
   return btoa(bin);
 }
 
-/** True when what was heard is the teacher's own line coming back through the speaker. */
+/** True when what was heard is the app's own line coming back through the speaker. */
 export function isEcho(heard: string, line: string) {
   const words = (t: string) => t.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean), said = new Set(words(line)), got = words(heard);
   return got.length >= 3 && got.filter((w) => said.has(w)).length / got.length >= 0.7;

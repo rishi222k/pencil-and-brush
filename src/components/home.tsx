@@ -17,7 +17,7 @@ export function Welcome() {
       <div className="space-y-6">
         <div className="space-y-3">
           <h1 className="font-heading text-5xl leading-none font-medium tracking-tight text-balance">Anyone can begin</h1>
-          <p className="text-lg text-muted-foreground">Learn to draw and paint with a live teacher. It watches your paper, talks you through it in your language, and you can interrupt any time.</p>
+          <p className="text-lg text-muted-foreground">Pick up a pencil and some paper. Your phone looks as you draw, shows you the next few lines, and talks with you in your language.</p>
         </div>
         <div className="space-y-2">
           <p className="font-medium">How does drawing feel?</p>
@@ -86,7 +86,7 @@ export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; 
         <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
         <div className="flex items-center gap-2">
           <p className="flex h-11 items-center rounded-full bg-card px-4 font-medium tabular-nums" aria-label={`Your rating is ${progress.rating}`}>{progress.rating}</p>
-          <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={onSetup} aria-label={`Teacher and language: ${LANGUAGES[lang]}`}>{LANGUAGES[lang]}</Button>
+          <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={onSetup} aria-label={`Language and settings: ${LANGUAGES[lang]}`}>{LANGUAGES[lang]}</Button>
         </div>
       </header>
 

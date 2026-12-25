@@ -13,17 +13,17 @@ export type LessonActions = {
   remember: () => void; check: () => void; next: () => void; repeat: () => void;
 };
 
-/** What to draw is the main thing. The teacher's window stays in the notch until it has something to show. */
+/** What to draw is the main thing. The live window stays in the notch until it has something to show. */
 export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boolean; act: LessonActions }) {
   const { drawing } = s, steps = drawing.stages.length, book = drawing.from === "book", last = s.step === steps - 1;
   const waiting = s.status === "connecting", first = s.screen === "see", camera = !!s.stream || waiting, open = isOpen(s) || first, look = !!s.seen && !!s.stream && canLook;
   return (
     <main className="lesson flex h-dvh flex-col overflow-hidden bg-background md:flex-row">
-      <section className="relative flex min-h-0 flex-1 flex-col" aria-label="Lesson picture and camera">
+      <section className="relative flex min-h-0 flex-1 flex-col" aria-label="Picture and camera">
         <p role="status" className="sr-only">{STATUS[s.status]}</p>
         {camera && <Notch s={s} act={act} />}
         <div className={`absolute inset-x-4 top-[calc(1rem+env(safe-area-inset-top)*0.8)] z-10 flex justify-between transition-opacity duration-200 ${open ? "pointer-events-none opacity-0 md:pointer-events-auto md:opacity-100" : ""}`} inert={open && !matchesWide()}>
-          <Button variant="secondary" size="icon" className="size-12" onClick={act.stop} aria-label="Stop the lesson"><X /></Button>
+          <Button variant="secondary" size="icon" className="size-12" onClick={act.stop} aria-label="Stop drawing"><X /></Button>
           {s.torch !== null && <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={act.toggleTorch} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
         </div>
         <div aria-hidden className={`shrink-0 transition-[height] ${panel(open)}`} style={{ height: first ? "calc(var(--first-h) + 1.75rem)" : !camera ? "calc(5rem + env(safe-area-inset-top))" : open ? "calc(var(--open-h) + 1.75rem)" : "calc(var(--small-h) + 1.75rem)" }} />

@@ -2,55 +2,61 @@
 
 **Anyone can begin.** Learn to draw and paint, live, in your language.
 
-A full-duplex drawing teacher: it sees, listens and speaks at the same time, in 11 languages. That is what we are building towards. [What works today](#what-works-today) says how far we are.
+You draw on real paper. Your phone looks with you, shows you the next few lines, and talks with you in any of 11 languages.
+
+We are building it to be full duplex: seeing, listening and speaking at the same time. [What works today](#what-works-today) says how far we are.
 
 **Try it: https://pencil-and-brush.vercel.app**
 
-![Four screens: the welcome page, the home page with drawings by level, and two steps of a fish lesson in Hindi](docs/screens.png)
+![Four screens: the welcome page, the home page with drawings by level, a step of a fish with the camera small in the notch, and the notch open with a spot ringed](docs/screens.png)
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 
 ## The idea
 
-Most people decide early that they can't draw. Books and videos show the steps, but they can't see your page, so they can't tell you which line went wrong.
+Drawing is a skill, and we believe anyone can learn it. But the way in is often overwhelming and unwelcoming, and many people stop before they have really started. We want that first step to feel different, with the right support and guidance from the very first line.
 
-Pencil and Brush can. Rest your phone above your paper. It shows a few lines at a time, looks at what you drew, and tells you what to change while you can still change it. Your hands are busy drawing, so you just talk. Ask a question in the middle of its sentence and it stops to listen.
+Books and videos show the steps, but they can't see your page, so they can't tell you which line to look at again.
+
+Pencil and Brush can. Rest your phone above your paper and draw a few lines at a time. It sees what you drew and points to what to look at again, while you can still change it. Your hands are busy, so you just talk. Ask something in the middle of its sentence and it stops to listen.
 
 The longer version is in [docs/intent.md](docs/intent.md).
 
-## How a lesson goes
+## How it goes
 
 1. Say how drawing feels to you, and pick your language.
 2. Choose a drawing, or put a mug on your table and draw that.
 3. Rest your phone on a stack of books, with its camera over your paper.
-4. Draw the few lines it shows. When your hand pauses, the teacher looks.
-5. If something is off, it names one thing and rings the spot. If all is well, it stays quiet.
+4. Draw the lines shown in orange. Your paper stays live in a small window in the notch.
+5. When your hand pauses, it takes a look. If something is off, the window opens, rings the spot and says one thing about it. If all is well, it stays quiet.
 6. Say "next", "say that again", "is this right?", or ask anything.
 
 Every drawing has a rating, and so do you, like chess puzzles. The next drawing is always a small stretch, and finishing never costs points.
 
 ## What Sarvam does
 
-The whole lesson runs on Sarvam. Each product has one job.
+All of it runs on Sarvam. Each product has one job.
 
-| Product | Job in the lesson |
+| Product | What it does |
 | --- | --- |
-| **Token Factory** (Gemma 4) | Looks at your paper next to the picture of the current step, and finds the one thing to fix |
-| **Saaras** | Hears the learner, also while the teacher is speaking |
-| **Prism** | Works out what they want: next, repeat, check, a question, or talk that wasn't meant for the teacher |
-| **Sarvam 105B** | Answers questions about the drawing in one or two short sentences |
-| **Sarvam Translate** | Puts every instruction and answer into the learner's language |
+| **Token Factory** (Gemma 4) | Looks at your paper next to the picture of the current step, and finds the one thing worth another look |
+| **Saaras** | Hears you, also while the app is speaking |
+| **Prism** | Works out what you want: next, again, a look, an answer, or nothing because you were talking to someone else |
+| **Sarvam 105B** | Answers your questions about the drawing in one or two short sentences |
+| **Sarvam Translate** | Puts every step and answer into your language |
 | **Bulbul** | Speaks it |
 
 Every call is in [`src/server/sarvam.ts`](src/server/sarvam.ts).
 
-**Languages.** The learner chooses one before the first lesson and can change it between lessons: Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu.
+**Languages.** You choose one before your first drawing and can change it between drawings: Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu.
 
 ## What makes it work
 
-- **The steps never change.** They come from a real drawing book, so everyone gets the same lesson. Models look, listen and speak. They never invent a step, and only the app moves the lesson on.
-- **You can talk over the teacher.** The microphone stays on while it speaks. When you start talking, it stops. If you weren't talking to it, it picks up where it left off. If it hears its own voice, it ignores it.
-- **It knows when to be quiet.** Drawing needs quiet, so it looks only when your hand pauses.
+- **The steps never change.** They come from a real drawing book, so everyone gets the same ones. Models look, listen and speak. They never invent a step, and only the app moves on to the next.
+- **You can talk over it.** The microphone stays on while it speaks. When you start talking, it stops. If you weren't talking to it, it picks up where it left off. If it hears its own voice, it ignores it.
+- **It knows when to be quiet.** Drawing needs quiet, so it looks only when your hand pauses or when you ask.
+- **It lives in the notch.** The step you are drawing has the screen. The camera stays small at the top, and opens only when there is something to see or say.
+- **It never marks you.** It says what it sees on the page and where to look again.
 - **You find out what you're drawing by drawing it.** Unfinished drawings show only their first lines.
 
 ## What works today
@@ -59,8 +65,8 @@ Day one, 25 December.
 
 | | |
 | --- | --- |
-| Works on the live site | All six Sarvam products, 16 drawings and a mug from life. The teacher speaks all 11 languages; listening has been tested in Hindi |
-| Works, tested with recordings | Interrupting the teacher in Hindi, with a question and with "next step" |
+| Works on the live site | All six Sarvam products, 16 drawings and a mug from life, and the camera window in the notch. It speaks all 11 languages; listening has been tested in Hindi |
+| Works, tested with recordings | Interrupting it in Hindi, with a question and with "next step" |
 | Not tested yet | A real pencil, paper and phone, including echo from the phone's speaker |
 | Built, not connected yet | GPT-Live as a second pair of eyes that watches without pausing |
 | Next | Faster replies (now about 4 to 7 seconds), brush lessons, drawing from your own picture |
@@ -87,8 +93,9 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 
 | Path | What's there |
 | --- | --- |
-| `src/lib/lesson.ts` | The lesson: what happens when |
-| `src/lib/lessons.ts` | Every drawing, and what the teacher says at each step |
+| `src/lib/lesson.ts` | What happens when, from the first line to the last |
+| `src/components/notch.tsx` | The live camera window in the notch |
+| `src/lib/lessons.ts` | Every drawing, and what is said at each step |
 | `src/lib/voice.ts` | Speaking and listening at the same time |
 | `src/lib/progress.ts` | Ratings, levels and streaks |
 | `src/server/sarvam.ts` | Every call to Sarvam |
@@ -103,7 +110,7 @@ E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks
 
 ## Privacy
 
-During a lesson, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. Your rating and finished drawings stay in your own browser.
+While you draw, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. Your rating and finished drawings stay in your own browser.
 
 ## Team
 

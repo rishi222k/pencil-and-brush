@@ -36,7 +36,7 @@ export function SetupPicture({ className }: { className?: string }) {
   );
 }
 
-/** Rings the spot the teacher means. "slice" crops exactly like object-cover does on the video under it. */
+/** Rings the spot being talked about. "slice" crops exactly like object-cover does on the video under it. */
 export function Mark({ mark, flipped }: { mark: { x: number; y: number; w: number; h: number }; flipped: boolean }) {
   const r = Math.min(mark.w, mark.h) * 0.09;
   return (

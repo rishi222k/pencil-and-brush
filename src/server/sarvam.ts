@@ -36,7 +36,7 @@ export async function translate(text: string, lang: Lang) {
   return r.translated_text;
 }
 
-/** Bulbul: the teacher's voice. Returns base64 WAV. */
+/** Bulbul: the app's voice. Returns base64 WAV. */
 export async function speak(text: string, lang: Lang) {
   const r = await call<{ audios: string[] }>("/text-to-speech", { text, language_code: lang, model: "bulbul:v3", speaker: "shubh", pace: 1 });
   return r.audios.join("");
@@ -57,7 +57,7 @@ const INTENTS = {
   repeat: "They want the instruction again, or slower",
   check: "They finished this part, or want their drawing looked at",
   question: "They are confused or asking something about the drawing",
-  ignore: "Background talk, or not meant for the drawing teacher",
+  ignore: "Background talk, or said to someone else",
 };
 export type Intent = keyof typeof INTENTS;
 type Choice<T extends string> = { choice: T; probabilities: Record<string, number> };
@@ -78,7 +78,7 @@ export async function answer(b: { drawing: Drawing; stage: Stage; question: stri
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "sarvam-105b-conversations", temperature: 0.4, max_tokens: 120,
     messages: [
-      { role: "system", content: `You are a calm, warm drawing teacher speaking aloud. The learner is drawing ${b.drawing.subject}${b.drawing.from === "life" ? " from life" : ", copying a picture one step at a time"}. They are on this step: "${b.stage.say}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} The learner's words come from speech recognition, so a word may be a sound-alike. If one makes no sense for this drawing, answer about the part of the drawing they most likely mean, and don't mention the mix-up. Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at ${b.drawing.from === "life" ? "the object" : "the picture"}. You cannot see the paper right now, so never claim to.` },
+      { role: "system", content: `You are the voice of Pencil and Brush, an app that helps people draw. Someone is drawing, and you talk with them aloud, calmly and warmly. Never sound like someone marking work. If asked who you are, say: "I'm Pencil and Brush, an app that helps you draw." They are drawing ${b.drawing.subject}${b.drawing.from === "life" ? " from life" : ", copying a picture one step at a time"}. They are on this step: "${b.stage.say}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} The learner's words come from speech recognition, so a word may be a sound-alike. If one makes no sense for this drawing, answer about the part of the drawing they most likely mean, and don't mention the mix-up. Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at ${b.drawing.from === "life" ? "the object" : "the picture"}. You cannot see the paper right now: never describe it or say how it is going. If they ask how theirs looks, tell them to say "look at mine".` },
       { role: "user", content: b.question },
     ],
   });
@@ -102,14 +102,14 @@ export async function look(b: { seen: string; paper: string; drawing: Drawing; s
     model: "gemma4", temperature: 0.2, max_tokens: 250,
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema: LOOK } },
     messages: [{ role: "user", content: [
-      { type: "text", text: `You teach drawing. ${b.drawing.from === "life" ? `Image 1 is ${b.drawing.subject} exactly as the learner sees it.` : `Image 1 is one step of a drawing of ${b.drawing.subject}. Its dark lines are what this step adds. Its pale lines were drawn in earlier steps.`} Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
+      { type: "text", text: `You help someone draw by comparing their page with a reference. ${b.drawing.from === "life" ? `Image 1 is ${b.drawing.subject} exactly as the learner sees it.` : `Image 1 is one step of a drawing of ${b.drawing.subject}. Its dark lines are what this step adds. Its pale lines were drawn in earlier steps.`} Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
 This step: "${b.stage.say}"
 Compare only ${b.stage.compare}. ${STRICT[b.drawing.level]} Size, position on the page and line quality do not matter. The drawing is unfinished: never mention missing parts, style, neatness or shading unless that is what you are comparing.
 Return JSON:
 - view: "covered" if a hand hides the drawing or the paper is not in image 2, "nothing_yet" if there is no drawing, otherwise "clear".
 - matches: true if this step is on the paper and the learner should move on.
-- note: one sentence under 16 words, spoken to the learner. If it matches, name exactly what they got right. If not, name the single biggest difference and where to look again. Never vague praise.
-- x, y: the spot in image 2 that the note is about, from 0 to 1000, left to right and top to bottom.` },
+- note: one sentence under 16 words, spoken to the learner. Warm and plain, never a mark or a verdict: no "correct", "wrong", "missing", "good job" or "well done". If it matches, name exactly what works in the drawing, like "Those two sides lean in just the right way." If not, pick the single biggest difference and invite them to try it, saying where, like "Try bringing the left side in a little, near the top." One thing only, never a list.
+- x, y: the exact spot in image 2 that the note is about, from 0 to 1000, left to right and top to bottom. If a line still has to be drawn, point to where it would go. Never just the middle of the picture.` },
       { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
     ] }],
   }, 25000);

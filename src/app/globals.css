@@ -68,9 +68,9 @@
   /* The paper itself. Everything else comes from the shadcn theme. */
   --paper: oklch(1 0 0);
   --paper-ink: oklch(0.32 0.01 80);
-  /* The teacher's colour: progress, points, and the ring around a spot. */
+  /* The accent: new lines, progress, points, and the ring around a spot. */
   --light: oklch(0.68 0.2 38);
-  /* The teacher's window matches the black of the phone's own notch. */
+  /* The live window matches the black of the phone's own notch. */
   --island-ink: oklch(0 0 0);
   --island-ink-foreground: oklch(0.985 0 0);
   /* One colour per level, so growing has a look. */
@@ -132,11 +132,11 @@
 @keyframes wave { 50% { transform: scaleY(0.4); } }
 @keyframes ring-in { from { stroke-dashoffset: 1; fill-opacity: 0; } to { stroke-dashoffset: 0; } }
 
-/* Where the teacher's window points its picture. Registered, so it can move smoothly. */
+/* Where the live window points its picture. Registered, so it can move smoothly. */
 @property --fx { syntax: "<number>"; inherits: true; initial-value: 0.5; }
 @property --fy { syntax: "<number>"; inherits: true; initial-value: 0.5; }
 
-/* The sizes of the teacher's window. `--island` leaves room for a real notch, when the page runs under one. */
+/* The sizes of the live window. `--island` leaves room for a real notch, when the page runs under one. */
 .lesson {
   --island: max(0.4375rem, env(safe-area-inset-top) - 0.75rem);
   --small-w: 10.75rem;

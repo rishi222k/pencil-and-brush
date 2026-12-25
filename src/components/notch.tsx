@@ -8,7 +8,7 @@ import { Mark } from "./sketch";
 /** Every part of the window shares one curve. It folds a little faster than it opens. */
 export const panel = (open: boolean) => `${open ? "duration-450" : "duration-350"} ease-panel motion-reduce:transition-none`;
 
-/** Moves while the teacher speaks, breathes while it looks. */
+/** Moves while the app speaks or looks. */
 function Wave({ on }: { on: boolean }) {
   return <span className="flex h-6 shrink-0 items-center gap-0.75" aria-hidden>{[9, 16, 22, 13, 19, 10].map((h, i) => <i key={i} className={`w-0.75 rounded-full bg-light transition-transform duration-200 ease-out ${on ? "animate-wave motion-reduce:animate-none" : "scale-y-50"}`} style={{ height: h, animationDelay: `${i * -170}ms` }} />)}</span>;
 }
@@ -19,7 +19,7 @@ function Glass({ label, on, onClick, className, children }: { label: string; on?
 }
 
 /**
- * The teacher's window. It sits in the phone's notch and opens when there is something to see or say.
+ * The live window. It sits in the phone's notch and opens when there is something to see or say.
  * The camera is one element throughout, so the picture never blinks while the window grows.
  */
 export function Notch({ s, act }: { s: LessonState; act: LessonActions }) {

@@ -11,7 +11,7 @@ function Lines({ drawing, step, row, style, tint = false }: { drawing: Drawing; 
   }} />;
 }
 
-/** One step on paper. `now` puts the lines this step adds in the teacher's colour and fades the earlier ones. `bare` drops the paper, `light` draws in white. */
+/** One step on paper. `now` puts the lines this step adds in the accent colour and fades the earlier ones. `bare` drops the paper, `light` draws in white. */
 export function Step({ drawing, step, now = false, bare = false, light = false, label, className = "" }: { drawing: Drawing; step: number; now?: boolean; bare?: boolean; light?: boolean; label?: string; className?: string }) {
   const split = now && step > 0 && !drawing.stages[step].tidy;
   return (

@@ -10,7 +10,7 @@ export type Progress = {
   /** Days with a finished drawing, newest first, as YYYY-MM-DD. */
   days: string[];
 };
-/** How each step ended: right at the first look, right after a fix, or moved on without the teacher agreeing. */
+/** How each step ended: right at the first look, right after a fix, or moved on without it being right. */
 export type StepEnd = "first" | "fixed" | "moved";
 export type Result = { delta: number; rating: number; first: number; steps: number; opened: Level | null };
 

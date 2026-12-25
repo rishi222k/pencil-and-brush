@@ -56,7 +56,7 @@ function Done({ s, onNext, onHome }: { s: LessonState; onNext: (d: Drawing) => v
   );
 }
 
-export function Teacher({ services }: { services: Services }) {
+export function DrawingApp({ services }: { services: Services }) {
   const [lesson] = useState(() => new Lesson(services));
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
   const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
@@ -79,12 +79,12 @@ export function Teacher({ services }: { services: Services }) {
           <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Phone above, hands free</h1>
           <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">Rest your phone on a stack of books so its camera hangs over the table, with your paper underneath.</span><span className="hidden pointer-fine:inline">Tilt your laptop screen down until it sees your paper, or hold the drawing up to the camera. Phones work best.</span></p>
         </div>
-        <Choice id="lang" label="Teach me in" value={lang} options={LANGUAGES} onChange={setLang} />
-        {modes.length > 1 && <Choice id="mode" label="Teacher" value={mode} options={Object.fromEntries(modes.map((m) => [m, MODES[m].name]))} onChange={setMode} />}
+        <Choice id="lang" label="Talk to me in" value={lang} options={LANGUAGES} onChange={setLang} />
+        {modes.length > 1 && <Choice id="mode" label="Who looks and speaks" value={mode} options={Object.fromEntries(modes.map((m) => [m, MODES[m].name]))} onChange={setMode} />}
       </div>
       <div className="space-y-4">
         <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); void lesson.start(d, mode, lang); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
-        <p className="text-sm text-muted-foreground">{modes.length ? "While you draw, your camera and voice are sent to Sarvam or OpenAI to teach you. This app does not save them." : "The live teacher is not connected yet. You can still follow every step on screen."}</p>
+        <p className="text-sm text-muted-foreground">{modes.length ? "While you draw, your camera and voice go to Sarvam or OpenAI so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
       </div>
     </main>
   );

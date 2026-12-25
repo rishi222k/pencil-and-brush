@@ -15,35 +15,35 @@ export type LessonState = {
   step: number;
   /** What to draw in this step, in the learner's language. */
   task: string;
-  /** What the teacher last said about anything else. */
+  /** What the app last said about anything else. */
   line: string;
-  /** The teacher is speaking now. */
+  /** The app is speaking now. */
   talking: boolean;
   /**
-   * The teacher's window. "glance" is a quiet look while it stays small. All but "small" and "glance" open it:
+   * The live window. "glance" is a quiet look while it stays small. All but "small" and "glance" open it:
    * "open" by hand, "looking" when asked to look, "fix" with a spot to change, "say" with words, "right" when it's good.
    */
   eye: "small" | "glance" | "open" | "looking" | "fix" | "say" | "right";
   /** A quiet message from the app. */
   note: string;
   status: "idle" | "connecting" | "watching" | "checking";
-  mode: Mode | "guide";
+  mode: Mode | "steps";
   lang: Lang;
   stream: MediaStream | null;
   /** The camera faces the learner, as on a laptop. */
   facing: boolean;
   torch: boolean | null;
-  /** Whether the teacher can hear the learner. Null without a microphone. */
+  /** Whether the app can hear the learner. Null without a microphone. */
   mic: boolean | null;
   /** What the paper is compared with: the picture of this step, or the object as the learner saw it. */
   seen: string | null;
   /** The finished paper. */
   shot: string | null;
   result: Result | null;
-  /** The spot the teacher is talking about, from 0 to 1 across a picture of w by h. */
+  /** The spot being talked about, from 0 to 1 across a picture of w by h. */
   mark: { x: number; y: number; w: number; h: number } | null;
 };
-const START: LessonState = { drawing: MUG, screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "guide", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, seen: null, shot: null, result: null, mark: null };
+const START: LessonState = { drawing: MUG, screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, seen: null, shot: null, result: null, mark: null };
 
 const SHOW = "Put a mug in front of you. Hold your phone where your eyes are, and show me what you see.";
 
@@ -84,7 +84,7 @@ export class Lesson {
   async start(drawing: Drawing, wanted: Mode, lang: Lang) {
     this.release(); this.ends = []; this.asked = 0; this.pages = [];
     const run = ++this.run, life = drawing.from === "life", phone = matchMedia("(pointer: coarse)").matches;
-    let mode: LessonState["mode"] = canRun(wanted, this.services) ? wanted : canRun("sarvam", this.services) ? "sarvam" : "guide";
+    let mode: LessonState["mode"] = canRun(wanted, this.services) ? wanted : canRun("sarvam", this.services) ? "sarvam" : "steps";
     this.voice = new Voice();
     this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", line: "", facing: !phone, note: "Allow the camera so I can see" });
 
@@ -93,11 +93,11 @@ export class Lesson {
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: phone ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: mode === "guide" ? false : { echoCancellation: true, noiseSuppression: true },
+        audio: mode === "steps" ? false : { echoCancellation: true, noiseSuppression: true },
       });
     } catch {
       note = "I can't see without the camera, so tap Next after each part.";
-      if (mode !== "guide") mode = "sarvam";
+      if (mode !== "steps") mode = "sarvam";
     }
     if (run !== this.run) { stream?.getTracks().forEach((t) => t.stop()); return; }
     const torch = (stream?.getVideoTracks()[0].getCapabilities?.() as { torch?: boolean } | undefined)?.torch ? false : null;
@@ -110,7 +110,7 @@ export class Lesson {
         onHelp: (id, heard) => void this.help(id, heard),
         onSentence: (s) => (this.state.mode === "pair" ? this.speak(s, "say", 5000) : this.show(s, "say", true)),
         onLearnerSpeech: () => { if (this.state.mode === "pair") this.voice?.stop(); },
-        onEnd: () => { if (this.live === call) { this.live = null; if (this.state.screen === "lesson" || this.state.screen === "see") this.fallBack("The live teacher left, so Sarvam has taken over."); } },
+        onEnd: () => { if (this.live === call) { this.live = null; if (this.state.screen === "lesson" || this.state.screen === "see") this.fallBack("GPT-Live dropped out, so Sarvam is carrying on."); } },
       });
       try {
         await call.connect(drawing.id, mode, lang);
@@ -119,11 +119,11 @@ export class Lesson {
         if (!phone) call.instruct("The camera is on a laptop and faces the learner, so left and right in the picture are swapped from the learner's point of view. Don't announce this.");
       } catch (e) {
         if (run !== this.run) return;
-        this.fallBack(e instanceof ApiError ? `${e.message}, so Sarvam is teaching alone.` : "GPT-Live did not connect, so Sarvam is teaching alone.");
+        this.fallBack(e instanceof ApiError ? `${e.message}, so Sarvam is carrying on alone.` : "GPT-Live did not connect, so Sarvam is carrying on alone.");
       }
     }
     if (this.state.mode === "sarvam" && !this.live) this.senseAlone();
-    this.set({ status: stream && mode !== "guide" ? "watching" : "idle" });
+    this.set({ status: stream && mode !== "steps" ? "watching" : "idle" });
     if (!stream || !life) return this.go(0);
     this.set({ screen: "see" }); this.live?.instruct("The learner is now showing you the object from their eye level. Look carefully and remember its proportions. Say nothing.");
     this.announce(SHOW);
@@ -153,7 +153,7 @@ export class Lesson {
     if (stream.getAudioTracks().length) this.voice?.listen(stream, (wav) => void this.heard(wav));
   }
 
-  /** Puts words on screen. What to draw goes under the picture. Everything else is the teacher's, so it goes in the window. */
+  /** Puts words on screen. What to draw goes under the picture. Everything else goes in the live window. */
   private show(line: string, eye: Eye | "task", fold = false) {
     clearTimeout(this.folding); this.lastSaid = line;
     if (eye === "task") return this.set({ task: line, ...(this.state.eye === "right" && { eye: "small" as const }) });
@@ -256,7 +256,7 @@ export class Lesson {
     await this.check("", id);
   }
 
-  /** Someone spoke, maybe over the teacher. If it was not for the teacher, the teacher finishes its sentence. */
+  /** Someone spoke, maybe over the app. If they were talking to someone else, the app finishes its sentence. */
   private async heard(audio: string | null) {
     const { drawing, step, lang, screen } = this.state, run = this.run; if (!audio || screen !== "lesson" || this.live) return this.voice?.resume();
     try {
