@@ -107,4 +107,4 @@ During a lesson, camera pictures and your voice go to Sarvam, and to OpenAI if G
 
 ## Team
 
-[Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
+**2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
