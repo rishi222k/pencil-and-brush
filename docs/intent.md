@@ -2,9 +2,9 @@
 
 *Written on day one, 25 December 2026. This is where we are heading, not a list of what is finished. The [README](../README.md#what-works-today) says what works today.*
 
-**Pencil and Brush is an app that helps anyone progressively learn the techniques of sketching through real practice.**
+**Pencil and Brush is an app for anyone who wants to pick up sketching.**
 
-As you sketch on paper, a full-duplex agent sees your page, listens and talks with you, guiding you live, step by step, in your own language.
+You progressively learn the techniques through real practice: as you sketch on paper, a full-duplex agent built with Sarvam's models sees your page, listens and talks with you, guiding you live, step by step, in your own language.
 
 ## Why we're making it
 
