@@ -2,15 +2,15 @@
 
 *Written on day one, 25 December 2026. This is where we are heading, not a list of what is finished. The [README](../README.md#what-works-today) says what works today.*
 
-**Pencil and Brush is an app designed to help anyone learn the basic techniques of art, and get progressively better at them.**
+**Pencil and Brush is an app that helps anyone progressively learn the techniques of sketching through real practice.**
 
-It supports you directly while you practice, with live guidance from a full-duplex agent that sees your page, listens and talks with you. It guides you step by step, in your own language.
+As you sketch on paper, a full-duplex agent sees your page, listens and talks with you, guiding you live, step by step, in your own language.
 
 ## Why we're making it
 
-For many of us, learning art felt overwhelming: too much at once, no clear place to begin, and nobody to guide us through it. Drawing came to seem unapproachable and discouraging, so we decided we couldn't do it.
+For many of us, learning art felt overwhelming: too much at once, no clear place to begin, and nobody to guide us through it. Sketching came to seem unapproachable and discouraging, so we decided we couldn't do it.
 
-With agents, we want to find a way to make that first step easier, and every step after it. Drawing, like any other skill, should feel approachable with the right support.
+With agents, we want to find a way to make that first step easier, and every step after it. Sketching, like any other skill, should feel approachable with the right support.
 
 ## Who it's for
 
