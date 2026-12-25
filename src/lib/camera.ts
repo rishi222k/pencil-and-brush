@@ -8,6 +8,18 @@ export function photo(video: HTMLVideoElement) {
   return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
 }
 
+/** Puts the lesson beside the live paper, so one video shows GPT-Live both. */
+export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null) {
+  const c = canvas(1280, 720), x = c.getContext("2d")!;
+  const draw = () => {
+    x.fillStyle = "#171717"; x.fillRect(0, 0, 1280, 720);
+    const l = lesson(), w = video.videoWidth, h = video.videoHeight; if (l) x.drawImage(l, 10, 50, 620, 620);
+    if (w) { const k = Math.min(620 / w, 700 / h); x.drawImage(video, 650 + (620 - w * k) / 2, (720 - h * k) / 2, w * k, h * k); }
+  };
+  draw(); const t = setInterval(draw, 125), track = c.captureStream(8).getVideoTracks()[0];
+  return { track, stop: () => { clearInterval(t); track.stop(); } };
+}
+
 /**
  * Notices, on the device and for free, that a hand was busy drawing and has now paused.
  * It does not compare the paper itself, because a pencil line is too faint for that.

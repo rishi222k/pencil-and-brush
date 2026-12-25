@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Flashlight, X } from "lucide-react";
+import { ArrowLeft, Flashlight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LANGUAGES, type Lang } from "@/lib/languages";
-import { Lesson } from "@/lib/lesson";
+import { Lesson, type LessonState } from "@/lib/lesson";
+import type { Drawing } from "@/lib/lessons";
 import { MODES, canRun, type Mode, type Services } from "@/lib/modes";
-import { mug } from "@/lib/drawing";
+import { LEVELS, TO_OPEN, doneIn, levelNow, pick, store } from "@/lib/progress";
+import { Home, Welcome } from "./home";
 import { Mark, MugGuide, SetupPicture } from "./sketch";
+import { Step } from "./step";
 
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
 
@@ -16,90 +19,119 @@ function Camera({ onReady, className }: { onReady: (v: HTMLVideoElement | null) 
   useEffect(() => { onReady(video.current); return () => onReady(null); }, [onReady]);
   return <video ref={video} muted playsInline className={className} />;
 }
+// eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
+const Photo = ({ src, alt, className }: { src: string; alt: string; className: string }) => <img src={src} alt={alt} className={className} />;
+
+function Choice<T extends string>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: Record<string, string>; onChange: (v: T) => void }) {
+  return (
+    <div className="space-y-2">
+      <label id={id} className="font-medium">{label}</label>
+      <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
+        <SelectTrigger aria-labelledby={id} className="h-12! w-full text-base"><SelectValue /></SelectTrigger>
+        <SelectContent>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+function Done({ s, onNext, onHome }: { s: LessonState; onNext: (d: Drawing) => void; onHome: () => void }) {
+  const progress = store.get(), r = s.result, next = progress && pick(progress), level = progress ? levelNow(progress) : 0;
+  const left = progress && level < 2 ? TO_OPEN - doneIn(progress, level) : 0;
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-8 pb-8 md:max-w-2xl">
+      <div className="space-y-8">
+        <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
+          {s.drawing.from === "book" ? <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
+            : s.seen ? <Photo src={s.seen} alt="The mug as you saw it" className="aspect-square w-full rounded-2xl object-cover" /> : <MugGuide step={s.drawing.stages.length} className="w-full" />}
+          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl object-cover ${s.facing ? "-scale-x-100" : ""}`} />}
+        </div>
+        <p className="text-3xl leading-tight font-semibold text-balance" aria-live="polite">{s.line}</p>
+        {r && <div className="space-y-3">
+          <p className="flex items-baseline gap-3 tabular-nums"><span className="text-5xl leading-none font-semibold tracking-tight">{r.rating}</span><span className="text-xl font-medium text-light">+{r.delta}</span></p>
+          <p className="text-muted-foreground">{r.first > 0 ? `${r.first} of ${r.steps} steps right first try. ` : ""}{r.opened !== null ? `${LEVELS[r.opened].name} is open.` : left > 0 ? `${left} more ${left === 1 ? "drawing opens" : "drawings open"} ${LEVELS[level + 1].name}.` : ""}</p>
+        </div>}
+      </div>
+      <div className="space-y-2">
+        {next && <button type="button" onClick={() => onNext(next)} className="flex w-full items-center gap-4 rounded-2xl bg-primary p-3 text-left text-primary-foreground transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-98 motion-reduce:transition-none">
+          <Step drawing={next} step={0} className="size-16 shrink-0 rounded-xl" />
+          <span className="leading-tight"><span className="block text-lg font-medium">Next: {next.title}</span><span className="block opacity-70">{next.stages.length} steps</span></span>
+        </button>}
+        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onHome}>All drawings</Button>
+      </div>
+    </main>
+  );
+}
 
 export function Teacher({ services }: { services: Services }) {
   const [lesson] = useState(() => new Lesson(services));
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
+  const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
   const [lang, setLang] = useState<Lang>("en-IN");
   const modes = (Object.keys(MODES) as Mode[]).filter((m) => canRun(m, services));
   const [mode, setMode] = useState<Mode>(modes[0] ?? "pair");
+  /** The set-up screen is shown once per visit, or when asked for. */
+  const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
+  const begin = (d: Drawing) => { scrollTo(0, 0); if (ready) void lesson.start(d, mode, lang); else setSetup(d); };
 
   // Leaving the page must end the camera, the microphone and any paid call.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
-  if (s.screen === "start") return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-10 pb-8">
-      <div className="space-y-4">
-        <p className="text-lg font-medium">Plainsight</p>
-        <h1 className="text-5xl leading-none font-semibold tracking-tight text-balance">Draw what you see</h1>
-        <p className="text-lg text-muted-foreground">A teacher watches your paper while you sketch, and speaks up while you can still change the line. Start with a mug.</p>
-      </div>
-      <div className="space-y-3">
+  if (s.screen === "start" && setup) return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-6 pb-8">
+      <div className="space-y-8">
+        <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
         <SetupPicture className="w-full" />
-        <p className="text-muted-foreground"><span className="pointer-fine:hidden">Rest your phone on a stack of books so its camera hangs over the table. Put your paper underneath and a mug behind it.</span><span className="hidden pointer-fine:inline">Tilt your laptop screen down until it sees your paper, or hold the drawing up to the camera. Phones work best.</span></p>
+        <div className="space-y-2">
+          <h1 className="text-4xl leading-none font-semibold tracking-tight">Phone above, hands free</h1>
+          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">Rest your phone on a stack of books so its camera hangs over the table, with your paper underneath.</span><span className="hidden pointer-fine:inline">Tilt your laptop screen down until it sees your paper, or hold the drawing up to the camera. Phones work best.</span></p>
+        </div>
+        <Choice id="lang" label="Teach me in" value={lang} options={LANGUAGES} onChange={setLang} />
+        {modes.length > 1 && <Choice id="mode" label="Teacher" value={mode} options={Object.fromEntries(modes.map((m) => [m, MODES[m].name]))} onChange={setMode} />}
       </div>
       <div className="space-y-4">
-        <div className="space-y-2">
-          <label id="lang" className="font-medium">Teach me in</label>
-          <Select value={lang} onValueChange={(v) => v && setLang(v as Lang)} items={LANGUAGES}>
-            <SelectTrigger aria-labelledby="lang" className="h-12! w-full text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>{Object.entries(LANGUAGES).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
-        {modes.length > 1 && <div className="space-y-2">
-          <label id="mode" className="font-medium">Teacher</label>
-          <Select value={mode} onValueChange={(v) => v && setMode(v as Mode)} items={Object.fromEntries(modes.map((m) => [m, MODES[m].name]))}>
-            <SelectTrigger aria-labelledby="mode" className="h-12! w-full text-base"><SelectValue /></SelectTrigger>
-            <SelectContent>{modes.map((m) => <SelectItem key={m} value={m} className="min-h-11 text-base">{MODES[m].name}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>}
-        <Button className="h-14 w-full text-lg" onClick={() => void lesson.start(mode, lang)}>Start drawing</Button>
-        <p className="text-sm text-muted-foreground">{modes.length ? "While you draw, your camera and voice are sent to Sarvam or OpenAI to teach you. This app does not save them." : "The live teacher is not connected yet. You can still follow the lesson on screen."}</p>
+        <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); void lesson.start(d, mode, lang); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
+        <p className="text-sm text-muted-foreground">{modes.length ? "While you draw, your camera and voice are sent to Sarvam or OpenAI to teach you. This app does not save them." : "The live teacher is not connected yet. You can still follow every step on screen."}</p>
       </div>
     </main>
   );
+  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
+  if (s.screen === "done") return <Done s={s} onNext={(d) => { scrollTo(0, 0); void lesson.start(d, mode, lang); }} onHome={() => { scrollTo(0, 0); lesson.stop(); }} />;
 
-  if (s.screen === "done") return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
-      {s.seen
-        // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
-        ? <img src={s.seen} alt="The mug as you saw it" className="max-h-72 max-w-full rounded-lg" />
-        : <MugGuide step={mug.stages.length} className="w-72 max-w-full" />}
-      <p className="text-3xl leading-tight font-semibold text-balance" aria-live="polite">{s.line}</p>
-      <Button className="h-14 w-full text-lg" onClick={lesson.stop}>Draw again</Button>
-    </main>
-  );
-
+  const { drawing } = s, steps = drawing.stages.length, book = drawing.from === "book", last = s.step === steps - 1, waiting = s.status === "connecting";
+  // The page to copy is the main thing. The camera takes over only when the teacher points at a spot on the paper.
+  const cameraFirst = !book ? !!s.stream || waiting : !!s.mark, look = !!s.seen && !!s.stream && services.sarvam;
+  const small = "absolute right-4 bottom-4 z-10 w-28 rounded-xl border-2 border-background shadow-lg md:w-48";
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden bg-background md:flex-row">
-      <section className="relative min-h-0 flex-1 bg-card" aria-label="Camera">
-        <Camera onReady={lesson.attach} className={`size-full object-cover ${s.facing ? "-scale-x-100" : ""} ${s.stream ? "" : "invisible"}`} />
-        {s.mark && s.screen === "lesson" && <Mark mark={s.mark} flipped={s.facing} />}
-        {!s.stream && s.status !== "connecting" && <MugGuide step={s.step} className="absolute inset-0 m-auto size-4/5" />}
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
-          <Button variant="secondary" size="icon" className="size-12" onClick={lesson.stop} aria-label="Stop the lesson"><X /></Button>
-          {STATUS[s.status] && s.screen !== "see" && <p role="status" className="rounded-full bg-background/85 px-4 py-2 font-medium">{STATUS[s.status]}</p>}
-          {s.torch === null ? <span className="size-12" /> : <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={() => void lesson.toggleTorch()} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
+      <section className="relative min-h-0 flex-1 bg-card" aria-label="Lesson picture and camera">
+        {book && <div className={cameraFirst ? `${small} overflow-hidden` : "absolute inset-0 flex items-center justify-center bg-paper"}><Step drawing={drawing} step={s.step} now className={cameraFirst ? "w-full" : "h-full max-h-full max-w-full"} /></div>}
+        <div className={`${cameraFirst ? "absolute inset-0" : `${small} aspect-3/4 overflow-hidden bg-card`} ${s.stream ? "" : "hidden"}`}>
+          <Camera onReady={lesson.attach} className={`size-full object-cover ${s.facing ? "-scale-x-100" : ""}`} />
+          {s.mark && s.screen === "lesson" && <Mark mark={s.mark} flipped={s.facing} />}
+        </div>
+        {!book && !s.stream && !waiting && <MugGuide step={s.step} className="absolute inset-0 m-auto size-4/5" />}
+        {!book && s.seen && <Photo src={s.seen} alt="The mug as you saw it" className={`${small} aspect-square object-cover`} />}
+        <div className="absolute inset-x-0 top-0 z-10 space-y-3 p-4">
+          {s.screen === "lesson" && <div className="flex gap-1.5" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-background/25"}`} />)}</div>}
+          <div className="flex items-start justify-between">
+            <Button variant="secondary" size="icon" className="size-12" onClick={lesson.stop} aria-label="Stop the lesson"><X /></Button>
+            {STATUS[s.status] && s.screen !== "see" && <p role="status" className="rounded-full bg-background/85 px-4 py-2 font-medium">{STATUS[s.status]}</p>}
+            {s.torch === null ? <span className="size-12" /> : <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={() => void lesson.toggleTorch()} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
+          </div>
         </div>
       </section>
-      <section className="flex shrink-0 flex-col gap-4 p-5 pb-8 md:w-md md:justify-center md:p-10" aria-label="Lesson">
-        <div className="flex items-center gap-4 md:flex-col md:items-start md:gap-8">
-          {s.seen && s.screen === "lesson" && (
-            // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
-            <img src={s.seen} alt="The mug as you saw it" className="size-28 shrink-0 rounded-lg object-cover md:size-72" />
-          )}
-          <div className="space-y-1">
-            {s.status !== "connecting" && <p className="text-muted-foreground">{s.screen === "see" ? "First, look" : `Part ${s.step + 1} of ${mug.stages.length}`}</p>}
-            <p className="text-xl leading-snug font-medium text-pretty md:text-3xl" aria-live="polite">{s.line || "One moment"}</p>
-          </div>
+      <section className="flex shrink-0 flex-col gap-4 p-5 pb-8 md:w-md md:justify-center md:p-10" aria-label="Teacher">
+        <div className="space-y-1">
+          {!waiting && <p className="text-muted-foreground">{s.screen === "see" ? "First, look" : `${drawing.title}, step ${s.step + 1} of ${steps}`}</p>}
+          <p className="min-h-[3lh] text-xl leading-snug font-medium text-pretty md:text-3xl" aria-live="polite">{s.line || "One moment"}</p>
         </div>
         {s.note && <p role="status" className="text-muted-foreground">{s.note}</p>}
         {s.screen === "see"
           ? <Button className="h-14 w-full text-lg" onClick={lesson.remember}>This is what I see</Button>
           : <div className="flex gap-2">
-            <Button className="h-12 flex-1 text-base" disabled={s.status === "connecting"} onClick={() => lesson.next()}>{s.step === mug.stages.length - 1 ? "Finish" : "Next"}</Button>
-            <Button variant="secondary" className="h-12 px-5 text-base" disabled={s.status === "connecting"} onClick={() => lesson.repeat()}>Again</Button>
-            {s.seen && services.sarvam && <Button variant="secondary" className="h-12 px-5 text-base" disabled={s.status !== "watching"} onClick={() => void lesson.check()}>Look</Button>}
+            {look && <Button className="h-14 flex-1 text-lg" disabled={s.status !== "watching"} onClick={() => void lesson.check()}>Check it</Button>}
+            <Button variant={look ? "secondary" : "default"} className={`h-14 px-5 ${look ? "text-base" : "flex-1 text-lg"}`} disabled={waiting} onClick={() => lesson.next()}>{last ? "Finish" : look ? "Skip" : "Next step"}</Button>
+            <Button variant="secondary" className="h-14 px-5 text-base" disabled={waiting} onClick={() => lesson.repeat()}>Again</Button>
           </div>}
       </section>
     </main>

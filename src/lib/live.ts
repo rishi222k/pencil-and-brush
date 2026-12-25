@@ -12,7 +12,7 @@ type Handlers = {
 };
 const MAX_MS = 10 * 60_000;
 
-/** One GPT-Live 1.2 call: microphone and camera in, speech and events out, all at once. */
+/** One GPT-Live 1.2 call: microphone and picture in, speech and events out, all at once. */
 export class LiveCall {
   private peer = new RTCPeerConnection();
   private events = this.peer.createDataChannel("oai-events");
@@ -26,11 +26,11 @@ export class LiveCall {
   private gap: ReturnType<typeof setTimeout> | undefined;
 
   /** `silent` drops GPT-Live's own voice, so that Sarvam can do the speaking. */
-  constructor(private media: MediaStream, silent: boolean, private on: Handlers) {
+  constructor(private media: MediaStream, private picture: MediaStreamTrack, silent: boolean, private on: Handlers) {
     this.audio.autoplay = true; this.audio.muted = silent;
   }
 
-  async connect(mode: Mode, lang: Lang) {
+  async connect(lesson: string, mode: Mode, lang: Lang) {
     const { peer, events } = this;
     peer.ontrack = (e) => { this.audio.srcObject = new MediaStream([e.track]); void this.audio.play().catch(() => {}); };
     peer.onconnectionstatechange = () => { if (peer.connectionState === "failed") this.finish(); };
@@ -48,10 +48,10 @@ export class LiveCall {
         const done = () => { if (peer.iceGatheringState === "complete") ok(); };
         peer.onicegatheringstatechange = done; done(); this.timers.push(setTimeout(ok, 4000));
       });
-      const { sdp } = await post<{ sdp: string }>("live", { sdp: peer.localDescription!.sdp, mode, lang });
+      const { sdp } = await post<{ sdp: string }>("live", { sdp: peer.localDescription!.sdp, lesson, mode, lang });
       await peer.setRemoteDescription({ type: "answer", sdp });
       await ready;
-      await video.sender.replaceTrack(this.media.getVideoTracks()[0]);
+      await video.sender.replaceTrack(this.picture);
     } catch (e) { this.ended = true; this.cleanup(); throw e; }
     this.timers.push(setTimeout(() => this.close(), MAX_MS)); // a forgotten tab must not keep spending
   }

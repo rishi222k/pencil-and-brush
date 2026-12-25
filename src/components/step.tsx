@@ -1,0 +1,37 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { Drawing } from "@/lib/lessons";
+import { FAINT, stripOf } from "@/lib/picture";
+
+function Lines({ drawing, step, row, style }: { drawing: Drawing; step: number; row: 0 | 1; style?: React.CSSProperties }) {
+  const n = drawing.stages.length;
+  return <div className="absolute inset-0 transition-opacity duration-500 ease-out motion-reduce:transition-none" style={{
+    backgroundImage: `url(${stripOf(drawing)})`, backgroundSize: `${n * 100}% 200%`, backgroundPosition: `${(step / (n - 1)) * 100}% ${row * 100}%`, ...style,
+  }} />;
+}
+
+/** One step on paper. `now` makes the lines this step adds stand out from the earlier ones. */
+export function Step({ drawing, step, now = false, label, className = "" }: { drawing: Drawing; step: number; now?: boolean; label?: string; className?: string }) {
+  const split = now && step > 0 && !drawing.stages[step].tidy;
+  return (
+    <div role="img" aria-label={label ?? `${drawing.title}, step ${step + 1} of ${drawing.stages.length}`} className={`relative aspect-square overflow-hidden bg-paper ${className}`}>
+      <Lines key={`all${step}`} drawing={drawing} step={step} row={0} style={{ opacity: split ? FAINT : 1 }} />
+      {split && <div key={`new${step}`} className="absolute inset-0 animate-in fade-in duration-500 motion-reduce:animate-none"><Lines drawing={drawing} step={step} row={1} /></div>}
+    </div>
+  );
+}
+
+/** The whole drawing appears one step at a time, then rests. Every step is stacked, so lines settle in place. */
+export function Growing({ drawing, className = "" }: { drawing: Drawing; className?: string }) {
+  const last = drawing.stages.length - 1, [at, setAt] = useState(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const t = setTimeout(() => setAt(last)); return () => clearTimeout(t); }
+    const t = setTimeout(() => setAt((n) => (n >= last ? 0 : n + 1)), at >= last ? 3600 : at === 0 ? 1100 : 800);
+    return () => clearTimeout(t);
+  }, [at, last]);
+  return (
+    <div role="img" aria-label={`${drawing.title}, drawn step by step`} className={`relative aspect-square overflow-hidden bg-paper ${className}`}>
+      {drawing.stages.map((_, i) => <Lines key={i} drawing={drawing} step={i} row={0} style={{ opacity: i === at ? 1 : 0 }} />)}
+    </div>
+  );
+}

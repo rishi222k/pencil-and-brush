@@ -1,4 +1,5 @@
 import { HttpError, route, text } from "@/server/http";
+import { stepOf } from "@/server/lesson";
 import { look } from "@/server/sarvam";
 
 const image = (v: unknown, name: string) => {
@@ -7,6 +8,4 @@ const image = (v: unknown, name: string) => {
   return s;
 };
 
-export const POST = route("check", 20, (b) => look({
-  seen: image(b.seen, "seen"), paper: image(b.paper, "paper"), subject: text(b.subject, 40, "subject"), compare: text(b.compare, 300, "compare"),
-}));
+export const POST = route("check", 20, (b) => look({ ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper") }));

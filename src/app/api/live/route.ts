@@ -1,17 +1,18 @@
 import OpenAI from "openai";
 import { HttpError, route, text } from "@/server/http";
+import { stepOf } from "@/server/lesson";
 import { livePrompt } from "@/server/live-prompt";
 import { isLang } from "@/lib/languages";
 
 /** Swaps the browser's connection offer for GPT-Live's answer. The key never reaches the browser. */
 export const POST = route("live", 4, async (b) => {
   if (!process.env.OPENAI_API_KEY) throw new HttpError(503, "GPT-Live is not connected");
-  const sdp = text(b.sdp, 60_000, "sdp") + "\r\n", mode = b.mode === "live" ? "live" : "pair", lang = isLang(b.lang) ? b.lang : "en-IN";
+  const sdp = text(b.sdp, 60_000, "sdp") + "\r\n", mode = b.mode === "live" ? "live" : "pair", lang = isLang(b.lang) ? b.lang : "en-IN", { drawing } = stepOf({ ...b, step: 0 });
   try {
     const r = await new OpenAI({ maxRetries: 0, timeout: 15000 }).live.create({
       session: {
         model: "gpt-live-1.2",
-        instructions: livePrompt(mode, lang),
+        instructions: livePrompt(drawing, mode, lang),
         speech_eagerness: "medium",
         delegation: { type: "client", acknowledgement_delay_ms: 1500 },
       },

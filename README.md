@@ -1,8 +1,8 @@
 # Plainsight
 
-Draw what you see. A teacher watches while you sketch, and speaks your language.
+Learn to draw, one step at a time. A teacher watches your paper while you sketch, and speaks your language.
 
-Most people who say they can't draw are drawing what they know, not what is in front of them. This teacher trains your eye. You show it a mug from where you sit, then draw. It compares your paper with your own view, and speaks up while you can still change the line.
+Pick a drawing. Each step adds a few lines to the last, and the teacher looks at your paper before you move on. If something is off, it says so while you can still change the line. Finish three drawings and the next level opens.
 
 Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Learn a New Skill" track.
 
@@ -10,21 +10,27 @@ Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Lea
 
 https://plainsight-app.vercel.app
 
-You need a pencil, paper, a mug, and a stack of books to rest your phone on. The camera hangs over the table and looks down at your paper. A laptop works too: tilt the screen down until it sees the page.
+You need a pencil, paper, and a stack of books to rest your phone on. The camera hangs over the table and looks down at your paper. A laptop works too: tilt the screen down until it sees the page.
 
 ## How it works
 
 | Job | What does it |
 | --- | --- |
 | Watching and listening, live | GPT-Live 1.2, over WebRTC |
-| Comparing your drawing with your view | Gemma 4 on Sarvam's Token Factory |
+| Comparing your paper with the current step | Gemma 4 on Sarvam's Token Factory |
 | Translating the lesson and coaching | Sarvam Translate |
 | Speaking, in 11 languages | Sarvam Bulbul |
 | Hearing the learner without GPT-Live | Sarvam Saaras |
 | Working out what they want | Sarvam Prism |
 | Answering questions | Sarvam 105B |
 
-**Your view is the only answer key.** There is no model drawing to copy. The first photo, taken from your eye level, is what every later look is compared with.
+**The steps are fixed.** They come from a real drawing book, so everyone gets the same lesson. Models never invent a step. They only compare your paper with the picture of the step you are on.
+
+**You grow like a puzzle player.** Every drawing has a rating, and so do you. The next one is always a small stretch. Finishing never costs points, and a clean first try earns the most.
+
+**Unfinished drawings show only their first lines.** You find out what they become by drawing them.
+
+**You can also draw from life.** Put a mug on your table and show the phone what you see. That view becomes the thing to match.
 
 **It stays quiet while you draw.** Your phone notices when your hand pauses, and only then asks for a careful look. If the drawing is going well, it says nothing. If something is off, it names one thing and rings the spot.
 
@@ -46,7 +52,9 @@ Without keys you can still follow the lesson on screen. Phones only allow the ca
 
 ## Where things are
 
-- `src/lib/drawing.ts`: the lesson, one short part at a time
+- `src/lib/lessons.ts`: every drawing and what the teacher says at each step
+- `public/lessons/`, `scripts/cut_lessons.py`: the step pictures, and how they were cut from the book
+- `src/lib/progress.ts`: ratings, levels and streaks
 - `src/server/sarvam.ts`: every call to Sarvam
 - `src/app/api/live/route.ts`, `src/lib/live.ts`: the GPT-Live call
 - `src/server/live-prompt.ts`: how the teacher should watch, and when to stay quiet
@@ -56,6 +64,10 @@ Without keys you can still follow the lesson on screen. Phones only allow the ca
 
 Day one. The flow is tested against stand-ins for both services. It has not yet been tried with live models or judged on a real drawing.
 
+## Where the drawings come from
+
+E. G. Lutz, [What to Draw and How to Draw It](https://www.gutenberg.org/ebooks/74518) (1913), from Project Gutenberg. The book is out of copyright in the US and in India. We cleaned up the plates, split them into steps, and wrote our own words for each one.
+
 ## Privacy
 
-During a lesson, camera and microphone data go to Sarvam and, in the live version, OpenAI. This app stores none of it.
+During a lesson, camera and microphone data go to Sarvam and, in the live version, OpenAI. This app stores none of it. Your rating and finished drawings are remembered only in your own browser.

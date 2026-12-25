@@ -39,7 +39,7 @@ test("say translates, then speaks", async () => {
   expect(seen[0].headers["api-subscription-key"]).toBe("test");
 });
 test("English skips translation", async () => { await send(say, { text: "Look at it", lang: "en-IN" }); expect(seen).toHaveLength(1); });
-const views = { seen: "data:image/jpeg;base64,SEEN", paper: "data:image/jpeg;base64,PAPER", subject: "mug", compare: "the rim" };
+const views = { seen: "data:image/jpeg;base64,SEEN", paper: "data:image/jpeg;base64,PAPER", lesson: "mug", step: 2 };
 test("a look sends the learner's view first, then the paper, and returns one spot", async () => {
   const r = await send(check, views), parts = JSON.parse(seen[0].body).messages[0].content;
   expect(r.json).toEqual({ view: "clear", matches: false, note: "The rim is flatter.", x: 0.5, y: 0.25 });
@@ -48,20 +48,26 @@ test("a look sends the learner's view first, then the paper, and returns one spo
 test("a spot outside the picture is pulled back inside", async () => {
   looked = JSON.stringify({ view: "clear", matches: true, note: "Good eye.", x: 4000, y: -3 }); expect((await send(check, views)).json).toMatchObject({ x: 1, y: 0 });
 });
+test("a book step tells the model which lines are new, and an unknown lesson never reaches it", async () => {
+  await send(check, { ...views, lesson: "owl", step: 4 }); const text = JSON.parse(seen[0].body).messages[0].content[0].text;
+  expect(text).toContain("an owl on a branch"); expect(text).toContain("dark lines are what this step adds"); seen = [];
+  for (const bad of [{ lesson: "nope" }, { step: 9 }, { step: "constructor" }]) expect((await send(check, { ...views, ...bad })).status).toBe(400);
+  expect(seen).toHaveLength(0);
+});
 test("an unreadable look is an error, never a judgement", async () => {
   for (looked of ["not json", "{}", '{"view":"maybe","note":"x"}']) expect((await send(check, views)).status).toBe(502);
 });
 test("words GPT-Live already heard skip speech to text", async () => {
-  expect((await send(hear, { heard: "go on", instruction: "Rim" })).json).toEqual({ heard: "go on", intent: "next", sure: 0.8 }); expect(seen.map((s) => s.path)).toEqual(["/v2/systemone"]);
+  expect((await send(hear, { heard: "go on", lesson: "mug", step: 2 })).json).toEqual({ heard: "go on", intent: "next", sure: 0.8 }); expect(seen.map((s) => s.path)).toEqual(["/v2/systemone"]);
 });
-test("hear returns words and meaning", async () => expect((await send(hear, { audio: "AAAA", lang: "en-IN", instruction: "Rim" })).json).toEqual({ heard: "next", intent: "next", sure: 0.8 }));
-test("ask trims the answer", async () => expect((await send(ask, { subject: "mug", instruction: "Rim", question: "How round?" })).json).toEqual({ text: "Look at the rim." }));
+test("hear returns words and meaning", async () => expect((await send(hear, { audio: "AAAA", lang: "en-IN", lesson: "mug", step: 2 })).json).toEqual({ heard: "next", intent: "next", sure: 0.8 }));
+test("ask trims the answer", async () => expect((await send(ask, { lesson: "mug", step: 2, question: "How round?" })).json).toEqual({ text: "Look at the rim." }));
 test("live asks GPT-Live 1.2 to hand decisions back to us", async () => {
-  const r = await send(live, { sdp: "v=0 offer", mode: "pair", lang: "hi-IN" }), b = JSON.parse(seen[0].body);
+  const r = await send(live, { sdp: "v=0 offer", lesson: "owl", mode: "pair", lang: "hi-IN" }), b = JSON.parse(seen[0].body);
   expect(r.json).toEqual({ sdp: "v=0 answer" }); expect(b.session.model).toBe("gpt-live-1.2"); expect(b.session.delegation.type).toBe("client"); expect(b.session.instructions).toContain("Speak English");
 });
 test("live speaks the learner's language when it does the talking", async () => {
-  await send(live, { sdp: "v=0", mode: "live", lang: "hi-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Speak Hindi");
+  await send(live, { sdp: "v=0", lesson: "owl", mode: "live", lang: "hi-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Speak Hindi");
 });
 test("missing keys, bad input, other sites and outages are refused clearly", async () => {
   expect((await send(say, "nope")).status).toBe(400); expect((await send(say, { text: "" })).status).toBe(400);
@@ -69,8 +75,8 @@ test("missing keys, bad input, other sites and outages are refused clearly", asy
   expect((await send(say, { text: "hi" }, { origin: "https://evil.example" })).status).toBe(403); expect(seen).toHaveLength(0);
   fail = 500; const down = await send(say, { text: "hi" }); expect(down.status).toBe(502); expect(JSON.stringify(down.json)).not.toContain("test");
   delete process.env.SARVAM_API_KEY; delete process.env.OPENAI_API_KEY;
-  expect((await send(say, { text: "hi" })).status).toBe(503); expect((await send(live, { sdp: "v=0" })).status).toBe(503);
+  expect((await send(say, { text: "hi" })).status).toBe(503); expect((await send(live, { sdp: "v=0", lesson: "owl" })).status).toBe(503);
 });
 test("too many live calls are refused", async () => {
-  const all = []; for (let i = 0; i < 5; i++) all.push((await send(live, { sdp: "v=0" })).status); expect(all).toEqual([200, 200, 200, 200, 429]);
+  const all = []; for (let i = 0; i < 5; i++) all.push((await send(live, { sdp: "v=0", lesson: "owl" })).status); expect(all).toEqual([200, 200, 200, 200, 429]);
 });

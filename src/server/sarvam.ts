@@ -1,6 +1,7 @@
 // Every call to Sarvam lives here, so it is easy to see what the app depends on.
 import { HttpError } from "./http";
 import type { Lang } from "@/lib/languages";
+import type { Drawing, Stage } from "@/lib/lessons";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
@@ -66,18 +67,18 @@ export async function intent(heard: string, instruction: string) {
   const r = await call<{ answers: { intent: Choice<Intent> } }>("/v2/systemone", {
     model: "sarvam-prism",
     state: { current_instruction: instruction, learner_said: heard },
-    questions: { intent: { type: "choice", instructions: "A person drawing from life said this aloud, in any language. What do they want?", criteria: INTENTS } },
+    questions: { intent: { type: "choice", instructions: "A person learning to draw said this aloud, in any language. What do they want?", criteria: INTENTS } },
   });
   const a = r.answers.intent;
   return { intent: a.choice, sure: a.probabilities[a.choice] };
 }
 
 /** Sarvam 105B: a short answer that knows what the learner is working on. */
-export async function answer(b: { subject: string; instruction: string; question: string; lastNote?: string }) {
+export async function answer(b: { drawing: Drawing; stage: Stage; question: string; lastNote?: string }) {
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "sarvam-105b-conversations", temperature: 0.4, max_tokens: 120,
     messages: [
-      { role: "system", content: `You are a calm, warm drawing teacher speaking aloud. The learner is drawing a ${b.subject} from life. They are on this part: "${b.instruction}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at the object. You cannot see the paper right now, so never claim to.` },
+      { role: "system", content: `You are a calm, warm drawing teacher speaking aloud. The learner is drawing ${b.drawing.subject}${b.drawing.from === "life" ? " from life" : ", copying a picture one step at a time"}. They are on this step: "${b.stage.say}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at ${b.drawing.from === "life" ? "the object" : "the picture"}. You cannot see the paper right now, so never claim to.` },
       { role: "user", content: b.question },
     ],
   });
@@ -93,18 +94,21 @@ const LOOK = {
   },
 };
 
-/** Gemma, on Sarvam's Token Factory: compares what the learner saw with what they have drawn so far. */
-export async function look(b: { seen: string; paper: string; subject: string; compare: string }): Promise<Look> {
+const STRICT = ["This is a first-timer: accept anything with the right idea.", "This learner has some practice: accept small wobbles, but not wrong proportions.", "This learner is practised: only accept it if the proportions and directions are close."];
+
+/** Gemma, on Sarvam's Token Factory: compares the reference for this step with what is on the paper. */
+export async function look(b: { seen: string; paper: string; drawing: Drawing; stage: Stage }): Promise<Look> {
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "gemma4", temperature: 0.2, max_tokens: 250,
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema: LOOK } },
     messages: [{ role: "user", content: [
-      { type: "text", text: `You teach drawing from life. Image 1 is the ${b.subject} exactly as the learner sees it. Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
-Compare only ${b.compare}. The drawing is unfinished: never mention missing parts, style, neatness or shading unless that is what you are comparing.
+      { type: "text", text: `You teach drawing. ${b.drawing.from === "life" ? `Image 1 is ${b.drawing.subject} exactly as the learner sees it.` : `Image 1 is one step of a drawing of ${b.drawing.subject}. Its dark lines are what this step adds. Its pale lines were drawn in earlier steps.`} Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
+This step: "${b.stage.say}"
+Compare only ${b.stage.compare}. ${STRICT[b.drawing.level]} Size, position on the page and line quality do not matter. The drawing is unfinished: never mention missing parts, style, neatness or shading unless that is what you are comparing.
 Return JSON:
 - view: "covered" if a hand hides the drawing or the paper is not in image 2, "nothing_yet" if there is no drawing, otherwise "clear".
-- matches: true if a careful beginner should be happy with it.
-- note: one sentence under 16 words, spoken to the learner. If it matches, name exactly what they saw well. If not, name the single biggest difference and where to look again. Never vague praise.
+- matches: true if this step is on the paper and the learner should move on.
+- note: one sentence under 16 words, spoken to the learner. If it matches, name exactly what they got right. If not, name the single biggest difference and where to look again. Never vague praise.
 - x, y: the spot in image 2 that the note is about, from 0 to 1000, left to right and top to bottom.` },
       { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
     ] }],
