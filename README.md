@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crease
 
-## Getting Started
+Learn origami with a teacher who watches your hands and speaks your language.
 
-First, run the development server:
+You fold. The camera follows along, and a voice speaks up when a corner drifts, answers when you ask, and moves on when the fold is right. You never have to touch the screen.
+
+Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Learn a New Skill" track.
+
+## How it works
+
+Rest your phone on a stack of books so its camera hangs over the table, and put a square of paper underneath. On a laptop, tilt the screen down or hold the paper up.
+
+| Job | What does it |
+| --- | --- |
+| Watching and listening, live | GPT-Live 1.2, over WebRTC |
+| Deciding if a fold is right | Clef on Sarvam's Token Factory |
+| Translating the lesson and coaching | Sarvam Translate |
+| Speaking, in 11 languages | Sarvam Bulbul |
+| Hearing the learner without GPT-Live | Sarvam Saaras |
+| Working out what they meant | Sarvam Prism |
+| Answering questions about a fold | Sarvam 105B |
+
+**GPT-Live is the eyes and ears. Sarvam is the judge and the voice.** GPT-Live's own audio is switched off. Its words go through Sarvam and are spoken in the learner's language. If the live call drops, Sarvam takes over the whole lesson.
+
+**Checking needs no training photos.** The app knows origami as geometry (`src/lib/origami.ts`). It draws the right result and the usual mistakes, then asks Clef which drawing the photo matches.
+
+**The app owns the lesson.** Models look, listen and talk. Only the app moves to the next step.
+
+## Run it
 
 ```bash
+npm install
+cp .env.example .env.local   # add your keys
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without keys you can still follow the folds on screen. Phones only allow the camera on HTTPS or localhost.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`npm run check` runs lint, types, tests and a production build. It needs no keys: the tests use stand-ins for Sarvam and OpenAI.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+- `src/server/sarvam.ts`: every call to Sarvam
+- `src/app/api/live/route.ts`, `src/lib/live.ts`: the GPT-Live call
+- `src/lib/lesson.ts`: the lesson, and the three ways to teach it
+- `src/lib/origami.ts`: folding geometry and the dog
 
-To learn more about Next.js, take a look at the following resources:
+## Honest status
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Day one. The flow is tested against stand-ins for both services. It has not yet been tried with live models or judged on real paper.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Privacy
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+During a lesson, camera and microphone data go to Sarvam and, in the live version, OpenAI. This app stores none of it.
