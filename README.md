@@ -1,14 +1,16 @@
 # Pencil and Brush
 
-**Anyone can begin.** Learn to draw and paint, live, in your language.
+**Anyone can begin.**
 
-You draw on real paper. Your phone looks with you, shows you the next few lines, and talks with you in any of 11 languages.
+Pencil and Brush is an app designed to help anyone pick up drawing and painting, and get progressively better at it.
 
-We are building it to be full duplex: seeing, listening and speaking at the same time. [What works today](#what-works-today) says how far we are.
+It supports you while you draw on real paper, with live guidance from an agent that sees your page, listens and talks with you. It guides you step by step, so you learn the techniques of art by making real drawings, in your own language.
+
+The agent is designed to be full duplex: seeing, listening and speaking at the same time. [What works today](#what-works-today) says how far we are.
 
 **Try it: https://pencil-and-brush.vercel.app**
 
-![Four screens: the welcome page, the home page with drawings by level, a step of a fish with the camera small in the notch, and the notch open with a spot ringed](docs/screens.png)
+![Four screens: the welcome page, the home page with drawings by level, a step of a fish with the camera small in the notch, and the notch open to say what it sees](docs/screens.png)
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 

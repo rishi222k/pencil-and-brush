@@ -2,7 +2,9 @@
 
 *Written on day one, 25 December 2026. This is where we are heading, not a list of what is finished. The [README](../README.md#what-works-today) says what works today.*
 
-**We want anyone to be able to pick up drawing and painting, understand the basics, and keep going, with live help in their own language.**
+**Pencil and Brush is an app designed to help anyone pick up drawing and painting, and get progressively better at it.**
+
+It supports you while you draw on real paper, with live guidance from a full-duplex agent. It guides you step by step, so you learn the techniques of art by making real drawings, in your own language.
 
 ## Why we're making it
 
