@@ -66,7 +66,7 @@ Without keys you can still follow the lesson on screen. Phones only allow the ca
 
 ## Honest status
 
-Day one. The flow is tested against stand-ins for both services. It has not yet been tried with live models or judged on a real drawing.
+Day one. All six Sarvam products run on the live site: a lesson in Hindi works from the first instruction to the check and on to the next step, and the voice works in all 11 languages. That was tested with pictures of drawings, not yet with a real pencil, paper and phone. GPT-Live is built but not connected yet, so Sarvam teaches the whole lesson for now. The first spoken instruction takes several seconds, which is next to fix.
 
 ## Where the drawings come from
 
