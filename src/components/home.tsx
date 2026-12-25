@@ -17,7 +17,7 @@ export function Welcome() {
       <div className="space-y-6">
         <div className="space-y-3">
           <h1 className="font-heading text-5xl leading-none font-medium tracking-tight text-balance">Anyone can begin</h1>
-          <p className="text-lg text-muted-foreground">Drawing, clearly shown step by step. A teacher watches your paper and speaks up while you can still change the line.</p>
+          <p className="text-lg text-muted-foreground">Learn to draw and paint with a live teacher. It watches your paper, talks you through it in your language, and you can interrupt any time.</p>
         </div>
         <div className="space-y-2">
           <p className="font-medium">How does drawing feel?</p>

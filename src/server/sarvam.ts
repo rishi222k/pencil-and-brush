@@ -78,7 +78,7 @@ export async function answer(b: { drawing: Drawing; stage: Stage; question: stri
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "sarvam-105b-conversations", temperature: 0.4, max_tokens: 120,
     messages: [
-      { role: "system", content: `You are a calm, warm drawing teacher speaking aloud. The learner is drawing ${b.drawing.subject}${b.drawing.from === "life" ? " from life" : ", copying a picture one step at a time"}. They are on this step: "${b.stage.say}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at ${b.drawing.from === "life" ? "the object" : "the picture"}. You cannot see the paper right now, so never claim to.` },
+      { role: "system", content: `You are a calm, warm drawing teacher speaking aloud. The learner is drawing ${b.drawing.subject}${b.drawing.from === "life" ? " from life" : ", copying a picture one step at a time"}. They are on this step: "${b.stage.say}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} The learner's words come from speech recognition, so a word may be a sound-alike. If one makes no sense for this drawing, answer about the part of the drawing they most likely mean, and don't mention the mix-up. Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at ${b.drawing.from === "life" ? "the object" : "the picture"}. You cannot see the paper right now, so never claim to.` },
       { role: "user", content: b.question },
     ],
   });

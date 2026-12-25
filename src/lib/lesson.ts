@@ -6,7 +6,7 @@ import { LiveCall } from "./live";
 import { canRun, type Mode, type Services } from "./modes";
 import { stepPicture } from "./picture";
 import { finish, fresh, store, type Result, type StepEnd } from "./progress";
-import { Voice } from "./voice";
+import { isEcho, Voice } from "./voice";
 
 export type LessonState = {
   drawing: Drawing;
@@ -214,18 +214,21 @@ export class Lesson {
     await this.check("", id);
   }
 
-  private async heard(audio: string) {
-    const { drawing, step, lang, screen } = this.state, run = this.run; if (screen !== "lesson" || this.live) return;
+  /** Someone spoke, maybe over the teacher. If it was not for the teacher, the teacher finishes its sentence. */
+  private async heard(audio: string | null) {
+    const { drawing, step, lang, screen, line } = this.state, run = this.run; if (!audio || screen !== "lesson" || this.live) return this.voice?.resume();
     try {
       const r = await post<{ heard: string; intent: string; sure: number }>("hear", { audio, lang, lesson: drawing.id, step });
-      if (run !== this.run || step !== this.state.step || r.intent === "ignore" || r.sure < 0.4) return;
+      if (run !== this.run) return;
+      if (step !== this.state.step || r.intent === "ignore" || r.sure < 0.4 || isEcho(r.heard, line)) return this.voice?.resume();
+      this.voice?.stop();
       this.set({ note: `“${r.heard}”` });
       if (r.intent === "next") return this.next();
       if (r.intent === "repeat") return this.repeat();
       if (r.intent === "check") return void this.check();
       const a = await post<{ text: string }>("ask", { lesson: drawing.id, step, question: r.heard, ...(this.lastNote && { lastNote: this.lastNote }) });
       if (run === this.run && step === this.state.step) this.announce(a.text);
-    } catch { this.set({ note: "I didn't catch that. The buttons still work." }); }
+    } catch { if (run === this.run) { this.voice?.resume(); this.set({ note: "I didn't catch that. The buttons still work." }); } }
   }
 
   toggleTorch = async () => {

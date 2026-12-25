@@ -1,77 +1,110 @@
 # Pencil and Brush
 
-**Anyone can begin.** Learn to draw, clearly shown step by step, with a teacher that watches your paper and speaks your language.
+**Anyone can begin.** Learn to draw and paint, live, in your language.
 
-In 1921 E. G. Lutz put a promise on the title page of *Drawing Made Easy*: "The way to begin and finish your sketches, clearly shown step by step." Books like that took anyone from a few plain lines to a finished picture. The one thing a book can't do is look at your page. This app does.
+A full-duplex drawing teacher: it sees, listens and speaks at the same time, in 11 languages. That is what we are building towards. [What works today](#what-works-today) says how far we are.
 
-Pencil lessons work today. Brush lessons come next, built the same way: one press of the brush makes a petal, and a few petals make a flower.
+**Try it: https://pencil-and-brush.vercel.app**
 
-Pick a drawing. Each step adds a few lines to the last, and the teacher looks at your paper before you move on. If something is off, it says so while you can still change the line. Finish three drawings and the next level opens.
+![Four screens: the welcome page, the home page with drawings by level, and two steps of a fish lesson in Hindi](docs/screens.png)
 
-Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Learn a New Skill" track.
+Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 
-## Try it
+## The idea
 
-https://pencil-and-brush.vercel.app
+Most people decide early that they can't draw. Books and videos show the steps, but they can't see your page, so they can't tell you which line went wrong.
 
-You need a pencil, paper, and a stack of books to rest your phone on. The camera hangs over the table and looks down at your paper. A laptop works too: tilt the screen down until it sees the page.
+Pencil and Brush can. Rest your phone above your paper. It shows a few lines at a time, looks at what you drew, and tells you what to change while you can still change it. Your hands are busy drawing, so you just talk. Ask a question in the middle of its sentence and it stops to listen.
 
-## How it works
+The longer version is in [docs/intent.md](docs/intent.md).
 
-| Job | What does it |
+## How a lesson goes
+
+1. Say how drawing feels to you, and pick your language.
+2. Choose a drawing, or put a mug on your table and draw that.
+3. Rest your phone on a stack of books, with its camera over your paper.
+4. Draw the few lines it shows. When your hand pauses, the teacher looks.
+5. If something is off, it names one thing and rings the spot. If all is well, it stays quiet.
+6. Say "next", "say that again", "is this right?", or ask anything.
+
+Every drawing has a rating, and so do you, like chess puzzles. The next drawing is always a small stretch, and finishing never costs points.
+
+## What Sarvam does
+
+The whole lesson runs on Sarvam. Each product has one job.
+
+| Product | Job in the lesson |
 | --- | --- |
-| Watching and listening, live | GPT-Live 1.2, over WebRTC |
-| Comparing your paper with the current step | Gemma 4 on Sarvam's Token Factory |
-| Translating the lesson and coaching | Sarvam Translate |
-| Speaking, in 11 languages | Sarvam Bulbul |
-| Hearing the learner without GPT-Live | Sarvam Saaras |
-| Working out what they want | Sarvam Prism |
-| Answering questions | Sarvam 105B |
+| **Token Factory** (Gemma 4) | Looks at your paper next to the picture of the current step, and finds the one thing to fix |
+| **Saaras** | Hears the learner, also while the teacher is speaking |
+| **Prism** | Works out what they want: next, repeat, check, a question, or talk that wasn't meant for the teacher |
+| **Sarvam 105B** | Answers questions about the drawing in one or two short sentences |
+| **Sarvam Translate** | Puts every instruction and answer into the learner's language |
+| **Bulbul** | Speaks it |
 
-**The steps are fixed.** They come from a real drawing book, so everyone gets the same lesson. Models never invent a step. They only compare your paper with the picture of the step you are on.
+Every call is in [`src/server/sarvam.ts`](src/server/sarvam.ts).
 
-**You grow like a puzzle player.** Every drawing has a rating, and so do you. The next one is always a small stretch. Finishing never costs points, and a clean first try earns the most.
+**Languages.** The learner chooses one before the first lesson and can change it between lessons: Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu.
 
-**Unfinished drawings show only their first lines.** You find out what they become by drawing them.
+## What makes it work
 
-**You can also draw from life.** Put a mug on your table and show the phone what you see. That view becomes the thing to match.
+- **The steps never change.** They come from a real drawing book, so everyone gets the same lesson. Models look, listen and speak. They never invent a step, and only the app moves the lesson on.
+- **You can talk over the teacher.** The microphone stays on while it speaks. When you start talking, it stops. If you weren't talking to it, it picks up where it left off. If it hears its own voice, it ignores it.
+- **It knows when to be quiet.** Drawing needs quiet, so it looks only when your hand pauses.
+- **You find out what you're drawing by drawing it.** Unfinished drawings show only their first lines.
 
-**It stays quiet while you draw.** Your phone notices when your hand pauses, and only then asks for a careful look. If the drawing is going well, it says nothing. If something is off, it names one thing and rings the spot.
+## What works today
 
-**GPT-Live watches. Sarvam looks closely and speaks.** GPT-Live's own audio is switched off. Its words go through Sarvam and are spoken in the learner's language. If the live call drops, Sarvam takes over the whole lesson.
+Day one, 25 December.
 
-**The app owns the lesson.** Models look, listen and talk. The learner decides when to move on.
+| | |
+| --- | --- |
+| Works on the live site | All six Sarvam products, 16 drawings and a mug from life. The teacher speaks all 11 languages; listening has been tested in Hindi |
+| Works, tested with recordings | Interrupting the teacher in Hindi, with a question and with "next step" |
+| Not tested yet | A real pencil, paper and phone, including echo from the phone's speaker |
+| Built, not connected yet | GPT-Live as a second pair of eyes that watches without pausing |
+| Next | Faster replies (now about 4 to 7 seconds), brush lessons, drawing from your own picture |
 
-## Run it
+## Run it yourself
+
+You need Node.js 22 or newer and a [Sarvam API key](https://dashboard.sarvam.ai).
 
 ```bash
+git clone https://github.com/rishi222k/pencil-and-brush.git
+cd pencil-and-brush
 npm install
-cp .env.example .env.local   # add your keys
+cp .env.example .env.local   # then paste your key after SARVAM_API_KEY=
 npm run dev
 ```
 
-Without keys you can still follow the lesson on screen. Phones only allow the camera on HTTPS or localhost.
+Open http://localhost:3000 and allow the camera and microphone. A laptop works: tilt the screen down until it sees your paper. To use a phone, open the live site or deploy your own copy, because phones allow the camera only on secure pages.
 
-`npm run check` runs lint, types, tests and a production build. It needs no keys: the tests use stand-ins for Sarvam and OpenAI.
+`OPENAI_API_KEY` is optional and adds GPT-Live. With no keys at all, you can still follow every step on screen.
 
-## Where things are
+`npm run check` runs lint, types, tests and a production build. It needs no keys.
 
-- `src/lib/lessons.ts`: every drawing and what the teacher says at each step
-- `public/lessons/`, `scripts/cut_lessons.py`: the step pictures, and how they were cut from the book
-- `src/lib/progress.ts`: ratings, levels and streaks
-- `src/server/sarvam.ts`: every call to Sarvam
-- `src/app/api/live/route.ts`, `src/lib/live.ts`: the GPT-Live call
-- `src/server/live-prompt.ts`: how the teacher should watch, and when to stay quiet
-- `src/lib/lesson.ts`: what happens when, and the three ways to teach it
+## Find your way around
 
-## Honest status
+| Path | What's there |
+| --- | --- |
+| `src/lib/lesson.ts` | The lesson: what happens when |
+| `src/lib/lessons.ts` | Every drawing, and what the teacher says at each step |
+| `src/lib/voice.ts` | Speaking and listening at the same time |
+| `src/lib/progress.ts` | Ratings, levels and streaks |
+| `src/server/sarvam.ts` | Every call to Sarvam |
+| `src/lib/live.ts` | The optional GPT-Live call |
+| `public/lessons/` | The step pictures, cut from the book by `scripts/cut_lessons.py` |
 
-Day one. All six Sarvam products run on the live site: a lesson in Hindi works from the first instruction to the check and on to the next step, and the voice works in all 11 languages. That was tested with pictures of drawings, not yet with a real pencil, paper and phone. GPT-Live is built but not connected yet, so Sarvam teaches the whole lesson for now. The first spoken instruction takes several seconds, which is next to fix.
+Next.js, React, Tailwind and shadcn/ui, on Vercel.
 
 ## Where the drawings come from
 
-E. G. Lutz, [What to Draw and How to Draw It](https://www.gutenberg.org/ebooks/74518) (1913), from Project Gutenberg. The book is out of copyright in the US and in India. We cleaned up the plates, split them into steps, and wrote our own words for each one.
+E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks/74518) (1913), from Project Gutenberg. It is out of copyright in the US and in India. We cleaned up the plates, split them into steps, and wrote our own words for each one.
 
 ## Privacy
 
-During a lesson, camera and microphone data go to Sarvam and, in the live version, OpenAI. This app stores none of it. Your rating and finished drawings are remembered only in your own browser.
+During a lesson, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. Your rating and finished drawings stay in your own browser.
+
+## Team
+
+[Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
