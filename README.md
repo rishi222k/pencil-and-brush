@@ -6,6 +6,10 @@ You fold. The camera follows along, and a voice speaks up when a corner drifts, 
 
 Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Learn a New Skill" track.
 
+## Try it
+
+https://crease-pied.vercel.app
+
 ## How it works
 
 Rest your phone on a stack of books so its camera hangs over the table, and put a square of paper underneath. On a laptop, tilt the screen down or hold the paper up.
