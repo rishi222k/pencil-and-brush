@@ -27,7 +27,7 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
     <div className="space-y-2">
       <label id={id} className="font-medium">{label}</label>
       <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
-        <SelectTrigger aria-labelledby={id} className="h-12! w-full text-base"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-labelledby={id} className="h-12! w-full rounded-2xl bg-card px-4 text-base"><SelectValue /></SelectTrigger>
         <SelectContent>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
       </Select>
     </div>
@@ -45,15 +45,15 @@ function Done({ s, onNext, onHome }: { s: LessonState; onNext: (d: Drawing) => v
             : s.seen ? <Photo src={s.seen} alt="The mug as you saw it" className="aspect-square w-full rounded-2xl object-cover" /> : <MugGuide step={s.drawing.stages.length} className="w-full" />}
           {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl object-cover ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
-        <p className="text-3xl leading-tight font-semibold text-balance" aria-live="polite">{s.line}</p>
+        <p className="font-heading text-3xl leading-tight font-medium text-balance" aria-live="polite">{s.line}</p>
         {r && <div className="space-y-3">
           <p className="flex items-baseline gap-3 tabular-nums"><span className="text-5xl leading-none font-semibold tracking-tight">{r.rating}</span><span className="text-xl font-medium text-light">+{r.delta}</span></p>
           <p className="text-muted-foreground">{r.first > 0 ? `${r.first} of ${r.steps} steps right first try. ` : ""}{r.opened !== null ? `${LEVELS[r.opened].name} is open.` : left > 0 ? `${left} more ${left === 1 ? "drawing opens" : "drawings open"} ${LEVELS[level + 1].name}.` : ""}</p>
         </div>}
       </div>
       <div className="space-y-2">
-        {next && <button type="button" onClick={() => onNext(next)} className="flex w-full items-center gap-4 rounded-2xl bg-primary p-3 text-left text-primary-foreground transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-98 motion-reduce:transition-none">
-          <Step drawing={next} step={0} className="size-16 shrink-0 rounded-xl" />
+        {next && <button type="button" onClick={() => onNext(next)} className="flex w-full items-center gap-4 rounded-3xl bg-primary p-3 text-left text-primary-foreground transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-98 motion-reduce:transition-none">
+          <Step drawing={next} step={0} className="size-16 shrink-0 rounded-2xl" />
           <span className="leading-tight"><span className="block text-lg font-medium">Next: {next.title}</span><span className="block opacity-70">{next.stages.length} steps</span></span>
         </button>}
         <Button variant="secondary" className="h-14 w-full text-lg" onClick={onHome}>All drawings</Button>
@@ -80,9 +80,9 @@ export function Teacher({ services }: { services: Services }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-6 pb-8">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
-        <SetupPicture className="w-full" />
+        <SetupPicture className="mx-auto h-40" />
         <div className="space-y-2">
-          <h1 className="text-4xl leading-none font-semibold tracking-tight">Phone above, hands free</h1>
+          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Phone above, hands free</h1>
           <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">Rest your phone on a stack of books so its camera hangs over the table, with your paper underneath.</span><span className="hidden pointer-fine:inline">Tilt your laptop screen down until it sees your paper, or hold the drawing up to the camera. Phones work best.</span></p>
         </div>
         <Choice id="lang" label="Teach me in" value={lang} options={LANGUAGES} onChange={setLang} />
@@ -100,11 +100,11 @@ export function Teacher({ services }: { services: Services }) {
   const { drawing } = s, steps = drawing.stages.length, book = drawing.from === "book", last = s.step === steps - 1, waiting = s.status === "connecting";
   // The page to copy is the main thing. The camera takes over only when the teacher points at a spot on the paper.
   const cameraFirst = !book ? !!s.stream || waiting : !!s.mark, look = !!s.seen && !!s.stream && services.sarvam;
-  const small = "absolute right-4 bottom-4 z-10 w-28 rounded-xl border-2 border-background shadow-lg md:w-48";
+  const small = "absolute right-4 bottom-4 z-10 w-28 rounded-2xl border-4 border-background shadow-sm md:w-48";
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden bg-background md:flex-row">
-      <section className="relative min-h-0 flex-1 bg-card" aria-label="Lesson picture and camera">
-        {book && <div className={cameraFirst ? `${small} overflow-hidden` : "absolute inset-0 flex items-center justify-center bg-paper"}><Step drawing={drawing} step={s.step} now className={cameraFirst ? "w-full" : "h-full max-h-full max-w-full"} /></div>}
+      <section className="relative min-h-0 flex-1 overflow-hidden rounded-b-3xl bg-card md:m-4 md:rounded-3xl" aria-label="Lesson picture and camera">
+        {book && <div className={cameraFirst ? `${small} overflow-hidden` : "absolute inset-0 flex items-start justify-center bg-paper pt-14 md:items-center md:justify-start md:pt-0 md:pr-52"}><Step drawing={drawing} step={s.step} now className={cameraFirst ? "w-full" : "w-full max-w-[calc(100dvh-26rem)] md:max-w-[calc(100dvh-8rem)]"} /></div>}
         <div className={`${cameraFirst ? "absolute inset-0" : `${small} aspect-3/4 overflow-hidden bg-card`} ${s.stream ? "" : "hidden"}`}>
           <Camera onReady={lesson.attach} className={`size-full object-cover ${s.facing ? "-scale-x-100" : ""}`} />
           {s.mark && s.screen === "lesson" && <Mark mark={s.mark} flipped={s.facing} />}
@@ -112,10 +112,10 @@ export function Teacher({ services }: { services: Services }) {
         {!book && !s.stream && !waiting && <MugGuide step={s.step} className="absolute inset-0 m-auto size-4/5" />}
         {!book && s.seen && <Photo src={s.seen} alt="The mug as you saw it" className={`${small} aspect-square object-cover`} />}
         <div className="absolute inset-x-0 top-0 z-10 space-y-3 p-4">
-          {s.screen === "lesson" && <div className="flex gap-1.5" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-background/25"}`} />)}</div>}
+          {s.screen === "lesson" && <div className="flex gap-1.5" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>}
           <div className="flex items-start justify-between">
             <Button variant="secondary" size="icon" className="size-12" onClick={lesson.stop} aria-label="Stop the lesson"><X /></Button>
-            {STATUS[s.status] && s.screen !== "see" && <p role="status" className="rounded-full bg-background/85 px-4 py-2 font-medium">{STATUS[s.status]}</p>}
+            {STATUS[s.status] && s.screen !== "see" && <p role="status" className="rounded-full bg-background/90 px-4 py-2 font-medium">{STATUS[s.status]}</p>}
             {s.torch === null ? <span className="size-12" /> : <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={() => void lesson.toggleTorch()} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
           </div>
         </div>
