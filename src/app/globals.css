@@ -8,6 +8,12 @@
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
   --color-light: var(--light);
+  --color-island: var(--island-ink);
+  --color-island-foreground: var(--island-ink-foreground);
+  /* Every panel moves the same way. Colours and fades use a plain 200 ms. */
+  --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-wave: wave 1.05s ease-in-out infinite;
+  --animate-ring: ring-in 600ms 250ms var(--ease-panel) both;
   --color-peach: var(--peach);
   --color-peach-foreground: var(--peach-foreground);
   --color-sky: var(--sky);
@@ -64,6 +70,9 @@
   --paper-ink: oklch(0.32 0.01 80);
   /* The teacher's colour: progress, points, and the ring around a spot. */
   --light: oklch(0.68 0.2 38);
+  /* The teacher's window matches the black of the phone's own notch. */
+  --island-ink: oklch(0 0 0);
+  --island-ink-foreground: oklch(0.985 0 0);
   /* One colour per level, so growing has a look. */
   --peach: oklch(0.88 0.07 52);
   --peach-foreground: oklch(0.3 0.06 40);
@@ -118,4 +127,24 @@
   html {
     @apply font-sans;
   }
+}
+
+@keyframes wave { 50% { transform: scaleY(0.4); } }
+@keyframes ring-in { from { stroke-dashoffset: 1; fill-opacity: 0; } to { stroke-dashoffset: 0; } }
+
+/* Where the teacher's window points its picture. Registered, so it can move smoothly. */
+@property --fx { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+@property --fy { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+
+/* The sizes of the teacher's window. `--island` leaves room for a real notch, when the page runs under one. */
+.lesson {
+  --island: max(0.4375rem, env(safe-area-inset-top) - 0.75rem);
+  --small-w: 10.75rem;
+  --small-h: calc(6.5rem + var(--island));
+  --open-w: min(100vw - 1.5rem, 27rem);
+  --open-h: calc(max(17rem, 45dvh) + var(--island));
+  --first-h: calc(60dvh + var(--island));
+}
+@media (min-width: 48rem) {
+  .lesson { --open-w: min(100vw - 28rem - 12rem, 34rem); --open-h: 50dvh; --first-h: 70dvh; }
 }

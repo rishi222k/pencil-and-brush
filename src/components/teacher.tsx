@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Flashlight, X } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LANGUAGES, type Lang } from "@/lib/languages";
@@ -9,16 +9,10 @@ import type { Drawing } from "@/lib/lessons";
 import { MODES, canRun, type Mode, type Services } from "@/lib/modes";
 import { LEVELS, TO_OPEN, doneIn, levelNow, pick, store } from "@/lib/progress";
 import { Home, Welcome } from "./home";
-import { Mark, MugGuide, SetupPicture } from "./sketch";
+import { LessonScreen } from "./lesson-screen";
+import { MugGuide, SetupPicture } from "./sketch";
 import { Step } from "./step";
 
-const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
-
-function Camera({ onReady, className }: { onReady: (v: HTMLVideoElement | null) => void; className: string }) {
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => { onReady(video.current); return () => onReady(null); }, [onReady]);
-  return <video ref={video} muted playsInline className={className} />;
-}
 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
 const Photo = ({ src, alt, className }: { src: string; alt: string; className: string }) => <img src={src} alt={alt} className={className} />;
 
@@ -38,7 +32,7 @@ function Done({ s, onNext, onHome }: { s: LessonState; onNext: (d: Drawing) => v
   const progress = store.get(), r = s.result, next = progress && pick(progress), level = progress ? levelNow(progress) : 0;
   const left = progress && level < 2 ? TO_OPEN - doneIn(progress, level) : 0;
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-8 pb-8 md:max-w-2xl">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 md:max-w-2xl">
       <div className="space-y-8">
         <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
           {s.drawing.from === "book" ? <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
@@ -77,7 +71,7 @@ export function Teacher({ services }: { services: Services }) {
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
   if (s.screen === "start" && setup) return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-6 pb-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-8">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
         <SetupPicture className="mx-auto h-40" />
@@ -97,43 +91,5 @@ export function Teacher({ services }: { services: Services }) {
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
   if (s.screen === "done") return <Done s={s} onNext={(d) => { scrollTo(0, 0); void lesson.start(d, mode, lang); }} onHome={() => { scrollTo(0, 0); lesson.stop(); }} />;
 
-  const { drawing } = s, steps = drawing.stages.length, book = drawing.from === "book", last = s.step === steps - 1, waiting = s.status === "connecting";
-  // The page to copy is the main thing. The camera takes over only when the teacher points at a spot on the paper.
-  const cameraFirst = !book ? !!s.stream || waiting : !!s.mark, look = !!s.seen && !!s.stream && services.sarvam;
-  const small = "absolute right-4 bottom-4 z-10 w-28 rounded-2xl border-4 border-background shadow-sm md:w-48";
-  return (
-    <main className="relative flex h-dvh flex-col overflow-hidden bg-background md:flex-row">
-      <section className="relative min-h-0 flex-1 overflow-hidden rounded-b-3xl bg-card md:m-4 md:rounded-3xl" aria-label="Lesson picture and camera">
-        {book && <div className={cameraFirst ? `${small} overflow-hidden` : "absolute inset-0 flex items-start justify-center bg-paper pt-14 md:items-center md:justify-start md:pt-0 md:pr-52"}><Step drawing={drawing} step={s.step} now className={cameraFirst ? "w-full" : "w-full max-w-[calc(100dvh-26rem)] md:max-w-[calc(100dvh-8rem)]"} /></div>}
-        <div className={`${cameraFirst ? "absolute inset-0" : `${small} aspect-3/4 overflow-hidden bg-card`} ${s.stream ? "" : "hidden"}`}>
-          <Camera onReady={lesson.attach} className={`size-full object-cover ${s.facing ? "-scale-x-100" : ""}`} />
-          {s.mark && s.screen === "lesson" && <Mark mark={s.mark} flipped={s.facing} />}
-        </div>
-        {!book && !s.stream && !waiting && <MugGuide step={s.step} className="absolute inset-0 m-auto size-4/5" />}
-        {!book && s.seen && <Photo src={s.seen} alt="The mug as you saw it" className={`${small} aspect-square object-cover`} />}
-        <div className="absolute inset-x-0 top-0 z-10 space-y-3 p-4">
-          {s.screen === "lesson" && <div className="flex gap-1.5" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>}
-          <div className="flex items-start justify-between">
-            <Button variant="secondary" size="icon" className="size-12" onClick={lesson.stop} aria-label="Stop the lesson"><X /></Button>
-            {STATUS[s.status] && s.screen !== "see" && <p role="status" className="rounded-full bg-background/90 px-4 py-2 font-medium">{STATUS[s.status]}</p>}
-            {s.torch === null ? <span className="size-12" /> : <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={() => void lesson.toggleTorch()} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
-          </div>
-        </div>
-      </section>
-      <section className="flex shrink-0 flex-col gap-4 p-5 pb-8 md:w-md md:justify-center md:p-10" aria-label="Teacher">
-        <div className="space-y-1">
-          {!waiting && <p className="text-muted-foreground">{s.screen === "see" ? "First, look" : `${drawing.title}, step ${s.step + 1} of ${steps}`}</p>}
-          <p className="min-h-[3lh] text-xl leading-snug font-medium text-pretty md:text-3xl" aria-live="polite">{s.line || "One moment"}</p>
-        </div>
-        {s.note && <p role="status" className="text-muted-foreground">{s.note}</p>}
-        {s.screen === "see"
-          ? <Button className="h-14 w-full text-lg" onClick={lesson.remember}>This is what I see</Button>
-          : <div className="flex gap-2">
-            {look && <Button className="h-14 flex-1 text-lg" disabled={s.status !== "watching"} onClick={() => void lesson.check()}>Check it</Button>}
-            <Button variant={look ? "secondary" : "default"} className={`h-14 px-5 ${look ? "text-base" : "flex-1 text-lg"}`} disabled={waiting} onClick={() => lesson.next()}>{last ? "Finish" : look ? "Skip" : "Next step"}</Button>
-            <Button variant="secondary" className="h-14 px-5 text-base" disabled={waiting} onClick={() => lesson.repeat()}>Again</Button>
-          </div>}
-      </section>
-    </main>
-  );
+  return <LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), remember: lesson.remember, check: () => void lesson.check(), next: () => lesson.next(), repeat: () => lesson.repeat() }} />;
 }

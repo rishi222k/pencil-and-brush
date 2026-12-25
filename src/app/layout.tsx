@@ -9,6 +9,8 @@ const title = Newsreader({ variable: "--font-title", subsets: ["latin"], axes: [
 export const metadata: Metadata = {
   title: "Pencil and Brush: anyone can begin",
   description: "Learn to draw and paint, live, in your language.",
+  // From the home screen, the page runs under the notch, so the teacher's window can grow out of it.
+  appleWebApp: { capable: true, title: "Pencil and Brush", statusBarStyle: "black-translucent" },
 };
 export const viewport: Viewport = { themeColor: "#f5f5f5", viewportFit: "cover" };
 

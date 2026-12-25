@@ -41,7 +41,7 @@ export function Mark({ mark, flipped }: { mark: { x: number; y: number; w: numbe
   const r = Math.min(mark.w, mark.h) * 0.09;
   return (
     <svg viewBox={`0 0 ${mark.w} ${mark.h}`} preserveAspectRatio="xMidYMid slice" className={`pointer-events-none absolute inset-0 size-full ${flipped ? "-scale-x-100" : ""}`} aria-hidden data-mark>
-      <circle key={`${mark.x},${mark.y}`} cx={mark.x * mark.w} cy={mark.y * mark.h} r={r} className="fill-light/10 stroke-light animate-in fade-in duration-300 motion-reduce:animate-none" strokeWidth={r * 0.09} />
+      <circle key={`${mark.x},${mark.y}`} cx={mark.x * mark.w} cy={mark.y * mark.h} r={r} pathLength={1} strokeDasharray={1} strokeLinecap="round" className="fill-light/10 stroke-light animate-ring motion-reduce:animate-none" strokeWidth={r * 0.11} />
     </svg>
   );
 }

@@ -11,7 +11,7 @@ const START = [{ name: "New to me", about: "Four steps at a time" }, { name: "I 
 
 export function Welcome() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-8 pb-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8">
       <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
       <Growing drawing={inLevel(1)[3]} className="w-full max-w-72 rounded-3xl" />
       <div className="space-y-6">
@@ -81,7 +81,7 @@ function Week({ days }: { days: string[] }) {
 export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; lang: Lang; onPick: (d: Drawing) => void; onSetup: () => void }) {
   const next = pick(progress), [level, setLevel] = useState<Level>(next.level), all = inLevel(level);
   return (
-    <main className="mx-auto w-full max-w-md space-y-8 px-5 pt-5 pb-16 md:max-w-4xl">
+    <main className="mx-auto w-full max-w-md space-y-8 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
         <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
         <div className="flex items-center gap-2">

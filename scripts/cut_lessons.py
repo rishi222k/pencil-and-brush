@@ -37,6 +37,9 @@ L = {
   "bulldog": ("030", [box(4,0,18,46), box(29,0,44,46), box(54.5,0,70,46), box(79.5,0,96,46.5), box(1,50,20.5,99.6), box(24.5,50,48.5,99.6), box(50,50,74.6,99.6), box(76,50,99.9,99.6)], [dot(2.6,94.5),dot(25.2,94.7),dot(50.8,95),dot(76.7,95.2),(94.8,94,99.5,99.9)]),
 }
 
+# Drawings whose new lines are tiny, such as fins. The others pick up stray specks when cut this finely.
+FINE = {"fish"}
+
 plates = {}
 def plate(n):
     if n not in plates:
@@ -76,16 +79,16 @@ def lesson(name):
             dy, dx = shift(S[k], S[k+1]); at[k] = (at[k+1][0] + dy, at[k+1][1] + dx)
     y0, x0 = min(p[0] for p in at), min(p[1] for p in at)
     h, w = max(p[0]-y0+s.shape[0] for p, s in zip(at, S)), max(p[1]-x0+s.shape[1] for p, s in zip(at, S)); side = max(h, w) * (1.0 if len(L[name]) > 3 else 1.14); k = CELL / side
-    whole = []
+    whole, fine = [], name in FINE
     for p, s in zip(at, S):
         c = np.zeros((h, w)); c[p[0]-y0:p[0]-y0+s.shape[0], p[1]-x0:p[1]-x0+s.shape[1]] = s
         im = Image.new("L", (int(side), int(side))); im.paste(Image.fromarray((c*255).astype("uint8")), (int((side-w)/2), int((side-h)/2)))
-        big = nd.gaussian_filter(np.asarray(im.resize((CELL, CELL), Image.LANCZOS), float) / 255, max(.6, k*.45)); whole.append(np.clip((big - .32) / .3, 0, 1))
+        big = nd.gaussian_filter(np.asarray(im.resize((CELL, CELL), Image.LANCZOS), float) / 255, max(.6, k*.45)); whole.append(np.clip((big - (.24 if fine else .32)) / .3, 0, 1))
     fresh = []
     for i, a in enumerate(whole):
         if i == 0: fresh.append(a); continue
-        near = nd.binary_dilation(whole[i-1] > .4, iterations=int(4*k) + 3); lab, n = nd.label(a * ~near > .3, np.ones((3, 3)))
-        big = np.bincount(lab.ravel()) > 13*k*k; big[0] = False; grow = nd.binary_dilation(big[lab], iterations=int(3*k) + 1); fresh.append(a * grow)
+        near = nd.binary_dilation(whole[i-1] > .4, iterations=int(3*k) + 1 if fine else int(4*k) + 3); lab, n = nd.label(a * ~near > .3, np.ones((3, 3)))
+        big = np.bincount(lab.ravel()) > (4 if fine else 13)*k*k; big[0] = False; grow = nd.binary_dilation(big[lab], iterations=int(3*k) + 1); fresh.append(a * grow)
     strip = np.concatenate([np.concatenate(whole, 1), np.concatenate(fresh, 1)], 0)
     out = np.zeros(strip.shape + (4,), "uint8"); out[..., :3] = INK; out[..., 3] = (strip * 255).astype("uint8")
     return Image.fromarray(out), len(S)
