@@ -8,9 +8,9 @@ It supports you directly while you practice, with live guidance from a full-dupl
 
 ## Why we're making it
 
-For many of us, learning to draw felt unapproachable and discouraging: too much at once, no clear place to begin, and nobody to guide us through it. So we decided we couldn't draw.
+For many of us, learning art felt overwhelming: too much at once, no clear place to begin, and nobody to guide us through it. Drawing came to seem unapproachable and discouraging, so we decided we couldn't do it.
 
-But drawing is simply a skill, and anyone can learn it with the right guidance and support. With agents, we want to find a way to make that first step feel approachable, and every step after it a little easier to take.
+With agents, we want to find a way to make that first step easier, and every step after it. Drawing, like any other skill, should feel approachable with the right support.
 
 ## Who it's for
 

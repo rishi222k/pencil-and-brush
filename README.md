@@ -16,7 +16,7 @@ Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a
 
 ## The idea
 
-Learning to draw can feel unapproachable and discouraging, especially without the right guidance. Many people stop before they have really started. With agents, we want to make that first step feel approachable, because drawing is simply a skill, and anyone can learn it with the right guidance and support.
+For many people, learning art felt overwhelming, and without the right guidance, drawing seemed unapproachable and discouraging. With agents, we want to make that first step easier, because drawing, like any other skill, should feel approachable with the right support.
 
 Books and videos show the steps, but they can't see your page, so they can't tell you which line to look at again.
 
