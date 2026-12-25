@@ -8,9 +8,9 @@ It supports you while you draw on real paper, with live guidance from a full-dup
 
 ## Why we're making it
 
-Drawing is a skill, and we believe anyone can learn it. But for many of us the way in was overwhelming and not very welcoming: too much at once, no clear place to begin, and no gentle way to get a little better each time. So we decided we couldn't draw.
+For many of us, learning to draw felt unapproachable and discouraging: too much at once, no clear place to begin, and nobody to guide us through it. So we decided we couldn't draw.
 
-We want that first step to feel different, with the right support and guidance from the very first line.
+But drawing is simply a skill, and anyone can learn it with the right guidance and support. With agents, we want to find a way to make that first step feel approachable, and every step after it a little easier to take.
 
 ## Who it's for
 
