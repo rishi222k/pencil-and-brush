@@ -62,7 +62,7 @@ export function streak(days: string[], now = new Date()) {
 }
 
 /** Progress lives on this device only. */
-const KEY = "plainsight.progress.v1", listeners = new Set<() => void>();
+const KEY = "pencil-and-brush.progress.v1", listeners = new Set<() => void>();
 let raw: string | null | undefined, value: Progress | null = null;
 export const store = {
   subscribe: (f: () => void) => { listeners.add(f); addEventListener("storage", f); return () => { listeners.delete(f); removeEventListener("storage", f); }; },

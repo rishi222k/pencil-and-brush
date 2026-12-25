@@ -7,8 +7,8 @@ const sans = Google_Sans({ variable: "--font-app", subsets: ["latin"] });
 const title = Newsreader({ variable: "--font-title", subsets: ["latin"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
-  title: "Plainsight: learn to draw, one step at a time",
-  description: "A drawing teacher that watches while you sketch and speaks your language.",
+  title: "Pencil and Brush: anyone can begin",
+  description: "Learn to draw, clearly shown step by step. A teacher watches your paper and speaks your language.",
 };
 export const viewport: Viewport = { themeColor: "#f5f5f5", viewportFit: "cover" };
 

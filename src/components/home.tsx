@@ -12,12 +12,12 @@ const START = [{ name: "New to me", about: "Four steps at a time" }, { name: "I 
 export function Welcome() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-8 pb-8">
-      <p className="font-heading text-2xl font-medium tracking-tight">Plainsight</p>
+      <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
       <Growing drawing={inLevel(1)[3]} className="w-full max-w-72 rounded-3xl" />
       <div className="space-y-6">
         <div className="space-y-3">
-          <h1 className="font-heading text-5xl leading-none font-medium tracking-tight text-balance">Draw an owl in six steps</h1>
-          <p className="text-lg text-muted-foreground">A teacher watches your paper while you draw, and speaks up while you can still change the line.</p>
+          <h1 className="font-heading text-5xl leading-none font-medium tracking-tight text-balance">Anyone can begin</h1>
+          <p className="text-lg text-muted-foreground">Drawing, clearly shown step by step. A teacher watches your paper and speaks up while you can still change the line.</p>
         </div>
         <div className="space-y-2">
           <p className="font-medium">How does drawing feel?</p>
@@ -83,7 +83,7 @@ export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; 
   return (
     <main className="mx-auto w-full max-w-md space-y-8 px-5 pt-5 pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
-        <p className="font-heading text-2xl font-medium tracking-tight">Plainsight</p>
+        <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
         <div className="flex items-center gap-2">
           <p className="flex h-11 items-center rounded-full bg-card px-4 font-medium tabular-nums" aria-label={`Your rating is ${progress.rating}`}>{progress.rating}</p>
           <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={onSetup} aria-label={`Teacher and language: ${LANGUAGES[lang]}`}>{LANGUAGES[lang]}</Button>

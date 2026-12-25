@@ -1,6 +1,10 @@
-# Plainsight
+# Pencil and Brush
 
-Learn to draw, one step at a time. A teacher watches your paper while you sketch, and speaks your language.
+**Anyone can begin.** Learn to draw, clearly shown step by step, with a teacher that watches your paper and speaks your language.
+
+In 1921 E. G. Lutz put a promise on the title page of *Drawing Made Easy*: "The way to begin and finish your sketches, clearly shown step by step." Books like that took anyone from a few plain lines to a finished picture. The one thing a book can't do is look at your page. This app does.
+
+Pencil lessons work today. Brush lessons come next, built the same way: one press of the brush makes a petal, and a few petals make a flower.
 
 Pick a drawing. Each step adds a few lines to the last, and the teacher looks at your paper before you move on. If something is off, it says so while you can still change the line. Finish three drawings and the next level opens.
 
@@ -8,7 +12,7 @@ Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Lea
 
 ## Try it
 
-https://plainsight-app.vercel.app
+https://pencil-and-brush.vercel.app
 
 You need a pencil, paper, and a stack of books to rest your phone on. The camera hangs over the table and looks down at your paper. A laptop works too: tilt the screen down until it sees the page.
 
