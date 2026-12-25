@@ -30,6 +30,7 @@ export function Teacher({ services }: { services: Services }) {
   if (s.screen === "start") return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-10 pb-8">
       <div className="space-y-4">
+        <p className="text-lg font-medium">Plainsight</p>
         <h1 className="text-5xl leading-none font-semibold tracking-tight text-balance">Draw what you see</h1>
         <p className="text-lg text-muted-foreground">A teacher watches your paper while you sketch, and speaks up while you can still change the line. Start with a mug.</p>
       </div>

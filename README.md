@@ -1,6 +1,6 @@
-# Draw what you see
+# Plainsight
 
-A drawing teacher that watches while you sketch and speaks your language.
+Draw what you see. A teacher watches while you sketch, and speaks your language.
 
 Most people who say they can't draw are drawing what they know, not what is in front of them. This teacher trains your eye. You show it a mug from where you sit, then draw. It compares your paper with your own view, and speaks up while you can still change the line.
 
@@ -8,7 +8,7 @@ Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Lea
 
 ## Try it
 
-https://crease-pied.vercel.app
+https://plainsight-app.vercel.app
 
 You need a pencil, paper, a mug, and a stack of books to rest your phone on. The camera hangs over the table and looks down at your paper. A laptop works too: tilt the screen down until it sees the page.
 
