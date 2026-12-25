@@ -54,9 +54,9 @@ export async function hear(wav: Buffer, lang: Lang) {
 const INTENTS = {
   next: "They want the next step without a check",
   repeat: "They want the instruction again, or slower",
-  check: "They finished the fold, or want it looked at",
-  question: "They are confused or asking something about the folding",
-  ignore: "Background talk, or not meant for the origami teacher",
+  check: "They finished this part, or want their drawing looked at",
+  question: "They are confused or asking something about the drawing",
+  ignore: "Background talk, or not meant for the drawing teacher",
 };
 export type Intent = keyof typeof INTENTS;
 type Choice<T extends string> = { choice: T; probabilities: Record<string, number> };
@@ -66,37 +66,53 @@ export async function intent(heard: string, instruction: string) {
   const r = await call<{ answers: { intent: Choice<Intent> } }>("/v2/systemone", {
     model: "sarvam-prism",
     state: { current_instruction: instruction, learner_said: heard },
-    questions: { intent: { type: "choice", instructions: "A person folding origami said this aloud, in any language. What do they want?", criteria: INTENTS } },
+    questions: { intent: { type: "choice", instructions: "A person drawing from life said this aloud, in any language. What do they want?", criteria: INTENTS } },
   });
   const a = r.answers.intent;
   return { intent: a.choice, sure: a.probabilities[a.choice] };
 }
 
-/** Sarvam 105B: a short answer that knows which fold you are on. */
-export async function answer(b: { model: string; instruction: string; question?: string; problem?: string }) {
+/** Sarvam 105B: a short answer that knows what the learner is working on. */
+export async function answer(b: { subject: string; instruction: string; question: string; lastNote?: string }) {
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "sarvam-105b-conversations", temperature: 0.4, max_tokens: 120,
     messages: [
-      { role: "system", content: `You are a calm, warm origami teacher speaking aloud. The learner is folding a ${b.model}. The current step is: "${b.instruction}" Answer in one or two short plain sentences in English, with no lists or symbols. Talk only about this fold and never invent a step.` },
-      { role: "user", content: b.problem ? `A photo suggests this happened: ${b.problem}. Tell me kindly how to fix it.` : b.question! },
+      { role: "system", content: `You are a calm, warm drawing teacher speaking aloud. The learner is drawing a ${b.subject} from life. They are on this part: "${b.instruction}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at the object. You cannot see the paper right now, so never claim to.` },
+      { role: "user", content: b.question },
     ],
   });
   return r.choices[0].message.content.trim();
 }
 
-/**
- * Clef, on Sarvam's Token Factory: compares a photo with drawings made by our folding engine.
- * There is no training data. The engine draws the right fold and its usual mistakes.
- */
-export async function compare(photo: string, options: { id: string; image: string }[]) {
-  const criteria: Record<string, string> = Object.fromEntries(options.map((o, i) => [o.id, `The paper in image 1 has the same outline and visible flaps as image ${i + 2}`]));
-  criteria.unclear = "Image 1 shows no paper, or the paper is cut off, blurred or hidden by hands";
-  const r = await call<{ answers: { match: Choice<string> } }>("/v2/systemone", {
-    model: "clef",
-    state: "Image 1 is a photo of a person's folded paper, on a table or held up. It may be tilted, turned or lit unevenly. The other images are flat drawings of possible folds.",
-    images: [photo, ...options.map((o) => o.image)],
-    questions: { match: { type: "choice", instructions: "Which drawing does the paper in image 1 match? Ignore its colour, size and rotation.", criteria } },
+export type Look = { view: "clear" | "covered" | "nothing_yet"; matches: boolean; note: string; x: number; y: number };
+const LOOK = {
+  type: "object", additionalProperties: false, required: ["view", "matches", "note", "x", "y"],
+  properties: {
+    view: { type: "string", enum: ["clear", "covered", "nothing_yet"] }, matches: { type: "boolean" }, note: { type: "string" },
+    x: { type: "number" }, y: { type: "number" },
+  },
+};
+
+/** Gemma, on Sarvam's Token Factory: compares what the learner saw with what they have drawn so far. */
+export async function look(b: { seen: string; paper: string; subject: string; compare: string }): Promise<Look> {
+  const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
+    model: "gemma4", temperature: 0.2, max_tokens: 250,
+    response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema: LOOK } },
+    messages: [{ role: "user", content: [
+      { type: "text", text: `You teach drawing from life. Image 1 is the ${b.subject} exactly as the learner sees it. Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
+Compare only ${b.compare}. The drawing is unfinished: never mention missing parts, style, neatness or shading unless that is what you are comparing.
+Return JSON:
+- view: "covered" if a hand hides the drawing or the paper is not in image 2, "nothing_yet" if there is no drawing, otherwise "clear".
+- matches: true if a careful beginner should be happy with it.
+- note: one sentence under 16 words, spoken to the learner. If it matches, name exactly what they saw well. If not, name the single biggest difference and where to look again. Never vague praise.
+- x, y: the spot in image 2 that the note is about, from 0 to 1000, left to right and top to bottom.` },
+      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
+    ] }],
   }, 25000);
-  const a = r.answers.match;
-  return { match: a.choice, sure: a.probabilities[a.choice] };
+  try {
+    const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Look;
+    if (!LOOK.properties.view.enum.includes(o.view) || typeof o.note !== "string") throw new Error("shape");
+    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0));
+    return { view: o.view, matches: o.matches === true, note: o.note.trim().slice(0, 240), x: spot(o.x), y: spot(o.y) };
+  } catch { throw new HttpError(502, "The answer could not be read"); }
 }

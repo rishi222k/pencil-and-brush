@@ -1,13 +1,14 @@
 import { ApiError, post } from "./api";
-import { drawing, photo, watchHands } from "./camera";
+import { photo, watchHands } from "./camera";
+import { mug } from "./drawing";
 import type { Lang } from "./languages";
 import { LiveCall } from "./live";
 import { canRun, type Mode, type Services } from "./modes";
-import { dog as model, outcomes } from "./origami";
 import { Voice } from "./voice";
 
 export type LessonState = {
-  screen: "start" | "lesson" | "done";
+  /** "see" is when the learner shows the object from their own eye level. */
+  screen: "start" | "see" | "lesson" | "done";
   step: number;
   /** What the teacher is saying. */
   line: string;
@@ -20,8 +21,12 @@ export type LessonState = {
   /** The camera faces the learner, as on a laptop. */
   facing: boolean;
   torch: boolean | null;
+  /** The object as the learner saw it. */
+  seen: string | null;
+  /** The spot the teacher is talking about, from 0 to 1 across a picture of w by h. */
+  mark: { x: number; y: number; w: number; h: number } | null;
 };
-const START: LessonState = { screen: "start", step: 0, line: "", note: "", status: "idle", mode: "guide", lang: "en-IN", stream: null, facing: false, torch: null };
+const START: LessonState = { screen: "start", step: 0, line: "", note: "", status: "idle", mode: "guide", lang: "en-IN", stream: null, facing: false, torch: null, seen: null, mark: null };
 
 /** The lesson itself. The app owns the steps: models may look, listen and speak, but only this moves the lesson on. */
 export class Lesson {
@@ -32,7 +37,8 @@ export class Lesson {
   private stopWatching = () => {};
   private video: HTMLVideoElement | null = null;
   private run = 0;
-  private lastProblem = "";
+  private lastNote = "";
+  private lastLook = -1e9;
 
   constructor(private services: Services) {}
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
@@ -49,7 +55,7 @@ export class Lesson {
     const run = ++this.run, phone = matchMedia("(pointer: coarse)").matches;
     let mode: LessonState["mode"] = canRun(wanted, this.services) ? wanted : canRun("sarvam", this.services) ? "sarvam" : "guide";
     this.voice = new Voice();
-    this.set({ ...START, screen: "lesson", mode, lang, status: "connecting", line: "", facing: !phone, note: "Allow the camera so I can see your hands" });
+    this.set({ ...START, screen: "lesson", mode, lang, status: "connecting", line: "", facing: !phone, note: "Allow the camera so I can see" });
 
     let stream: MediaStream | null = null, note = "";
     try {
@@ -58,7 +64,7 @@ export class Lesson {
         audio: mode === "guide" ? false : { echoCancellation: true, noiseSuppression: true },
       });
     } catch {
-      note = "I can't see without the camera, so tap Next after each fold.";
+      note = "I can't see without the camera, so tap Next after each part.";
       if (mode !== "guide") mode = "sarvam";
     }
     if (run !== this.run) { stream?.getTracks().forEach((t) => t.stop()); return; }
@@ -68,18 +74,16 @@ export class Lesson {
 
     if (stream && (mode === "pair" || mode === "live")) {
       const call = new LiveCall(stream, mode === "pair", {
-        onCheck: (id) => void this.check(id),
+        onHelp: (id, heard) => void this.help(id, heard),
         onSentence: (s) => (this.state.mode === "pair" ? this.speak(s, 5000) : this.set({ line: s })),
         onLearnerSpeech: () => { if (this.state.mode === "pair") this.voice?.stop(); },
-        onEnd: () => { if (this.live === call) { this.live = null; if (this.state.screen === "lesson") this.fallBack("The live teacher left, so Sarvam has taken over."); } },
+        onEnd: () => { if (this.live === call) { this.live = null; if (this.state.screen === "lesson" || this.state.screen === "see") this.fallBack("The live teacher left, so Sarvam has taken over."); } },
       });
       try {
         await call.connect(mode, lang);
         if (run !== this.run) return call.close();
         this.live = call;
-        call.instruct(phone
-          ? "The camera looks down at the table from above, from the learner's side. Don't announce this."
-          : "The camera is on a laptop and faces the learner, so left and right in the picture are swapped from the learner's point of view. Don't announce this.");
+        if (!phone) call.instruct("The camera is on a laptop and faces the learner, so left and right in the picture are swapped from the learner's point of view. Don't announce this.");
       } catch (e) {
         if (run !== this.run) return;
         this.fallBack(e instanceof ApiError ? `${e.message}, so Sarvam is teaching alone.` : "GPT-Live did not connect, so Sarvam is teaching alone.");
@@ -87,13 +91,23 @@ export class Lesson {
     }
     if (this.state.mode === "sarvam" && !this.live) this.senseAlone();
     this.set({ status: stream && mode !== "guide" ? "watching" : "idle" });
-    this.go(0);
+    if (!stream) return this.go(0);
+    this.set({ screen: "see" }); this.live?.instruct("The learner is now showing you the object from their eye level. Look carefully and remember its proportions. Say nothing.");
+    this.announce(mug.show);
   }
+  /** Keeps the learner's own view, which every later look is compared with. */
+  remember = () => {
+    if (this.state.screen !== "see" || !this.video) return;
+    try { this.set({ seen: photo(this.video).image }); } catch { return this.set({ note: "The camera isn't ready yet. Try again in a moment." }); }
+    this.voice?.chime(); this.set({ screen: "lesson", note: "" });
+    this.live?.instruct("That view is what to compare with. The camera is now moving above the paper. Ignore the movement.");
+    this.go(0, mug.settle);
+  };
 
   private fallBack(note: string) {
     this.set({ mode: "sarvam", note }); this.senseAlone();
   }
-  /** Without GPT-Live, the device notices finished folds and Saaras hears the learner. */
+  /** Without GPT-Live, the device notices when the hand pauses and Saaras hears the learner. */
   private senseAlone() {
     const { stream } = this.state; this.stopWatching(); if (!stream) return;
     if (this.video) this.stopWatching = watchHands(this.video, () => void this.check("auto"));
@@ -112,58 +126,66 @@ export class Lesson {
     this.live?.think(`The learner has just been told, aloud: "${text}" Do not repeat it.`, id);
   }
 
-  private go(step: number, praise = "", id: string | null = null) {
-    this.lastProblem = "";
-    if (step >= model.steps.length) {
-      this.set({ screen: "done", step, status: "idle" }); this.announce(praise + model.done, id);
-      const run = this.run; this.stopWatching(); this.live?.instruct("The dog is finished. Say goodbye warmly if the learner speaks.");
+  private go(step: number, before = "", id: string | null = null) {
+    this.lastNote = ""; this.set({ mark: null });
+    if (step >= mug.stages.length) {
+      this.set({ screen: "done", step, status: "idle" }); this.announce(mug.done, id);
+      const run = this.run; this.stopWatching(); this.live?.instruct("The drawing is finished. Say goodbye warmly if the learner speaks.");
       setTimeout(() => { if (run === this.run && this.state.screen === "done") this.release(false); }, 15_000);
       return;
     }
-    const s = model.steps[step]; this.set({ step });
-    this.live?.instruct(`Step ${step + 1} is now current: ${s.say} Watch for ${s.look}. Don't announce this change.`);
-    this.announce(praise + s.say, id);
-    const next = model.steps[step + 1]?.say ?? model.done;
-    if (this.services.sarvam && this.state.mode !== "live") this.voice?.prepare(`That's it. ${next}`, this.state.lang).catch(() => {});
+    const s = mug.stages[step]; this.set({ step, screen: "lesson" }); this.lastLook = performance.now();
+    this.live?.instruct(`Part ${step + 1} is now current: ${s.say} Compare ${s.compare}. Don't announce this change.`);
+    this.announce(before + s.say, id);
+    if (this.services.sarvam && this.state.mode !== "live") this.voice?.prepare(mug.stages[step + 1]?.say ?? mug.done, this.state.lang).catch(() => {});
   }
-  next = () => { this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1); };
-  repeat = () => this.announce(model.steps[this.state.step].say);
+  next = (id: string | null = null) => { this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1, "", id); };
+  repeat = (id: string | null = null) => this.announce(mug.stages[this.state.step].say, id);
 
-  /** `source` is GPT-Live's delegation id, "auto" when the device noticed stillness, or empty when the learner asked. */
-  check = async (source = "") => {
-    const { screen, step, status, stream } = this.state, auto = source === "auto", id = source && !auto ? source : null;
-    if (screen !== "lesson" || status === "checking") { if (id) this.live?.think("Another check is already running.", id); return; }
-    if (!stream || !this.video || !this.services.sarvam) { this.set({ note: "Checking needs the camera and Sarvam. Tap Next when your fold looks right." }); return; }
-    const run = this.run; this.set({ status: "checking" });
+  /** `source` is "auto" when the hand paused, or empty when the learner asked. `id` is a GPT-Live request. */
+  check = async (source: "auto" | "" = "", id: string | null = null) => {
+    const { screen, step, status, stream, seen } = this.state, auto = source === "auto";
+    if (screen !== "lesson" || status === "checking") { if (id) this.live?.think("Another look is already running.", id); return; }
+    if (!stream || !this.video || !seen || !this.services.sarvam) { if (!auto) this.set({ note: "A careful look needs the camera and Sarvam. Compare them yourself, then tap Next." }); return; }
+    if (auto && performance.now() - this.lastLook < 8000) return; // drawing needs quiet
+    const run = this.run, stage = mug.stages[step]; this.set({ status: "checking" }); this.lastLook = performance.now();
     const stale = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson";
     try {
-      const options = outcomes(model, step);
-      const r = await post<{ match: string; sure: number }>("check", { photo: photo(this.video), options: options.map((o) => ({ id: o.id, image: drawing(o.paper) })) });
+      const shot = photo(this.video);
+      const r = await post<{ view: string; matches: boolean; note: string; x: number; y: number }>("check", { seen, paper: shot.image, subject: mug.name, compare: stage.compare });
       if (stale()) return;
-      if (r.match === "right" && r.sure >= 0.55) { this.voice?.chime(); this.set({ note: "" }); return this.go(step + 1, "That's it. ", id); }
-      const problem = options.find((o) => o.id === r.match)?.problem;
-      if (!problem || r.sure < 0.55) {
+      if (r.view !== "clear") {
         if (auto) return;
-        if (id) return this.live?.think("The check could not see the paper clearly. If hands are covering it, wait. Otherwise ask the learner to flatten it and move their hands away.", id);
-        return this.announce("I can't see it clearly. Flatten the paper and move your hands away for a second.");
+        if (id) return this.live?.think(r.view === "covered" ? "The paper was hidden. If a hand covers it, ask them to lift it for a second." : "Nothing is drawn yet.", id);
+        return this.announce(r.view === "covered" ? "I can't see the drawing. Lift your hand for a second." : "I don't see any lines yet. Take your time.");
       }
-      if (auto && (r.match === "unfolded" || r.match === this.lastProblem)) return;
-      this.lastProblem = r.match;
-      // GPT-Live can see the paper, so it explains the fix. Otherwise Sarvam 105B does.
-      if (this.live) return this.live.tell(`Not right yet. The check found that ${problem}. In one short sentence, say how to fix it from what you can see.`, id);
-      const a = await post<{ text: string }>("ask", { model: model.name, instruction: model.steps[step].say, problem });
-      if (!stale()) this.announce(a.text);
+      if (auto && (r.matches || r.note === this.lastNote)) return;
+      this.lastNote = r.note; this.set({ mark: { x: r.x, y: r.y, w: shot.w, h: shot.h } });
+      if (r.matches) this.voice?.chime();
+      this.announce(r.matches ? `${r.note} Say next when you're ready.` : r.note, id);
     } catch {
-      if (id) this.live?.think("The check failed for technical reasons. Do not judge the fold.", id);
-      if (!stale() && !auto) this.set({ note: "I couldn't check that one. Try again, or tap Next." });
+      if (id) this.live?.think("The careful look failed for technical reasons. Do not judge the drawing.", id);
+      if (!stale() && !auto) this.set({ note: "I couldn't look just then. Try again, or tap Next." });
     } finally {
       if (run === this.run && this.state.status === "checking") this.set({ status: "watching" });
     }
   };
 
+  /** GPT-Live asked for help. Prism reads the learner's words to see what kind. */
+  private async help(id: string, heard: string) {
+    const { step, screen } = this.state, run = this.run;
+    if (screen !== "lesson") return this.live?.think("The lesson has not started yet.", id);
+    let wants = "check";
+    if (heard && this.services.sarvam) wants = await post<{ intent: string }>("hear", { heard, instruction: mug.stages[step].say }).then((r) => r.intent, () => "check");
+    if (run !== this.run || step !== this.state.step) return;
+    if (wants === "next") return this.next(id);
+    if (wants === "repeat") return this.repeat(id);
+    await this.check("", id);
+  }
+
   private async heard(audio: string) {
     const { step, lang, screen } = this.state, run = this.run; if (screen !== "lesson" || this.live) return;
-    const instruction = model.steps[step].say;
+    const instruction = mug.stages[step].say;
     try {
       const r = await post<{ heard: string; intent: string; sure: number }>("hear", { audio, lang, instruction });
       if (run !== this.run || step !== this.state.step || r.intent === "ignore" || r.sure < 0.4) return;
@@ -171,7 +193,7 @@ export class Lesson {
       if (r.intent === "next") return this.next();
       if (r.intent === "repeat") return this.repeat();
       if (r.intent === "check") return void this.check();
-      const a = await post<{ text: string }>("ask", { model: model.name, instruction, question: r.heard });
+      const a = await post<{ text: string }>("ask", { subject: mug.name, instruction, question: r.heard, ...(this.lastNote && { lastNote: this.lastNote }) });
       if (run === this.run && step === this.state.step) this.announce(a.text);
     } catch { this.set({ note: "I didn't catch that. The buttons still work." }); }
   }

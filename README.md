@@ -1,8 +1,8 @@
-# Crease
+# Draw what you see
 
-Learn origami with a teacher who watches your hands and speaks your language.
+A drawing teacher that watches while you sketch and speaks your language.
 
-You fold. The camera follows along, and a voice speaks up when a corner drifts, answers when you ask, and moves on when the fold is right. You never have to touch the screen.
+Most people who say they can't draw are drawing what they know, not what is in front of them. This teacher trains your eye. You show it a mug from where you sit, then draw. It compares your paper with your own view, and speaks up while you can still change the line.
 
 Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Learn a New Skill" track.
 
@@ -10,25 +10,27 @@ Built during the Sarvam Year-End Hackathon, 25 to 29 December 2026, for the "Lea
 
 https://crease-pied.vercel.app
 
-## How it works
+You need a pencil, paper, a mug, and a stack of books to rest your phone on. The camera hangs over the table and looks down at your paper. A laptop works too: tilt the screen down until it sees the page.
 
-Rest your phone on a stack of books so its camera hangs over the table, and put a square of paper underneath. On a laptop, tilt the screen down or hold the paper up.
+## How it works
 
 | Job | What does it |
 | --- | --- |
 | Watching and listening, live | GPT-Live 1.2, over WebRTC |
-| Deciding if a fold is right | Clef on Sarvam's Token Factory |
+| Comparing your drawing with your view | Gemma 4 on Sarvam's Token Factory |
 | Translating the lesson and coaching | Sarvam Translate |
 | Speaking, in 11 languages | Sarvam Bulbul |
 | Hearing the learner without GPT-Live | Sarvam Saaras |
-| Working out what they meant | Sarvam Prism |
-| Answering questions about a fold | Sarvam 105B |
+| Working out what they want | Sarvam Prism |
+| Answering questions | Sarvam 105B |
 
-**GPT-Live is the eyes and ears. Sarvam is the judge and the voice.** GPT-Live's own audio is switched off. Its words go through Sarvam and are spoken in the learner's language. If the live call drops, Sarvam takes over the whole lesson.
+**Your view is the only answer key.** There is no model drawing to copy. The first photo, taken from your eye level, is what every later look is compared with.
 
-**Checking needs no training photos.** The app knows origami as geometry (`src/lib/origami.ts`). It draws the right result and the usual mistakes, then asks Clef which drawing the photo matches.
+**It stays quiet while you draw.** Your phone notices when your hand pauses, and only then asks for a careful look. If the drawing is going well, it says nothing. If something is off, it names one thing and rings the spot.
 
-**The app owns the lesson.** Models look, listen and talk. Only the app moves to the next step.
+**GPT-Live watches. Sarvam looks closely and speaks.** GPT-Live's own audio is switched off. Its words go through Sarvam and are spoken in the learner's language. If the live call drops, Sarvam takes over the whole lesson.
+
+**The app owns the lesson.** Models look, listen and talk. The learner decides when to move on.
 
 ## Run it
 
@@ -38,20 +40,21 @@ cp .env.example .env.local   # add your keys
 npm run dev
 ```
 
-Without keys you can still follow the folds on screen. Phones only allow the camera on HTTPS or localhost.
+Without keys you can still follow the lesson on screen. Phones only allow the camera on HTTPS or localhost.
 
 `npm run check` runs lint, types, tests and a production build. It needs no keys: the tests use stand-ins for Sarvam and OpenAI.
 
 ## Where things are
 
+- `src/lib/drawing.ts`: the lesson, one short part at a time
 - `src/server/sarvam.ts`: every call to Sarvam
 - `src/app/api/live/route.ts`, `src/lib/live.ts`: the GPT-Live call
-- `src/lib/lesson.ts`: the lesson, and the three ways to teach it
-- `src/lib/origami.ts`: folding geometry and the dog
+- `src/server/live-prompt.ts`: how the teacher should watch, and when to stay quiet
+- `src/lib/lesson.ts`: what happens when, and the three ways to teach it
 
 ## Honest status
 
-Day one. The flow is tested against stand-ins for both services. It has not yet been tried with live models or judged on real paper.
+Day one. The flow is tested against stand-ins for both services. It has not yet been tried with live models or judged on a real drawing.
 
 ## Privacy
 

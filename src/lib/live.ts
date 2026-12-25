@@ -3,8 +3,8 @@ import type { Lang } from "./languages";
 import type { Mode } from "./modes";
 
 type Handlers = {
-  /** GPT-Live thinks the paper is ready to be checked. */
-  onCheck: (delegationId: string) => void;
+  /** GPT-Live wants our help. `heard` is what the learner said just before, if anything. */
+  onHelp: (delegationId: string, heard: string) => void;
   /** One sentence GPT-Live is saying. */
   onSentence: (text: string) => void;
   onLearnerSpeech: () => void;
@@ -21,6 +21,8 @@ export class LiveCall {
   private ended = false;
   private timers: ReturnType<typeof setTimeout>[] = [];
   private sentence = "";
+  private heard = "";
+  private heardAt = -1e9;
   private gap: ReturnType<typeof setTimeout> | undefined;
 
   /** `silent` drops GPT-Live's own voice, so that Sarvam can do the speaking. */
@@ -57,11 +59,15 @@ export class LiveCall {
   private receive(e: { type: string; delta?: string; delegation?: { id: string } }) {
     if (e.type === "session.delegation.created" && e.delegation) {
       this.think("", e.delegation.id); // cancels the automatic "let me check"
-      this.on.onCheck(e.delegation.id);
+      const heard = performance.now() - this.heardAt < 8000 ? this.heard.trim() : ""; this.heard = "";
+      this.on.onHelp(e.delegation.id, heard);
     } else if (e.type === "session.output_transcript.delta" && e.delta) {
       clearTimeout(this.gap); this.sentence += e.delta;
       if (/[.!?।]\s*$/.test(this.sentence)) this.flush(); else this.gap = setTimeout(() => this.flush(), 700);
-    } else if (e.type === "session.input_transcript.delta" && e.delta?.trim()) this.on.onLearnerSpeech();
+    } else if (e.type === "session.input_transcript.delta" && e.delta?.trim()) {
+      if (performance.now() - this.heardAt > 4000) this.heard = "";
+      this.heard += e.delta; this.heardAt = performance.now(); this.on.onLearnerSpeech();
+    }
     else if (e.type === "session.closed") this.finish();
     else if (e.type === "error") console.error("gpt-live", e);
   }

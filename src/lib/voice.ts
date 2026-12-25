@@ -24,7 +24,7 @@ export class Voice {
     });
   }
 
-  /** Loads a line early, so there is no wait between folds. */
+  /** Loads a line early, so there is no wait between parts. */
   prepare(text: string, lang: Lang) {
     const k = lang + text;
     let clip = this.clips.get(k);

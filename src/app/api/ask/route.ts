@@ -3,8 +3,7 @@ import { answer } from "@/server/sarvam";
 
 export const POST = route("ask", 20, async (b) => ({
   text: await answer({
-    model: text(b.model, 40, "model"),
-    instruction: text(b.instruction, 300, "instruction"),
-    ...(b.problem ? { problem: text(b.problem, 300, "problem") } : { question: text(b.question, 500, "question") }),
+    subject: text(b.subject, 40, "subject"), instruction: text(b.instruction, 300, "instruction"), question: text(b.question, 500, "question"),
+    ...(b.lastNote ? { lastNote: text(b.lastNote, 300, "lastNote") } : {}),
   }),
 }));
