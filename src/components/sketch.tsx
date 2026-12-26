@@ -19,7 +19,20 @@ export function MugGuide({ step, className }: { step: number; className?: string
   );
 }
 
-export function SetupPicture({ className }: { className?: string }) {
+export function SetupPicture({ className, across }: { className?: string; across?: boolean }) {
+  if (across) return (
+    <svg viewBox="0 0 320 190" className={className} role="img" aria-label="A phone on a stand across the paper, with its front camera tilted down">
+      <path d="M8 166H312" className="stroke-border" strokeWidth={2} strokeLinecap="round" />
+      <path d="M213 95H256V161M232 162H280" fill="none" className="stroke-foreground" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M172 40L38 164H196L187 36Z" className="fill-light/15" />
+      <path d="M46 163L65 153H177L192 163Z" className="fill-paper" />
+      <path d="M95 160Q114 151 137 160M96 157Q117 166 137 157" className="stroke-paper-ink" fill="none" strokeWidth={1.5} />
+      <g transform="rotate(-36 213 83)">
+        <rect x={204} y={16} width={14} height={128} rx={6} className="fill-foreground" />
+        <circle cx={205} cy={29} r={4} className="fill-light" />
+      </g>
+    </svg>
+  );
   return (
     <svg viewBox="0 0 320 190" className={className} role="img" aria-label="A phone resting on a stack of books. Its camera end hangs over a sheet of paper, with a mug standing behind the paper">
       <path d="M158 57L84 162H232L182 57Z" className="fill-light/15" />

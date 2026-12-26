@@ -1,5 +1,33 @@
 const canvas = (w: number, h: number) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
+export type PhoneCamera = "environment" | "user";
+
+/** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
+export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
+  const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
+  const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
+  let stream: MediaStream | null = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video, audio });
+  } catch {
+    if (audio && !gone() && navigator.mediaDevices?.getUserMedia) {
+      stream = await navigator.mediaDevices.getUserMedia({ video, audio: false }).catch(() => null);
+    }
+  }
+  if (gone()) { stream?.getTracks().forEach((t) => t.stop()); return null; }
+  const track = stream?.getVideoTracks()[0], actual = track?.getSettings?.().facingMode;
+  const front = (actual ?? facingMode) === "user";
+  const torch = (track?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch ? false : null;
+  const mic = stream?.getAudioTracks().length ? true : null;
+  const notes: string[] = [];
+  if (!stream) notes.push("I can't see without the camera, so tap Next after each part.");
+  else {
+    if (phone && actual && actual !== facingMode) notes.push(`I'm using the ${front ? "front" : "back"} camera. Check your paper is in view.`);
+    if (audio && !mic) notes.push("I can't hear you without the microphone. The buttons work.");
+  }
+  return { stream, phone, front, torch, mic, note: notes.join(" ") };
+}
+
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
 export function photo(video: HTMLVideoElement, lies = 0) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
@@ -9,12 +37,16 @@ export function photo(video: HTMLVideoElement, lies = 0) {
 }
 
 /** Puts the lesson beside the live paper, so one video shows GPT-Live both. `paper` is a straightened view, when there is one. */
-export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null, paper?: () => HTMLCanvasElement | null) {
+export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null, paper?: () => HTMLCanvasElement | null, upsideDown = false) {
   const c = canvas(1280, 720), x = c.getContext("2d")!;
   const draw = () => {
     x.fillStyle = "#171717"; x.fillRect(0, 0, 1280, 720);
     const l = lesson(), p = paper?.(), from = p ?? video, w = p?.width ?? video.videoWidth, h = p?.height ?? video.videoHeight; if (l) x.drawImage(l, 10, 50, 620, 620);
-    if (w) { const k = Math.min(620 / w, 700 / h); x.drawImage(from, 650 + (620 - w * k) / 2, (720 - h * k) / 2, w * k, h * k); }
+    if (w) {
+      const k = Math.min(620 / w, 700 / h);
+      x.save(); x.translate(960, 360); if (upsideDown) x.rotate(Math.PI);
+      x.drawImage(from, -w * k / 2, -h * k / 2, w * k, h * k); x.restore();
+    }
   };
   draw(); const t = setInterval(draw, 125), track = c.captureStream(8).getVideoTracks()[0];
   return { track, stop: () => { clearInterval(t); track.stop(); } };

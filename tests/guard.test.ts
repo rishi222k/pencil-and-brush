@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { connection } from "next/server";
 import { POST as ask } from "@/app/api/ask/route";
 import { POST as check } from "@/app/api/check/route";
 import { POST as hear } from "@/app/api/hear/route";
@@ -11,6 +12,8 @@ import { POST as say } from "@/app/api/say/route";
 import { GET as talk } from "@/app/api/talk/route";
 import { POST as watch } from "@/app/api/watch/route";
 import { newPass, visitorOf } from "@/server/pass";
+
+vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
 // Can a script spend our credits? A stand-in answers for Sarvam and OpenAI and counts what they were asked for.
 const MINUTE = 60_000, HOUR = 60 * MINUTE, SITE = "http://app.test";
@@ -98,6 +101,12 @@ test("the two ways of using GPT-Live share the same turns, and ending a call tak
   const one = visitor("1.0.1.4"), all: number[] = [];
   for (let i = 0; i < 7; i++) { const r = await one(i % 2 ? live : watch, { sdp: "v=0", lesson: "fish" }), { id } = await r.json(); all.push(r.status); if (id) expect((await one(watch, { end: id, seconds: 20 })).status).toBe(200); wait(MINUTE); }
   expect(all).toEqual([200, 200, 200, 200, 200, 200, 429]);
+});
+test("live talking waits for a real request outside the error handler", async () => {
+  const wait = new Error("prerender interrupted");
+  vi.mocked(connection).mockRejectedValueOnce(wait);
+  await expect(talk(new Request(`${SITE}/api/talk`))).rejects.toBe(wait);
+  expect(calls).toHaveLength(0);
 });
 test("live talking needs a pass, our own page, and money left", async () => {
   const ask = (pass: string, headers: Record<string, string> = { origin: SITE }) => talk(new Request(`${SITE}/api/talk?lang=hi-IN&pass=${pass}`, { headers: { host: "app.test", "x-forwarded-for": "1.0.1.5", ...headers } })), mine = newPass();

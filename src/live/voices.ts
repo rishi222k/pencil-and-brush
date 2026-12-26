@@ -17,5 +17,11 @@ export class Voices {
     const r = await post<{ said: string; audio: string }>("say", { text, lang: this.lang }); return { said: r.said, sound: await this.sound.decode(Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0)).buffer) };
   }
   /** Recorded sentences come at once. The rest are spaced out, because everyone shares one limit. */
-  async ready(texts: string[]) { const have = await this.index; texts.forEach((t, i) => setTimeout(() => void this.get(t).catch(() => {}), have[t] ? 0 : i * 1600)); }
+  async ready(texts: string[], active: () => boolean) {
+    const have = await this.index;
+    texts.forEach((t, i) => setTimeout(() => {
+      // A delayed request for an unrecorded sentence would still cost credits after Stop.
+      if (active()) void this.get(t).catch(() => {});
+    }, have[t] ? 0 : i * 1600));
+  }
 }

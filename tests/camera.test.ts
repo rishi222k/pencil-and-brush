@@ -1,0 +1,69 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { openCamera } from "@/lib/camera";
+import { BOOK, MUG } from "@/lib/lessons";
+import { Room } from "@/lib/room";
+
+const getUserMedia = vi.fn(), audio = { echoCancellation: true }, here = () => false;
+function stream(side: string, mic = true) {
+  const video = { getSettings: () => ({ facingMode: side }), stop: vi.fn() };
+  const sound = mic ? [{ stop: vi.fn() }] : [];
+  return { getVideoTracks: () => [video], getAudioTracks: () => sound, getTracks: () => [video, ...sound] };
+}
+beforeEach(() => {
+  getUserMedia.mockReset();
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+test("denying the microphone keeps the selected camera and explains the buttons", async () => {
+  const video = stream("user", false);
+  getUserMedia.mockRejectedValueOnce(new Error("No mic")).mockResolvedValueOnce(video);
+  const opened = await openCamera("user", audio, here);
+  expect(opened).toMatchObject({ front: true, mic: null, stream: video, note: expect.stringContaining("buttons") });
+  expect(getUserMedia).toHaveBeenCalledTimes(2);
+  expect(getUserMedia.mock.calls[0][0]).toMatchObject({ video: { facingMode: "user" }, audio });
+  expect(getUserMedia.mock.calls[1][0]).toMatchObject({ video: { facingMode: "user" }, audio: false });
+});
+
+test("when a phone falls back to a different camera, the actual one decides orientation", async () => {
+  getUserMedia.mockResolvedValue(stream("environment"));
+  expect(await openCamera("user", audio, here)).toMatchObject({ front: false, mic: true, note: expect.stringContaining("back camera") });
+});
+
+test("a laptop still asks for its webcam", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  getUserMedia.mockResolvedValue(stream("user"));
+  expect(await openCamera("environment", audio, here)).toMatchObject({ phone: false, front: true, note: "" });
+  expect(getUserMedia.mock.calls[0][0].video.facingMode).toBe("user");
+});
+
+test("missing media support or denied video leaves a manual lesson without a second camera-only prompt", async () => {
+  getUserMedia.mockRejectedValue(new Error("No video"));
+  expect(await openCamera("environment", false, here)).toMatchObject({ stream: null, note: expect.stringContaining("Next") });
+  expect(getUserMedia).toHaveBeenCalledTimes(1);
+  vi.stubGlobal("navigator", {});
+  expect(await openCamera("user", audio, here)).toMatchObject({ stream: null, mic: null });
+});
+
+test("leaving during a prompt stops late tracks and never asks again", async () => {
+  const late = stream("user");
+  getUserMedia.mockResolvedValueOnce(late).mockRejectedValueOnce(new Error("Left"));
+  expect(await openCamera("user", audio, () => true)).toBeNull();
+  for (const track of late.getTracks()) expect(track.stop).toHaveBeenCalledOnce();
+  expect(await openCamera("user", audio, () => true)).toBeNull();
+  expect(getUserMedia).toHaveBeenCalledTimes(2);
+});
+
+test("a phone across the paper turns book drawings upright and keeps the mug's eye-level view", async () => {
+  vi.stubGlobal("AudioContext", class { resume() { return Promise.resolve(); } close() { return Promise.resolve(); } });
+  const room = new Room({ sarvam: false, openai: false });
+  getUserMedia.mockResolvedValueOnce(stream("user", false)).mockResolvedValueOnce(stream("environment", false));
+  await room.start(BOOK[0], "sarvam", "en-IN", "user");
+  expect(room.get()).toMatchObject({ screen: "lesson", half: true, facing: false });
+  expect(getUserMedia.mock.calls[0][0]).toMatchObject({ video: { facingMode: "user" }, audio: false });
+  await room.start(MUG, "sarvam", "en-IN", "user");
+  expect(room.get()).toMatchObject({ screen: "see", half: false });
+  expect(getUserMedia.mock.calls[1][0].video.facingMode).toBe("environment");
+  room.stop();
+});

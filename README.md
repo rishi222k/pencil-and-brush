@@ -26,7 +26,7 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 1. Say how drawing feels to you, and pick your language.
 2. Choose a drawing, or put a mug on your table and draw that.
-3. Rest your phone on a stack of books, with its camera over your paper.
+3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Keep all four corners in view. The mug exercise uses the back camera on a phone.
 4. Draw the lines shown in orange. Your paper stays live in a small window in the notch.
 5. When your hand pauses, it takes a look. If something is off, the window opens, rings the spot and says one thing about it. If all is well, it stays quiet.
 6. Say "next", "say that again", "is this right?", or ask anything.
@@ -88,6 +88,8 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 `OPENAI_API_KEY` is optional and adds GPT-Live. With no keys at all, you can still follow every step on screen.
 
 `npm run live` runs the app with live talking: the Fish is watched on your device while you draw, and help starts within a few seconds. The other drawings work as before.
+
+To time a live Fish reply, open http://localhost:3000/?speed and ask a drawing question. The browser console shows when the app detected the pause, heard the question, understood it and queued the first audio. Check the actual speaker delay and echo on a phone too.
 
 `npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws the whole Fish, from first line to last, with a slip, a question and a lost connection. `npm run lab` is a longer check: 144 pretend drawings, and eighteen deliberate mistakes in our own code that the tests must notice.
 

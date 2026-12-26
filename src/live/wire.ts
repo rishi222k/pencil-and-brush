@@ -20,6 +20,7 @@ export class Wire {
   private open() {
     const w = new WebSocket(this.url()); w.binaryType = "arraybuffer";
     w.onmessage = ({ data }) => {
+      if (this.over || (w !== this.ws && w !== this.next)) return;
       const m: Down | null = typeof data === "string" ? JSON.parse(data) : null;
       if (m?.t === "ready") { this.fails = 0; this.since = performance.now(); if (w === this.next) { const old = this.ws; this.ws = w; this.next = null; old?.close(); } if (w === this.ws) { this.up = true; this.on.wire(true); } return; }
       if (w !== this.ws) return; if (m) this.on.down(m); else this.on.sound(data);

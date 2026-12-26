@@ -18,3 +18,15 @@ test("a fresh connection takes over before our server ends the old one, and clos
   const ups: boolean[] = [], w = new Wire(() => `ws://x?pass=${++asked}`, { down: () => {}, sound: () => {}, wire: (u) => ups.push(u) }); vi.advanceTimersByTime(201_000); w.quiet(); vi.advanceTimersByTime(100);
   expect(tries).toBe(2); expect(asked).toBe(2); expect(open).toHaveLength(1); expect(ups).not.toContain(false); w.close(); vi.advanceTimersByTime(20_000); expect(tries).toBe(2); expect(open).toHaveLength(0);
 });
+
+test("a late ready or answer after Stop cannot restart the microphone session", () => {
+  const wire = vi.fn(), down = vi.fn();
+  const w = new Wire(() => "ws://x", { wire, down, sound: vi.fn() });
+  vi.advanceTimersByTime(100);
+  const socket = open[0]; w.close();
+  socket.onmessage?.({ data: '{"t":"ready"}' });
+  socket.onmessage?.({ data: '{"t":"heard","text":"next"}' });
+  expect(w.up).toBe(false);
+  expect(wire).toHaveBeenCalledTimes(1);
+  expect(down).not.toHaveBeenCalled();
+});

@@ -1,4 +1,5 @@
 import { upgradeWebSocket } from "@vercel/functions";
+import { connection } from "next/server";
 import { isLang } from "@/lib/languages";
 import { admit, guarded, HttpError, pay } from "@/server/http";
 import { PRICE } from "@/server/prices";
@@ -8,8 +9,14 @@ import { talk } from "@/server/talk";
 export const maxDuration = 300;
 
 /** Browsers can't add a header to an open connection, so the pass comes in the address. It says nothing about anyone, and lasts an hour. */
-export const GET = guarded(async (req) => {
+const handleTalk = guarded(async (req) => {
   const ask = new URL(req.url).searchParams, lang = ask.get("lang"), who = admit(req, "talk", 20, ask.get("pass")), key = process.env.SARVAM_API_KEY;
   if (!key) throw new HttpError(503, "Sarvam is not connected"); if (pay(PRICE.meaning, who)) throw new HttpError(429, "That is all for this hour");
   return upgradeWebSocket((ws) => talk(ws, isLang(lang) ? lang : "en-IN", key, (rupees) => !pay(rupees, who)), { maxPayload: 16_384 });
 });
+
+export async function GET(req: Request) {
+  // Let Next stop prerendering before our guard reads the request headers.
+  await connection();
+  return handleTalk(req);
+}

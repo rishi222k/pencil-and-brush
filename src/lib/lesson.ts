@@ -1,5 +1,5 @@
 import { ApiError, post } from "./api";
-import { photo, sideBySide, watchHands } from "./camera";
+import { openCamera, photo, sideBySide, watchHands, type PhoneCamera } from "./camera";
 import type { Lang } from "./languages";
 import { MUG, type Drawing } from "./lessons";
 import { LiveCall, isRight } from "./live";
@@ -89,29 +89,22 @@ export class Lesson {
     if (v && this.state.stream) { v.srcObject = this.state.stream; void v.play().catch(() => {}); }
   };
 
-  async start(drawing: Drawing, wanted: Mode, lang: Lang) {
+  async start(drawing: Drawing, wanted: Mode, lang: Lang, camera: PhoneCamera = "environment") {
     this.release(); this.ends = []; this.asked = 0; this.pages = [];
-    const run = ++this.run, life = drawing.from === "life", phone = matchMedia("(pointer: coarse)").matches;
+    const run = ++this.run, life = drawing.from === "life";
     let mode: LessonState["mode"] = canRun(wanted, this.services) ? wanted : canRun("sarvam", this.services) ? "sarvam" : "steps";
     this.voice = new Voice();
-    this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", line: "", facing: !phone, note: "Allow the camera so I can see" });
+    this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
     if (this.services.sarvam && mode !== "live") this.voice.prepare(life ? SHOW : drawing.stages[0].say, lang).catch(() => {}); // ready by the time the camera is
 
     const pages = life ? Promise.resolve([]) : Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []);
-    let stream: MediaStream | null = null, note = "";
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: phone ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: mode === "steps" ? false : { echoCancellation: true, noiseSuppression: true },
-      });
-    } catch {
-      note = "I can't see without the camera, so tap Next after each part.";
-      if (mode !== "steps") mode = "sarvam";
-    }
-    if (run !== this.run) { stream?.getTracks().forEach((t) => t.stop()); return; }
-    const torch = (stream?.getVideoTracks()[0].getCapabilities?.() as { torch?: boolean } | undefined)?.torch ? false : null;
-    this.set({ stream, torch, mode, note, mic: stream?.getAudioTracks().length ? true : null }); this.attach(this.video);
-    this.pages = await pages; if (run !== this.run) return;
+    const media = await openCamera(camera, mode === "steps" ? false : { echoCancellation: true, noiseSuppression: true }, () => run !== this.run);
+    if (!media) return;
+    const { stream, torch, mic, note, front, phone } = media;
+    if (!stream && mode !== "steps") mode = "sarvam";
+    this.set({ stream, torch, mode, note, mic, facing: !phone && front, half: phone && front && !life }); this.attach(this.video);
+    const pictures = await pages; if (run !== this.run) return;
+    this.pages = pictures;
     navigator.wakeLock?.request("screen").catch(() => {});
 
     if (stream && (mode === "pair" || mode === "live")) {
@@ -124,7 +117,7 @@ export class Lesson {
         await call.connect(drawing.id, mode, lang);
         if (run !== this.run) return call.close();
         this.live = call;
-        if (!phone) call.instruct("The camera is on a laptop and faces the learner, so left and right in the picture are swapped from the learner's point of view. Don't announce this.");
+        if (this.state.facing) call.instruct("The camera is on a laptop and faces the learner, so left and right in the picture are swapped from the learner's point of view. Don't announce this.");
       } catch (e) {
         if (run !== this.run) return;
         this.fallBack(e instanceof ApiError ? `${e.message}, so Sarvam is carrying on alone.` : "GPT-Live did not connect, so Sarvam is carrying on alone.");
@@ -148,7 +141,7 @@ export class Lesson {
   /** What GPT-Live watches: the camera alone, or the lesson and the paper together. */
   private picture(stream: MediaStream) {
     if (!this.pages.length || !this.video) return stream.getVideoTracks()[0];
-    this.both = sideBySide(this.video, () => this.pages[this.state.step]?.canvas ?? null);
+    this.both = sideBySide(this.video, () => this.pages[this.state.step]?.canvas ?? null, undefined, this.state.half);
     return this.both.track;
   }
   private fallBack(note: string) {
@@ -206,7 +199,7 @@ export class Lesson {
   private go(step: number, before = "", id: string | null = null, eye: Eye = "right") {
     const { drawing, lang } = this.state; this.lastNote = ""; this.asked = 0; this.right = false; this.set({ mark: null });
     if (step >= drawing.stages.length) {
-      let shot: string | null = null; if (this.state.stream && this.video) try { shot = photo(this.video).image; } catch { /* finishing matters more than the photo */ }
+      let shot: string | null = null; if (this.state.stream && this.video) try { shot = photo(this.video, this.state.half ? 2 : 0).image; } catch { /* finishing matters more than the photo */ }
       const { progress, result } = finish(store.get() ?? fresh(), drawing, this.ends); store.set(progress);
       this.set({ screen: "done", step, status: "idle", shot, result, line: "" }); this.announce(before + drawing.done, "say", id);
       const run = this.run; this.stopWatching(); this.live?.instruct("The drawing is finished. Say goodbye warmly if the learner speaks.");
@@ -242,7 +235,7 @@ export class Lesson {
     this.set({ status: "checking", ...(!auto ? { eye: "looking" as const } : shut && { eye: "glance" as const }) });
     const stale = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson";
     try {
-      const shot = photo(this.video);
+      const half = this.state.half, shot = photo(this.video, half ? 2 : 0);
       const r = await post<{ view: string; matches: boolean; note: string; x: number; y: number }>("check", { lesson: drawing.id, step, seen, paper: shot.image });
       if (stale()) return;
       if (r.view !== "clear") {
@@ -254,7 +247,8 @@ export class Lesson {
       if (auto && (r.matches || r.note === this.lastNote)) return;
       if (r.matches) return this.advance(this.asked ? "fixed" : "first", r.note, id);
       if (!auto) this.asked++; // help that comes on its own is free
-      this.lastNote = r.note; this.set({ mark: { x: r.x, y: r.y, w: shot.w, h: shot.h } });
+      // The ring is drawn over the raw video before the notch turns both upright.
+      this.lastNote = r.note; this.set({ mark: { x: half ? 1 - r.x : r.x, y: half ? 1 - r.y : r.y, w: shot.w, h: shot.h } });
       this.announce(r.note, "fix", id);
     } catch {
       if (id) this.live?.think("The careful look failed for technical reasons. Do not judge the drawing.", id);
