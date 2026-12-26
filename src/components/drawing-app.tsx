@@ -12,6 +12,7 @@ import { Lesson, type LessonState } from "@/lib/lesson";
 import { Room } from "@/lib/room";
 import type { Drawing } from "@/lib/lessons";
 import { MODES, canRun, type Mode, type Services } from "@/lib/modes";
+import { LIVE } from "@/live/books";
 import { fresh, store, type Progress } from "@/lib/progress";
 import { Home, Welcome } from "./home";
 import { LessonScreen } from "./lesson-screen";
@@ -63,7 +64,8 @@ export function DrawingApp({ services }: { services: Services }) {
   const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
   const [lang, setLang] = useState<Lang>("en-IN");
   const [camera, setCamera] = useState<PhoneCamera>("environment");
-  const modes = (Object.keys(MODES) as Mode[]).filter((m) => canRun(m, services));
+  // GPT-Live is only offered as a second pair of eyes while some drawing has steps for it to watch.
+  const modes = (Object.keys(MODES) as Mode[]).filter((m) => canRun(m, services) && (m !== "pair" || Object.values(LIVE).some((d) => d.second?.length)));
   const [mode, setMode] = useState<Mode>(modes[0] ?? "pair");
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
@@ -92,7 +94,7 @@ export function DrawingApp({ services }: { services: Services }) {
       </div>
       <div className="space-y-4">
         <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
-        <p className="text-sm text-muted-foreground">{modes.length ? "While you draw, your camera and voice go to Sarvam or OpenAI so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
+        <p className="text-sm text-muted-foreground">{modes.length ? `While you draw, your camera and voice go to ${mode === "sarvam" ? "Sarvam" : "Sarvam and OpenAI"} so it can see and hear you. This app does not save them.` : "Live help is not connected yet. You can still follow every step on screen."}</p>
       </div>
     </main>
   );

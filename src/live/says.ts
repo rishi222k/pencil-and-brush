@@ -262,7 +262,7 @@ export const HINDI: Record<string, string> = {
   // The Eye
   "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.": "शुरुआत एकदम हल्के हाथ से कीजिए। एक line आड़ी, एक line बीच से खड़ी, फिर उनके ऊपर नींबू जैसी एक चौड़ी shape बनाइए।",
   "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.": "बीच में एक बड़ा circle बनाइए, जिसका ऊपर का हिस्सा पलक के नीचे छुपा हो। उसके अंदर एक छोटा circle, और light के लिए एक छोटी सी खिड़की।",
-  "Now the lids. Draw a long fold above the eye, and a thin rim just under it. Then rub out the two lines.": "अब पलकें। आँख के ऊपर एक लंबी curved line, और नीचे एक पतला किनारा। फिर वो दोनों सीधी lines मिटा दीजिए।",
+  "Now the lids. Draw a long fold above the eye, and a thin rim just below the eye. Then rub out the two straight lines.": "अब पलकें। आँख के ऊपर एक लंबी curved line, और नीचे एक पतला किनारा। फिर वो दोनों सीधी lines मिटा दीजिए।",
   "The white of the eye isn't really white. Shade both corners lightly, then a soft shadow under the top lid.": "आँख का सफ़ेद हिस्सा असल में पूरा सफ़ेद नहीं होता। दोनों कोनों में हल्का shade कीजिए, फिर ऊपर वाली पलक के नीचे हल्की परछाईं।",
   "Fill the small circle dark, but keep the window white. Then thin lines out from it, and a dark outer edge.": "छोटे circle को गहरा भरिए, पर खिड़की सफ़ेद रहने दीजिए। फिर उससे बाहर की तरफ़ पतली lines, और बड़े circle का किनारा गहरा।",
   "Shade the skin. Go darker along the fold and near the inner corner, and let the rest fade into the paper.": "अब skin पर shade कीजिए। पलक की fold पर और अंदर वाले कोने के पास गहरा, बाक़ी को धीरे-धीरे page में घुलने दीजिए।",

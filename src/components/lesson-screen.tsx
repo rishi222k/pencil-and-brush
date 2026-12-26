@@ -9,12 +9,15 @@ import { Step } from "./step";
 
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
 
+/** On a phone the open window leaves only a strip here. A cut-off drawing helps nobody, so it fades until the window folds away. */
+const ROOM = "transition-opacity duration-200 [@container_(max-height:7rem)]:pointer-events-none [@container_(max-height:7rem)]:opacity-0";
+
 /** The finished drawing, small in the corner. A tap makes it big, and another tap goes back to the step. */
 function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => void }) {
   const end = s.drawing.stages.length - 1; if (s.step === end) return null;
   return (
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
-      className={`absolute top-3 right-4 z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring ${s.stream ? "md:right-0" : "md:right-10"}`}>
+      className={`${ROOM} absolute top-3 right-4 z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring ${s.stream ? "md:right-0" : "md:right-10"}`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-20 rounded-2xl shadow-sm md:size-28" />
       {lessonText(s.lang).finished && <span className="block pt-1 text-muted-foreground">{on ? lessonText(s.lang).thisStep : lessonText(s.lang).finished}</span>}
     </button>
@@ -45,7 +48,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
   const picture = <>
           <div className={`mx-6 flex shrink-0 gap-1.5 ${camera ? "md:mx-0" : "md:mx-10"}`} role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>
           <div className="relative min-h-0 flex-1 overflow-hidden [container-type:size]">
-            <div className={`absolute top-1/2 left-1/2 aspect-square w-[min(100cqw-2rem,135cqh)] -translate-x-1/2 -translate-y-1/2 ${camera ? "md:left-0 md:w-[min(100cqw-7.5rem,118cqh)] md:translate-x-0" : ""}`}>
+            <div className={`${ROOM} absolute top-1/2 left-1/2 aspect-square w-[min(100cqw-2rem,135cqh)] -translate-x-1/2 -translate-y-1/2 ${camera ? "md:left-0 md:w-[min(100cqw-7.5rem,118cqh)] md:translate-x-0" : ""}`}>
               <Step drawing={drawing} step={ahead === s.step ? steps - 1 : s.step} now={ahead !== s.step} bare className="w-full" />
             </div>
             <Finished s={s} on={ahead === s.step} onTap={() => setAhead(ahead === s.step ? null : s.step)} />

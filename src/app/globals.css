@@ -68,12 +68,12 @@
   /* The paper itself. Everything else comes from the shadcn theme. */
   --paper: oklch(1 0 0);
   --paper-ink: oklch(0.32 0.01 80);
-  /* The accent: new lines, progress, points, and the ring around a spot. */
+  /* The accent: new lines, progress, and the ring around a spot. */
   --light: oklch(0.68 0.2 38);
   /* The live window matches the black of the phone's own notch. */
   --island-ink: oklch(0 0 0);
   --island-ink-foreground: oklch(0.985 0 0);
-  /* One colour per level, so growing has a look. */
+  /* One colour per level of the path. */
   --peach: oklch(0.88 0.07 52);
   --peach-foreground: oklch(0.3 0.06 40);
   --sky: oklch(0.88 0.055 235);
