@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Recordings and one-off trials, which never leave this computer.
+    "lab/out/**",
   ]),
 ]);
 

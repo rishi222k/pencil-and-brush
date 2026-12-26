@@ -1,11 +1,12 @@
 // Every call to Sarvam lives here, so it is easy to see what the app depends on.
 import { HttpError } from "./http";
+import { VOICE } from "./voice";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
-async function call<T>(path: string, body: FormData | object, ms = 15000): Promise<T> {
+async function request(path: string, body: FormData | object, signal: AbortSignal) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new HttpError(503, "Sarvam is not connected");
   const form = body instanceof FormData;
@@ -15,7 +16,7 @@ async function call<T>(path: string, body: FormData | object, ms = 15000): Promi
       method: "POST",
       headers: { "api-subscription-key": key, ...(form ? {} : { "content-type": "application/json" }) },
       body: form ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(ms),
+      signal,
     });
   } catch (e) {
     throw new HttpError(504, e instanceof Error && e.name === "TimeoutError" ? "Sarvam took too long" : "Could not reach Sarvam");
@@ -24,8 +25,9 @@ async function call<T>(path: string, body: FormData | object, ms = 15000): Promi
     console.error("sarvam", path, r.status, (await r.text()).slice(0, 400));
     throw new HttpError(r.status === 429 ? 429 : 502, `Sarvam returned ${r.status}`);
   }
-  return r.json() as Promise<T>;
+  return r;
 }
+const call = async <T>(path: string, body: FormData | object, ms = 15000) => (await request(path, body, AbortSignal.timeout(ms))).json() as Promise<T>;
 
 /** Sarvam Translate: everything is written once in English. */
 export async function translate(text: string, lang: Lang) {
@@ -36,10 +38,31 @@ export async function translate(text: string, lang: Lang) {
   return r.translated_text;
 }
 
-/** Bulbul: the app's voice. Returns base64 WAV. */
+/** Bulbul: the app's voice. Returns base64 WAV, once all of it has been made. */
 export async function speak(text: string, lang: Lang) {
-  const r = await call<{ audios: string[] }>("/text-to-speech", { text, language_code: lang, model: "bulbul:v3", speaker: "shubh", pace: 1 });
+  const r = await call<{ audios: string[] }>("/text-to-speech", { text, language_code: lang, ...VOICE[lang] });
   return r.audios.join("");
+}
+
+/** Samples a second when the sound comes in pieces. */
+export const RATE = 24000;
+/** Bulbul again, but each piece arrives while the rest is still being made. Raw 16-bit sound, a tenth of a second or more at a time. */
+export async function* speakLive(text: string, lang: Lang) {
+  // Six seconds without any sound means it is stuck. Waiting for the listener doesn't count.
+  const quit = new AbortController(), wait = () => setTimeout(() => quit.abort(new DOMException("No sound", "TimeoutError")), 6000); let timer = wait();
+  try {
+    const sound = (await request("/text-to-speech/stream", { text, language_code: lang, ...VOICE[lang], output_audio_codec: "linear16", speech_sample_rate: RATE }, quit.signal)).body!.getReader();
+    let kept: Buffer = Buffer.alloc(0), begun = false;
+    for (;;) {
+      const { done, value } = await sound.read(); clearTimeout(timer);
+      if (value) kept = Buffer.concat([kept, value]);
+      if (!begun && (kept.length >= 44 || done)) { begun = true; if (kept.toString("latin1", 0, 4) === "RIFF") kept = kept.subarray(44); } // a file header is not sound
+      const whole = kept.length - (kept.length % 2); // never half a sample
+      if (begun && whole && (done || whole >= RATE / 5)) { yield kept.subarray(0, whole); kept = kept.subarray(whole); }
+      if (done) return;
+      timer = wait();
+    }
+  } finally { clearTimeout(timer); quit.abort(); }
 }
 
 /** Saaras: hears the learner in the all-Sarvam version. */
@@ -118,5 +141,37 @@ Return JSON:
     if (!LOOK.properties.view.enum.includes(o.view) || typeof o.note !== "string") throw new Error("shape");
     const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0));
     return { view: o.view, matches: o.matches === true, note: o.note.trim().slice(0, 240), x: spot(o.x), y: spot(o.y) };
+  } catch { throw new HttpError(502, "The answer could not be read"); }
+}
+
+export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; note: string; x: number; y: number };
+/**
+ * The look that leads the live lesson. It works from a plain photo at any angle, on any table, with the page cut off.
+ * The model only says which parts it can find. Whether that is enough to go on is worked out here.
+ */
+export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[] }): Promise<Parts> {
+  const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "not_there", "different"];
+  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", "note", "x", "y"], properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])), enough: { type: "boolean" }, note: LOOK.properties.note, x: LOOK.properties.x, y: LOOK.properties.y } };
+  const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
+    model: "gemma4", temperature: 0.1, max_tokens: 250,
+    response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema } },
+    messages: [{ role: "user", content: [
+      { type: "text", text: `Someone is sketching ${b.drawing.subject} on paper, one step at a time. Image 1 is the picture they follow. Its dark lines belong to this step, and its pale lines are from earlier steps. Image 2 is a photo of their paper from a camera that may be at any angle, on any table. Look only at pencil lines on the paper. Ignore the table, cloth, pens and shadows.
+This step: "${b.stage.say}"
+First, view: "covered" if something hides the drawing or the paper is not in the photo, "nothing_yet" if the paper is empty, otherwise "clear".
+Then look at the photo for each part of this step, one at a time:
+${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
+For each part say "there" if it is drawn, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
+- enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${STRICT[b.drawing.level]} A part that is not there at all is not enough.
+- note: one plain sentence under 14 words, said aloud to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, say one thing that works in the drawing, like "That roof sits well on the walls." Talk about the drawing, not the person: "the fish's body", never "your body" or "your curves". Everyday words, not gushing: no "lovely", "beautiful" or "natural". No "please", no pet names, no question. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".
+- x, y: the spot in image 2 the note is about, from 0 to 1000, left to right and top to bottom.` },
+      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
+    ] }],
+  }, 8000);
+  try {
+    const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => String(o[k]));
+    if (!LOOK.properties.view.enum.includes(String(o.view)) || typeof o.note !== "string" || found.some((f) => !states.includes(f))) throw new Error("shape");
+    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0)), clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different");
+    return { view: o.view as Look["view"], there: clear && o.enough === true && !found.includes("not_there"), done: found.filter((f) => f !== "not_there").length / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, note: o.note.trim().slice(0, 200), x: spot(o.x), y: spot(o.y) };
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }

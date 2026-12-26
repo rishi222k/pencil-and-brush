@@ -26,7 +26,7 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 1. Say how drawing feels to you, and pick your language.
 2. Choose a drawing, or put a mug on your table and draw that.
-3. Rest your phone on a stack of books, with its camera over your paper.
+3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view. The mug exercise uses the back camera on a phone.
 4. Draw the lines shown in orange. Your paper stays live in a small window in the notch.
 5. When your hand pauses, it takes a look. If something is off, the window opens, rings the spot and says one thing about it. If all is well, it stays quiet.
 6. Say "next", "say that again", "is this right?", or ask anything.
@@ -65,8 +65,9 @@ Day one, 25 December.
 
 | | |
 | --- | --- |
-| Works on the live site | All six Sarvam products, 16 drawings and a mug from life, and the camera window in the notch. It speaks all 11 languages; listening has been tested in Hindi |
+| Works on the live site | All six Sarvam products, 16 drawings and a mug from life, and the camera window in the notch. It speaks all 11 languages |
 | Works, tested with recordings | Interrupting it in Hindi, with a question and with "next step" |
+| Works, tested with computer voices | Live talking on the Fish in all 11 languages: a question, cutting in, "is this right?" and "next". Answers start about 0.7 seconds after you stop speaking. [What we measured](docs/lesson-trials.md) |
 | Not tested yet | A real pencil, paper and phone, including echo from the phone's speaker |
 | Built, not connected yet | GPT-Live as a second pair of eyes that watches without pausing |
 | Next | Faster replies (now about 4 to 7 seconds), brush lessons, drawing from your own picture |
@@ -87,7 +88,11 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 
 `OPENAI_API_KEY` is optional and adds GPT-Live. With no keys at all, you can still follow every step on screen.
 
-`npm run check` runs lint, types, tests and a production build. It needs no keys.
+`npm run live` runs the app with live talking: the Fish is watched on your device while you draw, and help starts within a few seconds. The other drawings work as before.
+
+To time a live Fish reply, open http://localhost:3000/?speed and ask a drawing question. The browser console shows when the app detected the pause, heard the question, understood it and queued the first audio. Check the actual speaker delay and echo on a phone too.
+
+`npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws the whole Fish, from first line to last, with a slip, a question and a lost connection. `npm run lab` is a longer check: 144 pretend drawings, and thirty deliberate mistakes in our own code that the tests must notice.
 
 ## Find your way around
 
@@ -100,6 +105,12 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 | `src/lib/progress.ts` | Ratings, levels and streaks |
 | `src/server/sarvam.ts` | Every call to Sarvam |
 | `src/lib/live.ts` | The optional GPT-Live call |
+| `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
+| `src/live/eyes.ts` | Following the book's lines on paper, on the device |
+| `src/server/talk.ts` | The live line to Sarvam |
+| `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit, in total and in one day |
+| `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
+| `public/voices/` | Sentences recorded with Sarvam, so help needs no connection. `npm run voices` records them again |
 | `public/lessons/` | The step pictures, cut from the book by `scripts/cut_lessons.py` |
 
 Next.js, React, Tailwind and shadcn/ui, on Vercel.
@@ -110,8 +121,10 @@ E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks
 
 ## Privacy
 
-While you draw, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. Your rating and finished drawings stay in your own browser.
+While you draw, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. When you run it yourself, you can add `?record` to the address to keep a drawing session on your own computer, in `lab/out/trial`. Your rating and finished drawings stay in your own browser.
 
 ## Team
 
 **2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
+
+Prithvi built the pass and the spending limits that keep our credits safe, the voice that starts before the whole sentence is ready, and the way GPT-Live watches and decides in the drawings that don't run live yet. The limits on live talking extend that work.

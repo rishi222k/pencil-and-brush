@@ -1,0 +1,108 @@
+/**
+ * One open connection for talking. The browser sends microphone sound and gets a voice back. The Sarvam key stays here.
+ * It remembers nothing about the lesson, so it can drop and come back without losing anything.
+ * Every instruction to a model is written here from our own lesson, so nobody can send the models a different job.
+ */
+import { WebSocket } from "ws";
+import type { Down, Up } from "../live/wire.ts";
+import { LIVE } from "../live/books.ts";
+import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, untagged, VIEW } from "../live/words.ts";
+import { BOOK } from "../lib/lessons.ts";
+import { PRICE } from "./prices.ts";
+import { VOICE } from "./voice.ts";
+import type { Lang } from "../lib/languages.ts";
+
+export const QUESTIONS = {
+  done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
+  wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" The words may be misheard, such as "Gmail like this"', question: 'Asking how, where or what to draw, such as "how do I draw this?"', next: "Asking to move on, saying next or next step, or saying they are finished or have already done it", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
+};
+/** What people say while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". Only tried in English. */
+const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "what do you mean", "where does it go", "next step", "I'm done", "I've done that", "gill", "fin", "fins", "tail", "scales", "eye", "mouth", "curve", "shading", "pencil", "press harder"]);
+/** Model calls one person may cause in a minute. A lively conversation needs about ten. */
+const CALLS = 40;
+/** Times in a minute someone may cut us off mid-sentence. Each one opens a new voice connection to Sarvam. */
+const CUTS = 30;
+/** What came in, or nothing if it is not one of our messages. A strange message must never stop the server for everyone else. */
+const read = (d: unknown) => { try { const m = JSON.parse(String(d)); return m && typeof m === "object" ? m : null; } catch { return null; } };
+const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+
+/** `pay` counts rupees, and says no when a limit is reached. Then the connection ends, and the lesson goes on with its recorded sentences. */
+export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true) {
+  const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
+  const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
+  const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
+  const voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
+  let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], cuts: number[] = [], over = false, sound = 0;
+  // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
+  let pending = 0, complete = false;
+  const settle = () => {
+    if (complete && !pending && speaking) {
+      say({ t: "spoken", id: speaking }); speaking = "";
+    }
+  };
+  const spend = (rupees: number) => { if (pay(rupees)) return; if (!over) { say({ t: "trouble", at: "limit" }); me.close(4029, "limit"); } throw new Error("a spending limit is reached"); };
+  const SECOND = 32_000, listened = () => { const s = sound / SECOND; sound = 0; if (s) spend(s * PRICE.secondHeard); };
+  /** A fresh voice connection is opened early, so there is never a handshake between a thought and its sound. */
+  const open = () => {
+    const m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=${voice.model}&send_completion_event=true`, head));
+    warm = new Promise((ok, no) => { m.on("open", () => { m.send(JSON.stringify({ type: "config", data: { language_code: lang, speaker: voice.speaker, output_audio_codec: "linear16", speech_sample_rate: 24000, min_buffer_size: 30, max_chunk_length: 100 } })); ok(); }); m.on("error", no); }); warm.catch(() => {});
+    m.on("message", (d) => { const e = read(d); if (m !== mouth || !e) return; if (e.type === "audio" && typeof e.data?.audio === "string") { if (told !== speaking) { told = speaking; say({ t: "voice", id: speaking }); } if (me.readyState === 1) me.send(Buffer.from(e.data.audio, "base64")); } else if (e.type === "event" && pending > 0) { pending--; settle(); } else if (e.type === "error") trouble("mouth", e.data?.message); });
+    m.on("close", () => { if (m === mouth && !over) me.close(1012); });
+  };
+  open();
+  const alive = setInterval(() => { if (mouth.readyState === 1) mouth.send(JSON.stringify({ type: "ping" })); if (ears.readyState === 1) ears.send(JSON.stringify({ event: "ping" })); }, 20_000);
+  ears.on("message", (d) => { const e = read(d); if (!e) return; if (e.event === "session.begin") void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x)); else if (e.event === "transcript.final" && typeof e.text === "string" && e.text.trim()) say({ t: "heard", text: e.text.trim() }); });
+  ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) me.close(1012); }); // the browser comes back by itself
+
+  const post = async (path: string, body: object, rupees: number) => {
+    const now = Date.now(); calls = calls.filter((t) => now - t < 60_000); if (calls.length >= CALLS) throw new Error("too many calls this minute"); calls.push(now); spend(rupees);
+    const r = await fetch(rest + path, { method: "POST", headers: { "api-subscription-key": key, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`); return r;
+  };
+  /** 105B finds the words and Bulbul speaks them as they come. */
+  const send = (text: string) => {
+    if (!text.trim()) return;
+    if (mouth.readyState !== 1) throw new Error("voice disconnected");
+    spend(text.length * PRICE.letter);
+    mouth.send(JSON.stringify({ type: "text", data: { text } }));
+    pending++;
+    mouth.send(JSON.stringify({ type: "flush" }));
+  };
+  /** `ready` is a sentence that needs no wording, so it is spoken at once. */
+  const speak = async (id: string, system: string, user: string, ready = "") => {
+    const mine = ++turn; speaking = id; pending = 0; complete = false; await warm;
+    if (mine !== turn) return; if (ready) { send(ready); say({ t: "words", id, text: ready }); complete = true; return settle(); }
+    const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.3, max_tokens: 90, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer);
+    let buf = "", held = "", all = ""; const dec = new TextDecoder(), english = lang === "en-IN", tidy = (s: string) => (english ? untagged(s) : s);
+    for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
+      if (mine !== turn) return; buf += dec.decode(chunk, { stream: true });
+      for (let i; (i = buf.indexOf("\n")) >= 0; ) {
+        const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!l.startsWith("data:") || l.endsWith("[DONE]")) continue;
+        const w = JSON.parse(l.slice(5)).choices?.[0]?.delta?.content ?? ""; all += w; held += w;
+        // Only whole sentences go to the voice. Cut at a comma, it left an odd gap in the middle.
+        const cut = held.search(/[.!?।]\s|[.!?।]$/); if (w && cut >= 0 && held.length > 12) { send(tidy(held.slice(0, cut + 1))); held = held.slice(cut + 1).trimStart(); }
+      }
+    }
+    if (mine !== turn) return; if (!all.trim()) throw new Error("nothing to say"); send(tidy(held)); say({ t: "words", id, text: tidy(all.trim()) }); complete = true; settle();
+  };
+
+  const hear = (d: unknown, bin: boolean) => {
+    if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) { ears.send(b); sound += b.length; if (sound >= 5 * SECOND) try { listened(); } catch { /* the connection is already closing */ } } return; }
+    const m: Up | null = read(d); if (!m) return;
+    if (m.t === "start" || m.t === "pause") { if (ears.readyState === 1) ears.send(JSON.stringify({ event: m.t === "start" ? "speech_start" : "speech_end" })); return; }
+    if (m.t === "hush") {
+      if (!speaking) return; // nothing to cut off
+      const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
+    const book = BOOK.find((b) => b.id === m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) return; const id = words(m.id, 400);
+    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice] })).catch((e) => trouble("judge", e));
+    const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang] };
+    if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200), m.plain === true && lang === "en-IN" ? untagged(words(m.note, 200)) : "").catch((e) => trouble("speak", e));
+    if (m.t === "answer") {
+      const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
+      void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined, said: words(m.said, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
+    }
+  };
+  me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
+  me.on("close", () => { over = true; turn++; pay((sound / SECOND) * PRICE.secondHeard); clearInterval(alive); ears.close(); mouth.close(); });
+  me.on("error", () => me.close());
+}

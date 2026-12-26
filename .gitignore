@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# what the lab writes
+/lab/out/
+
+# what GPT-Live has cost on this computer
+.gpt-live-spend.json

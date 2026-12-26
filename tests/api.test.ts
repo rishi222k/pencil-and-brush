@@ -1,15 +1,24 @@
 import { createServer, type Server } from "node:http";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { POST as ask } from "@/app/api/ask/route";
 import { POST as check } from "@/app/api/check/route";
 import { POST as hear } from "@/app/api/hear/route";
 import { POST as live } from "@/app/api/live/route";
 import { POST as say } from "@/app/api/say/route";
+import { POST as watch } from "@/app/api/watch/route";
+import { LIVE } from "@/live/books";
+import { LASTS } from "@/lib/live";
+import { BOOK } from "@/lib/lessons";
+import { newPass } from "@/server/pass";
+import { liveTrouble, WATCH } from "@/server/spend";
 
 // A stand-in for Sarvam and OpenAI. It proves what we send, not how well the real models do.
 type Seen = { path: string; headers: Record<string, unknown>; body: string };
 let looked = "";
-let server: Server, seen: Seen[] = [], fail = 0, ip = 0;
+let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
 const replies: Record<string, object | ((s: Seen) => object)> = {
   "/translate": { translated_text: "अनुवाद" }, "/text-to-speech": { audios: ["UklG"] }, "/speech-to-text": { transcript: "next" },
   "/v2/chat/completions": (s) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? looked : " Look at the rim. " } }] }),
@@ -27,9 +36,9 @@ beforeAll(async () => {
   const a = server.address(); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${(a as { port: number }).port}`; process.env.OPENAI_BASE_URL = `${process.env.SARVAM_BASE_URL}/v1`;
 });
 afterAll(() => { server.close(); });
-beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; ip++; process.env.SARVAM_API_KEY = "test"; process.env.OPENAI_API_KEY = "test"; });
+beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; ip++; process.env.SARVAM_API_KEY = "test"; process.env.OPENAI_API_KEY = "test"; pass = newPass(); delete process.env.VERCEL; process.env.GPT_LIVE_LEDGER = join(mkdtempSync(join(tmpdir(), "spend-")), "spend.json"); });
 const send = async (h: (r: Request) => Promise<Response>, body: unknown, headers = {}) => {
-  const r = await h(new Request("http://app.test/api", { method: "POST", headers: { host: "app.test", "x-forwarded-for": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+  const r = await h(new Request("http://app.test/api", { method: "POST", headers: { host: "app.test", origin: "http://app.test", "x-pass": pass, "x-forwarded-for": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
   return { status: r.status, json: await r.json() };
 };
 
@@ -57,6 +66,16 @@ test("a book step tells the model which lines are new, and an unknown lesson nev
 test("an unreadable look is an error, never a judgement", async () => {
   for (looked of ["not json", "{}", '{"view":"maybe","note":"x"}']) expect((await send(check, views)).status).toBe(502);
 });
+test("the live look asks about each part of the step, and our code decides whether that is enough", async () => {
+  const fish = { ...views, lesson: "fish", step: 0, live: true }, say = (o: object) => { looked = JSON.stringify({ view: "clear", part1: "there", part2: "there", part3: "there", part4: "there", enough: true, note: "Those curves flow nicely.", x: 500, y: 250, ...o }); };
+  say({}); expect((await send(check, fish)).json).toEqual({ view: "clear", there: true, done: 1, off: null, note: "Those curves flow nicely.", x: 0.5, y: 0.25 });
+  const text = JSON.parse(seen[0].body).messages[0].content[0].text as string; for (const p of LIVE.fish.parts[0]) expect(text).toContain(p); expect(text).toContain("any table");
+  say({ part4: "not_there" }); expect((await send(check, fish)).json).toMatchObject({ there: false, done: 0.75, off: null }); // the model said "enough", and the missing eye still counts
+  say({ part4: "different", enough: false }); expect((await send(check, fish)).json).toMatchObject({ there: false, off: "the eye, up near the nose" });
+  say({ view: "covered" }); expect((await send(check, fish)).json).toMatchObject({ there: false, view: "covered" });
+  say({ part2: "maybe" }); expect((await send(check, fish)).status).toBe(502);
+});
+test("every live lesson names the parts of each step", () => { for (const [id, l] of Object.entries(LIVE)) { const steps = BOOK.find((b) => b.id === id)!.stages.length; expect(l.parts).toHaveLength(steps); expect(l.where).toHaveLength(steps); for (const p of l.parts) expect(p.length).toBeGreaterThan(0); } });
 test("words GPT-Live already heard skip speech to text", async () => {
   expect((await send(hear, { heard: "go on", lesson: "mug", step: 2 })).json).toEqual({ heard: "go on", intent: "next", sure: 0.8 }); expect(seen.map((s) => s.path)).toEqual(["/v2/systemone"]);
 });
@@ -64,7 +83,13 @@ test("hear returns words and meaning", async () => expect((await send(hear, { au
 test("ask trims the answer", async () => expect((await send(ask, { lesson: "mug", step: 2, question: "How round?" })).json).toEqual({ text: "Look at the rim." }));
 test("live asks GPT-Live 1.2 to hand decisions back to us", async () => {
   const r = await send(live, { sdp: "v=0 offer", lesson: "owl", mode: "pair", lang: "hi-IN" }), b = JSON.parse(seen[0].body);
-  expect(r.json).toEqual({ sdp: "v=0 answer" }); expect(b.session.model).toBe("gpt-live-1.2"); expect(b.session.delegation.type).toBe("client"); expect(b.session.instructions).toContain("Speak English");
+  expect(r.json).toEqual({ sdp: "v=0 answer", id: expect.any(String) }); expect(b.session.model).toBe("gpt-live-1.2"); expect(b.session.delegation.type).toBe("client"); expect(b.session.instructions).toContain("Speak English");
+});
+test("when Sarvam listens and speaks, GPT-Live is the only one judging the paper", async () => {
+  await send(live, { sdp: "v=0", lesson: "owl", mode: "pair", lang: "ta-IN" }); const eyes = JSON.parse(seen[0].body).session.instructions; seen = [];
+  for (const line of ["the only one who can see the paper", "without being asked", "You cannot hear the learner", "Never delegate"]) expect(eyes).toContain(line);
+  expect(eyes).not.toContain("Careful look");
+  await send(live, { sdp: "v=0", lesson: "owl", mode: "live", lang: "ta-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Careful look");
 });
 test("live speaks the learner's language when it does the talking", async () => {
   await send(live, { sdp: "v=0", lesson: "owl", mode: "live", lang: "hi-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Speak Hindi");
@@ -80,3 +105,36 @@ test("missing keys, bad input, other sites and outages are refused clearly", asy
 test("too many live calls are refused", async () => {
   const all = []; for (let i = 0; i < 5; i++) all.push((await send(live, { sdp: "v=0", lesson: "owl" })).status); expect(all).toEqual([200, 200, 200, 200, 429]);
 });
+
+const paid = () => JSON.parse(readFileSync(process.env.GPT_LIVE_LEDGER!, "utf8")) as { seconds: number; ended: boolean }[];
+test("GPT-Live as second eyes is told to stay silent, and never to delegate", async () => {
+  const r = await send(watch, { sdp: "v=0 offer", lesson: "fish" }), s = JSON.parse(seen[0].body).session;
+  expect(r.json).toEqual({ sdp: "v=0 answer", id: expect.any(String) }); expect(s.model).toBe("gpt-live-1.2"); expect(s.speech_eagerness).toBe("low");
+  for (const words of ["Nobody hears you", "a fish", "Never delegate", ...LIVE.fish.where]) expect(s.instructions).toContain(words);
+});
+test("every GPT-Live call is paid for in full when it opens, and the unused part comes back", async () => {
+  const { json } = await send(watch, { sdp: "v=0", lesson: "fish" }); expect(paid()).toMatchObject([{ seconds: WATCH, ended: false }]); expect(WATCH * 1000).toBeGreaterThan(LASTS.watch);
+  await send(watch, { end: json.id, seconds: 61.2 }); expect(paid()).toMatchObject([{ seconds: 62, ended: true }]);
+  await send(watch, { end: json.id, seconds: 1 }); expect(paid()[0].seconds).toBe(62); // only once
+  const { json: b } = await send(watch, { sdp: "v=0", lesson: "fish" }); await send(watch, { end: b.id, seconds: "nonsense" }); expect(paid()[1].seconds).toBe(WATCH);
+});
+test("GPT-Live stops at our $40 limit, whichever way it is used", async () => {
+  // $39.30 of calls leaves room for exactly one more ten-minute call. A second pair of eyes needs less, 24 cents.
+  const calls = (dollars: number) => writeFileSync(process.env.GPT_LIVE_LEDGER!, JSON.stringify([{ id: "a", at: "", seconds: (dollars / 0.07) * 60, ended: true }]));
+  calls(39.76); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(200); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(402);
+  calls(39.31); seen = []; expect((await send(live, { sdp: "v=0", lesson: "owl" })).status).toBe(402); expect(seen).toHaveLength(0);
+});
+test("GPT-Live stops at $10 in one day, and yesterday does not count", async () => {
+  const at = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString(), calls = (hours: number) => writeFileSync(process.env.GPT_LIVE_LEDGER!, JSON.stringify([{ id: "a", at: at(hours), seconds: (9.9 / 0.07) * 60, ended: true }]));
+  calls(23); const r = await send(watch, { sdp: "v=0", lesson: "fish" }); expect(r).toMatchObject({ status: 402, json: { error: "GPT-Live has reached our $10 limit for a day" } }); calls(25); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(200);
+});
+test("GPT-Live stays off when the record is unreadable, and on the public site", async () => {
+  writeFileSync(process.env.GPT_LIVE_LEDGER!, "{broken"); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(503);
+  process.env.VERCEL = "1"; expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(503); expect(seen).toHaveLength(0);
+});
+test("the settings OpenAI refused on 26 December stay fixed, and its reasons reach the screen in plain words", async () => {
+  await send(watch, { sdp: "v=0", lesson: "fish" }); await send(live, { sdp: "v=0", lesson: "owl" });
+  for (const s of seen) expect(JSON.parse(s.body).session.delegation.acknowledgement_delay_ms).toBeLessThanOrEqual(800);
+  expect(liveTrouble(429, "429 You have no credits remaining. Add credits to continue")).toBe("The OpenAI account has no credit left"); expect(liveTrouble(429, "Too many requests")).toBe("GPT-Live did not connect"); expect(liveTrouble(401)).toBe("This OpenAI key can't use GPT-Live");
+});
+test("a call that OpenAI refused costs nothing", async () => { fail = 401; expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(502); expect(paid()).toEqual([]); });

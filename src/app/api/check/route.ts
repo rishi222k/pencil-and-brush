@@ -1,6 +1,7 @@
 import { HttpError, route, text } from "@/server/http";
 import { stepOf } from "@/server/lesson";
-import { look } from "@/server/sarvam";
+import { LIVE } from "@/live/books";
+import { look, lookAtParts } from "@/server/sarvam";
 
 const image = (v: unknown, name: string) => {
   const s = text(v, 1_800_000, name);
@@ -8,4 +9,7 @@ const image = (v: unknown, name: string) => {
   return s;
 };
 
-export const POST = route("check", 20, (b) => look({ ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper") }));
+export const POST = route("check", 20, (b) => {
+  const about = { ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper") }, parts = b.live === true ? LIVE[about.drawing.id]?.parts[about.drawing.stages.indexOf(about.stage)] : undefined;
+  return parts ? lookAtParts({ ...about, parts }) : look(about);
+});

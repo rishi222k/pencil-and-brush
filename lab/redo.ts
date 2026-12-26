@@ -1,0 +1,6 @@
+// Someone rubs out a line that was off and draws it again. When does the app notice? Run: node lab/redo.ts [lying] [seed]
+import { readFileSync } from "node:fs";
+import { Look } from "../src/live/look.ts";
+import { Person } from "./person.ts";
+const lines = JSON.parse(readFileSync("public/lines/fish.json", "utf8")), lying = process.argv[2] === "lying", p = new Person(lines, { lying, slipIn: 0, seed: Number(process.argv[3] ?? 11) }), look = new Look(0); look.begin([], lines[0].add, 0); p.begin(0, 0); let at = -1, was = "";
+for (let k = 0; k < 220; k++) { const t = k * 0.2, r = look.see(p.frame(t), t), s = r.seen; if (s?.slip && at < 0) at = t; if (at > 0 && t > at + 4 && !p.fixed) { p.redo(t); console.log(t.toFixed(1), "redraws"); } const e = (look as never as { eyes: { step: { slip: { line: string }; where: unknown; grew: number }; turn: number; fresh(): unknown[]; drawing(): unknown[] } }).eyes, now = JSON.stringify([s?.slip?.line, s?.sure, s && Math.round(s.done * 10) / 10, r.turn, s?.drawing]); if (now !== was || k % 40 === 0) { was = now; console.log(t.toFixed(1), now, "moves", r.moves, "fresh", e.fresh().length, "all", e.drawing().length); } if (p.fixed && s?.sure && s.done > 0.9 && t > p.restsAt + 2) { console.log("sure at", t.toFixed(1), "rested", p.restsAt.toFixed(1)); break; } }

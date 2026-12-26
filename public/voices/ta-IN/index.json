@@ -1,0 +1,110 @@
+{
+ "It's following the picture nicely. Carry on whenever you like.": {
+  "said": "அவள் படத்தை நன்றாகப் பின்பற்றுகிறாள். நீங்கள் எப்போது வேண்டுமானாலும் தொடரலாம்.",
+  "file": "4f07d2e104b8.mp3"
+ },
+ "I can't quite see it from here. Could you show me the whole drawing for a moment?": {
+  "said": "என்னால் இங்கிருந்து அதை சரியாகப் பார்க்க முடியவில்லை. தயவுசெய்து அந்த ஓவியத்தை ஒரு நிமிடம் முழுமையாகக் காட்ட முடியுமா?",
+  "file": "c8df8e0a803e.mp3"
+ },
+ "I'm not sure yet. Draw a little more, and we can look again together.": {
+  "said": "எனக்கு இன்னும் உறுதியாகத் தெரியவில்லை. இன்னும் கொஞ்சம் வரையுங்கள், பிறகு நாம் மீண்டும் ஒன்றாகப் பார்க்கலாம்.",
+  "file": "333f90d7ac63.mp3"
+ },
+ "The page is still open for this part. Take all the time you like.": {
+  "said": "இந்தப் பகுதிக்கு பக்கம் இன்னும் திறந்தே இருக்கிறது. உங்களுக்கு எவ்வளவு நேரம் வேண்டுமானாலும் எடுத்துக் கொள்ளுங்கள்.",
+  "file": "1354b621bacf.mp3"
+ },
+ "I can't hear you for the moment, but I can still see your page. Please carry on.": {
+  "said": "தற்சமயம் உங்களை என்னால் கேட்க முடியவில்லை, ஆனால் உங்கள் பக்கத்தை என்னால் பார்க்க முடிகிறது. தயவுசெய்து தொடருங்கள்.",
+  "file": "24045c1e3375.mp3"
+ },
+ "I can see your marks going in. Add as many as you like, then just say next.": {
+  "said": "உன் அடையாளங்கள் உள்ளே போவதை நான் பார்க்க முடிகிறது. நீ எவ்வளவு வேண்டுமானாலும் சேர்ப்பிடு, பிறகு அடுத்தது என்று சொல்.",
+  "file": "d95714dc8eb4.mp3"
+ },
+ "Let me have a look.": {
+  "said": "நான் பார்க்கிறேன்.",
+  "file": "dfd7dd9f1c9f.mp3"
+ },
+ "I couldn't get a clear look just then. Could you ask me once more?": {
+  "said": "என்னால் அப்போது தெளிவாகப் பார்க்க முடியவில்லை. தயவுசெய்து என்னை இன்னொரு முறை கேட்க முடியுமா?",
+  "file": "6c2b6217e4fd.mp3"
+ },
+ "Look near the top left of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் மேலே இடது பக்கம் பாருங்கள்.",
+  "file": "e89553255ae3.mp3"
+ },
+ "Look at the top of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் மேல் பக்கம் பாருங்கள்.",
+  "file": "149bede37bd4.mp3"
+ },
+ "Look near the top right of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் மேலே வலது பக்கம் பாருங்கள்.",
+  "file": "86d7882d11f1.mp3"
+ },
+ "Look on the left of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் இடது பக்கம் பாருங்கள்.",
+  "file": "b6de96b98bd7.mp3"
+ },
+ "Look in the middle of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் நடுவில் பாருங்கள்.",
+  "file": "2e2a40698aff.mp3"
+ },
+ "Look on the right of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் வலது பக்கம் பாருங்கள்.",
+  "file": "97ca4b1cf320.mp3"
+ },
+ "Look near the bottom left of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் கீழே இடது பக்கம் பாருங்கள்.",
+  "file": "b4c4d4248d00.mp3"
+ },
+ "Look at the bottom of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் கீழ்ப் பக்கம் பாருங்கள்.",
+  "file": "218d00a3a861.mp3"
+ },
+ "Look near the bottom right of your drawing.": {
+  "said": "உங்கள் ஓவியத்தில் கீழே வலது பக்கம் பாருங்கள்.",
+  "file": "38403e73ee44.mp3"
+ },
+ "In the picture, that line sits a little higher.": {
+  "said": "படத்தில் அந்தக் கோடு சற்று மேலே இருக்கிறது.",
+  "file": "7c14b6647a4d.mp3"
+ },
+ "In the picture, that line sits a little lower.": {
+  "said": "படத்தில் அந்தக் கோடு சற்று கீழே இருக்கிறது.",
+  "file": "b04b6e88f405.mp3"
+ },
+ "In the picture, that line sits a little further left.": {
+  "said": "படத்தில் அந்தக் கோடு இன்னும் சற்று இடது பக்கம் இருக்கிறது.",
+  "file": "8f2659983c56.mp3"
+ },
+ "In the picture, that line sits a little further right.": {
+  "said": "படத்தில் அந்தக் கோடு இன்னும் சற்று வலது பக்கம் இருக்கிறது.",
+  "file": "304ebdc1f219.mp3"
+ },
+ "In the picture, that line runs a little differently.": {
+  "said": "படத்தில் அந்தக் கோடு சற்று வேறு மாதிரி இருக்கிறது.",
+  "file": "64427ea5d222.mp3"
+ },
+ "Two long curves that cross near the tail. Leave the front open, and put the eye up near the nose.": {
+  "said": "வாலுக்கு அருகில் ஒன்றையொன்று வெட்டும் இரண்டு நீண்ட வளைகோடுகளை வரையுங்கள். முன்பக்கத்தைத் திறந்தே விடுங்கள். கண்ணை மேலே, மூக்கின் அருகில் வரையுங்கள்.",
+  "file": "ab5b88d85490.mp3"
+ },
+ "Close the tail and the mouth. Then draw one curve behind the eye for the gill.": {
+  "said": "வாலையும் வாயையும் மூடுங்கள். பிறகு கண்ணுக்குப் பின்னால், செவுளுக்கு ஒரு வளைகோடு வரையுங்கள்.",
+  "file": "46844ec4050a.mp3"
+ },
+ "Now the fins. A spiky row on top, small ones below, and one on its side.": {
+  "said": "இப்போது துடுப்புகள். மேலே கூரான துடுப்பு வரிசை, கீழே சிறிய துடுப்புகள், உடலின் பக்கவாட்டில் ஒன்று.",
+  "file": "1d842f1cb1a6.mp3"
+ },
+ "Small curved marks for scales. Press harder on the top fin and around the mouth.": {
+  "said": "செதில்களுக்குச் சிறிய வளைந்த கோடுகளைப் போடுங்கள். மேல் துடுப்பிலும் வாயைச் சுற்றியும் கொஞ்சம் அழுத்தி வரையுங்கள்.",
+  "file": "1c477f632432.mp3"
+ },
+ "That's your fish. Hold it up and look at it from far away.": {
+  "said": "இதோ உங்கள் மீன். அதைத் தூக்கிப் பிடித்து, தூரத்திலிருந்து பாருங்கள்.",
+  "file": "fa6c062cd76f.mp3"
+ }
+}

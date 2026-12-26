@@ -1,20 +1,63 @@
 const canvas = (w: number, h: number) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
-/** A photo of everything the camera sees now, small enough to send quickly. */
-export function photo(video: HTMLVideoElement) {
+export type PhoneCamera = "environment" | "user";
+
+/**
+ * On a computer, whether this is a phone or a desk camera looking down at the paper, and not the computer's own.
+ * The computer's own camera sees the page from the far side, so its picture is turned round. A phone's picture is already the right way up.
+ * An iPhone used by a Mac carries its owner's name, so on a Mac anything that is not Apple's own camera counts.
+ */
+export const looksDown = (name: string, mac: boolean) => /desk view/i.test(name) || (mac ? !!name && !/facetime|macbook|imac|built-?in|display/i.test(name) : /phone|droidcam|iriun|camo\b/i.test(name));
+
+/** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
+export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
+  const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
+  const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
+  let stream: MediaStream | null = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video, audio });
+  } catch {
+    if (audio && !gone() && navigator.mediaDevices?.getUserMedia) {
+      stream = await navigator.mediaDevices.getUserMedia({ video, audio: false }).catch(() => null);
+    }
+  }
+  if (gone()) { stream?.getTracks().forEach((t) => t.stop()); return null; }
+  const track = stream?.getVideoTracks()[0], actual = track?.getSettings?.().facingMode;
+  const front = (actual ?? facingMode) === "user" && (phone || !looksDown(track?.label ?? "", /mac/i.test(navigator.userAgent ?? "")));
+  const torch = (track?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch ? false : null;
+  const mic = stream?.getAudioTracks().length ? true : null;
+  const notes: string[] = [];
+  if (!stream) notes.push("I can't see without the camera, so tap Next after each part.");
+  else {
+    if (phone && actual && actual !== facingMode) notes.push(`I'm using the ${front ? "front" : "back"} camera. Check your paper is in view.`);
+    if (audio && !mic) notes.push("I can't hear you without the microphone. The buttons work.");
+  }
+  return { stream, phone, front, torch, mic, note: notes.join(" ") };
+}
+
+/** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
+export function capture(video: HTMLVideoElement, lies = 0) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
-  const k = Math.min(1, 960 / Math.max(w, h)), c = canvas(Math.round(w * k), Math.round(h * k));
-  c.getContext("2d")!.drawImage(video, 0, 0, c.width, c.height);
+  const k = Math.min(1, 960 / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
+  x.translate(c.width / 2, c.height / 2); x.rotate((-lies * Math.PI) / 2); x.drawImage(video, -a / 2, -b / 2, a, b);
+  return c;
+}
+export function photo(video: HTMLVideoElement, lies = 0) {
+  const c = capture(video, lies);
   return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
 }
 
-/** Puts the lesson beside the live paper, so one video shows GPT-Live both. */
-export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null) {
+/** Puts the lesson beside the live paper, so one video shows GPT-Live both. `paper` is a straightened view, when there is one. */
+export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null, paper?: () => HTMLCanvasElement | null, upsideDown: boolean | (() => boolean) = false) {
   const c = canvas(1280, 720), x = c.getContext("2d")!;
   const draw = () => {
     x.fillStyle = "#171717"; x.fillRect(0, 0, 1280, 720);
-    const l = lesson(), w = video.videoWidth, h = video.videoHeight; if (l) x.drawImage(l, 10, 50, 620, 620);
-    if (w) { const k = Math.min(620 / w, 700 / h); x.drawImage(video, 650 + (620 - w * k) / 2, (720 - h * k) / 2, w * k, h * k); }
+    const l = lesson(), p = paper?.(), from = p ?? video, w = p?.width ?? video.videoWidth, h = p?.height ?? video.videoHeight; if (l) x.drawImage(l, 10, 50, 620, 620);
+    if (w) {
+      const k = Math.min(620 / w, 700 / h);
+      x.save(); x.translate(960, 360); if (!p && (typeof upsideDown === "function" ? upsideDown() : upsideDown)) x.rotate(Math.PI);
+      x.drawImage(from, -w * k / 2, -h * k / 2, w * k, h * k); x.restore();
+    }
   };
   draw(); const t = setInterval(draw, 125), track = c.captureStream(8).getVideoTracks()[0];
   return { track, stop: () => { clearInterval(t); track.stop(); } };

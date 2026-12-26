@@ -168,4 +168,31 @@ export const MUG: Drawing = {
     { say: "Half close your eyes. Find the darkest part, and shade only that.", compare: "where the darkest area is" },
   ],
 };
-export const drawing = (id: unknown) => [...BOOK, MUG].find((d) => d.id === id);
+/** Opt-in practice until a beginner has tried the first technique lesson. Keep the book and unlock order unchanged. */
+export const PRACTICE: Drawing[] = [
+  book("feather", "Feather", "a curved feather with gaps between its barbs", 1, 770, [
+    ["Sweep a thin shaft up to the right. Leave a little bare stem at its foot.", "a gently curving shaft with its tip at the upper right"],
+    ["Curve a narrow edge up the right side. Let it taper into the tip.", "the slim vane on the right, meeting the tip"],
+    ["Give the other side more room. Break the edge with two narrow notches.", "a wider left vane, with small gaps towards the shaft"],
+    ["Flick short lines out from the shaft towards the tip. Leave slivers of paper between groups.", "the direction of the slanting barbs on both sides"],
+  ]),
+  book("sprig", "Leafy sprig", "a brush-painted sprig with pairs of leaves", 0, 530, [
+    ["Use the very tip of a damp round brush. Pull a thin stem up in one easy curve.", "one thin bent stem"],
+    ["Press the side of the brush above the stem. Lift to leave the tip of one leaf.", "one tapering leaf at the very top of the stem"],
+    ["Turn the paper if it helps. Press and lift to make a pair of leaves just below the first.", "two leaves pointing out and up from the stem"],
+    ["Press a little farther down the brush for two larger leaves below.", "a wider pair of leaves lower down, with gaps between the pairs"],
+  ]),
+  book("blossom", "Five petals", "a brush flower with five petal impressions and a leaf", 1, 830, [
+    ["With a round brush, touch down once for the centre. Press and lift above it for the first petal.", "a small centre and one upright petal"],
+    ["Turn the page and press twice more. Keep the narrow ends close to the centre.", "two petals spreading to either side of the first"],
+    ["Fill the space below with the last two petals. Leave a little light between them.", "five petals around the centre with gaps between them"],
+    ["Stand the brush on its point for a fine stem. Press the side once for a leaf.", "a narrow curved stem and a single leaf"],
+  ]),
+  { ...book("kana", "Kana · カナ", "the name Kana in Japanese katakana, カ then ナ, in dark marker", 0, 580, [
+    ["Use a felt-tip marker. Start カ on the left. Go right, bend down, then hook back to the left in one stroke.", "the bent first stroke on the left, ending in a small hook"],
+    ["Start above that bar. Cross it and sweep down to the left. That makes ka, カ.", "the second stroke crossing the bar and curving down to the left"],
+    ["Leave a gap. Begin ナ on the right with a level stroke from left to right.", "a separate horizontal bar on the right, level with the first bar"],
+    ["Start above the new bar, cross it, then curve down and left. Read them together, カナ.", "a descending curve crossing the second bar, and two distinct characters カナ"],
+  ]), done: "You wrote カナ. Look at the two bars and the way each curve crosses one." },
+];
+export const drawing = (id: unknown) => [...BOOK, MUG, ...PRACTICE].find((d) => d.id === id);
