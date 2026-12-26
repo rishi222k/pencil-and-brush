@@ -92,7 +92,7 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 
 To time a live Fish reply, open http://localhost:3000/?speed and ask a drawing question. The browser console shows when the app detected the pause, heard the question, understood it and queued the first audio. Check the actual speaker delay and echo on a phone too.
 
-`npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws the whole Fish, from first line to last, with a slip, a question and a lost connection. `npm run lab` is a longer check: 144 pretend drawings, and twenty-eight deliberate mistakes in our own code that the tests must notice.
+`npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws the whole Fish, from first line to last, with a slip, a question and a lost connection. `npm run lab` is a longer check: 144 pretend drawings, and thirty deliberate mistakes in our own code that the tests must notice.
 
 ## Find your way around
 

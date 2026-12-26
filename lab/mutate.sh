@@ -1,4 +1,4 @@
-# Breaks the decider and the eyes in twenty-eight ways, each in its own throwaway copy, and checks that the tests notice every one.
+# Breaks the decider and the eyes in thirty ways, each in its own throwaway copy, and checks that the tests notice every one.
 set -u; root=$PWD; work=$(mktemp -d) || exit 1 # the system clears these copies by itself
 try() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/src"; cp -R src/live "$d/src/live"; cp tests/moments.test.ts "$d/tests/"; cp vitest.config.mts "$d/"; ln -s "$root/node_modules" "$d/node_modules"
   node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(!s.includes(a)){process.exit(1)}fs.writeFileSync(f,s.replace(a,()=>b))' "$d/src/live/decide.ts" "$1" "$2" || { echo "NOT FOUND: $3"; return; }
@@ -47,6 +47,8 @@ sees decide.ts '(m.heardAt <= m.asked.at || now - m.heardAt >= RULES.afterThem)'
 sees decide.ts '(still || m.kind)' 'true' "moves on while the hand is still drawing" &
 sees decide.ts 'if (m.sees) return led(m);' '' "believes the device over the photo" &
 sees decide.ts '!m.asked.twice && f.view' 'false && f.view' "says something is off after one photo" &
+sees decide.ts 'g.done > 0 && suggested(m)' 'g.done > 9 && suggested(m)' "never takes their word in shading" &
+sees decide.ts 'g.done > 0 && suggested(m)' 'suggested(m)' "skips shading that was never begun" &
 sees eyes.ts 'this.whole = this.quad!.every(' 'this.whole = !!this.quad || [].every(' "measures a page that is cut off" &
 wait; }
-all | tee "$work/said"; bad=$(grep -cv "^noticed" "$work/said"); echo "$(grep -c "^noticed" "$work/said") of 28 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$bad" = 1 ]
+all | tee "$work/said"; bad=$(grep -cv "^noticed" "$work/said"); echo "$(grep -c "^noticed" "$work/said") of 30 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$bad" = 1 ]

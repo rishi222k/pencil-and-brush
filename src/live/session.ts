@@ -47,11 +47,11 @@ export class Session {
       if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, this.sentences(a.clip, a.step, a.slip), a.slip); }
       if (a.do === "answer" || a.do === "tell") { this.live = a.id; body.live(a.id); }
       if (a.do === "answer") body.send({ t: "answer", id: String(a.id), ...about, step: a.step, words: a.words, done: a.done, sure: a.sure, ...(a.slip && { off: { at: a.slip.cell ?? 4, way: way(a.slip) } }), ...(a.noticed && { noticed: a.noticed }), ...(a.view && { view: a.view }) });
-      if (a.do === "tell") body.send({ t: "tell", id: String(a.id), ...about, step: a.step, note: a.note });
+      if (a.do === "tell") body.send({ t: "tell", id: String(a.id), ...about, step: a.step, note: a.note, plain: a.plain });
     }
   }
   private ended(m: Mind): Ended {
-    if (m.sees) return m.agree ? (m.told.length ? "fixed" : "first") : "moved";
+    if (m.sees) return m.agree || (m.loose.includes(m.step) && m.glance?.done) ? (m.told.length ? "fixed" : "first") : "moved";
     if (m.told.length) return m.page.slip ? "moved" : "fixed"; return m.page.done >= (m.loose.includes(m.step) ? 0.05 : RULES.done) ? "first" : "moved";
   }
   private sentences(clip: Clip, step: number, slip?: Slip) {

@@ -29,7 +29,8 @@ export type Fact =
 export type Act =
   | { do: "play"; id: number; clip: Clip; step: number; slip?: Slip }
   | { do: "answer"; id: number; words: string; step: number; done: number | null; slip: Slip | null; sure: boolean; before: string; noticed: string | null; view?: Glance["view"] }
-  | { do: "tell"; id: number; note: string; step: number }
+  /** `plain`: already written as words for the person, so it can be spoken as it is in English. */
+  | { do: "tell"; id: number; note: string; step: number; plain: boolean }
   | { do: "hush" }
   /** Take a photo and ask the vision model. It makes no sound. */
   | { do: "look"; id: number; step: number }
@@ -70,16 +71,18 @@ function onward(m: Mind): [Mind, Act[]] {
   const stop: Act[] = m.saying ? [{ do: "hush" }] : []; if (m.step + 1 >= m.steps) return m.last === "end" ? [m, []] : say(m, "end", stop);
   const next: Mind = { ...m, step: m.step + 1, page: { ...m.page, done: 0, slip: null, sure: false }, slipAt: null, restAt: null, told: [], note: null, notes: 0, ...FRESH, lookedAt: m.now }; return say(next, "step", [...stop, { do: "show", step: next.step }]);
 }
+/** In shading, how dark is dark enough is theirs to say, and a photo cannot judge it. So once one suggestion was made there, we take their word. */
+const suggested = (m: Mind) => m.loose.includes(m.step) && (m.notes > 0 || m.told.length > 0);
 /** "Is this right?" The page has been watched all along, so the answer is already known. If a hand hides it, or we cannot tell yet, we say so and never guess. */
 function check(m: Mind): [Mind, Act[]] {
-  if (m.sees && !(m.loose.includes(m.step) && m.note && m.now - m.note.at < RULES.recent)) { const [n, a] = say(m, "looking"), [l, b] = glanceAt(n); return [{ ...l, asked: l.looking }, [...a, ...b]]; }
+  if (m.sees && !(m.loose.includes(m.step) && !suggested(m) && m.note && m.now - m.note.at < RULES.recent)) { const [n, a] = say(m, "looking"), [l, b] = glanceAt(n); return [{ ...l, asked: l.looking }, [...a, ...b]]; }
   const { slip, hidden, done, sure } = m.page; if (m.loose.includes(m.step)) return hidden > RULES.hidden ? say(m, "hand") : m.note && m.now - m.note.at < RULES.recent ? pass(m) : say(m, done < 0.05 ? "nothing-yet" : "marks"); if (slip) return say(m, "help", [], slip); if (hidden > RULES.hidden) return say(m, "hand"); return say(m, done < 0.05 ? "nothing-yet" : sure ? "fine" : "not-sure");
 }
 
 /** Passes on what the second eyes noticed. Sarvam finds the words. */
-function pass(m: Mind): [Mind, Act[]] { const [n, a] = tell(m, m.note!.text); return [{ ...n, note: null, notes: m.notes + 1 }, a]; }
-function tell(m: Mind, note: string): [Mind, Act[]] {
-  const id = m.id + 1; return [{ ...m, id, saying: { id, clip: "tell", since: m.now }, cut: null, last: "tell" }, [{ do: "tell", id, note, step: m.step }]];
+function pass(m: Mind): [Mind, Act[]] { const [n, a] = tell(m, m.note!.text, false); return [{ ...n, note: null, notes: m.notes + 1 }, a]; }
+function tell(m: Mind, note: string, plain = true): [Mind, Act[]] {
+  const id = m.id + 1; return [{ ...m, id, saying: { id, clip: "tell", since: m.now }, cut: null, last: "tell" }, [{ do: "tell", id, note, step: m.step, plain }]];
 }
 /** Takes a photo for the vision model. A newer look replaces an older one. */
 function glanceAt(m: Mind): [Mind, Act[]] { const id = m.id + 1; return [{ ...m, id, looking: { id, at: m.now }, lookedAt: m.now, stirred: m.moving }, [{ do: "look", id, step: m.step }]]; }
@@ -91,7 +94,8 @@ function due(m: Mind) {
 /** Answers "is this right?" with what the photo showed. */
 function reply(was: Mind): [Mind, Act[]] {
   const g = was.glance!, m: Mind = { ...was, asked: null }; if (g.view === "covered") return say(m, "hand"); if (g.view === "nothing_yet") return say(m, "nothing-yet");
-  const sure: Mind = g.there ? { ...m, agree: Math.max(2, m.agree), kind: true, stillAt: Math.min(m.stillAt, m.now - RULES.rest) } : g.off ? { ...m, told: [...m.told, g.off] } : m;
+  if (!g.there && g.done > 0 && suggested(m)) return onward({ ...m, agree: 2 });
+  const sure: Mind = g.there ? { ...m, agree: Math.max(2, m.agree), kind: true, stillAt: Math.min(m.stillAt, m.now - RULES.rest) } : g.off || m.loose.includes(m.step) ? { ...m, told: [...m.told, g.off ?? "shading"] } : m;
   return m.up && g.note ? tell(sure, g.note) : say(sure, g.there ? "fine" : "not-sure");
 }
 /** What it does on its own when a vision model leads. */

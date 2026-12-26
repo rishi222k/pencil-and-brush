@@ -6,7 +6,7 @@
 import { WebSocket } from "ws";
 import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
-import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, VIEW } from "../live/words.ts";
+import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, untagged, VIEW } from "../live/words.ts";
 import { BOOK } from "../lib/lessons.ts";
 import { PRICE } from "./prices.ts";
 import { VOICE } from "./voice.ts";
@@ -14,8 +14,10 @@ import type { Lang } from "../lib/languages.ts";
 
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
-  wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: "Asking whether the drawing is right so far", question: "Asking how or where to draw something", next: "Asking to move on, or saying next or next step", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
+  wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" The words may be misheard, such as "Gmail like this"', question: 'Asking how, where or what to draw, such as "how do I draw this?"', next: "Asking to move on, saying next or next step, or saying they are finished or have already done it", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
 };
+/** What people say while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". Only tried in English. */
+const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "what do you mean", "where does it go", "next step", "I'm done", "I've done that", "gill", "fin", "fins", "tail", "scales", "eye", "mouth", "curve", "shading", "pencil", "press harder"]);
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
 const CALLS = 40;
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -24,7 +26,7 @@ const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\
 export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true) {
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key } };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
-  const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000" })}`, head);
+  const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
   const voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
   let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], over = false, sound = 0;
   // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
@@ -54,28 +56,30 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`); return r;
   };
   /** 105B finds the words and Bulbul speaks them as they come. */
-  const speak = async (id: string, system: string, user: string) => {
+  const send = (text: string) => {
+    if (!text.trim()) return;
+    if (mouth.readyState !== 1) throw new Error("voice disconnected");
+    spend(text.length * PRICE.letter);
+    mouth.send(JSON.stringify({ type: "text", data: { text } }));
+    pending++;
+    mouth.send(JSON.stringify({ type: "flush" }));
+  };
+  /** `ready` is a sentence that needs no wording, so it is spoken at once. */
+  const speak = async (id: string, system: string, user: string, ready = "") => {
     const mine = ++turn; speaking = id; pending = 0; complete = false; await warm;
-    if (mine !== turn) return;
+    if (mine !== turn) return; if (ready) { send(ready); say({ t: "words", id, text: ready }); complete = true; return settle(); }
     const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.3, max_tokens: 90, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer);
-    let buf = "", held = "", all = ""; const dec = new TextDecoder(), send = (text: string) => {
-      if (!text.trim()) return;
-      if (mouth.readyState !== 1) throw new Error("voice disconnected");
-      spend(text.length * PRICE.letter);
-      mouth.send(JSON.stringify({ type: "text", data: { text } }));
-      pending++;
-      mouth.send(JSON.stringify({ type: "flush" }));
-    };
+    let buf = "", held = "", all = ""; const dec = new TextDecoder(), english = lang === "en-IN", tidy = (s: string) => (english ? untagged(s) : s);
     for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
       if (mine !== turn) return; buf += dec.decode(chunk, { stream: true });
       for (let i; (i = buf.indexOf("\n")) >= 0; ) {
         const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!l.startsWith("data:") || l.endsWith("[DONE]")) continue;
         const w = JSON.parse(l.slice(5)).choices?.[0]?.delta?.content ?? ""; all += w; held += w;
-        // The first phrase goes to the voice at once. Waiting for the whole sentence would add about half a second.
-        const cut = held.search(/[,.!?।]\s|[,.!?।]$/); if (w && cut >= 0 && held.length > 12) { send(held.slice(0, cut + 1) + (held[cut] === "," ? " " : "")); held = held.slice(cut + 1).trimStart(); }
+        // Only whole sentences go to the voice. Cut at a comma, it left an odd gap in the middle.
+        const cut = held.search(/[.!?।]\s|[.!?।]$/); if (w && cut >= 0 && held.length > 12) { send(tidy(held.slice(0, cut + 1))); held = held.slice(cut + 1).trimStart(); }
       }
     }
-    if (mine !== turn) return; if (!all.trim()) throw new Error("nothing to say"); send(held); say({ t: "words", id, text: all.trim() }); complete = true; settle();
+    if (mine !== turn) return; if (!all.trim()) throw new Error("nothing to say"); send(tidy(held)); say({ t: "words", id, text: tidy(all.trim()) }); complete = true; settle();
   };
 
   me.on("message", (d, bin) => {
@@ -86,10 +90,10 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const book = BOOK.find((b) => b.id === m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) return; const id = words(m.id, 400);
     if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice] })).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang] };
-    if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200)).catch((e) => trouble("speak", e));
+    if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200), m.plain === true && lang === "en-IN" ? untagged(words(m.note, 200)) : "").catch((e) => trouble("speak", e));
     if (m.t === "answer") {
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
-      void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
+      void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined, said: words(m.said, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
     }
   });
   me.on("close", () => { over = true; turn++; pay((sound / SECOND) * PRICE.secondHeard); clearInterval(alive); ears.close(); mouth.close(); });

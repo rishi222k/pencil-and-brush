@@ -61,6 +61,16 @@ describe("a vision model leads", () => {
   it("a photo of the last step says nothing about this one", () => { let [m] = begin(3, 0, { sees: true }); [m] = decide(m, { t: "tick" }, 4100); const id = m.looking!.id; [m] = decide(m, { t: "next" }, 4200); [m] = decide(m, { t: "looked", id, view: "clear", there: true, done: 1, off: null, note: "x" }, 4300); expect(m).toMatchObject({ step: 1, agree: 0, glance: null }); });
   it("with no connection for its voice, a good look still gets an answer and the next step", () => { const r = play(() => ({ there: true }), [[100, { t: "wire", up: false }], ...ask(3500)], 9000); expect(r.clips.map((c) => c.what)).toContain("fine"); expect(r.m.step).toBeGreaterThan(0); });
   it("on shading it never brings up a difference by itself", () => { expect(play(() => ({ off: "the scales" }), [], 60_000, [0]).tells).toHaveLength(0); });
+  it("in shading: one suggestion, then it takes their word, and never asks for more a second time", () => {
+    const lighter = (): Sees => ({ there: false, done: 0.33, note: "Press harder on the top fin." }), twice = play(lighter, [...ask(8000, "like this?"), ...ask(20_000, "like this?")], 26_000, [0]);
+    expect(twice.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Press harder on the top fin."]); expect(twice.m.step).toBe(1); expect(twice.shows[1].at).toBeGreaterThan(20_000); expect(twice.shows[1].at).toBeLessThan(23_000);
+    // A suggestion from the second pair of eyes counts as well.
+    const heard = play(lighter, [[3000, { t: "noticed", note: "The top fin is light." }], ...ask(4000, "like this?"), [14_000, { t: "noticed", note: "The mouth is light." }], ...ask(15_000, "like this?")], 20_000, [0]);
+    expect(heard.tells.map((t) => (t.act as { note: string }).note)).toEqual(["The top fin is light."]); expect(heard.m.step).toBe(1);
+  });
+  it("in shading with nothing drawn yet, asking twice does not skip the step, and neither does asking twice about lines", () => {
+    expect(play(() => ({ there: false, done: 0 }), [...ask(8000), ...ask(20_000)], 30_000, [0]).m.step).toBe(0); expect(play(() => ({ there: false, done: 0.6 }), [...ask(8000), ...ask(20_000)], 30_000).m.step).toBe(0);
+  });
   it("never takes more than 15 photos a minute, even when the hand starts and stops all the time", () => {
     const r = play(() => ({ there: false }), Array.from({ length: 80 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 60_000); expect(r.looks.length).toBeLessThanOrEqual(15);
   });

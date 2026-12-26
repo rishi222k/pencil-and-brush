@@ -84,7 +84,7 @@ export class Beside {
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
       look: (id, step) => void this.compare(id, step, run),
-      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m); },
+      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(voices, id, clip, sentences, slip),
@@ -222,7 +222,10 @@ export class Beside {
     this.set({ step, screen: "lesson", mark: null, note: ended ? "" : this.state.note, eye: ended && ended !== "moved" ? "right" : "small", line: "", task: lang === "en-IN" ? s.say : "", seen: page && (this.eyes || this.sees) ? page.image : null });
     this.eyes?.postMessage({ t: "begin", old: this.lines[step - 1]?.all ?? [], add: this.lines[step]?.add ?? [], at: performance.now() / 1000 } satisfies ToEyes); this.secondEyes();
   }
+  /** The last thing they heard from us, so "what do you mean?" can be answered. */
+  private told = "";
   private async play(voices: Voices, id: number, clip: Clip, sentences: string[], slip?: Slip) {
+    if (clip !== "looking") this.told = sentences.join(" ");
     const me: { id: number; live: boolean; more: boolean } = (this.saying = { id, live: false, more: true }), gone = () => this.saying !== me, put = (line: string) => {
       if (clip === "step") return this.set({ task: line, ...(this.state.eye === "right" ? {} : { eye: "small" as const }) });
       const v = this.video; this.set({ line, eye: EYE[clip], mark: slip?.mark && v ? { x: slip.mark[0], y: slip.mark[1], w: v.videoWidth, h: v.videoHeight } : null });
@@ -232,7 +235,7 @@ export class Beside {
     catch { if (gone()) return; put(sentences.join(" ")); this.set({ note: "I lost my voice for a moment. The words are still here." }); }
     if (clip === "help") this.second?.think(`The app has just told them: "${sentences.join(" ")}" Do not note it again.`); me.more = false;
   }
-  private words(id: string, text: string) { this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.set({ line: text, ...(t && !t.there ? { eye: "fix" as const, mark: t.mark } : { eye: t ? "right" as const : "say" as const, mark: null }) }); } }
+  private words(id: string, text: string) { this.told = text; this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.set({ line: text, ...(t && !t.there ? { eye: "fix" as const, mark: t.mark } : { eye: t ? "right" as const : "say" as const, mark: null }) }); } }
   /** An answer that failed must not leave the app waiting for it. */
   private lost() { const s = this.saying; if (!s?.live) return; this.saying = null; this.sound?.hush(); this.session?.said(s.id); this.set({ talking: false, note: "I couldn't answer just then. Ask me again." }); }
   /** This hour's talking is used up. The device still watches, and the recorded sentences still play. */
