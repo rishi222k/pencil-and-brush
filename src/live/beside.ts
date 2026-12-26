@@ -19,6 +19,7 @@ import { record } from "./record.ts";
 import { Session } from "./session.ts";
 import { microphone, Sound, toRaw } from "./sound.ts";
 import { Voices } from "./voices.ts";
+import { Trial } from "./trial";
 import { Wire } from "./wire.ts";
 import { ALWAYS } from "./words.ts";
 
@@ -48,6 +49,8 @@ export class Beside {
   async start(drawing: Drawing, wanted: Mode, lang: Lang, camera: PhoneCamera = "environment") {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound());
     const mode: Mode = canRun(wanted, this.services) && wanted === "pair" ? "pair" : "sarvam"; this.ends = [];
+    this.requested = mode;
+    this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
     this.set({ ...Lesson.initial(), drawing, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
     const voices = new Voices(lang, sound), say = [...drawing.stages.map((s) => s.say), drawing.done, ...ALWAYS];
     void voices.ready(say, () => !gone() && this.state.screen === "lesson");
@@ -74,7 +77,7 @@ export class Beside {
     }
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
-      send: (m) => this.wire?.send(m),
+      send: (m) => { if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(voices, id, clip, sentences, slip),
@@ -90,6 +93,8 @@ export class Beside {
     }, 50); this.undo.push(() => clearInterval(tick));
     if (hears) void this.listen(stream!, run);
   }
+  private trial?: Trial;
+  private requested: Mode = "sarvam";
   private voice = ""; private lies: Turn = 0;
 
   /** Hears without ever waiting for its own voice to finish. */
@@ -105,11 +110,11 @@ export class Beside {
         if (m.t === "words") this.words(m.id, m.text);
         else if (m.t === "voice") this.voice = m.id;
         else if (m.t === "spoken" && this.saying?.live && m.id === String(this.saying.id)) this.saying.more = false;
-        else if (m.t === "trouble" && m.at === "speak") this.lost();
+        else if (m.t === "trouble" && (m.at === "speak" || m.at === "mouth")) this.lost();
         else if (m.t === "trouble" && m.at === "limit") this.rest();
         else {
-          if (m.t === "heard") finished("Saaras heard");
-          if (m.t === "judged") finished("Prism understood");
+          if (m.t === "heard") { this.trial?.heard(); finished("Saaras heard"); }
+          if (m.t === "judged") { this.trial?.understood(); finished("Prism understood"); }
           this.session?.down(m);
         }
       },
@@ -117,18 +122,19 @@ export class Beside {
         if (!this.saying?.live || this.voice !== String(this.saying.id)) return;
         this.sound?.addRaw(b);
         if (!this.state.talking) {
+          this.trial?.queued(this.voice);
           spoke("live reply", [{ what: "first sound queued", at: performance.now() }]);
           this.set({ talking: true });
         }
       },
-      wire: (up) => { if (!up) this.lost(); this.session?.wire(up); },
+      wire: (up) => { if (!up) { this.lost(); if (this.trial) this.trial.drops++; } this.session?.wire(up); },
     });
     const pause = 200, ears = new Ears(pause), before: ArrayBuffer[] = [], stop = await microphone(stream, (x) => {
       if (gone() || !this.wire) return;
       const was = ears.speaking, h = ears.hear(x, this.sound?.loud() ?? 0), raw = toRaw(x);
-      if (h === "start") { this.session?.voice(true); before.splice(0).forEach((b) => this.wire?.send(b)); }
+      if (h === "start") { if (this.trial && this.state.talking) this.trial.interruptions++; this.session?.voice(true); before.splice(0).forEach((b) => this.wire?.send(b)); }
       if (was || h === "start") this.wire?.send(raw); else { before.push(raw); if (before.length > 15) before.shift(); } // the 300 ms before a word matter
-      if (h === "pause") { begin("you stopped talking", performance.now() - pause); finished("sure that you had stopped"); this.session?.voice(false); }
+      if (h === "pause") { const at = performance.now() - pause; this.trial?.paused(at); begin("you stopped talking", at); finished("sure that you had stopped"); this.session?.voice(false); }
     }).catch(() => null);
     if (gone()) { stop?.(); return; }
     if (!stop) {
@@ -153,6 +159,8 @@ export class Beside {
       if (r.lies !== null && r.lies !== this.lies) { this.lies = r.lies; this.set({ half: r.lies === 2 }); }
       if (lost) { lost = 0; if (this.state.note === WHERE) this.set({ note: "" }); }
       if (r.view) { const t = r.turn ?? guess, side = t % 2 === 1; flat.getContext("2d")!.putImageData(new ImageData(r.view, PW, PH), 0, 0); paper.width = side ? PH : PW; paper.height = side ? PW : PH; x.setTransform(...UP[t]); x.drawImage(flat, 0, 0); }
+      if (this.trial && this.state.talking) this.trial.pagesDuringSpeech++;
+      if (this.trial && this.session?.mind.talking) this.trial.pagesDuringListening++;
       this.session?.tell({ t: "page", ...r.seen }); this.film?.note("page", { ...r.seen, lies: this.lies });
       if (this.state.eye === "fix" && !this.saying && r.seen.sure && !r.seen.slip) this.set({ eye: "small", mark: null }); // they changed it
     };
@@ -167,14 +175,14 @@ export class Beside {
   /** GPT-Live is paid by the second, and the device follows lines better. So it only opens for steps of shading and small marks. */
   private wantsSecond() { const { drawing, step, mode, stream, screen } = this.state; return !!drawing && !!stream && mode === "pair" && screen === "lesson" && LIVE[drawing.id].loose.includes(step); }
   private secondEyes() {
-    if (!this.wantsSecond()) { const call = this.second; this.second = null; this.session?.secondEyes(false); call?.close(); return; }
+    if (!this.wantsSecond()) { this.trial?.watch(false); const call = this.second; this.second = null; this.session?.secondEyes(false); call?.close(); return; }
     if (this.second) this.current(this.state.step); else if (!this.opening) { this.opening = true; void this.addSecondEyes(this.state.drawing, this.state.lang, this.run).finally(() => { this.opening = false; }); }
   }
   /** GPT-Live watches silently. It never gets the microphone, its voice is never played, and the lesson goes on without it if it drops. */
   private async addSecondEyes(drawing: Drawing, lang: Lang, run: number) {
     if (!this.video) return; const both = sideBySide(this.video, () => this.pages[this.state.step]?.canvas ?? null, () => this.paper);
-    const call = new LiveCall(new MediaStream(), both.track, true, { onHelp: () => {}, onSentence: (s) => { this.film?.note("gpt-live", { s, used: this.session?.noticed(s) }); }, onEnd: () => { both.stop(); if (this.second === call) { this.second = null; this.session?.secondEyes(false); } } }, "watch");
-    try { await call.connect(drawing.id, "pair", lang); if (run !== this.run || !this.wantsSecond()) return call.close(); this.second = call; this.film?.note("gpt-live opened"); this.undo.push(() => call.close()); this.session?.secondEyes(true); this.current(this.state.step); }
+    const call = new LiveCall(new MediaStream(), both.track, true, { onHelp: () => {}, onSentence: (s) => { this.film?.note("gpt-live", { s, used: this.session?.noticed(s) }); }, onEnd: () => { both.stop(); if (this.second === call) { this.trial?.watch(false); this.second = null; this.session?.secondEyes(false); } } }, "watch");
+    try { await call.connect(drawing.id, "pair", lang); if (run !== this.run || !this.wantsSecond()) return call.close(); this.second = call; this.trial?.watch(true); this.film?.note("gpt-live opened"); this.undo.push(() => call.close()); this.session?.secondEyes(true); this.current(this.state.step); }
     catch (e) { both.stop(); if (run === this.run) this.set({ mode: "sarvam", note: `${e instanceof Error ? e.message : "GPT-Live did not connect"}, so I'm watching on my own.` }); }
   }
   private current(step: number) { this.second?.instruct(`Step ${step + 1} is now current. Look only for differences in this step.`); }
@@ -208,7 +216,9 @@ export class Beside {
     const { progress, result } = finish(store.get() ?? fresh(), drawing, Array.from({ length: drawing.stages.length }, (_, i) => this.ends[i] ?? "moved")); store.set(progress);
     this.wire?.close(); this.wire = null;
     this.state.stream?.getTracks().forEach((t) => t.stop());
-    this.set({ screen: "done", step: step + 1, status: "idle", shot, result, line: this.state.lang === "en-IN" ? drawing.done : "" });
+    const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
+    const trial = this.trial?.finish(drawing.id, this.state.lang, this.requested, this.state.mode, camera);
+    this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, result, line: this.state.lang === "en-IN" ? drawing.done : "" });
     const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentence
     this.second?.close();
   }

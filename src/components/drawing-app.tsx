@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPass } from "@/lib/api";
 import type { PhoneCamera } from "@/lib/camera";
+import { instruction, lessonText } from "@/lib/lesson-text";
 import { LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState } from "@/lib/lesson";
 import { Room } from "@/lib/room";
@@ -42,7 +43,14 @@ function Done({ s, onNext, onHome }: { s: LessonState; onNext: (d: Drawing) => v
             : s.seen ? <Photo src={s.seen} alt="The mug as you saw it" className="aspect-square w-full rounded-2xl object-cover" /> : <MugGuide step={s.drawing.stages.length} className="w-full" />}
           {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl object-cover ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
-        <p className="font-heading text-3xl leading-tight font-medium text-balance" aria-live="polite">{s.line}</p>
+        <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={s.lang} aria-live="polite">{instruction(s.drawing, s.drawing.stages.length, s.lang, s.line)}</p>
+        {s.trial && <details className="rounded-2xl bg-card p-4">
+          <summary className="cursor-pointer font-medium">Live test results</summary>
+          <p className="my-2 text-sm">Time from your pause to the first audio queued. Speaker delay is extra.</p>
+          <p>{s.trial.medianMs === null ? "No timed answers" : `Median ${s.trial.medianMs} ms`} · {s.trial.unanswered} unanswered</p>
+          <p className="mb-2">{s.trial.interruptions} interruptions · {s.trial.drops} connection drops</p>
+          <a className="underline" download={`${s.trial.lesson}-${s.trial.lang}-${s.trial.requested}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(s.trial, null, 2))}`}>Save timings without recordings</a>
+        </details>}
         {r && <div className="space-y-3">
           <p className="flex items-baseline gap-3 tabular-nums"><span className="text-5xl leading-none font-semibold tracking-tight">{r.rating}</span><span className="text-xl font-medium text-light">+{r.delta}</span></p>
           <p className="text-muted-foreground">{r.first > 0 ? `${r.first} of ${r.steps} steps right first try. ` : ""}{r.opened !== null ? `${LEVELS[r.opened].name} is open.` : left > 0 ? `${left} more ${left === 1 ? "drawing opens" : "drawings open"} ${LEVELS[level + 1].name}.` : ""}</p>
@@ -53,13 +61,13 @@ function Done({ s, onNext, onHome }: { s: LessonState; onNext: (d: Drawing) => v
           <Step drawing={next} step={0} className="size-16 shrink-0 rounded-2xl" />
           <span className="leading-tight"><span className="block text-lg font-medium">Next: {next.title}</span><span className="block opacity-70">{next.stages.length} steps</span></span>
         </button>}
-        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onHome}>All drawings</Button>
+        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onHome}>{lessonText(s.lang).home}</Button>
       </div>
     </main>
   );
 }
 
-export function DrawingApp({ services }: { services: Services }) {
+export function DrawingApp({ services, practice }: { services: Services; practice: boolean }) {
   const [lesson] = useState(() => new Room(services));
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
   const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
@@ -98,7 +106,7 @@ export function DrawingApp({ services }: { services: Services }) {
       </div>
     </main>
   );
-  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
+  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home practice={practice} progress={progress} lang={lang} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
   if (s.screen === "done") return <Done s={s} onNext={start} onHome={() => { scrollTo(0, 0); lesson.stop(); }} />;
 
   return <LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), remember: lesson.remember, check: lesson.check, next: lesson.next, repeat: lesson.repeat }} />;

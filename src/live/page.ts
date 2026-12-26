@@ -67,9 +67,12 @@ const turned = (q: Quad, n: number) => q.map((_, i) => q[(i + n) % 4]) as Quad;
  * A sheet lying on its side comes back with its long edges on top. This puts them back at the sides, so nothing gets squashed.
  * How long the edges really are is worked out from the slant, for a camera about as wide as phones and laptops have.
  */
-export function tall(q: Quad, w: number, h: number): Quad {
+export function pageAspect(q: Quad, w: number, h: number) {
   const m = mapTo(q, 1, 1), f = 0.8 * Math.max(w, h), long = (x: number, y: number, z: number) => Math.hypot((x - (w / 2) * z) / f, (y - (h / 2) * z) / f, z);
-  return long(m[0], m[3], m[6]) > long(m[1], m[4], m[7]) ? turned(q, 3) : q;
+  return long(m[0], m[3], m[6]) / long(m[1], m[4], m[7]);
+}
+export function tall(q: Quad, w: number, h: number): Quad {
+  return pageAspect(q, w, h) > 1 ? turned(q, 3) : q;
 }
 /** The same corners, named in the order we already use. */
 export function like(q: Quad, was: Quad): Quad {

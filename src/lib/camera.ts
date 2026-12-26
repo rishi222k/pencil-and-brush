@@ -29,10 +29,14 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
 }
 
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
-export function photo(video: HTMLVideoElement, lies = 0) {
+export function capture(video: HTMLVideoElement, lies = 0) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
   const k = Math.min(1, 960 / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
   x.translate(c.width / 2, c.height / 2); x.rotate((-lies * Math.PI) / 2); x.drawImage(video, -a / 2, -b / 2, a, b);
+  return c;
+}
+export function photo(video: HTMLVideoElement, lies = 0) {
+  const c = capture(video, lies);
   return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
 }
 

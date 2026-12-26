@@ -1,5 +1,6 @@
 import { ApiError, post } from "./api";
-import { openCamera, photo, sideBySide, watchHands, type PhoneCamera } from "./camera";
+import { marker, straighten } from "./paper";
+import { capture, openCamera, photo, sideBySide, watchHands, type PhoneCamera } from "./camera";
 import type { Lang } from "./languages";
 import { MUG, type Drawing } from "./lessons";
 import { LiveCall, isRight } from "./live";
@@ -43,6 +44,7 @@ export type LessonState = {
   /** The finished paper. */
   shot: string | null;
   result: Result | null;
+  trial?: import("../live/trial").TrialReport;
   /** The spot being talked about, from 0 to 1 across a picture of w by h. */
   mark: { x: number; y: number; w: number; h: number } | null;
 };
@@ -202,8 +204,12 @@ export class Lesson {
       let shot: string | null = null; if (this.state.stream && this.video) try { shot = photo(this.video, this.state.half ? 2 : 0).image; } catch { /* finishing matters more than the photo */ }
       const { progress, result } = finish(store.get() ?? fresh(), drawing, this.ends); store.set(progress);
       this.set({ screen: "done", step, status: "idle", shot, result, line: "" }); this.announce(before + drawing.done, "say", id);
-      const run = this.run; this.stopWatching(); this.live?.instruct("The drawing is finished. Say goodbye warmly if the learner speaks.");
-      setTimeout(() => { if (run === this.run && this.state.screen === "done") this.release(false); }, 15_000);
+      this.stopWatching();
+      this.state.stream?.getTracks().forEach((t) => t.stop());
+      if (this.state.mode === "live" && this.live) {
+        const run = this.run;
+        setTimeout(() => { if (run === this.run) this.release(false); }, 15_000);
+      } else this.release(false);
       return;
     }
     const s = drawing.stages[step], page = this.pages[step], run = this.run, speaks = this.services.sarvam && !!this.voice;
@@ -235,8 +241,14 @@ export class Lesson {
     this.set({ status: "checking", ...(!auto ? { eye: "looking" as const } : shut && { eye: "glance" as const }) });
     const stale = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson";
     try {
-      const half = this.state.half, shot = photo(this.video, half ? 2 : 0);
-      const r = await post<{ view: string; matches: boolean; note: string; x: number; y: number }>("check", { lesson: drawing.id, step, seen, paper: shot.image });
+      const half = !!this.state.half, shot = capture(this.video, half ? 2 : 0);
+      const { width: w, height: h } = shot, ctx = shot.getContext("2d")!;
+      const page = straighten(ctx.getImageData(0, 0, w, h));
+      if (page) {
+        shot.width = page.width; shot.height = page.height;
+        ctx.putImageData(new ImageData(page.data, page.width, page.height), 0, 0);
+      }
+      const r = await post<{ view: string; matches: boolean; note: string; x: number; y: number }>("check", { lesson: drawing.id, step, seen, paper: shot.toDataURL("image/jpeg", 0.85) });
       if (stale()) return;
       if (r.view !== "clear") {
         if (auto) return;
@@ -248,7 +260,7 @@ export class Lesson {
       if (r.matches) return this.advance(this.asked ? "fixed" : "first", r.note, id);
       if (!auto) this.asked++; // help that comes on its own is free
       // The ring is drawn over the raw video before the notch turns both upright.
-      this.lastNote = r.note; this.set({ mark: { x: half ? 1 - r.x : r.x, y: half ? 1 - r.y : r.y, w: shot.w, h: shot.h } });
+      this.lastNote = r.note; this.set({ mark: { ...marker(page, r.x, r.y, half), w, h } });
       this.announce(r.note, "fix", id);
     } catch {
       if (id) this.live?.think("The careful look failed for technical reasons. Do not judge the drawing.", id);

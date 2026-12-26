@@ -3,11 +3,35 @@ import { useState } from "react";
 import { Check, Flame, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, type Lang } from "@/lib/languages";
-import { MUG, drawing, type Drawing, type Level } from "@/lib/lessons";
+import { BOOK, MUG, PRACTICE, drawing, type Drawing, type Level } from "@/lib/lessons";
 import { LEVELS, TO_OPEN, dayOf, doneIn, fresh, inLevel, isOpen, pick, store, streak, type Progress } from "@/lib/progress";
 import { Growing, Step } from "./step";
 
 const START = [{ name: "New to me", about: "Four steps at a time" }, { name: "I doodle", about: "Animals and a landscape" }, { name: "I draw", about: "Long necks and folded faces" }];
+
+function Practice({ progress, onPick }: { progress: Progress; onPick: (d: Drawing) => void }) {
+  const [name, setName] = useState("");
+  const kana = PRACTICE.find((d) => d.id === "kana")!;
+  const matched = ["kana", "カナ", "かな"].includes(name.normalize("NFKC").trim().toLowerCase());
+  return (
+    <section className="space-y-4" aria-label="Practice lessons">
+      <h2 className="font-heading text-3xl font-medium tracking-tight">Practice techniques</h2>
+      <p className="text-muted-foreground">Try texture with a pencil, then use a round brush. Bring the pencil strokes together in the book’s Owl.</p>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[...PRACTICE.filter((d) => d !== kana), BOOK.find((d) => d.id === "owl")!].map((d) =>
+          <Tile key={d.id} drawing={d} progress={progress} onPick={onPick} />)}
+      </div>
+      <div className="space-y-3 rounded-3xl bg-card p-5">
+        <h3 className="font-heading text-2xl">Write a name in katakana</h3>
+        <label className="block" htmlFor="practice-name">Try Kana with a felt-tip marker. Type the name or use your keyboard’s microphone.</label>
+        <input id="practice-name" className="h-12 w-full rounded-xl bg-background px-3" autoComplete="off" maxLength={32}
+          value={name} onChange={(event) => setName(event.target.value)} placeholder="Kana" />
+        <p aria-live="polite">{matched ? "Kana → カナ · ka, then na" : name ? "Only Kana is available in this first lesson." : "You can also use the example name."}</p>
+        <Button className="w-full" onClick={() => onPick(kana)}>{matched ? "Write カナ" : "Try the example · カナ"}</Button>
+      </div>
+    </section>
+  );
+}
 
 export function Welcome() {
   return (
@@ -78,7 +102,7 @@ function Week({ days }: { days: string[] }) {
   );
 }
 
-export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; lang: Lang; onPick: (d: Drawing) => void; onSetup: () => void }) {
+export function Home({ practice, progress, lang, onPick, onSetup }: { practice: boolean; progress: Progress; lang: Lang; onPick: (d: Drawing) => void; onSetup: () => void }) {
   const next = pick(progress), [level, setLevel] = useState<Level>(next.level), all = inLevel(level);
   return (
     <main className="mx-auto w-full max-w-md space-y-8 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
@@ -111,6 +135,7 @@ export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; 
         </div>
       </div>
 
+      {practice && <Practice progress={progress} onPick={onPick} />}
       <Week days={progress.days} />
 
       <section className="space-y-4" aria-label={LEVELS[level].name}>

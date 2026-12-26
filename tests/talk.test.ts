@@ -40,6 +40,19 @@ test("an answer is worded from our own lesson, in their language, and says whose
   const system = asked[0].body.messages[0].content; for (const words of ["a fish", "Close the tail and the mouth", "The mouth is on the right", "simple spoken Hindi", "40%"]) expect(system).toContain(words);
   expect(voiced[0]).toBe("On the right, "); expect(c.got.findIndex((m) => m.t === "voice")).toBeLessThan(c.got.findIndex((m) => m.t === "words")); expect(c.sound.length).toBeGreaterThan(0); c.w.close();
 });
+test("a pause between streamed phrases cannot finish an answer halfway through", async () => {
+  const c = await call(); slow = 60;
+  try {
+    c.send(answer);
+    await c.until("voice");
+    await wait(25);
+    expect(c.got.some((m) => m.t === "spoken")).toBe(false);
+    await c.until("words"); await c.until("spoken");
+    expect(c.got.filter((m) => m.t === "spoken")).toEqual([{ t: "spoken", id: "7" }]);
+    expect(voiced.join("")).toBe("On the right, just under the nose.");
+  } finally { slow = 0; c.w.close(); }
+});
+
 test("when someone speaks, the old answer stops, and none of it arrives under the next one's name", async () => {
   const c = await call(); slow = 60; c.send(answer); await c.until("voice"); c.send({ t: "hush" }); const n = c.sound.length; await wait(250);
   expect(c.sound.length - n).toBeLessThanOrEqual(1); expect(c.got.some((m) => m.t === "words")).toBe(false); slow = 0; c.send({ ...answer, id: "8" }); expect(await c.until("words")).toMatchObject({ id: "8" }); c.w.close();
