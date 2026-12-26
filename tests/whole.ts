@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
-import { LIVE, type Lines } from "@/live/books";
+import type { Lines } from "@/live/books";
 import type { Down, Up } from "@/live/wire";
 import { Look } from "@/live/look";
 import { Session, type Body, type Ended } from "@/live/session";
-import { BOOK } from "@/lib/lessons";
+import { BOOK, FISH_LIVE } from "../lab/book";
 import type { Person } from "../lab/person";
 
 /**
- * The whole Fish, first line to last. The eyes, the decider and the session are the app's own. The person, their pencil, the voice
+ * The whole Fish, first line to last. It is a drawing from the app's first days, kept in lab/book because its lines are traced. The eyes, the decider and the session are the app's own. The person, their pencil, the voice
  * and the models are stand-ins, and time is pretend, so it runs in seconds and always the same way.
  */
-export const fish = BOOK.find((b) => b.id === "fish")!, lines: Lines = JSON.parse(readFileSync("public/lines/fish.json", "utf8"));
+export const fish = BOOK.find((b) => b.id === "fish")!, lines: Lines = JSON.parse(readFileSync("lab/book/fish.json", "utf8"));
 export type Told = { at: number; what: string; id?: number; text?: string };
 export function lesson(person: Person, script: (o: { t: number; step: number; since: number; log: Told[]; session: Session; person: Person; say: (words: string, wants: string) => void }) => void, guess: 0 | 2) {
   let t = 0, over: Ended[] = [], playing: { id: number; until: number } | null = null, talkingUntil = -1, step = 0, since = 0, said: { text: string; wants: string } | null = null;
@@ -28,7 +28,7 @@ export function lesson(person: Person, script: (o: { t: number; step: number; si
       if (m.t === "answer" || m.t === "tell") { log.push({ at: t, what: m.t, id: Number(m.id), text: m.t === "tell" ? m.note : m.words }); later.push({ at: t + 0.4, f: () => { const p = playing as { id: number; until: number } | null; if (p?.id === Number(m.id)) p.until = t + 3; } }); }
     },
   };
-  const session: Session = new Session(body, fish, LIVE.fish.loose);
+  const session: Session = new Session(body, fish, FISH_LIVE.loose);
   for (; t < 170 && !(over.length && !playing); t += 0.05) {
     later.filter((x) => x.at <= t).forEach((x) => { later.splice(later.indexOf(x), 1); x.f(); });
     const p = playing as { id: number; until: number } | null; if (p && t >= p.until) { playing = null; session.said(p.id); }

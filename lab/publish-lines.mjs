@@ -1,5 +1,3 @@
-// Copies the traced lines of the drawings that run live to where the app can read them. Run: node lab/publish-lines.mjs
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { LIVE } from "../src/live/books.ts";
-const all = JSON.parse(readFileSync("lab/out/lines.json", "utf8")); mkdirSync("public/lines", { recursive: true });
-for (const id of Object.keys(LIVE)) { writeFileSync(`public/lines/${id}.json`, JSON.stringify(all[id])); console.log(id, all[id].length, "steps"); }
+// Keeps the Fish's traced lines where the tests read them. Run: node lab/trace.mjs && node lab/publish-lines.mjs
+import { readFileSync, writeFileSync } from "node:fs";
+const { fish } = JSON.parse(readFileSync("lab/out/lines.json", "utf8")); writeFileSync("lab/book/fish.json", JSON.stringify(fish)); console.log("fish", fish.length, "steps");

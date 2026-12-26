@@ -2,18 +2,17 @@ import { ApiError, post } from "./api";
 import { marker, straighten } from "./paper";
 import { capture, openCamera, photo, sideBySide, watchHands, type PhoneCamera } from "./camera";
 import type { Lang } from "./languages";
-import { MUG, type Drawing } from "./lessons";
+import { DRAWINGS, type Drawing } from "./lessons";
 import { LiveCall, isRight } from "./live";
 import { canRun, type Mode, type Services } from "./modes";
 import { stepPicture } from "./picture";
-import { finish, fresh, store, type Result, type StepEnd } from "./progress";
+import { finish, fresh, store } from "./progress";
 import { begin, finished, started } from "./speed";
 import { isEcho, Voice } from "./voice";
 
 export type LessonState = {
   drawing: Drawing;
-  /** "see" is when the learner shows the object from their own eye level. */
-  screen: "start" | "see" | "lesson" | "done";
+  screen: "start" | "lesson" | "done";
   step: number;
   /** What to draw in this step, in the learner's language. */
   task: string;
@@ -39,18 +38,15 @@ export type LessonState = {
   torch: boolean | null;
   /** Whether the app can hear the learner. Null without a microphone. */
   mic: boolean | null;
-  /** What the paper is compared with: the picture of this step, or the object as the learner saw it. */
+  /** What the paper is compared with: the picture of this step. */
   seen: string | null;
   /** The finished paper. */
   shot: string | null;
-  result: Result | null;
   trial?: import("../live/trial").TrialReport;
   /** The spot being talked about, from 0 to 1 across a picture of w by h. */
   mark: { x: number; y: number; w: number; h: number } | null;
 };
-const START: LessonState = { drawing: MUG, screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, seen: null, shot: null, result: null, mark: null };
-
-const SHOW = "Put a mug in front of you. Hold your phone where your eyes are, and show me what you see.";
+const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, seen: null, shot: null, mark: null };
 
 type Eye = LessonState["eye"];
 
@@ -67,9 +63,6 @@ export class Lesson {
   private lastLook = -1e9;
   private pages: { canvas: HTMLCanvasElement; image: string }[] = [];
   private both: ReturnType<typeof sideBySide> | null = null;
-  /** How each step ended, and how many looks the learner has asked for in this one. */
-  private ends: StepEnd[] = [];
-  private asked = 0;
   /** Counts what is said, so an old sentence never closes the window on a new one. */
   private saying = 0;
   private lastSaid = "";
@@ -77,8 +70,6 @@ export class Lesson {
   /** What GPT-Live has been asked and hasn't answered yet, and the timer that gives up on it. */
   private asking: "look" | "question" | null = null;
   private waiting: ReturnType<typeof setTimeout> | undefined;
-  /** GPT-Live has said that this step is right. */
-  private right = false;
 
   constructor(private services: Services) {}
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
@@ -92,19 +83,19 @@ export class Lesson {
   };
 
   async start(drawing: Drawing, wanted: Mode, lang: Lang, camera: PhoneCamera = "environment") {
-    this.release(); this.ends = []; this.asked = 0; this.pages = [];
-    const run = ++this.run, life = drawing.from === "life";
+    this.release(); this.pages = [];
+    const run = ++this.run;
     let mode: LessonState["mode"] = canRun(wanted, this.services) ? wanted : canRun("sarvam", this.services) ? "sarvam" : "steps";
     this.voice = new Voice();
     this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
-    if (this.services.sarvam && mode !== "live") this.voice.prepare(life ? SHOW : drawing.stages[0].say, lang).catch(() => {}); // ready by the time the camera is
+    if (this.services.sarvam && mode !== "live") this.voice.prepare(drawing.stages[0].say, lang).catch(() => {}); // ready by the time the camera is
 
-    const pages = life ? Promise.resolve([]) : Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []);
+    const pages = Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []);
     const media = await openCamera(camera, mode === "steps" ? false : { echoCancellation: true, noiseSuppression: true }, () => run !== this.run);
     if (!media) return;
     const { stream, torch, mic, note, front, phone } = media;
     if (!stream && mode !== "steps") mode = "sarvam";
-    this.set({ stream, torch, mode, note, mic, facing: !phone && front, half: phone && front && !life }); this.attach(this.video);
+    this.set({ stream, torch, mode, note, mic, facing: !phone && front, half: phone && front }); this.attach(this.video);
     const pictures = await pages; if (run !== this.run) return;
     this.pages = pictures;
     navigator.wakeLock?.request("screen").catch(() => {});
@@ -113,7 +104,7 @@ export class Lesson {
       const call = new LiveCall(stream, this.picture(stream), mode === "pair", {
         onHelp: (id, heard) => void this.help(id, heard),
         onSentence: (s) => (this.state.mode === "pair" ? this.relay(s) : this.show(s, "say", true)),
-        onEnd: () => { if (this.live === call) { this.live = null; if (this.state.screen === "lesson" || this.state.screen === "see") this.fallBack("GPT-Live dropped out, so Sarvam is carrying on."); } },
+        onEnd: () => { if (this.live === call) { this.live = null; if (this.state.screen === "lesson") this.fallBack("GPT-Live dropped out, so Sarvam is carrying on."); } },
       });
       try {
         await call.connect(drawing.id, mode, lang);
@@ -127,19 +118,8 @@ export class Lesson {
     }
     if (this.state.mode === "sarvam" || this.pairing()) this.sense();
     this.set({ status: stream && mode !== "steps" ? "watching" : "idle" });
-    if (!stream || !life) return this.go(0);
-    this.set({ screen: "see" }); this.live?.instruct("The learner is now showing you the object from their eye level. Look carefully and remember its proportions. Say nothing.");
-    this.announce(SHOW);
+    this.go(0);
   }
-  /** Keeps the learner's own view, which every later look is compared with. */
-  remember = () => {
-    if (this.state.screen !== "see" || !this.video) return;
-    try { this.set({ seen: photo(this.video).image }); } catch { return this.set({ note: "The camera isn't ready yet. Try again in a moment." }); }
-    this.voice?.chime(); this.set({ screen: "lesson", note: "" });
-    this.live?.instruct("That view is what to compare with. The camera is now moving above the paper. Ignore the movement.");
-    this.go(0, "Got it. Now rest me above your paper. ", null, "say");
-  };
-
   /** What GPT-Live watches: the camera alone, or the lesson and the paper together. */
   private picture(stream: MediaStream) {
     if (!this.pages.length || !this.video) return stream.getVideoTracks()[0];
@@ -188,7 +168,6 @@ export class Lesson {
     if (asked) finished("GPT-Live answered"); else begin("GPT-Live spoke up");
     if (!asked && this.voice?.busy) return this.live?.think("The learner was talking, so that was not said aloud.");
     clearTimeout(this.waiting); this.asking = null; if (asked) this.set({ status: "watching" });
-    if (right) this.right = true; else if (asked === "look") this.asked++;
     this.speak(sentence, right ? "right" : "say", asked ? undefined : 5000);
   }
   /** A line the app decided on. */
@@ -199,11 +178,11 @@ export class Lesson {
   }
 
   private go(step: number, before = "", id: string | null = null, eye: Eye = "right") {
-    const { drawing, lang } = this.state; this.lastNote = ""; this.asked = 0; this.right = false; this.set({ mark: null });
+    const { drawing, lang } = this.state; this.lastNote = ""; this.set({ mark: null });
     if (step >= drawing.stages.length) {
       let shot: string | null = null; if (this.state.stream && this.video) try { shot = photo(this.video, this.state.half ? 2 : 0).image; } catch { /* finishing matters more than the photo */ }
-      const { progress, result } = finish(store.get() ?? fresh(), drawing, this.ends); store.set(progress);
-      this.set({ screen: "done", step, status: "idle", shot, result, line: "" }); this.announce(before + drawing.done, "say", id);
+      store.set(finish(store.get() ?? fresh(), drawing));
+      this.set({ screen: "done", step, status: "idle", shot, line: "" }); this.announce(before + drawing.done, "say", id);
       this.stopWatching();
       this.state.stream?.getTracks().forEach((t) => t.stop());
       if (this.state.mode === "live" && this.live) {
@@ -223,9 +202,9 @@ export class Lesson {
     if (this.services.sarvam && this.state.mode !== "live") this.voice?.prepare(drawing.stages[step + 1]?.say ?? drawing.done, lang).catch(() => {});
   }
   /** The learner moves on by themselves. */
-  next = (id: string | null = null) => this.advance(this.right ? (this.asked ? "fixed" : "first") : "moved", "", id);
-  private advance(end: StepEnd, praise = "", id: string | null = null) {
-    this.ends[this.state.step] = end; this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1, praise && `${praise} `, id);
+  next = (id: string | null = null) => this.advance("", id);
+  private advance(praise = "", id: string | null = null) {
+    this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1, praise && `${praise} `, id);
   }
   repeat = (id: string | null = null) => this.announce(this.state.drawing.stages[this.state.step].say, "task", id);
 
@@ -255,10 +234,9 @@ export class Lesson {
         if (id) return this.live?.think(r.view === "covered" ? "The paper was hidden. If a hand covers it, ask them to lift it for a second." : "Nothing is drawn yet.", id);
         return this.announce(r.view === "covered" ? "I can't see the drawing. Lift your hand for a second." : "I don't see any lines yet. Take your time.");
       }
-      if (auto && r.matches && this.lastNote) { this.lastNote = ""; this.asked++; this.set({ mark: null }); return this.announce("That's it. Say next when you're ready.", "right"); }
+      if (auto && r.matches && this.lastNote) { this.lastNote = ""; this.set({ mark: null }); return this.announce("That's it. Say next when you're ready.", "right"); }
       if (auto && (r.matches || r.note === this.lastNote)) return;
-      if (r.matches) return this.advance(this.asked ? "fixed" : "first", r.note, id);
-      if (!auto) this.asked++; // help that comes on its own is free
+      if (r.matches) return this.advance(r.note, id);
       // The ring is drawn over the raw video before the notch turns both upright.
       this.lastNote = r.note; this.set({ mark: { ...marker(page, r.x, r.y, half), w, h } });
       this.announce(r.note, "fix", id);
@@ -274,18 +252,17 @@ export class Lesson {
     }
   };
 
-  private compare() { return this.state.drawing.from === "life" ? "Compare the paper with the object you were shown." : "Compare the right half with the left half."; }
   /** Tells GPT-Live that the hand has paused. It stays silent unless there is something to say. */
   private nudge() {
     if (this.state.talking || performance.now() - this.lastLook < 8000) return; // drawing needs quiet
     this.lastLook = performance.now();
-    this.live?.instruct(`The learner's hand has just paused. ${this.compare()} If one thing is clearly off, or they have just fixed what you pointed out, say it now. If not, stay silent.`);
+    this.live?.instruct(`The learner's hand has just paused. Compare the right half with the left half. If one thing is clearly off, or they have just fixed what you pointed out, say it now. If not, stay silent.`);
   }
   /** Asks GPT-Live for a sentence now. It can't hear the learner, so the app tells it what they want. */
   private askLive(what: "look" | "question", why: string) {
     const run = this.run; this.lastLook = performance.now(); this.asking = what; started("GPT-Live asked");
     clearTimeout(this.folding); clearTimeout(this.waiting); this.set({ status: "checking", eye: "looking" });
-    this.live?.instruct(`${why} ${this.compare()} Answer them now, in one short English sentence.`);
+    this.live?.instruct(`${why} Compare the right half with the left half. Answer them now, in one short English sentence.`);
     this.waiting = setTimeout(() => {
       if (run !== this.run || !this.asking) return;
       this.asking = null; this.set({ status: "watching", note: "I couldn't look just then. Try again, or tap Next.", ...(this.state.eye === "looking" && { eye: "small" as const }) });

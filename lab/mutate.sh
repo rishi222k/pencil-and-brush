@@ -4,12 +4,12 @@ try() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/src"; cp -R src/l
   node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(!s.includes(a)){process.exit(1)}fs.writeFileSync(f,s.replace(a,()=>b))' "$d/src/live/decide.ts" "$1" "$2" || { echo "NOT FOUND: $3"; return; }
   verdict "$d" "$3"; }
 verdict() { if "$root/node_modules/.bin/vitest" run --root "$1" >"$1/log" 2>&1; then echo "NOT NOTICED: $2"; elif grep -q "AssertionError" "$1/log"; then echo "noticed: $2"; else echo "DID NOT RUN: $2"; fi; }
-# The same for the eyes, with the whole Fish drawn from first line to last.
-eyes() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/lab" "$d/public"; cp -R src "$d/src"; cp tests/fish.test.ts tests/whole.ts "$d/tests/"; cp lab/person.ts lab/sim.ts "$d/lab/"; cp -R public/lines "$d/public/lines"; cp vitest.config.mts "$d/"; ln -s "$root/node_modules" "$d/node_modules"
+# The same for the eyes, with the whole Fish from lab/book drawn from first line to last.
+eyes() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/lab"; cp -R src "$d/src"; cp tests/fish.test.ts tests/whole.ts "$d/tests/"; cp lab/person.ts lab/sim.ts lab/book.ts "$d/lab/"; cp -R lab/book "$d/lab/book"; cp vitest.config.mts "$d/"; ln -s "$root/node_modules" "$d/node_modules"
   node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(!s.includes(a)){process.exit(1)}fs.writeFileSync(f,s.replace(a,()=>b))' "$d/src/live/eyes.ts" "$1" "$2" || { echo "NOT FOUND: $3"; return; }
   verdict "$d" "$3"; }
 # And for a lesson led by photos.
-sees() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/lab" "$d/public"; cp -R src "$d/src"; cp tests/vision.test.ts tests/whole.ts "$d/tests/"; cp lab/person.ts lab/sim.ts "$d/lab/"; cp -R public/lines "$d/public/lines"; cp vitest.config.mts "$d/"; ln -s "$root/node_modules" "$d/node_modules"
+sees() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/lab"; cp -R src "$d/src"; cp tests/vision.test.ts tests/whole.ts "$d/tests/"; cp lab/person.ts lab/sim.ts lab/book.ts "$d/lab/"; cp -R lab/book "$d/lab/book"; cp vitest.config.mts "$d/"; ln -s "$root/node_modules" "$d/node_modules"
   node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(!s.includes(a)){process.exit(1)}fs.writeFileSync(f,s.replace(a,()=>b))' "$d/src/live/$1" "$2" "$3" || { echo "NOT FOUND: $4"; return; }
   verdict "$d" "$4"; }
 all() { 

@@ -1,55 +1,51 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { BOOK, MUG } from "@/lib/lessons";
-import { LEVELS, TO_OPEN, finish, fresh, inLevel, isOpen, pick, streak, type StepEnd } from "@/lib/progress";
+import { drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
+import { finish, fresh, pick, read, streak } from "@/lib/progress";
+import { stripOf } from "@/lib/picture";
+import { LIVE } from "@/live/books";
+import { stepOf } from "@/server/lesson";
 
-const all = (d: { stages: unknown[] }, s: StepEnd) => d.stages.map(() => s);
-const by = (id: string) => BOOK.find((d) => d.id === id)!;
+const shell = drawing("shell")!, day = (n: number) => new Date(2026, 11, n, 9);
 
-describe("growing", () => {
-  it("pays more for harder drawings and cleaner steps, and never takes points away", () => {
-    const p = fresh(), gain = (id: string, s: StepEnd) => finish(p, by(id), all(by(id), s)).result.delta;
-    expect(gain("frog", "first")).toBeGreaterThan(gain("fish", "first"));
-    expect(gain("fish", "first")).toBeGreaterThan(gain("fish", "moved"));
-    expect(finish({ ...p, rating: 2000 }, by("fish"), all(by("fish"), "moved")).result.delta).toBeGreaterThan(0);
+describe("what you have drawn", () => {
+  it("keeps when each drawing was finished, and nothing that could be a mark", () => {
+    const p = finish(finish(fresh(), shell, day(24)), shell, day(25));
+    expect(p).toEqual({ done: { shell: { at: day(25).getTime() } }, days: ["2026-12-25", "2026-12-24"] });
+    expect(finish(p, shell, day(25)).days).toHaveLength(2);
   });
-  it("opens the next level after a few drawings, once", () => {
-    let p = fresh(); expect(isOpen(p, 1)).toBe(false);
-    const opened = inLevel(0).map((d) => { const r = finish(p, d, all(d, "moved")); p = r.progress; return r.result.opened; });
-    expect(opened).toEqual(opened.map((_, i) => (i === TO_OPEN - 1 ? 1 : null)));
-    expect(isOpen(p, 1)).toBe(true); expect(isOpen(p, 2)).toBe(false); expect(p.rating).toBeGreaterThanOrEqual(LEVELS[1].from);
+  it("offers what you have not drawn yet, then the one from longest ago", () => {
+    expect(pick(fresh())).toBe(DRAWINGS[0]);
+    let p = fresh(); DRAWINGS.forEach((d: Drawing, i) => { expect(pick(p)).toBe(d); p = finish(p, d, day(i + 1)); });
+    expect(pick(p)).toBe(DRAWINGS[0]);
   });
-  it("climbs through every drawing, from easy to hard, whatever the starting level", () => {
-    for (const start of [0, 1, 2] as const) {
-      let p = fresh(start); const order: number[] = [];
-      for (const _ of BOOK) { const d = pick(p); expect(isOpen(p, d.level)).toBe(true); order.push(d.rating); p = finish(p, d, all(d, "first")).progress; void _; }
-      expect(new Set(order).size).toBe(BOOK.length); expect(order[0]).toBeLessThan(LEVELS[start].from + 60);
-      expect(pick(p).id).not.toBe(p.last);
-    }
-  });
-  it("pays less for a repeat but keeps the best count", () => {
-    const d = by("fish"), a = finish(fresh(), d, all(d, "first")), b = finish(a.progress, d, all(d, "moved"));
-    expect(b.result.delta).toBeLessThan(a.result.delta); expect(b.progress.done.fish.first).toBe(4);
+  it("still opens for someone who used the app when it had ratings and levels", () => {
+    const kept = JSON.stringify({ rating: 443, start: 1, done: { fish: { at: 5, first: 3 }, shell: { at: 7, first: 2 } }, last: "fish", days: ["2026-12-25"] });
+    expect(read(kept)).toEqual({ done: { fish: { at: 5 }, shell: { at: 7 } }, days: ["2026-12-25"] }); expect(pick(read(kept)!)).toBe(DRAWINGS[0]);
+    for (const bad of [null, "", "7", "null", "{", "[]", '{"done":null,"days":[]}', '{"done":{}}']) expect(read(bad), String(bad)).toBeNull();
+    expect(read('{"done":{"shell":null,"fish":7},"days":[]}')).toEqual(fresh());
   });
   it("counts days in a row and forgives a day that isn't over", () => {
-    const now = new Date(2026, 11, 25, 9);
-    expect(streak(["2026-12-24", "2026-12-23"], now)).toBe(2);
-    expect(streak(["2026-12-25", "2026-12-24"], now)).toBe(2);
-    expect(streak(["2026-12-22"], now)).toBe(0);
+    expect(streak(["2026-12-24", "2026-12-23"], day(25))).toBe(2);
+    expect(streak(["2026-12-25", "2026-12-24"], day(25))).toBe(2);
+    expect(streak(["2026-12-22"], day(25))).toBe(0);
   });
 });
 
-describe("lessons", () => {
-  it("have a picture for every step", () => {
-    for (const d of BOOK) {
-      const file = `public/lessons/${d.id}.webp`; expect(existsSync(file), file).toBe(true);
-      const b = readFileSync(file); expect(b.toString("latin1", 12, 16)).toBe("VP8X"); // width is stored as width - 1
-      expect(b.readUIntLE(24, 3) + 1, d.id).toBe(560 * d.stages.length); expect(b.readUIntLE(27, 3) + 1).toBe(1120);
-    }
+describe("drawings", () => {
+  it("are only our own: the 1913 book, the mug and the practice lessons are gone, pictures too", () => {
+    expect(DRAWINGS.map((d) => d.id)).toEqual(["shell"]);
+    expect(readdirSync("public/lessons").sort()).toEqual(DRAWINGS.flatMap((d) => [d.id + "-close.webp", d.id + ".webp"])); expect(existsSync("public/lines")).toBe(false);
+    for (const id of ["fish", "owl", "mug", "kana"]) { expect(drawing(id)).toBeUndefined(); expect(() => stepOf({ lesson: id, step: 0 })).toThrow(); }
   });
-  it("are short enough to say aloud, and get harder", () => {
-    for (const d of [...BOOK, MUG]) for (const s of d.stages) expect(s.say.length, s.say).toBeLessThanOrEqual(130);
-    expect(BOOK.map((d) => d.rating)).toEqual(BOOK.map((d) => d.rating).sort((a, b) => a - b));
-    for (const l of [0, 1, 2] as const) expect(inLevel(l).length).toBeGreaterThan(TO_OPEN);
+  it.each(DRAWINGS)("$title has a picture and short words for every step, and can run live", async (d) => {
+    const { width, height } = await sharp("public" + stripOf(d)).metadata(); expect([width, height]).toEqual([560 * d.stages.length, 1120]);
+    const close = await sharp(`public/lessons/${d.id}-close.webp`).metadata(); expect(close.width).toBe(close.height! * d.stages.length);
+    d.stages.forEach((s, i) => { expect(s.say.length, s.say).toBeLessThanOrEqual(130); expect(s.compare).toBeTruthy(); expect(s.how).toBeTruthy(); expect(stepOf({ lesson: d.id, step: i })).toEqual({ drawing: d, stage: s }); });
+    expect(() => stepOf({ lesson: d.id, step: d.stages.length })).toThrow(); expect(LIVE[d.id]).toBeTruthy();
+  });
+  it("shows no score anywhere on the screens", () => {
+    for (const f of readdirSync("src/components").filter((x) => x.endsWith(".tsx"))) expect(readFileSync("src/components/" + f, "utf8"), f).not.toMatch(/rating|first try|\bpoints?\b|score|delta|LEVELS/i);
   });
 });

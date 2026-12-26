@@ -13,24 +13,7 @@ export type Live = {
   second?: number[];
 };
 const SHELL = "The pointed tip is at the upper left. The big round body is in the middle, a little to the left. The opening is at the lower right. The light comes from the upper left, so the shadow falls on the table at the lower right.";
-const FISH = "The two curves cross left of the middle. The tail is left of that crossing. The nose is on the right. The eye goes at the upper right, just behind the nose.";
 export const LIVE: Record<string, Live> = {
-  fish: {
-    where: [
-      FISH,
-      `${FISH} The line that closes the tail goes at the far left. The mouth is on the right, just under the nose. The gill curve is on the right, just left of the eye.`,
-      `${FISH} There are five fins. The biggest is the spiky one, on top, a little right of the middle. Three are small: one on top near the tail, one below near the tail, and one below a little right of the middle. The last is the side fin, on the body, just left of the gill curve.`,
-      `${FISH} The scales go on the upper half of the body, between the tail and the gill curve. The dark top fin is a little right of the middle. The mouth is on the right, under the eye.`,
-    ],
-    parts: [
-      ["the long upper curve of the body", "the long lower curve of the body", "the two curves crossing near the tail", "the eye, up near the nose"],
-      ["a line that closes the tail", "a mouth at the front of the face", "a curved gill line behind the eye"],
-      ["the big spiky fin on top of the back", "the small fin on top near the tail", "the small fin underneath near the tail", "the small fin under the belly", "the side fin on the body"],
-      ["small curved scale marks on the body", "pencil pressed harder on the top fin", "pencil pressed harder around the mouth"],
-    ],
-    loose: [3],
-    second: [3],
-  },
   shell: {
     know: "Any size is fine, as long as there is room for a shadow at the lower right. The big oval is about as wide as it is tall. The small oval, which is the opening, is clearly smaller than the big one, a bit more than half its width. The tip is not far above the big oval, about a third of its height. There are about five rings between the tip and the body. What makes it look round is going slowly darker towards the lower right and leaving the upper left bright. A line that went wrong can stay: draw a new one beside it and rub the old one out later. Shading that got too dark can be dabbed lighter with an eraser. A shell never has to match the picture exactly, because no two real shells do.",
     where: [

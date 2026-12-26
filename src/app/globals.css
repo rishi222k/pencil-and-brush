@@ -143,10 +143,9 @@
   --small-h: calc(6.5rem + var(--island));
   --open-w: min(100vw - 1.5rem, 27rem);
   --open-h: calc(max(17rem, 45dvh) + var(--island));
-  --first-h: calc(60dvh + var(--island));
 }
 @media (min-width: 48rem) {
-  .lesson { --open-w: min(100vw - 28rem - 12rem, 34rem); --open-h: 50dvh; --first-h: 70dvh; }
+  .lesson { --open-w: min(100vw - 28rem - 12rem, 34rem); --open-h: 50dvh; }
   /* On a wide screen the camera keeps its own shape beside the steps, so the whole desk shows. It never opens, closes or moves. */
-  .lesson[data-camera="true"] { --island: 0.4375rem; --open-w: min(100vw - 28rem - 5rem, 56rem); --open-h: min(var(--open-w) * 0.5625 + 4.25rem, 100dvh - 2.5rem); --small-w: var(--open-w); --small-h: var(--open-h); --first-h: var(--open-h); }
+  .lesson[data-camera="true"] { --island: 0.4375rem; --open-w: min(100vw - 28rem - 5rem, 56rem); --open-h: min(var(--open-w) * 0.5625 + 4.25rem, 100dvh - 2.5rem); --small-w: var(--open-w); --small-h: var(--open-h); }
 }

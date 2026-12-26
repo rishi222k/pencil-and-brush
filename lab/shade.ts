@@ -1,9 +1,9 @@
 // Turns the book's own dark areas in the Fish's shading step into pencil strokes, for a pretend drawing that is truly finished. Run: node --no-warnings lab/shade.ts    Writes lab/shade.json
-// The traced lines in public/lines/fish.json only follow edges, so a drawing made from them has no dark fins and no scales. GPT-Live rightly said so, over and over.
+// The traced lines in lab/book/fish.json only follow edges, so a drawing made from them has no dark fins and no scales. GPT-Live rightly said so, over and over.
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import type { Path } from "./sim.ts";
-const { data, info } = await sharp("public/lessons/fish.webp").flatten({ background: "#fff" }).greyscale().raw().toBuffer({ resolveWithObject: true });
+const { data, info } = await sharp("lab/book/fish.webp").flatten({ background: "#fff" }).greyscale().raw().toBuffer({ resolveWithObject: true });
 const cell = info.height / 2, dark = (x: number, y: number) => data[((cell + y) * info.width + 3 * cell + x) * info.channels] < 110;
 const seen = new Int32Array(cell * cell), blobs: [number, number][][] = [];
 for (let s = 0; s < cell * cell; s++) {

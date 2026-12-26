@@ -1,24 +1,3 @@
-/** A light pencil mug that shows what to look at in each part. It is a hint, never something to copy. */
-export function MugGuide({ step, className }: { step: number; className?: string }) {
-  const on = (n: number) => (step === n ? "opacity-100" : step > n ? "opacity-45" : "opacity-0");
-  const line = "transition-opacity duration-500 motion-reduce:transition-none";
-  return (
-    <svg viewBox="0 0 200 200" className={className} role="img" aria-label="A pencil sketch of a mug, showing the part you are on" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <rect x={12} y={12} width={176} height={176} rx={4} className="fill-paper" />
-      <g className="stroke-paper-ink" strokeWidth={2.5}>
-        <g className={`${line} ${on(0)}`}>
-          {[[90, 46], [90, 160], [46, 104], [134, 104]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r={3} className="fill-paper-ink" stroke="none" />)}
-          <path d="M90 54V152M54 104H126" strokeWidth={1} strokeDasharray="3 5" />
-        </g>
-        <path className={`${line} ${on(1)}`} d="M46 58C47 92 50 122 55 149C62 163 118 163 125 149C130 122 133 92 134 58" />
-        <path className={`${line} ${on(2)}`} d="M46 58C46 42 134 42 134 58C134 74 46 74 46 58Z" />
-        <path className={`${line} ${on(3)}`} d="M133 78C168 70 170 128 128 131M132 89C154 84 155 117 130 120" />
-        <path className={`${line} ${on(4)}`} strokeWidth={1.5} d="M104 78L98 157M110 77L104 156M116 76L110 155M122 74L116 154M128 72L121 152" />
-      </g>
-    </svg>
-  );
-}
-
 export function SetupPicture({ className, across }: { className?: string; across?: boolean }) {
   if (across) return (
     <svg viewBox="0 0 320 190" className={className} role="img" aria-label="A phone on a stand across the paper, with its front camera tilted down">

@@ -1,3 +1,4 @@
+// It needs the app as it was while the Fish was in it, up to commit 0552ddf.
 // GPT-Live watching real-time video of someone drawing, one call per drawing. It runs inside the app's own page, with the app's own call and picture.
 // "ours" is told to stay quiet and sees the straightened paper. "dev" has the dev branch's instructions, sees the camera as it is, and is told when the hand pauses.
 // Start it from the page: (await import("http://localhost:3001/second.js")).watch({ way: "ours", names: ["shade-0"] })      Results: lab/out/second-<file>.json, scored by lab/second-score.ts

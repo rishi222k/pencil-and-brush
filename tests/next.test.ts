@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import { enough, Session } from "@/live/session";
-import { BOOK } from "@/lib/lessons";
+import { DRAWINGS } from "@/lib/lessons";
 import { QUESTIONS } from "@/server/talk";
 
 // Numbers measured with the real Prism on 26 December 2026. See lab/voice/meaning.ts.
 function hears(text: string, wants: string, sure: number, whole: number, goesOn = false) {
   let step = 0, later = () => {};
-  const s = new Session({ now: () => 5000, later: (_, f) => { later = f; return () => { later = () => {}; }; }, show: (n) => { step = n; }, play: () => {}, live: () => {}, hush: () => {}, send: () => {}, over: () => {} }, BOOK[0], []);
+  const s = new Session({ now: () => 5000, later: (_, f) => { later = f; return () => { later = () => {}; }; }, show: (n) => { step = n; }, play: () => {}, live: () => {}, hush: () => {}, send: () => {}, over: () => {} }, DRAWINGS[0], []);
   s.voice(true); s.voice(false); s.down({ t: "heard", text }); s.down({ t: "judged", id: text, wants, sure, whole }); const atOnce = step;
   if (goesOn) s.voice(true); later(); return { atOnce, after: step };
 }
