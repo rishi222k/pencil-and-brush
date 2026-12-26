@@ -5,11 +5,12 @@ import { POST as check } from "@/app/api/check/route";
 import { POST as hear } from "@/app/api/hear/route";
 import { POST as live } from "@/app/api/live/route";
 import { POST as say } from "@/app/api/say/route";
+import { newPass } from "@/server/pass";
 
 // A stand-in for Sarvam and OpenAI. It proves what we send, not how well the real models do.
 type Seen = { path: string; headers: Record<string, unknown>; body: string };
 let looked = "";
-let server: Server, seen: Seen[] = [], fail = 0, ip = 0;
+let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
 const replies: Record<string, object | ((s: Seen) => object)> = {
   "/translate": { translated_text: "अनुवाद" }, "/text-to-speech": { audios: ["UklG"] }, "/speech-to-text": { transcript: "next" },
   "/v2/chat/completions": (s) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? looked : " Look at the rim. " } }] }),
@@ -27,9 +28,9 @@ beforeAll(async () => {
   const a = server.address(); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${(a as { port: number }).port}`; process.env.OPENAI_BASE_URL = `${process.env.SARVAM_BASE_URL}/v1`;
 });
 afterAll(() => { server.close(); });
-beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; ip++; process.env.SARVAM_API_KEY = "test"; process.env.OPENAI_API_KEY = "test"; });
+beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; ip++; process.env.SARVAM_API_KEY = "test"; process.env.OPENAI_API_KEY = "test"; pass = newPass(); });
 const send = async (h: (r: Request) => Promise<Response>, body: unknown, headers = {}) => {
-  const r = await h(new Request("http://app.test/api", { method: "POST", headers: { host: "app.test", "x-forwarded-for": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+  const r = await h(new Request("http://app.test/api", { method: "POST", headers: { host: "app.test", origin: "http://app.test", "x-pass": pass, "x-forwarded-for": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
   return { status: r.status, json: await r.json() };
 };
 

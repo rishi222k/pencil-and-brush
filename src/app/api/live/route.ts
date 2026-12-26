@@ -15,6 +15,8 @@ export const POST = route("live", 4, async (b) => {
         instructions: livePrompt(drawing, mode, lang),
         speech_eagerness: "medium",
         delegation: { type: "client", acknowledgement_delay_ms: 1500 },
+        // The browser may send only what live.ts sends, so nobody can add paid extras to a call.
+        client: { data_channel: { allowed_client_events: ["session.thinking.append", "session.commentary.append", "session.instructions.append", "session.close"] } },
       },
       transport: { type: "webrtc", sdp },
     });

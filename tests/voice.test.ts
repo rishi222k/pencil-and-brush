@@ -1,6 +1,7 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { POST as say } from "@/app/api/say/route";
+import { newPass } from "@/server/pass";
 import { LANGUAGES } from "@/lib/languages";
 import { finished, started } from "@/lib/speed";
 import { Resampler, Voice } from "@/lib/voice";
@@ -39,7 +40,7 @@ vi.stubGlobal("AudioContext", class {
   }
 });
 vi.stubGlobal("fetch", ((real) => (url: string | URL | Request, o?: RequestInit) => (typeof url === "string" && url.startsWith("/api/say")
-  ? say(new Request(`http://app.test${url}`, { ...o, headers: { ...(o?.headers as object), host: "app.test", "x-forwarded-for": `10.1.0.${ip}` } })) : real(url, o)))(fetch));
+  ? say(new Request(`http://app.test${url}`, { ...o, headers: { ...(o?.headers as object), host: "app.test", origin: "http://app.test", "x-pass": newPass(), "x-forwarded-for": `10.1.0.${ip}` } })) : real(url, o)))(fetch));
 beforeEach(() => { now = 0; sources = []; paths = []; bulbul = null; streamStatus = 200; ip++; });
 
 const until = (f: () => unknown) => vi.waitFor(() => { if (!f()) throw new Error("not yet"); }, { timeout: 3000, interval: 5 });
@@ -86,7 +87,7 @@ test("without live sound, whole clips do the job, and it stops trying", async ()
   paths = []; void v.say("Again", "en-IN", () => {}); await until(() => paths.length); await settle(); expect(paths).toEqual(["/text-to-speech"]);
 });
 
-const ask = (body: object, headers = {}) => say(new Request("http://app.test/api/say", { method: "POST", headers: { host: "app.test", "x-forwarded-for": `10.1.0.${ip}`, ...headers }, body: JSON.stringify({ text: "Look", lang: "en-IN", live: true, ...body }) }));
+const ask = (body: object, headers = {}) => say(new Request("http://app.test/api/say", { method: "POST", headers: { host: "app.test", origin: "http://app.test", "x-pass": newPass(), "x-forwarded-for": `10.1.0.${ip}`, ...headers }, body: JSON.stringify({ text: "Look", lang: "en-IN", live: true, ...body }) }));
 test("live sound leaves the file header and half samples out, and never shows the key", async () => {
   const r = await ask({}); await until(() => bulbul); const header = Buffer.alloc(44); header.write("RIFF"); const sound = pcm(0.3, 7);
   for (const part of [header.subarray(0, 10), Buffer.concat([header.subarray(10), sound.subarray(0, 4801)]), sound.subarray(4801)]) { bulbul!.write(part); await settle(); }
