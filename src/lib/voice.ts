@@ -83,6 +83,7 @@ export class Voice {
 
   /** Listens the whole time, also while the app speaks. `onSpeech` gets a recording, or null if it was only a short noise. */
   listen(mic: MediaStream, onSpeech: (wav: string | null) => void) {
+    if (this.node) return; // once is enough: twice would send every sentence twice
     const c = this.ctx, src = c.createMediaStreamSource(mic), node = c.createScriptProcessor(2048, 1, 1), ms = (2048 / c.sampleRate) * 1000;
     let before: Float32Array[] = [], speech: Float32Array[] | null = null, silence = 0, loud = 0, floor = 0.006, leak = 0.008;
     node.onaudioprocess = (e) => {
