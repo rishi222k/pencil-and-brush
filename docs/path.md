@@ -36,7 +36,7 @@ Run on 27 December, on two different tilts of the page, with the step pictures e
 | A finished step is accepted | 44 of 46 |
 | A step that isn't drawn yet is noticed | 43 of 46 |
 | One part left out is noticed | 20 of 22 |
-| Time for one look | about 0.4 seconds, 0.6 at most |
+| Time for one look | about 0.4 seconds, 0.7 at most |
 
 - **Test what the app really sends.** Our first run used step pictures made outside the browser, and nearly everything passed. With the app's own pictures only 38 of 46 finished steps were accepted. The two looked the same to us, and thin pencil lines were the ones missed. Two changes brought it to 44: the photo is made a little clearer before it is sent, and a step that is only lines is done as soon as every line is found.
 - The last layer of shading is the hardest to judge. If someone asks before adding it, the app may already say it's there. That happened on the shell's last step and the feather's fourth.
