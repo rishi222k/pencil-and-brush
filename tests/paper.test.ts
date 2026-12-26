@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { marker, straighten } from "@/lib/paper";
+import { findPage } from "@/live/page";
 
 // A square tilted towards a pinhole camera. Generate the picture independently of the app's mapping.
 function tilted(angle: number, light = 1, covered = false) {
@@ -41,4 +42,22 @@ test("a covered corner, a cropped page or an empty desk can fall back to the unc
     expect(!!straighten(f)).toBe(false);
   }
   expect(marker(null, 0.25, 0.75, true)).toEqual({ x: 0.75, y: 0.25 });
+});
+
+// A sheet on a wooden desk, in the light of a lamp. `bare` leaves the sheet out.
+function lamp([r, g, b]: number[], bare = false, wood = [128, 92, 62]) {
+  const f = tilted(0.3); let s = 7;
+  for (let i = 0; i < f.data.length; i += 4) {
+    const sheet = !bare && f.data[i] > 100, n = i / 4, x = n % f.width, y = Math.floor(n / f.width), grain = Math.sin(x * 0.04 + Math.sin(y * 0.09) * 2) * 9; s = (s * 16807) % 2147483647;
+    const c = sheet ? [236, 233, 224] : wood.map((v) => v + grain); for (let k = 0; k < 3; k++) f.data[i + k] = (c[k] + (s % 7) - 3) * [r, g, b][k];
+  }
+  return f;
+}
+const LAMPS = { lamp: [1.02, 0.92, 0.72], "old bulb": [1.02, 0.86, 0.6], "dim lamp": [0.5, 0.45, 0.35] };
+test.each(Object.entries(LAMPS))("finds the page in the colour of a warm %s", (_, light) => {
+  const day = findPage(lamp([1, 1, 1]))!, p = findPage(lamp(light))!; expect(p).toBeTruthy(); expect(p.clear).toBeGreaterThan(0.95);
+  p.quad.forEach((c, i) => expect(Math.hypot(c[0] - day.quad[i][0], c[1] - day.quad[i][1])).toBeLessThan(4)); expect(straighten(lamp(light))).toBeTruthy();
+});
+test("a bare wooden desk under a lamp is not a page", () => {
+  for (const light of [[1, 1, 1], ...Object.values(LAMPS)]) for (const wood of [[128, 92, 62], [200, 168, 126], [214, 184, 146]]) expect(findPage(lamp(light, true, wood)), `${light} ${wood}`).toBeNull();
 });

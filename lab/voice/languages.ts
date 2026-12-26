@@ -41,10 +41,10 @@ type Row = { lang: Lang; voice: string; kind: Kind; ok: boolean; heard: string; 
 
 async function conversation(port: number, lang: Lang, voice: string): Promise<Row[]> {
   const clips: Awaited<ReturnType<typeof clip>>[] = []; for (let k = 0; k < KINDS.length; k++) clips.push(await clip(lang, voice, k));
-  const ws = new WebSocket(`ws://127.0.0.1:${port}/?lang=${lang}`), rows: Row[] = [], ears = new Ears(), before: Buffer[] = []; let session!: Session, own = "", playing = 0, over = false, queue: { pcm: Buffer; at: number } | null = null, row: Row | null = null, t0 = 0;
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/?lang=${lang}`), rows: Row[] = [], ears = new Ears(), before: Buffer[] = []; let own = "", playing = 0, over = false, queue: { pcm: Buffer; at: number } | null = null, row: Row | null = null, t0 = 0;
   const now = () => performance.now(), since = () => Math.round(now() - t0), until = async (f: () => boolean, ms: number) => { const end = now() + ms; while (now() < end) { if (f()) return true; await wait(10); } return false; }, up = new Promise<void>((ok) => ws.on("message", (d, bin) => { if (!bin && JSON.parse(String(d)).t === "ready") ok(); }));
   let live = -1, played = ""; await up;
-  session = new Session({
+  const session: Session = new Session({
     now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, send: (m) => ws.send(JSON.stringify(m)), show: () => {}, over: () => {},
     hush: () => { if (row && live >= 0) row.hushed ??= since(); live = -1; own = ""; playing = 0; }, live: (id) => { live = id; own = ""; playing = 0; },
     play: (id, c) => { played = c; setTimeout(() => session.said(id), 30); },

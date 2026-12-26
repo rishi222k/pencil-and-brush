@@ -25,11 +25,25 @@ export function mapTo(q: Quad, w = PW, h = PH) {
 export const through = (m: number[], x: number, y: number): Pt => { const d = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / d, (m[3] * x + m[4] * y + m[5]) / d]; };
 
 /** Finds a sheet of paper: the largest bright, colourless patch. `clear` near 1 means nothing covers its edges. */
-export function findPage(f: Frame): { quad: Quad; clear: number } | null {
+export function findPage(f: Frame) {
+  const page = patch(f); if (page) return page;
+  // Under a warm lamp even white paper has a colour. Take the brightest part of the picture as white, and look again.
+  const white = lamp(f), warm = white && patch(f, white);
+  // A desk can be the brightest thing too, but it runs out of the picture. A page has to lie inside it, with clean edges.
+  return warm && warm.clear > 0.9 && warm.quad.every(([x, y]) => x > 4 && y > 4 && x < f.width - 4 && y < f.height - 4) ? warm : null;
+}
+/** The colour of the brightest part of the picture, or null when it is not the colour of lamp light. */
+function lamp(f: Frame): [number, number, number] | null {
+  const hist = new Uint32Array(256), light = (i: number) => (f.data[i] * 3 + f.data[i + 1] * 6 + f.data[i + 2]) / 10, step = 4 * 37; let n = 0, cut = 255;
+  for (let i = 0; i < f.data.length; i += step) { hist[light(i) | 0]++; n++; } for (let m = 0; cut > 0 && (m += hist[cut]) < n * 0.06; cut--);
+  const c = [0, 0, 0]; for (let i = 0; i < f.data.length; i += step) if (light(i) >= cut) for (let k = 0; k < 3; k++) c[k] += f.data[i + k];
+  const [r, g, b] = c; return r >= g && g > b && r - b < r * 0.5 ? [1, g / r, b / r] : null;
+}
+function patch(f: Frame, white = [1, 1, 1]): { quad: Quad; clear: number } | null {
   const k = Math.max(1, Math.round(f.width / 320)), w = Math.floor(f.width / k), h = Math.floor(f.height / k), L = new Uint8Array(w * h), hist = new Uint32Array(256), pale = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = (y * k * f.width + x * k) * 4, r = f.data[i], g = f.data[i + 1], b = f.data[i + 2], hi = Math.max(r, g, b), l = (r * 3 + g * 6 + b) / 10;
-    L[y * w + x] = l; hist[l | 0]++; pale[y * w + x] = hi - Math.min(r, g, b) < hi * 0.24 ? 1 : 0;
+    const i = (y * k * f.width + x * k) * 4, r = f.data[i], g = f.data[i + 1], b = f.data[i + 2], R = r / white[0], G = g / white[1], Z = b / white[2], hi = Math.max(R, G, Z), l = (r * 3 + g * 6 + b) / 10;
+    L[y * w + x] = l; hist[l | 0]++; pale[y * w + x] = hi - Math.min(R, G, Z) < hi * 0.24 ? 1 : 0;
   }
   let sum = 0, n0 = 0, s0 = 0, best = 0, cut = 128; const n = w * h; for (let i = 0; i < 256; i++) sum += i * hist[i];
   for (let i = 0; i < 256; i++) { n0 += hist[i]; if (!n0 || n0 === n) continue; s0 += i * hist[i]; const d = s0 / n0 - (sum - s0) / (n - n0), v = n0 * (n - n0) * d * d; if (v > best) { best = v; cut = i; } }
