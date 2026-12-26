@@ -27,7 +27,7 @@ async function one(name: string, way: Way): Promise<Result> {
     if (way === "ours") return; small.drawImage(flat, 280, 0, 720, 720, 0, 0, 48, 48); const p = small.getImageData(0, 0, 48, 48).data, g = new Float32Array(2304); for (let i = 0; i < 2304; i++) g[i] = (p[i * 4] + p[i * 4 + 1] + p[i * 4 + 2]) / 3;
     if (settle.feed(g) && t - nudged >= 8 && !askedAt) { nudged = t; call.instruct(`The learner's hand has just paused. ${COMPARE} If one thing is clearly off, or they have just fixed what you pointed out, say it now. If not, stay silent.`); }
   };
-  const track = all.captureStream(8).getVideoTracks()[0], c0 = performance.now(), call = new LiveCall(new MediaStream(), track, true, { onHelp: () => {}, onLearnerSpeech: () => {}, onSentence: (s) => { if (!askedAt) notes.push({ at: +at().toFixed(1), text: s }); else asked = asked ? { ...asked, text: `${asked.text} ${s}` } : { at: askedAt, text: s, after: +(at() - askedAt).toFixed(1) }; }, onEnd: () => { over = true; } }, "watch"); let trouble: string | undefined, connectMs = 0;
+  const track = all.captureStream(8).getVideoTracks()[0], c0 = performance.now(), call = new LiveCall(new MediaStream(), track, true, { onHelp: () => {}, onSentence: (s) => { if (!askedAt) notes.push({ at: +at().toFixed(1), text: s }); else asked = asked ? { ...asked, text: `${asked.text} ${s}` } : { at: askedAt, text: s, after: +(at() - askedAt).toFixed(1) }; }, onEnd: () => { over = true; } }, "watch"); let trouble: string | undefined, connectMs = 0;
   const heard = call as unknown as { receive: (e: { type: string }) => void }, was = heard.receive.bind(call), events: [number, string][] = []; heard.receive = (e) => { events.push([+at().toFixed(1), e.type === "error" ? JSON.stringify(e) : e.type.replace("session.", "")]); was(e); };
   draw(0); frames = 0;
   try {
@@ -49,8 +49,8 @@ export const FRESH = [72, 92, 74, 93, 75, 94, 76, 96, 78, 97, 79, 99, 81, 138, 1
 export const FULL = Array.from({ length: 8 }, (_, i) => `full-${i}`);
 /** A few at a time, so the pictures stay smooth. */
 export async function watch({ way = "ours" as Way, names = SET, together = 3, file = way as string } = {}) {
-  const queue = [...names], out: Result[] = [], state = (window.second = { out, left: () => queue.length, done: false }), real = window.fetch, beacon = navigator.sendBeacon.bind(navigator);
-  if (way === "dev") { window.fetch = (u, o) => real(String(u) === "/api/watch" ? `${base}/other-way` : u, String(u) === "/api/watch" ? { method: "POST", body: o!.body } : o); navigator.sendBeacon = (u, b) => { void (b as Blob).text().then((body) => real(`${base}/other-way`, { method: "POST", body })); return true; }; }
+  const queue = [...names], out: Result[] = [], state = (window.second = { out, left: () => queue.length, done: false }), real = window.fetch;
+  if (way === "dev") window.fetch = (u, o) => real(String(u) === "/api/watch" ? `${base}/other-way` : u, String(u) === "/api/watch" ? { method: "POST", body: o!.body } : o);
   await Promise.all(Array.from({ length: together }, async (_, i) => { await wait(i * 1500); for (let n; (n = queue.shift()); ) { out.push(await one(n, way)); await real(`${base}/keep`, { method: "POST", body: JSON.stringify({ file, out }) }); if (out.at(-1)!.trouble) queue.length = 0; } }));
-  window.fetch = real; navigator.sendBeacon = beacon; state.done = true; return out;
+  window.fetch = real; state.done = true; return out;
 }

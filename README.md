@@ -105,7 +105,8 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 | `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
 | `src/live/eyes.ts` | Following the book's lines on paper, on the device |
 | `src/server/talk.ts` | The live line to Sarvam |
-| `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit |
+| `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit, in total and in one day |
+| `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
 | `public/voices/` | Sentences recorded with Sarvam, so help needs no connection. `npm run voices` records them again |
 | `public/lessons/` | The step pictures, cut from the book by `scripts/cut_lessons.py` |
 
@@ -117,8 +118,10 @@ E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks
 
 ## Privacy
 
-While you draw, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. Your rating and finished drawings stay in your own browser.
+While you draw, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. When you run it yourself, you can add `?record` to the address to keep a drawing session on your own computer, in `lab/out/trial`. Your rating and finished drawings stay in your own browser.
 
 ## Team
 
 **2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
+
+Prithvi built the pass and the spending limits that keep our credits safe, the voice that starts before the whole sentence is ready, and the way GPT-Live watches and decides in the drawings that don't run live yet. The limits on live talking extend that work.

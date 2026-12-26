@@ -3,7 +3,6 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { drawing, names } from "./second-drawings.ts";
 import { stripTypeScriptTypes } from "node:module";
 import { WebSocketServer } from "ws";
 import { isLang } from "../src/lib/languages.ts";
@@ -24,7 +23,8 @@ async function otherWay(b: { sdp?: string; lesson?: string; end?: string; second
 /** For checking the app without a pencil: a pretend camera and microphone that a page can load. */
 const server = createServer(async (q, r) => {
   const d = q.url!.match(/^\/drawing\/([\w-]+)$/); r.setHeader("access-control-allow-origin", home(q.headers.origin) ? q.headers.origin! : "null");
-  if (q.url === "/drawings") return r.end(JSON.stringify(names)); if (d && names.includes(d[1])) return r.end(JSON.stringify(drawing(d[1])));
+  // These need earlier results in lab/out, so the app itself must not wait for them.
+  if (q.url === "/drawings" || d) try { const { drawing, names } = await import("./second-drawings.ts"); if (!d) return r.end(JSON.stringify(names)); if (names.includes(d[1])) return r.end(JSON.stringify(drawing(d[1]))); } catch (e) { return r.writeHead(500).end(`Run npm run lab first: ${(e as Error).message}`); }
   if (q.url === "/keep" && q.method === "POST" && home(q.headers.origin)) { let b = ""; for await (const c of q) { b += c; if (b.length > 1e6) return r.writeHead(413).end(); } const k = JSON.parse(b) as { file: string; out: object[] }; if (!/^[a-z-]+$/.test(k.file)) return r.writeHead(400).end(); writeFileSync(`lab/out/second-${k.file}.json`, JSON.stringify(k.out)); return r.end("kept"); }
   // A real drawing session, kept piece by piece when the page is opened with ?record. It never leaves this computer.
   const film = q.url!.match(/^\/trial\/([\d-]+)\.(film|sound|notes)$/); if (film && q.method === "POST" && home(q.headers.origin)) { const parts: Buffer[] = []; let n = 0; for await (const c of q) { n += c.length; if (n > 3e7) return r.writeHead(413).end(); parts.push(c); } mkdirSync("lab/out/trial", { recursive: true }); appendFileSync(`lab/out/trial/${film[1]}-${film[2]}.${film[2] === "notes" ? "jsonl" : "webm"}`, Buffer.concat(parts)); return r.end("kept"); }
