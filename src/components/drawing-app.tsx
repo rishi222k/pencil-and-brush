@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getPass } from "@/lib/api";
 import { LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState } from "@/lib/lesson";
 import { Room } from "@/lib/room";
@@ -68,6 +69,7 @@ export function DrawingApp({ services }: { services: Services }) {
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
   const begin = (d: Drawing) => { scrollTo(0, 0); if (ready) void lesson.start(d, mode, lang); else setSetup(d); };
 
+  useEffect(() => { if (services.sarvam || services.openai) void getPass(); }, [services]);
   // Leaving the page must end the camera, the microphone and any paid call.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 

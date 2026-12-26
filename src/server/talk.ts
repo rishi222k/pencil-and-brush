@@ -8,6 +8,7 @@ import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
 import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling } from "../live/words.ts";
 import { BOOK } from "../lib/lessons.ts";
+import { PRICE } from "./prices.ts";
 
 const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
@@ -17,11 +18,14 @@ const QUESTIONS = {
 const CALLS = 40;
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
-export function talk(me: WebSocket, lang: string, key: string) {
+/** `pay` counts rupees, and says no when a limit is reached. Then the connection ends, and the lesson goes on with its recorded sentences. */
+export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true) {
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key } };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000" })}`, head);
-  let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], over = false;
+  let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], over = false, sound = 0;
+  const spend = (rupees: number) => { if (pay(rupees)) return; if (!over) { say({ t: "trouble", at: "limit" }); me.close(4029, "limit"); } throw new Error("a spending limit is reached"); };
+  const SECOND = 32_000, listened = () => { const s = sound / SECOND; sound = 0; if (s) spend(s * PRICE.secondHeard); };
   /** A fresh voice connection is opened early, so there is never a handshake between a thought and its sound. */
   const open = () => {
     const m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=bulbul:v3&send_completion_event=true`, head));
@@ -34,16 +38,16 @@ export function talk(me: WebSocket, lang: string, key: string) {
   ears.on("message", (d) => { const e = JSON.parse(String(d)); if (e.event === "session.begin") void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x)); else if (e.event === "transcript.final" && e.text?.trim()) say({ t: "heard", text: e.text.trim() }); });
   ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) me.close(1012); }); // the browser comes back by itself
 
-  const post = async (path: string, body: object) => {
-    const now = Date.now(); calls = calls.filter((t) => now - t < 60_000); if (calls.length >= CALLS) throw new Error("too many calls this minute"); calls.push(now);
+  const post = async (path: string, body: object, rupees: number) => {
+    const now = Date.now(); calls = calls.filter((t) => now - t < 60_000); if (calls.length >= CALLS) throw new Error("too many calls this minute"); calls.push(now); spend(rupees);
     const r = await fetch(rest + path, { method: "POST", headers: { "api-subscription-key": key, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) });
     if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`); return r;
   };
   /** 105B finds the words and Bulbul speaks them as they come. */
   const speak = async (id: string, system: string, user: string) => {
     const mine = ++turn; speaking = id; await warm;
-    const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.3, max_tokens: 90, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] });
-    let buf = "", held = "", all = ""; const dec = new TextDecoder(), send = (text: string, flush: boolean) => { if (mouth.readyState !== 1) return; if (text.trim()) mouth.send(JSON.stringify({ type: "text", data: { text } })); if (flush) mouth.send(JSON.stringify({ type: "flush" })); };
+    const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.3, max_tokens: 90, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer);
+    let buf = "", held = "", all = ""; const dec = new TextDecoder(), send = (text: string, flush: boolean) => { if (mouth.readyState !== 1) return; if (text.trim()) { spend(text.length * PRICE.letter); mouth.send(JSON.stringify({ type: "text", data: { text } })); } if (flush) mouth.send(JSON.stringify({ type: "flush" })); };
     for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
       if (mine !== turn) return; buf += dec.decode(chunk, { stream: true });
       for (let i; (i = buf.indexOf("\n")) >= 0; ) {
@@ -57,12 +61,12 @@ export function talk(me: WebSocket, lang: string, key: string) {
   };
 
   me.on("message", (d, bin) => {
-    if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) ears.send(b); return; }
+    if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) { ears.send(b); sound += b.length; if (sound >= 5 * SECOND) try { listened(); } catch { /* the connection is already closing */ } } return; }
     let m: Up; try { m = JSON.parse(String(d)); } catch { return; }
     if (m.t === "start" || m.t === "pause") { if (ears.readyState === 1) ears.send(JSON.stringify({ event: m.t === "start" ? "speech_start" : "speech_end" })); return; }
     if (m.t === "hush") { turn++; const old = mouth; open(); old.close(); return; }
     const book = BOOK.find((b) => b.id === m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) return; const id = words(m.id, 400);
-    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }).then((r) => r.json()).then(({ answers: a }) => say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice] })).catch((e) => trouble("judge", e));
+    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice] })).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang] };
     if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200)).catch((e) => trouble("speak", e));
     if (m.t === "answer") {
@@ -70,6 +74,6 @@ export function talk(me: WebSocket, lang: string, key: string) {
       void speak(id, answering({ ...about, seen, done: Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
     }
   });
-  me.on("close", () => { over = true; turn++; clearInterval(alive); ears.close(); mouth.close(); });
+  me.on("close", () => { over = true; turn++; pay((sound / SECOND) * PRICE.secondHeard); clearInterval(alive); ears.close(); mouth.close(); });
   me.on("error", () => me.close());
 }

@@ -5,7 +5,7 @@ import { talk } from "@/server/talk";
 import type { Down, Up } from "@/live/wire";
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
-let sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], heard: (string | number)[] = [], slow = 0, ears: WebSocket | null = null;
+let sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
   const rooms = new WebSocketServer({ noServer: true });
@@ -20,10 +20,10 @@ beforeAll(async () => {
     else w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); });
   }));
   await new Promise<void>((ok) => sarvam.listen(0, "127.0.0.1", ok)); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${port(sarvam)}`;
-  ours = new WebSocketServer({ port: 0, host: "127.0.0.1" }); ours.on("connection", (w) => talk(w, "hi-IN", "secret-key")); await new Promise((ok) => ours.once("listening", ok));
+  ours = new WebSocketServer({ port: 0, host: "127.0.0.1" }); ours.on("connection", (w) => talk(w, "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; })); await new Promise((ok) => ours.once("listening", ok));
 });
 afterAll(() => { ours.clients.forEach((c) => c.terminate()); ours.close(); sarvam.closeAllConnections(); sarvam.close(); });
-beforeEach(() => { asked = []; voiced = []; heard = []; slow = 0; });
+beforeEach(() => { asked = []; voiced = []; heard = []; slow = 0; left = Infinity; bill = []; });
 async function call() {
   const w = new WebSocket(`ws://127.0.0.1:${port(ours)}`), got: Down[] = [], sound: number[] = [], raw: string[] = []; w.on("message", (d, bin) => { if (bin) sound.push((d as Buffer).length); else { raw.push(String(d)); got.push(JSON.parse(String(d))); } });
   const until = async (t: Down["t"]) => { for (let i = 0; i < 200; i++) { const m = got.find((x) => x.t === t); if (m) return m; await wait(5); } throw new Error(`no ${t}: ${raw.join(" ")}`); };
@@ -52,5 +52,14 @@ test("a page cannot send the models its own instructions, and the key never come
 });
 test("one person cannot use up everyone's share", async () => {
   const c = await call(); for (let i = 0; i < 60; i++) c.send({ t: "judge", id: `q${i}`, lesson: "fish", step: 0 }); await c.until("trouble"); await wait(80); expect(asked).toHaveLength(40); c.w.close();
+});
+test("everything a conversation costs is counted: listening, meaning, words and voice", async () => {
+  const c = await call(); for (let i = 0; i < 20; i++) c.w.send(Buffer.alloc(8000)); c.send({ t: "judge", id: "q", lesson: "fish", step: 0 }); await c.until("judged"); c.send(answer); await c.until("words");
+  const gone = new Promise((ok) => c.w.once("close", ok)); c.w.close(); await gone; const spoken = "On the right, just under the nose.".length * 0.003, total = bill.reduce((s, r) => s + r, 0);
+  expect(total).toBeGreaterThanOrEqual(5 * (30 / 3600) + 0.01 + 0.02 + spoken - 1e-9); expect(total).toBeLessThan(5 * (30 / 3600) + 0.01 + 0.02 + spoken + 0.02);
+});
+test("when a limit is reached it says so, hangs up, and asks Sarvam for nothing more", async () => {
+  const c = await call(), gone = new Promise<number>((ok) => c.w.once("close", ok)); left = 0.015; c.send({ t: "judge", id: "q", lesson: "fish", step: 0 }); await c.until("judged");
+  c.send(answer); expect(await c.until("trouble")).toEqual({ t: "trouble", at: "limit" }); expect(await gone).toBe(4029); expect(asked.map((a) => a.path)).toEqual(["/v2/systemone"]); expect(voiced).toEqual([]);
 });
 test("if Sarvam's hearing drops, we hang up so the page comes back by itself", async () => { const c = await call(), gone = new Promise((ok) => c.w.once("close", ok)); ears!.close(); await gone; });

@@ -1,4 +1,4 @@
-import { post } from "./api";
+import { lastWord, post } from "./api";
 import type { Lang } from "./languages";
 import type { Mode } from "./modes";
 
@@ -7,13 +7,15 @@ type Handlers = {
   onHelp: (delegationId: string, heard: string) => void;
   /** One sentence GPT-Live is saying. */
   onSentence: (text: string) => void;
-  onLearnerSpeech: () => void;
   onEnd: () => void;
 };
 /** The longest a call may last. A second pair of eyes is only needed for one step of shading. */
 export const LASTS = { live: 10 * 60_000, watch: 3 * 60_000 };
 
-/** One GPT-Live 1.2 call: microphone and picture in, speech and events out, all at once. */
+/** GPT-Live opens with these words, and only then, when the step is on the paper. The prompt asks for it. */
+export const isRight = (sentence: string) => /^that['’]s it\b/i.test(sentence.trim());
+
+/** One GPT-Live 1.2 call: picture and sound in, speech and events out, all at once. */
 export class LiveCall {
   private peer = new RTCPeerConnection();
   private events = this.peer.createDataChannel("oai-events");
@@ -29,16 +31,16 @@ export class LiveCall {
   private used = 0;
   private hush: AudioContext | null = null;
 
-  /** `silent` drops GPT-Live's own voice, so that Sarvam can do the speaking. */
-  constructor(private media: MediaStream, private picture: MediaStreamTrack, silent: boolean, private on: Handlers, private route: "live" | "watch" = "live") {
-    this.audio.autoplay = true; this.audio.muted = silent;
+  /** `eyesOnly` drops GPT-Live's own voice and sends it silence, so that Sarvam does the speaking and the listening. */
+  constructor(private media: MediaStream, private picture: MediaStreamTrack, private eyesOnly: boolean, private on: Handlers, private route: "live" | "watch" = "live") {
+    this.audio.autoplay = true; this.audio.muted = eyesOnly;
   }
 
   async connect(lesson: string, mode: Mode, lang: Lang) {
     const { peer, events } = this;
     peer.ontrack = (e) => { this.audio.srcObject = new MediaStream([e.track]); void this.audio.play().catch(() => {}); };
     peer.onconnectionstatechange = () => { if (peer.connectionState === "failed") this.finish(); };
-    const mics = this.media.getAudioTracks(); mics.forEach((t) => peer.addTrack(t, this.media)); if (!mics.length) peer.addTrack(this.silence());
+    const mics = this.eyesOnly ? [] : this.media.getAudioTracks(); mics.forEach((t) => peer.addTrack(t, this.media)); if (!mics.length) peer.addTrack(this.silence());
     const video = peer.addTransceiver("video", { direction: "sendonly" });
     const ready = new Promise<void>((ok, no) => {
       this.timers.push(setTimeout(() => no(new Error("GPT-Live took too long")), 20_000));
@@ -76,7 +78,7 @@ export class LiveCall {
       if (/[.!?।]\s*$/.test(this.sentence)) this.flush(); else this.gap = setTimeout(() => this.flush(), 700);
     } else if (e.type === "session.input_transcript.delta" && e.delta?.trim()) {
       if (performance.now() - this.heardAt > 4000) this.heard = "";
-      this.heard += e.delta; this.heardAt = performance.now(); this.on.onLearnerSpeech();
+      this.heard += e.delta; this.heardAt = performance.now();
     }
     else if (e.type === "session.closed") this.finish();
     else if (e.type === "error") console.error("gpt-live", e);
@@ -101,6 +103,6 @@ export class LiveCall {
   }
   private finish() { if (this.ended) return; this.ended = true; this.cleanup(); this.on.onEnd(); }
   /** Tells our server how long it lasted, so the spending record gives back what was not used. It also works while the page is closing. */
-  private settle() { const p = this.paid; this.paid = null; if (p) navigator.sendBeacon("/api/watch", new Blob([JSON.stringify({ end: p.id, seconds: Math.max(this.used, (performance.now() - p.from) / 1000) })], { type: "application/json" })); }
+  private settle() { const p = this.paid; this.paid = null; if (p) lastWord("watch", { end: p.id, seconds: Math.max(this.used, (performance.now() - p.from) / 1000) }); }
   private cleanup() { this.settle(); this.timers.forEach(clearTimeout); clearTimeout(this.gap); this.peer.close(); this.audio.srcObject = null; void this.hush?.close().catch(() => {}); this.hush = null; }
 }

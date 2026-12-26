@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import { HttpError, route, text } from "@/server/http";
 import { stepOf } from "@/server/lesson";
 import { livePrompt } from "@/server/live-prompt";
-import { dropCall, liveTrouble, openCall } from "@/server/spend";
+import { dropCall, liveTrouble, ONLY_OURS, openCall } from "@/server/spend";
 import { isLang } from "@/lib/languages";
 
 /** Swaps the browser's connection offer for GPT-Live's answer. The key never reaches the browser. */
@@ -16,6 +16,7 @@ export const POST = route("live", 4, async (b) => {
         instructions: livePrompt(drawing, mode, lang),
         speech_eagerness: "medium",
         delegation: { type: "client", acknowledgement_delay_ms: 800 },
+        client: ONLY_OURS,
       },
       transport: { type: "webrtc", sdp },
     });

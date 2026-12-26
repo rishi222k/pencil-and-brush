@@ -11,12 +11,13 @@ import { POST as say } from "@/app/api/say/route";
 import { POST as watch } from "@/app/api/watch/route";
 import { LIVE } from "@/live/books";
 import { LASTS } from "@/lib/live";
+import { newPass } from "@/server/pass";
 import { liveTrouble, WATCH } from "@/server/spend";
 
 // A stand-in for Sarvam and OpenAI. It proves what we send, not how well the real models do.
 type Seen = { path: string; headers: Record<string, unknown>; body: string };
 let looked = "";
-let server: Server, seen: Seen[] = [], fail = 0, ip = 0;
+let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
 const replies: Record<string, object | ((s: Seen) => object)> = {
   "/translate": { translated_text: "अनुवाद" }, "/text-to-speech": { audios: ["UklG"] }, "/speech-to-text": { transcript: "next" },
   "/v2/chat/completions": (s) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? looked : " Look at the rim. " } }] }),
@@ -34,9 +35,9 @@ beforeAll(async () => {
   const a = server.address(); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${(a as { port: number }).port}`; process.env.OPENAI_BASE_URL = `${process.env.SARVAM_BASE_URL}/v1`;
 });
 afterAll(() => { server.close(); });
-beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; ip++; process.env.SARVAM_API_KEY = "test"; process.env.OPENAI_API_KEY = "test"; delete process.env.VERCEL; process.env.GPT_LIVE_LEDGER = join(mkdtempSync(join(tmpdir(), "spend-")), "spend.json"); });
+beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; ip++; process.env.SARVAM_API_KEY = "test"; process.env.OPENAI_API_KEY = "test"; pass = newPass(); delete process.env.VERCEL; process.env.GPT_LIVE_LEDGER = join(mkdtempSync(join(tmpdir(), "spend-")), "spend.json"); });
 const send = async (h: (r: Request) => Promise<Response>, body: unknown, headers = {}) => {
-  const r = await h(new Request("http://app.test/api", { method: "POST", headers: { host: "app.test", "x-forwarded-for": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
+  const r = await h(new Request("http://app.test/api", { method: "POST", headers: { host: "app.test", origin: "http://app.test", "x-pass": pass, "x-forwarded-for": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
   return { status: r.status, json: await r.json() };
 };
 
@@ -73,6 +74,12 @@ test("live asks GPT-Live 1.2 to hand decisions back to us", async () => {
   const r = await send(live, { sdp: "v=0 offer", lesson: "owl", mode: "pair", lang: "hi-IN" }), b = JSON.parse(seen[0].body);
   expect(r.json).toEqual({ sdp: "v=0 answer", id: expect.any(String) }); expect(b.session.model).toBe("gpt-live-1.2"); expect(b.session.delegation.type).toBe("client"); expect(b.session.instructions).toContain("Speak English");
 });
+test("when Sarvam listens and speaks, GPT-Live is the only one judging the paper", async () => {
+  await send(live, { sdp: "v=0", lesson: "owl", mode: "pair", lang: "ta-IN" }); const eyes = JSON.parse(seen[0].body).session.instructions; seen = [];
+  for (const line of ["the only one who can see the paper", "without being asked", "You cannot hear the learner", "Never delegate"]) expect(eyes).toContain(line);
+  expect(eyes).not.toContain("Careful look");
+  await send(live, { sdp: "v=0", lesson: "owl", mode: "live", lang: "ta-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Careful look");
+});
 test("live speaks the learner's language when it does the talking", async () => {
   await send(live, { sdp: "v=0", lesson: "owl", mode: "live", lang: "hi-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Speak Hindi");
 });
@@ -105,6 +112,10 @@ test("GPT-Live stops at our $40 limit, whichever way it is used", async () => {
   const calls = (dollars: number) => writeFileSync(process.env.GPT_LIVE_LEDGER!, JSON.stringify([{ id: "a", at: "", seconds: (dollars / 0.07) * 60, ended: true }]));
   calls(39.76); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(200); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(402);
   calls(39.31); seen = []; expect((await send(live, { sdp: "v=0", lesson: "owl" })).status).toBe(402); expect(seen).toHaveLength(0);
+});
+test("GPT-Live stops at $10 in one day, and yesterday does not count", async () => {
+  const at = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString(), calls = (hours: number) => writeFileSync(process.env.GPT_LIVE_LEDGER!, JSON.stringify([{ id: "a", at: at(hours), seconds: (9.9 / 0.07) * 60, ended: true }]));
+  calls(23); const r = await send(watch, { sdp: "v=0", lesson: "fish" }); expect(r).toMatchObject({ status: 402, json: { error: "GPT-Live has reached our $10 limit for a day" } }); calls(25); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(200);
 });
 test("GPT-Live stays off when the record is unreadable, and on the public site", async () => {
   writeFileSync(process.env.GPT_LIVE_LEDGER!, "{broken"); expect((await send(watch, { sdp: "v=0", lesson: "fish" })).status).toBe(503);

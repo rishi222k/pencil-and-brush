@@ -5,7 +5,7 @@ import type { Drawing, Stage } from "@/lib/lessons";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
-async function call<T>(path: string, body: FormData | object, ms = 15000): Promise<T> {
+async function request(path: string, body: FormData | object, signal: AbortSignal) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new HttpError(503, "Sarvam is not connected");
   const form = body instanceof FormData;
@@ -15,7 +15,7 @@ async function call<T>(path: string, body: FormData | object, ms = 15000): Promi
       method: "POST",
       headers: { "api-subscription-key": key, ...(form ? {} : { "content-type": "application/json" }) },
       body: form ? body : JSON.stringify(body),
-      signal: AbortSignal.timeout(ms),
+      signal,
     });
   } catch (e) {
     throw new HttpError(504, e instanceof Error && e.name === "TimeoutError" ? "Sarvam took too long" : "Could not reach Sarvam");
@@ -24,8 +24,9 @@ async function call<T>(path: string, body: FormData | object, ms = 15000): Promi
     console.error("sarvam", path, r.status, (await r.text()).slice(0, 400));
     throw new HttpError(r.status === 429 ? 429 : 502, `Sarvam returned ${r.status}`);
   }
-  return r.json() as Promise<T>;
+  return r;
 }
+const call = async <T>(path: string, body: FormData | object, ms = 15000) => (await request(path, body, AbortSignal.timeout(ms))).json() as Promise<T>;
 
 /** Sarvam Translate: everything is written once in English. */
 export async function translate(text: string, lang: Lang) {
@@ -36,10 +37,33 @@ export async function translate(text: string, lang: Lang) {
   return r.translated_text;
 }
 
-/** Bulbul: the app's voice. Returns base64 WAV. */
+const VOICE = { model: "bulbul:v3", speaker: "shubh", pace: 1 };
+
+/** Bulbul: the app's voice. Returns base64 WAV, once all of it has been made. */
 export async function speak(text: string, lang: Lang) {
-  const r = await call<{ audios: string[] }>("/text-to-speech", { text, language_code: lang, model: "bulbul:v3", speaker: "shubh", pace: 1 });
+  const r = await call<{ audios: string[] }>("/text-to-speech", { text, language_code: lang, ...VOICE });
   return r.audios.join("");
+}
+
+/** Samples a second when the sound comes in pieces. */
+export const RATE = 24000;
+/** Bulbul again, but each piece arrives while the rest is still being made. Raw 16-bit sound, a tenth of a second or more at a time. */
+export async function* speakLive(text: string, lang: Lang) {
+  // Six seconds without any sound means it is stuck. Waiting for the listener doesn't count.
+  const quit = new AbortController(), wait = () => setTimeout(() => quit.abort(new DOMException("No sound", "TimeoutError")), 6000); let timer = wait();
+  try {
+    const sound = (await request("/text-to-speech/stream", { text, language_code: lang, ...VOICE, output_audio_codec: "linear16", speech_sample_rate: RATE }, quit.signal)).body!.getReader();
+    let kept: Buffer = Buffer.alloc(0), begun = false;
+    for (;;) {
+      const { done, value } = await sound.read(); clearTimeout(timer);
+      if (value) kept = Buffer.concat([kept, value]);
+      if (!begun && (kept.length >= 44 || done)) { begun = true; if (kept.toString("latin1", 0, 4) === "RIFF") kept = kept.subarray(44); } // a file header is not sound
+      const whole = kept.length - (kept.length % 2); // never half a sample
+      if (begun && whole && (done || whole >= RATE / 5)) { yield kept.subarray(0, whole); kept = kept.subarray(whole); }
+      if (done) return;
+      timer = wait();
+    }
+  } finally { clearTimeout(timer); quit.abort(); }
 }
 
 /** Saaras: hears the learner in the all-Sarvam version. */

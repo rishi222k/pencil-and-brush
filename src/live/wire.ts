@@ -12,12 +12,13 @@ export type Down =
 /** Keeps one connection open. It holds no lesson, so losing it loses nothing. */
 export class Wire {
   up = false; private ws: WebSocket | null = null; private next: WebSocket | null = null; private since = 0; private fails = 0; private over = false; private timer: ReturnType<typeof setTimeout> | undefined;
-  private url: string; private on: { down: (m: Down) => void; sound: (b: ArrayBuffer) => void; wire: (up: boolean) => void };
-  constructor(url: string, on: Wire["on"]) { this.url = url; this.on = on; this.ws = this.open(); globalThis.addEventListener?.("online", this.now); }
+  private url: () => string; private on: { down: (m: Down) => void; sound: (b: ArrayBuffer) => void; wire: (up: boolean) => void };
+  /** The address is asked for each time, because the pass in it lasts an hour. */
+  constructor(url: () => string, on: Wire["on"]) { this.url = url; this.on = on; this.ws = this.open(); globalThis.addEventListener?.("online", this.now); }
   private again = () => { clearTimeout(this.timer); if (!this.over) this.ws = this.open(); };
   private now = () => { if (!this.up && this.ws?.readyState === 3) this.again(); };
   private open() {
-    const w = new WebSocket(this.url); w.binaryType = "arraybuffer";
+    const w = new WebSocket(this.url()); w.binaryType = "arraybuffer";
     w.onmessage = ({ data }) => {
       const m: Down | null = typeof data === "string" ? JSON.parse(data) : null;
       if (m?.t === "ready") { this.fails = 0; this.since = performance.now(); if (w === this.next) { const old = this.ws; this.ws = w; this.next = null; old?.close(); } if (w === this.ws) { this.up = true; this.on.wire(true); } return; }
