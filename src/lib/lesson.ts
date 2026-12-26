@@ -6,6 +6,7 @@ import { LiveCall, isRight } from "./live";
 import { canRun, type Mode, type Services } from "./modes";
 import { stepPicture } from "./picture";
 import { finish, fresh, store, type Result, type StepEnd } from "./progress";
+import { begin, finished, started } from "./speed";
 import { isEcho, Voice } from "./voice";
 
 export type LessonState = {
@@ -92,6 +93,7 @@ export class Lesson {
     let mode: LessonState["mode"] = canRun(wanted, this.services) ? wanted : canRun("sarvam", this.services) ? "sarvam" : "steps";
     this.voice = new Voice();
     this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", line: "", facing: !phone, note: "Allow the camera so I can see" });
+    if (this.services.sarvam && mode !== "live") this.voice.prepare(life ? SHOW : drawing.stages[0].say, lang).catch(() => {}); // ready by the time the camera is
 
     const pages = life ? Promise.resolve([]) : Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []);
     let stream: MediaStream | null = null, note = "";
@@ -186,6 +188,7 @@ export class Lesson {
   /** Sarvam says what GPT-Live decided. Advice nobody asked for is dropped when it comes late or while the learner talks. */
   private relay(sentence: string) {
     const asked = this.asking, right = this.state.screen === "lesson" && isRight(sentence);
+    if (asked) finished("GPT-Live answered"); else begin("GPT-Live spoke up");
     if (!asked && this.voice?.busy) return this.live?.think("The learner was talking, so that was not said aloud.");
     clearTimeout(this.waiting); this.asking = null; if (asked) this.set({ status: "watching" });
     if (right) this.right = true; else if (asked === "look") this.asked++;
@@ -272,7 +275,7 @@ export class Lesson {
   }
   /** Asks GPT-Live for a sentence now. It can't hear the learner, so the app tells it what they want. */
   private askLive(what: "look" | "question", why: string) {
-    const run = this.run; this.lastLook = performance.now(); this.asking = what;
+    const run = this.run; this.lastLook = performance.now(); this.asking = what; started("GPT-Live asked");
     clearTimeout(this.folding); clearTimeout(this.waiting); this.set({ status: "checking", eye: "looking" });
     this.live?.instruct(`${why} ${this.compare()} Answer them now, in one short English sentence.`);
     this.waiting = setTimeout(() => {
