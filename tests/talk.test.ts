@@ -25,9 +25,9 @@ beforeAll(async () => {
 afterAll(() => { ours.clients.forEach((c) => c.terminate()); ours.close(); sarvam.closeAllConnections(); sarvam.close(); });
 beforeEach(() => { asked = []; voiced = []; heard = []; slow = 0; left = Infinity; bill = []; });
 async function call() {
-  const w = new WebSocket(`ws://127.0.0.1:${port(ours)}`), got: Down[] = [], sound: number[] = [], raw: string[] = []; w.on("message", (d, bin) => { if (bin) sound.push((d as Buffer).length); else { raw.push(String(d)); got.push(JSON.parse(String(d))); } });
+  const w = new WebSocket(`ws://127.0.0.1:${port(ours)}`), got: Down[] = [], sound: number[] = [], raw: string[] = [], order: string[] = []; w.on("message", (d, bin) => { order.push(bin ? "sound" : JSON.parse(String(d)).t); if (bin) sound.push((d as Buffer).length); else { raw.push(String(d)); got.push(JSON.parse(String(d))); } });
   const until = async (t: Down["t"]) => { for (let i = 0; i < 200; i++) { const m = got.find((x) => x.t === t); if (m) return m; await wait(5); } throw new Error(`no ${t}: ${raw.join(" ")}`); };
-  await until("ready"); return { w, got, sound, raw, until, send: (m: Up | object) => w.send(JSON.stringify(m)) };
+  await until("ready"); return { w, got, sound, raw, order, until, send: (m: Up | object) => w.send(JSON.stringify(m)) };
 }
 const answer: Up = { t: "answer", id: "7", lesson: "fish", step: 1, words: "Where is the mouth?", done: 0.4, sure: true };
 
@@ -38,7 +38,9 @@ test("sound goes up, words come back, and what they want comes back with them", 
 test("an answer is worded from our own lesson, in their language, and says whose voice it is before the voice", async () => {
   const c = await call(); c.send(answer); expect(await c.until("words")).toMatchObject({ id: "7", text: "On the right, just under the nose." }); await c.until("spoken");
   const system = asked[0].body.messages[0].content; for (const words of ["a fish", "Close the tail and the mouth", "The mouth is on the right", "simple spoken Hindi", "40%"]) expect(system).toContain(words);
-  expect(voiced[0]).toBe("On the right, "); expect(c.got.findIndex((m) => m.t === "voice")).toBeLessThan(c.got.findIndex((m) => m.t === "words")); expect(c.sound.length).toBeGreaterThan(0); c.w.close();
+  expect(voiced[0]).toBe("On the right, "); expect(c.sound.length).toBeGreaterThan(0);
+  // The words and the voice come over separate connections, so either may be first. Only the name must come before its sound.
+  expect(c.order).toContain("voice"); expect(c.order.indexOf("voice")).toBeLessThan(c.order.indexOf("sound")); c.w.close();
 });
 test("a pause between streamed phrases cannot finish an answer halfway through", async () => {
   const c = await call(); slow = 60;

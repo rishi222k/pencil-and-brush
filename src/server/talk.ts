@@ -10,9 +10,9 @@ import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling } from "../liv
 import { BOOK } from "../lib/lessons.ts";
 import { PRICE } from "./prices.ts";
 
-const QUESTIONS = {
+export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
-  wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: "Asking whether the drawing is right so far", question: "Asking how or where to draw something", next: "Asking to move on", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
+  wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: "Asking whether the drawing is right so far", question: "Asking how or where to draw something", next: "Asking to move on, or saying next or next step", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
 };
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
 const CALLS = 40;

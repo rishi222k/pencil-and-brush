@@ -22,6 +22,8 @@ export type Body = {
 export type Drawing = { id: string; stages: { say: string }[]; done: string };
 /** Longer than this without being sure what someone wants, and we let it go. */
 const DOUBT = 900;
+/** Whether words that may be cut off are still worth acting on after that wait. "Next" alone often looks cut off, but nothing unfinished ever sounded this much like it. A look changes nothing, so asking for one needs less certainty. */
+export const enough = (wants: string, sure: number, whole: number) => whole > 0.35 ? sure > (wants === "check" ? 0.5 : 0.7) : wants === "next" && sure > 0.9;
 
 /** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
 export class Session {
@@ -63,7 +65,7 @@ export class Session {
     if (m.t === "judged") {
       if (this.speaking || m.id !== this.parts[0]) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.tell({ t: "meant", wants, words: m.id }); };
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
-      this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(m.sure > 0.7 && m.whole > 0.35 ? (m.wants as Wants) : "nothing"); });
+      this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : "nothing"); });
     }
   }
   /** GPT-Live said something. A real note is one short sentence it has not made before. */
