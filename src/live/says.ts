@@ -93,7 +93,6 @@ export const SAYS: Record<string, Says[]> = {
     ] },
     { good: ["Now there's a real lid over that eye.", "That fold gives the eye its depth."], parts: [
       { add: "Draw the fold above the eye. It follows the top lid.", fix: "The fold runs just above the lid, with the same curve. Try bringing yours closer." },
-      { add: "Add a thin rim along the bottom, just under the eye.", fix: "The rim stays very close to the lower lid. Try bringing yours up a little." },
     ] },
     { good: ["Now it looks round, like a ball behind the lids.", "That soft grey makes the white look real."], parts: [
       { add: "Shade the two corners, very lightly.", fix: "Keep the grey in the corners, and leave the middle nearly white." },
@@ -287,8 +286,6 @@ export const HINDI: Record<string, string> = {
   "That fold gives the eye its depth.": "उस fold से आँख में गहराई आ गई है।",
   "Draw the fold above the eye. It follows the top lid.": "आँख के ऊपर पलक की fold बनाइए। वो पलक के साथ-साथ चलती है।",
   "The fold runs just above the lid, with the same curve. Try bringing yours closer.": "Fold पलक के ठीक ऊपर है, उसी की तरह मुड़ी हुई। अपनी वाली को थोड़ा पास लाइए।",
-  "Add a thin rim along the bottom, just under the eye.": "आँख के ठीक नीचे एक पतला किनारा बनाइए।",
-  "The rim stays very close to the lower lid. Try bringing yours up a little.": "वो किनारा नीचे वाली पलक के एकदम पास है। अपने वाले को थोड़ा ऊपर लाइए।",
   "Now it looks round, like a ball behind the lids.": "अब ये गोल लग रही है, जैसे पलकों के पीछे एक ball हो।",
   "That soft grey makes the white look real.": "उस हल्के grey से आँख का सफ़ेद हिस्सा असली लग रहा है।",
   "Shade the two corners, very lightly.": "दोनों कोनों में shade कीजिए, एकदम हल्का।",

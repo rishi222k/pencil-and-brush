@@ -24,7 +24,7 @@ const SHAFT = [[214, 1012], [262, 880], [346, 726], [462, 566], [606, 416], [770
 /** How far a spot is from the middle line of the feather. Below nought is the upper left side. */
 const fromShaft = (x: number, y: number) => SHAFT.slice(1).map(([bx, by], i) => { const [ax, ay] = SHAFT[i], ux = bx - ax, uy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy))); return Math.hypot(x - ax - t * ux, y - ay - t * uy) * Math.sign(ux * (y - ay) - uy * (x - ax)); }).reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a));
 const HOLES: Record<string, Hole[]> = {
-  pear: [{ step: 1, part: 2, at: (x, y) => y < 0.385 || Math.abs(Math.hypot(x - 0.442, y - 0.299) - 0.124) < 0.02 }, { step: 2, part: 2, at: (_, y) => y < 0.178 }, { step: 3, part: 2, at: (x, y) => y > 0.6 && Math.hypot((x - 0.4) / 0.2473, (y - 0.5955) / 0.24) > 1.02 }],
+  pear: [{ step: 1, part: 2, at: (x, y) => y < 0.385 || Math.abs(Math.hypot(x - 0.442, y - 0.299) - 0.124) < 0.02 }, { step: 2, part: 2, at: (_, y) => y < 0.178 }, { step: 3, part: 2, at: (x, y) => y > 0.6 && Math.hypot((x - 0.4) / 0.2473, (y - 0.5955) / 0.24) > 1.02 }, { step: 5, part: 2, at: (_, y) => y < 0.178 }],
   feather: [{ step: 1, part: 2, at: (x, y) => Math.abs(fromShaft(x, y)) > 0.02 }, { step: 3, part: 2, at: (x, y) => fromShaft(x, y) > 0.008 }, { step: 5, part: 3, at: (x, y) => x < 0.4 && y > 0.56 }],
   shell: [{ step: 1, part: 2, at: (x, y) => x + y < 0.62 }],
   eye: [{ step: 2, part: 2, at: (x, y) => Math.hypot(x - 0.5, y - 0.505) < 0.075 }, { step: 3, part: 1, at: (_, y) => y < 0.375 }, { step: 7, part: 2, at: (_, y) => y > 0.6 }],
@@ -49,7 +49,7 @@ async function photo(d: Drawing, step: number, hole?: Hole) {
   return sharp(b, { raw: { width: W, height: H, channels: 3 } }).blur(0.7).jpeg({ quality: 85 }).toBuffer();
 }
 type Row = { id: string; step: number; kind: "done" | "before" | "without"; part: number; there: boolean; view: string; note: string; ms: number };
-const pick = process.argv[3]?.split(","), jobs = DRAWINGS.flatMap((d) => d.stages.flatMap((_, i) => [{ d, i, kind: "done" as const, hole: undefined }, { d, i, kind: "before" as const, hole: undefined }, ...(HOLES[d.id] ?? []).filter((h) => h.step === i + 1).map((hole) => ({ d, i, kind: "without" as const, hole }))])).filter((j) => !pick || pick.includes(j.d.id) || pick.includes(`${j.d.id}-${j.i + 1}`)), file = (j: (typeof jobs)[number]) => `${DIR}/${j.d.id}-${j.i + 1}-${j.kind}`;
+const pick = process.argv[3]?.split(","), jobs = DRAWINGS.flatMap((d) => d.stages.flatMap((_, i) => [{ d, i, kind: "done" as const, hole: undefined }, { d, i, kind: "before" as const, hole: undefined }, ...(HOLES[d.id] ?? []).filter((h) => h.step === i + 1).map((hole) => ({ d, i, kind: "without" as const, hole }))])).filter((j) => !pick || pick.includes(j.d.id) || pick.includes(`${j.d.id}-${j.i + 1}`)), file = (j: (typeof jobs)[number]) => `${DIR}/${j.d.id}-${j.i + 1}-${j.kind}${j.hole?.part ?? ""}`;
 const mode = process.argv[2] ?? "ask";
 if (mode !== "score") {
   const todo = jobs.filter((j) => mode === "show" || !existsSync(file(j) + ".json"));

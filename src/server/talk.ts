@@ -100,7 +100,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (m.t === "hush") {
       if (!speaking) return; // nothing to cut off
       const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
-    const book = drawing(m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) return; const id = words(m.id, 400);
+    const book = drawing(m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) { if (m.t === "judge" || m.t === "tell" || m.t === "answer") trouble(m.t === "judge" ? "judge" : "speak", "not a step we know"); return; } // the page may be older or newer than this server, and it must not wait for ever
+    const id = words(m.id, 400);
     if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
       const to = TONGUES[a.tongue?.choice], other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang) && id.split(" ").length > 1 && a.tongue.probabilities[a.tongue.choice] > 0.8; if (other) change(to);
       say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice], ...(other && { lang: to }) });

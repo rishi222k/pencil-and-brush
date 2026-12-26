@@ -5,15 +5,17 @@ import { HINDI } from "../live/says";
 type Copy = {
   step: string; wait: string; check: string; recheck: string; next: string; finish: string; again: string;
   stop: string; home: string; noMic: string; noCamera: string;
+  /** Under the small picture in the corner. Only where someone has written it. */
+  finished?: string; thisStep?: string;
 };
 const words: Record<Lang, Copy> = {
   "en-IN": {
     step: "Step", wait: "One moment", check: "Look at mine", recheck: "Look again", next: "Next", finish: "Finish", again: "Again",
-    stop: "Stop drawing", home: "All drawings", noMic: "I can't hear you without the microphone. The buttons work.", noCamera: "I can't see without the camera, so tap Next after each part.",
+    stop: "Stop drawing", home: "All drawings", finished: "Finished", thisStep: "This step", noMic: "I can't hear you without the microphone. The buttons work.", noCamera: "I can't see without the camera, so tap Next after each part.",
   },
   "hi-IN": {
-    step: "चरण", wait: "एक पल", check: "मेरा देखें", recheck: "फिर देखें", next: "आगे", finish: "पूरा करें", again: "दोहराएँ",
-    stop: "रोकें", home: "सभी चित्र", noMic: "माइक बंद है। बटन इस्तेमाल करें।", noCamera: "कैमरा बंद है। हर चरण के बाद आगे दबाएँ।",
+    step: "Step", wait: "एक second", check: "मेरा देखिए", recheck: "फिर देखिए", next: "आगे", finish: "हो गया", again: "फिर से",
+    stop: "बंद कीजिए", home: "सारी drawings", finished: "पूरी drawing", thisStep: "ये step", noMic: "Mic बंद है। Buttons से चलाइए।", noCamera: "Camera बंद है। हर step के बाद आगे दबाइए।",
   },
   "bn-IN": {
     step: "ধাপ", wait: "একটু অপেক্ষা করুন", check: "আমারটা দেখুন", recheck: "ফের দেখুন", next: "পরের ধাপ", finish: "শেষ", again: "আবার",

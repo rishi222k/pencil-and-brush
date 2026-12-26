@@ -6,12 +6,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getPass } from "@/lib/api";
 import type { PhoneCamera } from "@/lib/camera";
 import { instruction, lessonText } from "@/lib/lesson-text";
+import { afterwards } from "@/lib/path";
 import { LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState } from "@/lib/lesson";
 import { Room } from "@/lib/room";
 import type { Drawing } from "@/lib/lessons";
 import { MODES, canRun, type Mode, type Services } from "@/lib/modes";
-import { store } from "@/lib/progress";
+import { fresh, store, type Progress } from "@/lib/progress";
 import { Home, Welcome } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { SetupPicture } from "./sketch";
@@ -32,7 +33,8 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
   );
 }
 
-function Done({ s, onHome }: { s: LessonState; onHome: () => void }) {
+function Done({ s, progress, onHome }: { s: LessonState; progress: Progress; onHome: () => void }) {
+  const after = afterwards(s.drawing, progress, s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 md:max-w-2xl">
       <div className="space-y-8">
@@ -41,6 +43,7 @@ function Done({ s, onHome }: { s: LessonState; onHome: () => void }) {
           {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl object-cover ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
         <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={s.lang} aria-live="polite">{instruction(s.drawing, s.drawing.stages.length, s.lang, s.line)}</p>
+        {after && <p className="text-lg text-muted-foreground" lang={s.lang}>{after}</p>}
         {s.trial && <details className="rounded-2xl bg-card p-4">
           <summary className="cursor-pointer font-medium">Live test results</summary>
           <p className="my-2 text-sm">Time from your pause to the first audio queued. Speaker delay is extra.</p>
@@ -94,7 +97,7 @@ export function DrawingApp({ services }: { services: Services }) {
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
-  if (s.screen === "done") return <Done s={s} onHome={() => { scrollTo(0, 0); lesson.stop(); }} />;
+  if (s.screen === "done") return <Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} />;
 
   return <LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, repeat: lesson.repeat }} />;
 }

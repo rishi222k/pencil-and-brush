@@ -46,6 +46,11 @@ test("an answer is worded from our own lesson, in their language, and says whose
   // The words and the voice come over separate connections, so either may be first. Only the name must come before its sound.
   expect(c.order).toContain("voice"); expect(c.order.indexOf("voice")).toBeLessThan(c.order.indexOf("sound")); c.w.close();
 });
+test("a drawing this server does not know is refused at once, so the page never waits for a voice that will not come", async () => {
+  const c = await call("/en"); c.send({ t: "tell", id: "1", lesson: "a-newer-drawing", step: 0, note: "Two circles.", plain: true }); expect(await c.until("trouble")).toEqual({ t: "trouble", at: "speak" });
+  c.send({ t: "judge", id: "hello there", lesson: "shell", step: 99 }); for (let i = 0; i < 100 && c.got.filter((m) => m.t === "trouble").length < 2; i++) await wait(5);
+  expect(c.got.filter((m) => m.t === "trouble")).toEqual([{ t: "trouble", at: "speak" }, { t: "trouble", at: "judge" }]); expect(asked).toHaveLength(0); expect(voiced).toHaveLength(0); c.w.close();
+});
 test("a pause between streamed phrases cannot finish an answer halfway through", async () => {
   const c = await call(); slow = 60;
   try {

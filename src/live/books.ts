@@ -9,6 +9,8 @@ export type Live = {
   know?: string;
   /** Steps of shading and small marks, counted from 0. Lines cannot be compared there. */
   loose: number[];
+  /** True once public/lines/<id>.json holds its lines, traced. Then the device can follow each line as it is drawn. */
+  lines?: true;
   /** Steps where GPT-Live may watch too, on our own computers. It is paid by the second, so only where it has earned it. */
   second?: number[];
 };
@@ -67,7 +69,7 @@ export const LIVE: Record<string, Live> = {
     parts: [
       ["a light line across and a light line down, crossing in the middle", "a wide lemon or almond shape, pointed at both ends"],
       ["a big circle in the middle of the eye", "a small circle inside the big one", "a tiny window or square shape near the small circle"],
-      ["a long curved line above the eye, for the fold of the lid", "a second line close under the lower edge of the eye"],
+      ["an arched line over the whole eye, like a low eyebrow"] /* the rim below is too thin for the model to see, so we ask for it and never judge it */,
       ["light pencil shading in the corners of the white of the eye", "pencil shading along the top of the eye, just under the upper lid"],
       ["a very dark, filled-in small circle in the centre of the eye", "thin lines or shading in the ring around that dark circle"],
       ["pencil shading on the skin around the eye", "darker shading along the fold above the eye"],

@@ -1,16 +1,17 @@
 "use client";
-import { Flame } from "lucide-react";
+import { Check, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, type Lang } from "@/lib/languages";
-import { DRAWINGS, type Drawing } from "@/lib/lessons";
+import { drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
+import { levelOf } from "@/lib/path";
 import { dayOf, fresh, pick, store, streak, type Progress } from "@/lib/progress";
-import { Growing } from "./step";
+import { Growing, Step } from "./step";
 
 export function Welcome() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8">
       <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
-      <Growing drawing={DRAWINGS[0]} className="w-full max-w-72 rounded-3xl" />
+      <Growing drawing={drawing("shell")!} className="w-full max-w-72 rounded-3xl" />
       <div className="space-y-6">
         <div className="space-y-3">
           <h1 className="font-heading text-5xl leading-none font-medium tracking-tight text-balance">Anyone can begin</h1>
@@ -40,6 +41,30 @@ function Week({ days }: { days: string[] }) {
   );
 }
 
+const TINT = ["bg-peach text-peach-foreground", "bg-sky text-sky-foreground", "bg-plum text-plum-foreground", "bg-forest text-forest-foreground"];
+/** Every drawing, in the order it is best learnt. Nothing is locked, and a tick only means it has been drawn. */
+function Path({ progress, onPick }: { progress: Progress; onPick: (d: Drawing) => void }) {
+  return (
+    <section className="space-y-4" aria-labelledby="path">
+      <div><h2 id="path" className="font-heading text-2xl font-medium tracking-tight">Your path</h2><p className="text-muted-foreground">Each level adds one new thing. Start anywhere you like.</p></div>
+      <ol className="grid gap-3 md:grid-cols-4">
+        {DRAWINGS.map((d) => { const drawn = !!progress.done[d.id]; return (
+          <li key={d.id}>
+            <button type="button" onClick={() => onPick(d)} className="group flex size-full items-center gap-4 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring md:flex-col md:items-stretch">
+              <Step drawing={d} step={d.stages.length - 1} label="" className="size-24 shrink-0 rounded-2xl transition-transform duration-150 ease-out group-active:scale-98 motion-reduce:transition-none md:size-auto md:w-full" />
+              <span className="min-w-0 flex-1 space-y-1.5 md:px-1 md:pb-1">
+                <span className="flex items-center gap-2 text-sm text-muted-foreground"><span aria-hidden className={`flex size-6 items-center justify-center rounded-full font-semibold tabular-nums ${TINT[d.level]}`}>{drawn ? <Check className="size-3.5" strokeWidth={3} /> : levelOf(d).number}</span>{`Level ${levelOf(d).number}`}{drawn && <span className="sr-only">, drawn</span>}</span>
+                <span className="block font-heading text-2xl leading-none font-medium tracking-tight">{d.title}</span>
+                <span className="block text-sm text-muted-foreground">{levelOf(d).name}</span>
+              </span>
+            </button>
+          </li>
+        ); })}
+      </ol>
+    </section>
+  );
+}
+
 export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; lang: Lang; onPick: (d: Drawing) => void; onSetup: () => void }) {
   const next = pick(progress);
   return (
@@ -54,12 +79,13 @@ export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; 
         <button type="button" onClick={() => onPick(next)} className="group flex w-full items-center gap-4 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
           <Growing key={next.id} drawing={next} className="size-32 shrink-0 rounded-2xl md:size-40" />
           <span className="min-w-0 flex-1 space-y-3">
-            <span className="block leading-tight"><span className="block text-muted-foreground">{progress.done[next.id] ? "Draw it again" : "Next for you"}</span><span className="block font-heading text-3xl font-medium tracking-tight">{next.title}</span></span>
+            <span className="block leading-tight"><span className="block text-muted-foreground">{progress.done[next.id] ? "Draw it again" : "Next for you"}</span><span className="block font-heading text-3xl font-medium tracking-tight">{next.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{levelOf(next).learn}</span></span>
             <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">Start</span>
           </span>
         </button>
       </div>
 
+      <Path progress={progress} onPick={onPick} />
       <Week days={progress.days} />
     </main>
   );

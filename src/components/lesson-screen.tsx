@@ -16,7 +16,7 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
       className={`absolute top-3 right-4 z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring ${s.stream ? "md:right-0" : "md:right-10"}`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-20 rounded-2xl shadow-sm md:size-28" />
-      {s.lang === "en-IN" && <span className="block pt-1 text-muted-foreground">{on ? "This step" : "Finished"}</span>}
+      {lessonText(s.lang).finished && <span className="block pt-1 text-muted-foreground">{on ? lessonText(s.lang).thisStep : lessonText(s.lang).finished}</span>}
     </button>
   );
 }

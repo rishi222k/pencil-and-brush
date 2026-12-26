@@ -60,7 +60,7 @@ export class Beside {
     const voices = (this.voices = new Voices(lang, sound)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...ALWAYS];
     void voices.ready(say, () => !gone() && this.state.screen === "lesson");
     const loading = Promise.all([
-      fetch(`/lines/${drawing.id}.json`).then((r) => r.ok ? r.json() as Promise<Lines> : []).catch(() => []),
+      LIVE[drawing.id].lines ? fetch(`/lines/${drawing.id}.json`).then((r) => r.ok ? r.json() as Promise<Lines> : []).catch(() => []) : [],
       Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []),
     ]);
     const screen = sharing && (await sharing); if (gone()) { screen?.getTracks().forEach((t) => t.stop()); return; }
