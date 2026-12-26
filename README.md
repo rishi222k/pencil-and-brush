@@ -87,7 +87,9 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 
 `OPENAI_API_KEY` is optional and adds GPT-Live. With no keys at all, you can still follow every step on screen.
 
-`npm run check` runs lint, types, tests and a production build. It needs no keys.
+`npm run live` runs the app with live talking: the Fish is watched on your device while you draw, and help starts within a few seconds. The other drawings work as before.
+
+`npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws the whole Fish, from first line to last, with a slip, a question and a lost connection. `npm run lab` is a longer check: 144 pretend drawings, and eighteen deliberate mistakes in our own code that the tests must notice.
 
 ## Find your way around
 
@@ -100,6 +102,11 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 | `src/lib/progress.ts` | Ratings, levels and streaks |
 | `src/server/sarvam.ts` | Every call to Sarvam |
 | `src/lib/live.ts` | The optional GPT-Live call |
+| `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
+| `src/live/eyes.ts` | Following the book's lines on paper, on the device |
+| `src/server/talk.ts` | The live line to Sarvam |
+| `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit |
+| `public/voices/` | Sentences recorded with Sarvam, so help needs no connection. `npm run voices` records them again |
 | `public/lessons/` | The step pictures, cut from the book by `scripts/cut_lessons.py` |
 
 Next.js, React, Tailwind and shadcn/ui, on Vercel.

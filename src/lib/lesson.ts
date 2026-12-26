@@ -32,6 +32,8 @@ export type LessonState = {
   stream: MediaStream | null;
   /** The camera faces the learner, as on a laptop. */
   facing: boolean;
+  /** The page is upside down to the camera, so the picture is shown turned round, the way the learner sees it. */
+  half?: boolean;
   torch: boolean | null;
   /** Whether the app can hear the learner. Null without a microphone. */
   mic: boolean | null;

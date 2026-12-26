@@ -13,6 +13,13 @@ function limit(req: Request, name: string, perMinute: number) {
   hits.set(key, [...recent, now]);
 }
 
+/** Only this site's own pages may spend its credits, and only so fast. */
+export function guard(req: Request, name: string, perMinute: number) {
+  const origin = req.headers.get("origin");
+  if (origin && new URL(origin).host !== req.headers.get("host")) throw new HttpError(403, "Not allowed from here");
+  limit(req, name, perMinute);
+}
+
 export function text(v: unknown, max: number, name: string) {
   if (typeof v !== "string" || !v.trim() || v.length > max) throw new HttpError(400, `Check "${name}"`);
   return v.trim();
@@ -21,10 +28,7 @@ export function text(v: unknown, max: number, name: string) {
 export function route(name: string, perMinute: number, fn: (body: Record<string, unknown>) => Promise<object>) {
   return async (req: Request) => {
     try {
-      // Only this site's own pages may spend its credits.
-      const origin = req.headers.get("origin");
-      if (origin && new URL(origin).host !== req.headers.get("host")) throw new HttpError(403, "Not allowed from here");
-      limit(req, name, perMinute);
+      guard(req, name, perMinute);
       const raw = await req.text();
       if (raw.length > 4_000_000) throw new HttpError(413, "Too large");
       let body: Record<string, unknown>;

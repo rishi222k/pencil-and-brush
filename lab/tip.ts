@@ -1,0 +1,8 @@
+// "Here?" Can the device tell where a pencil is pointing, without any model? The tip is the part of the hand furthest from where the arm comes in.
+import { findPage, PageMemory, type Pt } from "../src/live/page.ts"; import { session } from "./watch.ts";
+export function tip(covered: Uint8Array): Pt | null {
+  const on: Pt[] = []; for (let i = 0; i < covered.length; i++) if (covered[i]) on.push([(i % 48) * 10 + 5, Math.floor(i / 48) * 10 + 5]); const edge = on.filter(([x, y]) => x < 12 || y < 12 || x > 468 || y > 668); if (on.length < 20 || !edge.length) return null;
+  const ex = edge.reduce((s, p) => s + p[0], 0) / edge.length, ey = edge.reduce((s, p) => s + p[1], 0) / edge.length, far = [...on].sort((a, b) => Math.hypot(b[0] - ex, b[1] - ey) - Math.hypot(a[0] - ex, a[1] - ey)).slice(0, 4); return [far.reduce((s, p) => s + p[0], 0) / far.length, far.reduce((s, p) => s + p[1], 0) / far.length];
+}
+const off: number[] = []; let none = 0; for (let id = 72; id < 96; id++) { const s = session(id), mem = new PageMemory(findPage(s.sim.frame(0))!.quad), mid = s.sim.times.at(-1)!.reduce((a, b) => a + b) / 2; for (let t = 0; t < 1; t += 0.2) mem.see(s.sim.frame(t)); for (let k = 0; k < 3; k++) mem.see(s.sim.frame(mid + k * 0.05)); const p = tip(mem.covered), real = s.sim.tip(mid + 0.1); if (!p || !real) none++; else off.push(Math.hypot(p[0] - real.at[0], p[1] - real.at[1])); }
+off.sort((a, b) => a - b); console.log("tip found", off.length, "of", off.length + none, "| off by: middle", off[off.length >> 1].toFixed(0), "slowest", off.at(-1)!.toFixed(0), "page pixels, on a page 480 wide (A5: about", ((off[off.length >> 1] * 148) / 480).toFixed(0), "mm)");

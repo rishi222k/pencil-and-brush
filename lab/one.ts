@@ -1,0 +1,4 @@
+// One pretend drawing, look by look. Run: node lab/one.ts 78
+import { covered, sample } from "../src/live/follow.ts"; import { Eyes } from "../src/live/eyes.ts"; import { session } from "./watch.ts";
+const s = session(Number(process.argv[2])), e = new Eyes(); e.begin(s.old, s.add, 0); console.log(s.lesson, s.step + 1, s.bad ? s.slip : "good", "lines", s.sim.times.map((t) => t.map((v) => v.toFixed(1)).join("-")).join(" "), "length", s.sim.length.toFixed(1));
+for (let k = 0; k * 0.1 < s.sim.length; k++) { const f = s.sim.frame(k * 0.1, k % 2 === 1); if (k % 2) continue; const r = e.see(f, k * 0.1); if (k % 4 === 0 && e.step!.where) { const fr = e.fresh(); console.log((k * 0.1).toFixed(1), "done", r!.done.toFixed(2), "slip", r!.slip?.line ?? "-", "each", s.add.map((p) => { const q = sample([p]); return (covered(fr, e.step!.where!, q, 0.2).filter(Boolean).length / q.length).toFixed(2); }).join(" "), "cost", e.step!.where.cost.toFixed(3)); } }

@@ -1,20 +1,20 @@
 const canvas = (w: number, h: number) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
-/** A photo of everything the camera sees now, small enough to send quickly. */
-export function photo(video: HTMLVideoElement) {
+/** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
+export function photo(video: HTMLVideoElement, lies = 0) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
-  const k = Math.min(1, 960 / Math.max(w, h)), c = canvas(Math.round(w * k), Math.round(h * k));
-  c.getContext("2d")!.drawImage(video, 0, 0, c.width, c.height);
+  const k = Math.min(1, 960 / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
+  x.translate(c.width / 2, c.height / 2); x.rotate((-lies * Math.PI) / 2); x.drawImage(video, -a / 2, -b / 2, a, b);
   return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
 }
 
-/** Puts the lesson beside the live paper, so one video shows GPT-Live both. */
-export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null) {
+/** Puts the lesson beside the live paper, so one video shows GPT-Live both. `paper` is a straightened view, when there is one. */
+export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null, paper?: () => HTMLCanvasElement | null) {
   const c = canvas(1280, 720), x = c.getContext("2d")!;
   const draw = () => {
     x.fillStyle = "#171717"; x.fillRect(0, 0, 1280, 720);
-    const l = lesson(), w = video.videoWidth, h = video.videoHeight; if (l) x.drawImage(l, 10, 50, 620, 620);
-    if (w) { const k = Math.min(620 / w, 700 / h); x.drawImage(video, 650 + (620 - w * k) / 2, (720 - h * k) / 2, w * k, h * k); }
+    const l = lesson(), p = paper?.(), from = p ?? video, w = p?.width ?? video.videoWidth, h = p?.height ?? video.videoHeight; if (l) x.drawImage(l, 10, 50, 620, 620);
+    if (w) { const k = Math.min(620 / w, 700 / h); x.drawImage(from, 650 + (620 - w * k) / 2, (720 - h * k) / 2, w * k, h * k); }
   };
   draw(); const t = setInterval(draw, 125), track = c.captureStream(8).getVideoTracks()[0];
   return { track, stop: () => { clearInterval(t); track.stop(); } };

@@ -1,0 +1,96 @@
+/**
+ * The one place that decides: speak, stop, look, or stay quiet. Eyes, ears and the connection only report facts to it.
+ * It runs on the device and is pure, so a drop in the connection cannot confuse it, and any session can be replayed as a test.
+ * Models never appear here. They can say what someone meant or word an answer. They cannot move the lesson or start talking.
+ */
+export type Spot = [number, number];
+/** `cell` is which ninth of their drawing it is in, and `mark` where it is in the camera picture, from 0 to 1. */
+export type Slip = { line: string; at: Spot; cell?: number; mark?: Spot };
+export type Wants = "check" | "question" | "next" | "repeat" | "nothing";
+/** Sentences written ahead of time and kept on the device. "help" has one version for each place a step can go astray. */
+export type Clip = "step" | "help" | "fine" | "hand" | "nothing-yet" | "not-sure" | "marks" | "offline" | "end";
+export type Fact =
+  | { t: "tick" }
+  | { t: "voice"; on: boolean }
+  | { t: "meant"; wants: Wants; words: string }
+  /** What the page shows now. `sure` means it was judged and nothing stood out. `done` is how much of this step is there, `hidden` how much of it the hand covers. */
+  | { t: "page"; done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean }
+  /** What the second pair of eyes says it sees. It may be wrong, so the decider treats it as a hint. */
+  | { t: "noticed"; note: string }
+  | { t: "said"; id: number }
+  | { t: "wire"; up: boolean }
+  | { t: "next" };
+export type Act =
+  | { do: "play"; id: number; clip: Clip; step: number; slip?: Slip }
+  | { do: "answer"; id: number; words: string; step: number; done: number; slip: Slip | null; sure: boolean; before: string; noticed: string | null }
+  | { do: "tell"; id: number; note: string; step: number }
+  | { do: "hush" }
+  | { do: "show"; step: number };
+type Saying = { id: number; clip: Clip | "answer" | "tell"; slip?: Slip; since: number };
+/** Said by a model over the connection, so it cannot be picked up again and is lost with the connection. */
+const live = (s: Saying | null | undefined) => s?.clip === "answer" || s?.clip === "tell";
+/** `loose` steps are shading and small marks, where lines cannot be compared. `speakUp` lets the second eyes start a sentence there. */
+export type Lesson = { loose?: number[]; speakUp?: boolean };
+export type Mind = {
+  steps: number; step: number; now: number; id: number; up: boolean; talking: boolean;
+  saying: Saying | null;
+  /** Cut off mid-sentence. If it turns out nobody was talking to us, we pick it up again. */
+  cut: Saying | null;
+  /** When they last finished talking. We owe them a moment before starting anything ourselves. */
+  heardAt: number; spokeAt: number; restAt: number | null;
+  page: { done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean };
+  slipAt: number | null; told: string[]; warned: boolean; last: string;
+  loose: number[]; speakUp: boolean; note: { text: string; at: number } | null; notes: number;
+};
+/** Milliseconds, chosen by us and easy to change. */
+export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, rest: 2000, done: 0.9, hidden: 0.3, giveUp: 8000, /* a note is worth saying for this long, and worth knowing for this long */ news: 10000, recent: 20000, between: 6000, notes: 2 };
+export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ loose: lesson.loose ?? [], speakUp: !!lesson.speakUp, note: null, notes: 0, steps, step: 0, now, id: 0, up: true, talking: false, saying: null, cut: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "" }, "step", [{ do: "show", step: 0 }]);
+
+function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip): [Mind, Act[]] {
+  const id = m.id + 1; return [{ ...m, id, saying: { id, clip, slip, since: m.now }, cut: null, last: slip ? `help: ${slip.line}` : clip, told: slip ? [...m.told, slip.line] : m.told }, [...first, { do: "play", id, clip, step: m.step, ...(slip && { slip }) }]];
+}
+function onward(m: Mind): [Mind, Act[]] {
+  const stop: Act[] = m.saying ? [{ do: "hush" }] : []; if (m.step + 1 >= m.steps) return m.last === "end" ? [m, []] : say(m, "end", stop);
+  const next: Mind = { ...m, step: m.step + 1, page: { ...m.page, done: 0, slip: null, sure: false }, slipAt: null, restAt: null, told: [], note: null, notes: 0 }; return say(next, "step", [...stop, { do: "show", step: next.step }]);
+}
+/** "Is this right?" The page has been watched all along, so the answer is already known. If a hand hides it, or we cannot tell yet, we say so and never guess. */
+function check(m: Mind): [Mind, Act[]] {
+  const { slip, hidden, done, sure } = m.page; if (m.loose.includes(m.step)) return hidden > RULES.hidden ? say(m, "hand") : m.note && m.now - m.note.at < RULES.recent ? pass(m) : say(m, done < 0.05 ? "nothing-yet" : "marks"); if (slip) return say(m, "help", [], slip); if (hidden > RULES.hidden) return say(m, "hand"); return say(m, done < 0.05 ? "nothing-yet" : sure ? "fine" : "not-sure");
+}
+
+/** Passes on what the second eyes noticed. Sarvam finds the words. */
+function pass(m: Mind): [Mind, Act[]] {
+  const id = m.id + 1; return [{ ...m, id, saying: { id, clip: "tell", since: m.now }, cut: null, last: "tell", note: null, notes: m.notes + 1 }, [{ do: "tell", id, note: m.note!.text, step: m.step }]];
+}
+
+export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
+  let m: Mind = { ...was, now };
+  if (f.t === "voice") {
+    if (f.on) return m.saying ? [{ ...m, talking: true, cut: m.saying, saying: null, spokeAt: now }, [{ do: "hush" }]] : [{ ...m, talking: true }, []]; // stop first, understand later
+    m = { ...m, talking: false, heardAt: now }; return m.up || m.warned ? [m, []] : say({ ...m, warned: true }, "offline");
+  }
+  if (f.t === "wire") return [{ ...m, up: f.up, warned: f.up ? false : m.warned, saying: !f.up && live(m.saying) ? null : m.saying }, []];
+  if (f.t === "noticed") return [{ ...m, note: { text: f.note, at: now } }, []];
+  if (f.t === "said") return m.saying?.id === f.id ? [{ ...m, saying: null, spokeAt: now }, []] : [m, []];
+  if (f.t === "next") return onward(m);
+  if (f.t === "meant") {
+    if (m.talking) return [m, []]; // they went on talking: wait for the rest
+    const stop: Act[] = m.saying ? [{ do: "hush" }] : [], calm: Mind = { ...m, saying: null };
+    if (f.wants === "nothing") { const c = m.cut; if (!c || m.saying) return [{ ...m, cut: null }, []]; return c.clip === "answer" || c.clip === "tell" ? [{ ...m, cut: null }, []] : say({ ...m, told: m.told.filter((l) => l !== c.slip?.line) }, c.clip, [], c.slip); }
+    if (f.wants === "next") return onward(m);
+    if (f.wants === "repeat") { const [n, a] = say(calm, "step"); return [n, [...stop, ...a]]; }
+    if (f.wants === "check") { const [n, a] = check(calm); return [n, [...stop, ...a]]; }
+    const id = m.id + 1; return [{ ...calm, id, saying: { id, clip: "answer", since: now }, cut: null, last: "answer" }, [...stop, { do: "answer", id, words: f.words, step: m.step, done: m.page.done, slip: m.page.slip, sure: m.page.sure, before: m.cut?.clip ?? m.last, noticed: m.note && now - m.note.at < RULES.recent ? m.note.text : null }]];
+  }
+  if (f.t === "page") {
+    const same = f.slip && m.page.slip?.line === f.slip.line; m = { ...m, page: { done: f.done, slip: f.slip, sure: f.sure, hidden: f.hidden, drawing: f.drawing }, slipAt: f.slip ? (same ? m.slipAt : now) : null, restAt: f.drawing ? null : (m.restAt ?? now) };
+  }
+  if (m.saying && live(m.saying) && now - m.saying.since > RULES.giveUp) m = { ...m, saying: null, spokeAt: now }; // an answer that never came must not block us
+  // From here on it would be us starting, unasked. Every one of these has to hold.
+  if (m.talking || m.saying || now - m.heardAt < RULES.afterThem || now - m.spokeAt < RULES.wait) return [m, []];
+  const { slip, hidden, done } = m.page;
+  if (slip && m.slipAt !== null && now - m.slipAt >= RULES.sure && hidden <= RULES.hidden && !m.told.includes(slip.line) && (!m.told.length || now - m.spokeAt >= RULES.breath)) return say(m, "help", [], slip);
+  if (m.speakUp && m.up && m.loose.includes(m.step) && m.note && now - m.note.at < RULES.news && m.notes < RULES.notes && hidden <= RULES.hidden && now - m.spokeAt >= RULES.between) return pass(m);
+  if (!slip && done >= RULES.done && hidden <= RULES.hidden && m.restAt !== null && now - m.restAt >= RULES.rest && m.last !== "end") return onward(m);
+  return [m, []];
+}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState } from "@/lib/lesson";
+import { Room } from "@/lib/room";
 import type { Drawing } from "@/lib/lessons";
 import { MODES, canRun, type Mode, type Services } from "@/lib/modes";
 import { LEVELS, TO_OPEN, doneIn, levelNow, pick, store } from "@/lib/progress";
@@ -57,7 +58,7 @@ function Done({ s, onNext, onHome }: { s: LessonState; onNext: (d: Drawing) => v
 }
 
 export function DrawingApp({ services }: { services: Services }) {
-  const [lesson] = useState(() => new Lesson(services));
+  const [lesson] = useState(() => new Room(services));
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
   const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
   const [lang, setLang] = useState<Lang>("en-IN");
@@ -91,5 +92,5 @@ export function DrawingApp({ services }: { services: Services }) {
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
   if (s.screen === "done") return <Done s={s} onNext={(d) => { scrollTo(0, 0); void lesson.start(d, mode, lang); }} onHome={() => { scrollTo(0, 0); lesson.stop(); }} />;
 
-  return <LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), remember: lesson.remember, check: () => void lesson.check(), next: () => lesson.next(), repeat: () => lesson.repeat() }} />;
+  return <LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), remember: lesson.remember, check: lesson.check, next: lesson.next, repeat: lesson.repeat }} />;
 }

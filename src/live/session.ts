@@ -1,0 +1,75 @@
+import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
+import { differs, LINES, look, way } from "./words.ts";
+import type { Down, Up } from "./wire.ts";
+
+/** How a step ended: right at the first look, right after a change, or moved on before that. */
+export type Ended = "first" | "fixed" | "moved";
+/** Everything outside: the screen, the speaker and the connection. Tests put stand-ins here. */
+export type Body = {
+  now: () => number;
+  /** Runs something later. Returns a way to call it off. */
+  later: (ms: number, f: () => void) => () => void;
+  show: (step: number, ended: Ended | null) => void;
+  /** Play prepared sentences, one after the other. Then call `said`. */
+  play: (id: number, clip: Clip, sentences: string[], slip?: Slip) => void;
+  /** A voice is about to come over the connection. */
+  live: (id: number) => void;
+  hush: () => void;
+  send: (m: Up) => void;
+  heard?: (text: string) => void;
+  over: (ended: Ended) => void;
+};
+export type Drawing = { id: string; stages: { say: string }[]; done: string };
+/** Longer than this without being sure what someone wants, and we let it go. */
+const DOUBT = 900;
+
+/** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
+export class Session {
+  mind: Mind; private parts: string[] = []; private forget = () => {}; private speaking = false; private live: number | null = null; private lastNote = ""; private finished = false;
+  private body: Body; private lesson: Drawing;
+  constructor(body: Body, lesson: Drawing, loose: number[], speakUp = false) {
+    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, speakUp }); this.mind = m; this.act(acts, m);
+  }
+  tell(f: Fact) { if (this.finished) return; const was = this.mind, [m, acts] = decide(was, f, this.body.now()); this.mind = m; this.act(acts, was); }
+  /** GPT-Live came or went. Only while it is there may its notes start a sentence. */
+  secondEyes(on: boolean) { this.mind = { ...this.mind, speakUp: on }; }
+
+  private act(acts: Act[], was: Mind) {
+    const { body, lesson } = this, about = { lesson: lesson.id };
+    for (const a of acts) {
+      if (a.do === "hush") { body.hush(); if (this.live !== null) body.send({ t: "hush" }); this.live = null; }
+      if (a.do === "show") body.show(a.step, a.step > was.step ? this.ended(was) : null);
+      if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, this.sentences(a.clip, a.step, a.slip), a.slip); }
+      if (a.do === "answer" || a.do === "tell") { this.live = a.id; body.live(a.id); }
+      if (a.do === "answer") body.send({ t: "answer", id: String(a.id), ...about, step: a.step, words: a.words, done: a.done, sure: a.sure, ...(a.slip && { off: { at: a.slip.cell ?? 4, way: way(a.slip) } }), ...(a.noticed && { noticed: a.noticed }) });
+      if (a.do === "tell") body.send({ t: "tell", id: String(a.id), ...about, step: a.step, note: a.note });
+    }
+  }
+  private ended(m: Mind): Ended {
+    if (m.told.length) return m.page.slip ? "moved" : "fixed"; return m.page.done >= (m.loose.includes(m.step) ? 0.05 : RULES.done) ? "first" : "moved";
+  }
+  private sentences(clip: Clip, step: number, slip?: Slip) {
+    if (clip === "step") return [this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; return [LINES[clip]];
+  }
+
+  /** Someone began or stopped speaking. The app stops talking first and finds out what they meant later. */
+  voice(on: boolean) { if (this.finished) return; this.speaking = on; if (on) this.forget(); this.tell({ t: "voice", on }); this.body.send({ t: on ? "start" : "pause" }); }
+  /** The last sound of a line has left the speaker. */
+  said(id: number) { if (this.live === id) this.live = null; this.tell({ t: "said", id }); }
+  wire(up: boolean) { if (!up) { this.parts = []; this.forget(); this.live = null; } this.tell({ t: "wire", up }); }
+  down(m: Down) {
+    if (m.t === "heard") { this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
+    if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; }
+    if (m.t === "judged") {
+      if (this.speaking || m.id !== this.parts[0]) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.tell({ t: "meant", wants, words: m.id }); };
+      if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
+      this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(m.sure > 0.7 && m.whole > 0.35 ? (m.wants as Wants) : "nothing"); });
+    }
+  }
+  /** GPT-Live said something. A real note is one short sentence it has not made before. */
+  noticed(text: string) {
+    const note = text.replace(/[*_"“”()[\]]/g, "").replace(/\s+/g, " ").trim(), n = note.split(" ").length, key = note.toLowerCase().replace(/[^a-z ]/g, "");
+    if (n < 3 || n > 18 || key === this.lastNote || /^(silence|no note|nothing|i('m| am| can|'ll| will)\b)/i.test(note)) return false; this.lastNote = key; this.tell({ t: "noticed", note }); return true;
+  }
+  stop() { this.forget(); }
+}

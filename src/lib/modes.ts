@@ -5,5 +5,6 @@ export const MODES = {
 } as const;
 export type Mode = keyof typeof MODES;
 export const isMode = (v: unknown): v is Mode => typeof v === "string" && v in MODES;
-export type Services = { sarvam: boolean; openai: boolean };
+/** `talk` is where the open connection for live talking is, when there is one. */
+export type Services = { sarvam: boolean; openai: boolean; talk?: string };
 export const canRun = (m: Mode, s: Services) => MODES[m].needs.every((n) => s[n]);
