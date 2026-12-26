@@ -27,6 +27,10 @@ const DOUBT = 900;
 /** Whether words that may be cut off are still worth acting on after that wait. "Next" alone often looks cut off, but nothing unfinished ever sounded this much like it. A look changes nothing, so asking for one needs less certainty. */
 export const enough = (wants: string, sure: number, whole: number) => whole > 0.35 ? sure > (wants === "check" ? 0.5 : 0.7) : wants === "next" && sure > 0.9;
 
+/** How sure Prism is of what they want. "Done, what's next?" is torn between "next" and "question" in some languages, and both mean the same thing there, so they count together.
+ *  "Is this done?" is torn between "next" and "check" instead. That one must not move anyone on. */
+export const certain = (wants: string, p: Record<string, number>, whole: number) => whole > 0.7 && (wants === "next" || wants === "question") && (p.check ?? 0) < 0.1 ? (p.next ?? 0) + (p.question ?? 0) : p[wants];
+
 /** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
 export class Session {
   mind: Mind; private parts: string[] = []; private forget = () => {}; private speaking = false; private live: number | null = null; private lastNote = ""; private finished = false;

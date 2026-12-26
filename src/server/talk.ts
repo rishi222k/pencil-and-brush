@@ -9,6 +9,7 @@ import { LIVE } from "../live/books.ts";
 import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, HINDI, SAYS } from "../live/says.ts";
 import { howTo } from "../lib/lesson-text.ts";
+import { certain } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
 import { PRICE } from "./prices.ts";
 import { VOICE } from "./voice.ts";
@@ -104,7 +105,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const id = words(m.id, 400);
     if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
       const to = TONGUES[a.tongue?.choice], other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang) && id.split(" ").length > 1 && a.tongue.probabilities[a.tongue.choice] > 0.8; if (other) change(to);
-      say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice], ...(other && { lang: to }) });
+      say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: certain(a.wants.choice, a.wants.probabilities, a.done.noul), ...(other && { lang: to }) });
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
