@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Small phones, where the browser's own bars leave little height. The drawing needs the room more than the words do. */
+@custom-variant short (@media (max-height: 44rem) and (max-width: 47.99rem));
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

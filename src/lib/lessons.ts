@@ -17,6 +17,8 @@ export type Drawing = {
   subject: string;
   stages: Stage[];
   done: string;
+  /** Set when the drawing fills the top right corner, so on a phone the small finished picture sits at the top left. */
+  left?: true;
 };
 
 /**
@@ -50,13 +52,13 @@ export const DRAWINGS: Drawing[] = [
     ["Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.", "shading that goes softly from dark on the right to light on the left, with one small white spot", true, { pencil: "2B, very light", hand: "Many light layers. Each one starts at the dark side and reaches a little further." }],
     ["Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.", "a very dark shadow where the pear touches the table, a darker lower right side, and a dark stem", true, { pencil: "4B, firm. Or press harder", hand: "Short strokes, close together. Then dab the bright spot clean with an eraser." }],
   ]),
-  sketch(1, "feather", "Feather", "a single feather, with its bare stem at the lower left and its tip at the upper right", [
+  { ...sketch(1, "feather", "Feather", "a single feather, with its bare stem at the lower left and its tip at the upper right", [
     ["Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.", "one long curved line rising to the upper right, and a long leaf shape around its upper part", undefined, { pencil: "HB, barely touching", hand: "One sweep from the shoulder. Try it in the air first." }],
     ["Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.", "the edge of the feather with a few thin gaps cut into it, and the middle line now a thin stem", undefined, { pencil: "HB, light", hand: "Each gap slants back down towards the middle line." }],
     ["Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.", "many thin strokes from the middle line out to the edge, on both sides", true, { pencil: "HB, sharp", hand: "Press at the start and lift at the end. Quick works better than careful." }],
     ["Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.", "a second layer of shorter strokes, darker close to the middle line", true, { pencil: "2B, light", hand: "The same quick strokes, about half as long." }],
     ["Last step. Add a few dark bands across it, darken the tip, and put some loose fluff at the bottom.", "dark bands across the feather, a dark tip, and loose wispy lines at the bottom", true, { pencil: "4B. Or press harder", hand: "Build each band from the same quick strokes. The fluff can curl any way it likes." }],
-  ]),
+  ]), left: true },
   sketch(2, "shell", "Shell", "a spiral sea shell lying on a table, with its tip at the upper left and its opening at the lower right", [
     ["Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.", "the big oval, the cone up to the tip, and the smaller oval at the lower right", undefined, { pencil: "HB, barely touching", hand: "Loose strokes from the whole arm. These lines will disappear later." }],
     ["Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.", "the outline with its pointed tip, the slanted lines between the rings, and the opening with its thin rim", undefined, { pencil: "HB, light", hand: "One slow line. Rub out the ovals as you go." }],

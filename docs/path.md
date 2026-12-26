@@ -63,11 +63,11 @@ In the order we would add them. "Camera" is our guess at how well the app could 
 | Drawing | New thing | Fits in 25 minutes | Camera | Learn from |
 | --- | --- | --- | --- | --- |
 | **Leaf** | The same soft fade, repeated between the veins | Yes, with few veins | Good | [Vlada Repina](https://www.youtube.com/watch?v=xi0eABFd7IU), [Lizzie Harper](https://lizzieharper.co.uk/2018/03/step-by-step-pencil-illustration-of-a-bean-leaf/) |
-| **Mug** | Ovals that sit flat | Just | Good | [Damla Art](https://www.youtube.com/watch?v=Jybq-eJz7Ms) |
-| **Rose** | Folds in front of folds | No, about an hour and a half | Fair, the petals overlap | [LethalChris Drawing](https://www.youtube.com/watch?v=Eq_27aaQeA0) |
+| **Mug** | Ovals that sit flat | Just | Good | [Damla Art](https://www.youtube.com/watch?v=Jybq-eJz7Ms), only for the cup. Most of that drawing is cloth |
+| **Rose** | Folds in front of folds. The most beautiful of these | No, about an hour and a half | Fair, the petals overlap | [LethalChris Drawing](https://www.youtube.com/watch?v=Eq_27aaQeA0) |
 | **Glass of water** | Reflections | No | Poor, the shapes have no names | [Peonypaint](https://www.youtube.com/watch?v=dAOMNYBYEwg) |
 
-**Old drawings worth copying from.** The Met marks these as public domain: Richards, [*Leaves*](https://www.metmuseum.org/art/collection/search/11898) (1855) and [*Apple Blossoms*](https://www.metmuseum.org/art/collection/search/11886) (1860). Cleveland offers Ingres, [*Study of Hands*](https://clevelandart.org/art/2003.37) (1842), under CC0. *Leaves* is the best fit for the path. Check the museum's terms again before any of them goes into the app.
+**Old drawings worth learning from.** William Trost Richards, [*Leaves*](https://www.metmuseum.org/art/collection/search/11898) (1855), which the Met marks as public domain, and Ingres, [*Study of Hands*](https://clevelandart.org/art/2003.37) (1842), which Cleveland offers under CC0. *Leaves* fits the path best. Check the museum's terms again before either goes into the app.
 
 ## Adding a drawing
 
