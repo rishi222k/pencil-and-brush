@@ -1,5 +1,5 @@
 // The drawings for GPT-Live's watching test. 56 outlines: the ones every other watcher was tried on. 24 of the Fish's shading step, which is its real job.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { Path } from "./sim.ts";
 import { pose, redraw, rng } from "./sim.ts";
 import { session } from "./watch.ts";
@@ -28,5 +28,6 @@ export function drawing(name: string) {
   const press = all.map((p, k) => { if (k < before.length) return i >= 12 ? 0.6 : 0.8; const u = (p.reduce((s, q) => s + q[0], 0) / p.length - x0) / (x1 - x0), v = (p.reduce((s, q) => s + q[1], 0) / p.length - y0) / (y1 - y0), fin = v < 0.3 && u > 0.45, mouth = u > 0.86 && v > 0.35; if (i >= 12) return fin ? (what === "good" ? 1 : 0.25) : mouth ? 1 : 0.5; return fin ? (what === "good" ? 1 : 0.3) : 0.8; });
   return { name, lesson: "fish", step: 3, bad: what !== "good", what, paths: redraw(all, { size: 400, angle: (r() - 0.5) * 0.12, at: [240, 340], wobble: 0.008 }, r), scene: { quad: pose(r), dark: 0.35 + r() * 0.1, noise: 4, light: r() * 0.3, seed: 600 + i, speed: 500, rest: 0.3, press }, first: before.length, old: before, add: fish.add, slipEnd: null };
 }
-const outlines = ["pages-a", "pages"].flatMap((f) => JSON.parse(readFileSync(`lab/out/clef/${f}.json`, "utf8")).map((p: { id: number }) => p.id)) as number[];
+// The local shading experiment has no dependency on the separate Clef outline study.
+const outlines = ["pages-a", "pages"].filter((f) => existsSync(`lab/out/clef/${f}.json`)).flatMap((f) => JSON.parse(readFileSync(`lab/out/clef/${f}.json`, "utf8")).map((p: { id: number }) => p.id)) as number[];
 export const names = [...outlines.map((i) => `line-${i}`), ...Array.from({ length: 24 }, (_, i) => `shade-${i}`), ...Array.from({ length: 12 }, (_, i) => `full-${i}`), ...Array.from({ length: 72 }, (_, i) => `part-${i}`)];

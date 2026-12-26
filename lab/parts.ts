@@ -1,5 +1,5 @@
 // Can Sarvam, or the device, do GPT-Live's one job: notice what is missing in a shading step? An experiment on pretend drawings, not real pencil. Nothing in the app uses it.
-// Run: node --no-warnings lab/parts.ts pages 0 36     draws them, measures them on the device, and saves what a model would be shown
+// Run: node lab/trace.mjs, then node --no-warnings lab/parts.ts pages 36 72     draws them, measures them on the device, and saves what a model would be shown
 //      node --no-warnings lab/parts.ts ask            asks Clef and Gemma on Sarvam about each one, spaced out
 //      node --no-warnings lab/parts.ts score
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { PH, PW, type PageMemory, type Pt } from "../src/live/page.ts";
 import { Shade, type Part } from "./shading.ts";
 import { drawing } from "./second-drawings.ts";
 import { Sim } from "./sim.ts";
-import { sarvam, wait } from "./voice/key.ts";
+
 const DIR = "lab/out/parts"; mkdirSync(DIR, { recursive: true });
 const shade = JSON.parse(readFileSync("lab/shade.json", "utf8")) as { part: string; path: Pt[] }[], spots = (part: string, every: number) => shade.filter((s) => s.part === part).flatMap((s) => s.path.slice(1).flatMap((q, k) => { const p = s.path[k], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.004)); return Array.from({ length: n }, (_, j) => [p[0] + ((q[0] - p[0]) * j) / n, p[1] + ((q[1] - p[1]) * j) / n] as Pt); })).filter((_, i) => i % every === 0);
 const body: Pt[] = []; for (let y = 0.42; y <= 0.55; y += 0.02) for (let x = 0.35; x <= 0.64; x += 0.02) body.push([x, y]);
@@ -37,6 +37,7 @@ const ASK = {
   mouth: "Image 2 is the person's page. Is the area around the mouth, on the right, filled in dark, clearly darker than a plain outline?",
 };
 if (mode === "ask") {
+  const { sarvam, wait } = await import("./voice/key.ts");
   if (!existsSync(`${DIR}/book.jpg`)) { const w = (await sharp("public/lessons/fish.webp").metadata()).height! / 2; await sharp("public/lessons/fish.webp").flatten({ background: "#fff" }).extract({ left: Math.round(3 * w), top: Math.round(w), width: Math.floor(w), height: Math.floor(w) }).resize(640).jpeg({ quality: 90 }).toFile(`${DIR}/book.jpg`); }
   const pic = (n: string) => "data:image/jpeg;base64," + readFileSync(`${DIR}/${n}.jpg`).toString("base64"), book = pic("book");
   await Promise.all(rows().filter((r) => +r.name.slice(5) >= +a && +r.name.slice(5) < +b).map(async (r, i) => {
@@ -54,6 +55,6 @@ if (mode === "score") {
     const all = rows().filter((r) => +r.name.slice(5) >= from && +r.name.slice(5) < to && (who === "device" || (r.clef && r.gemma))), bad = all.filter((r) => r.what !== "good"), good = all.filter((r) => r.what === "good"); if (!all.length) continue;
     console.log(`${set} | ${who.padEnd(6)} | named the right thing ${bad.filter((r) => f(r) === r.what).length} of ${bad.length} (${["no scales", "pale fin", "pale mouth"].map((w) => `${w} ${bad.filter((r) => r.what === w && f(r) === w).length}/${bad.filter((r) => r.what === w).length}`).join(", ")}) | good ones wrongly flagged ${good.filter((r) => f(r) !== "good").length} of ${good.length} | missed: ${bad.filter((r) => f(r) !== r.what).map((r) => `${r.name.slice(5)} ${r.what}`).join(", ") || "none"}`);
   }
-  const ms = (k: "clefMs" | "gemmaMs") => { const v = rows().flatMap((r) => r[k] ?? []).sort((x, y) => x - y); return `${v[v.length >> 1]} ms, slowest ${v.at(-1)} ms`; }; console.log("clef", ms("clefMs"), "| gemma", ms("gemmaMs"));
+  const ms = (k: "clefMs" | "gemmaMs") => { const v = rows().flatMap((r) => r[k] ?? []).sort((x, y) => x - y); return v.length ? `${v[v.length >> 1]} ms, slowest ${v.at(-1)} ms` : "not run"; }; console.log("clef", ms("clefMs"), "| gemma", ms("gemmaMs"));
 }
 if (mode === "show") for (const r of rows()) console.log(r.name.padEnd(8), r.what.padEnd(10), "device", r.scales, r.fin, r.mouth, "| clef", r.clef?.scales, r.clef?.fin, r.clef?.mouth, "| gemma", r.gemma?.scales, r.gemma?.fin, r.gemma?.mouth, "|", r.ms, r.clefMs, r.gemmaMs);
