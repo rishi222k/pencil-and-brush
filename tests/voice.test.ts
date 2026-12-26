@@ -2,7 +2,8 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { POST as say } from "@/app/api/say/route";
 import { newPass } from "@/server/pass";
-import { LANGUAGES } from "@/lib/languages";
+import { LANGUAGES, type Lang } from "@/lib/languages";
+import { VOICE } from "@/server/voice";
 import { finished, started } from "@/lib/speed";
 import { Resampler, Voice } from "@/lib/voice";
 
@@ -98,10 +99,10 @@ test("live sound has the same guard as everything else", async () => {
   expect((await ask({}, { origin: "https://evil.example" })).status).toBe(403); expect((await ask({ text: "" })).status).toBe(400); expect(paths).toEqual([]);
   delete process.env.SARVAM_API_KEY; try { const r = await ask({ lang: "hi-IN" }); expect(r.status).toBe(503); } finally { process.env.SARVAM_API_KEY = "secret-key"; }
 });
-test("all 11 languages get live sound, in the voice they had", async () => {
+test("all 11 languages get live sound, in the voice chosen for them", async () => {
   for (const lang of Object.keys(LANGUAGES)) {
     bulbul = null; const r = await ask({ lang }); await until(() => bulbul); bulbul!.end(pcm(0.1)); await r.text();
-    expect(JSON.parse(body)).toEqual({ text: lang === "en-IN" ? "Look" : "अनुवाद", language_code: lang, model: "bulbul:v3", speaker: "shubh", pace: 1, output_audio_codec: "linear16", speech_sample_rate: RATE });
+    expect(JSON.parse(body)).toEqual({ text: lang === "en-IN" ? "Look" : "अनुवाद", language_code: lang, ...VOICE[lang as Lang], output_audio_codec: "linear16", speech_sample_rate: RATE });
   }
 });
 test("?speed prints where the wait went, and ?speed=whole switches live sound off", async () => {

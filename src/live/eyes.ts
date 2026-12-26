@@ -62,6 +62,8 @@ export class Eyes {
   constructor(turn: Turn | null = 0, guess: Turn = 0) { this.turn = turn; this.guess = turn ?? guess; }
   private get way() { return this.turn ?? this.guess; }
   private before: Float32Array | null = null; private maybe: Quad | null = null; private k = 0; private from = 0; private quiet = 0;
+  /** True when the whole sheet is in view. Otherwise the "page" is only the edge of the picture, and nothing measured on it means anything. */
+  whole = false;
   begin(old: Pt[][], add: Pt[][], t: number) { this.step = new Step(old, add); this.before = null; this.from = t; }
   /** Lines on the page that belong to this step, the right way up. */
   fresh() { return this.mem && this.before ? this.up(sparse(this.mem.lines(this.before))) : []; }
@@ -84,7 +86,8 @@ export class Eyes {
     if (mem.unsure) this.quiet = Math.max(this.quiet, t + 1);
     if (t - this.from >= 1 && !this.before) this.before = mem.ink.slice();
     if (this.before && half) { this.settle(); step?.look(() => this.drawing(), this.fresh(), t, t > this.quiet && this.turn !== null); }
-    const known = t > this.quiet && this.turn !== null; return { done: step?.done ?? 0, slip: known ? (step?.slip ?? null) : null, sure: known && !!step?.sure, hidden: this.hidden(), drawing: !!step && t - step.grew < 1.2 };
+    this.whole = this.quad!.every(([x, y]) => x > frame.width * 0.012 && y > frame.height * 0.012 && x < frame.width * 0.988 && y < frame.height * 0.988);
+    const known = this.whole && t > this.quiet && this.turn !== null; return { done: this.whole ? (step?.done ?? 0) : 0, slip: known ? (step?.slip ?? null) : null, sure: known && !!step?.sure, hidden: this.whole ? this.hidden() : 0, drawing: !!step && t - step.grew < 1.2 };
   }
   /** How much of this step's place on the page is under a hand now. */
   private hidden() { const { mem, step } = this, at = step?.places() ?? []; if (!mem) return 1; if (!at.length) return Math.min(1, mem.hidden * 2); return at.map((p) => onPage(p, this.way)).filter(([x, y]) => mem.covered[Math.min(67, Math.max(0, Math.floor(y / 10))) * 48 + Math.min(47, Math.max(0, Math.floor(x / 10)))]).length / at.length; }

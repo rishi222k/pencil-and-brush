@@ -6,9 +6,11 @@
 import { WebSocket } from "ws";
 import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
-import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling } from "../live/words.ts";
+import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, VIEW } from "../live/words.ts";
 import { BOOK } from "../lib/lessons.ts";
 import { PRICE } from "./prices.ts";
+import { VOICE } from "./voice.ts";
+import type { Lang } from "../lib/languages.ts";
 
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
@@ -23,6 +25,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key } };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000" })}`, head);
+  const voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
   let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], over = false, sound = 0;
   // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
   let pending = 0, complete = false;
@@ -35,8 +38,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   const SECOND = 32_000, listened = () => { const s = sound / SECOND; sound = 0; if (s) spend(s * PRICE.secondHeard); };
   /** A fresh voice connection is opened early, so there is never a handshake between a thought and its sound. */
   const open = () => {
-    const m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=bulbul:v3&send_completion_event=true`, head));
-    warm = new Promise((ok, no) => { m.on("open", () => { m.send(JSON.stringify({ type: "config", data: { language_code: lang, speaker: "shubh", output_audio_codec: "linear16", speech_sample_rate: 24000, min_buffer_size: 30, max_chunk_length: 100 } })); ok(); }); m.on("error", no); }); warm.catch(() => {});
+    const m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=${voice.model}&send_completion_event=true`, head));
+    warm = new Promise((ok, no) => { m.on("open", () => { m.send(JSON.stringify({ type: "config", data: { language_code: lang, speaker: voice.speaker, output_audio_codec: "linear16", speech_sample_rate: 24000, min_buffer_size: 30, max_chunk_length: 100 } })); ok(); }); m.on("error", no); }); warm.catch(() => {});
     m.on("message", (d) => { if (m !== mouth) return; const e = JSON.parse(String(d)); if (e.type === "audio") { if (told !== speaking) { told = speaking; say({ t: "voice", id: speaking }); } if (me.readyState === 1) me.send(Buffer.from(e.data.audio, "base64")); } else if (e.type === "event" && pending > 0) { pending--; settle(); } else if (e.type === "error") trouble("mouth", e.data?.message); });
     m.on("close", () => { if (m === mouth && !over) me.close(1012); });
   };
@@ -85,8 +88,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang] };
     if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200)).catch((e) => trouble("speak", e));
     if (m.t === "answer") {
-      const seen = m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
-      void speak(id, answering({ ...about, seen, done: Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
+      const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
+      void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
     }
   });
   me.on("close", () => { over = true; turn++; pay((sound / SECOND) * PRICE.secondHeard); clearInterval(alive); ears.close(); mouth.close(); });

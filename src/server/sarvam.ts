@@ -1,5 +1,6 @@
 // Every call to Sarvam lives here, so it is easy to see what the app depends on.
 import { HttpError } from "./http";
+import { VOICE } from "./voice";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
 
@@ -37,11 +38,9 @@ export async function translate(text: string, lang: Lang) {
   return r.translated_text;
 }
 
-const VOICE = { model: "bulbul:v3", speaker: "shubh", pace: 1 };
-
 /** Bulbul: the app's voice. Returns base64 WAV, once all of it has been made. */
 export async function speak(text: string, lang: Lang) {
-  const r = await call<{ audios: string[] }>("/text-to-speech", { text, language_code: lang, ...VOICE });
+  const r = await call<{ audios: string[] }>("/text-to-speech", { text, language_code: lang, ...VOICE[lang] });
   return r.audios.join("");
 }
 
@@ -52,7 +51,7 @@ export async function* speakLive(text: string, lang: Lang) {
   // Six seconds without any sound means it is stuck. Waiting for the listener doesn't count.
   const quit = new AbortController(), wait = () => setTimeout(() => quit.abort(new DOMException("No sound", "TimeoutError")), 6000); let timer = wait();
   try {
-    const sound = (await request("/text-to-speech/stream", { text, language_code: lang, ...VOICE, output_audio_codec: "linear16", speech_sample_rate: RATE }, quit.signal)).body!.getReader();
+    const sound = (await request("/text-to-speech/stream", { text, language_code: lang, ...VOICE[lang], output_audio_codec: "linear16", speech_sample_rate: RATE }, quit.signal)).body!.getReader();
     let kept: Buffer = Buffer.alloc(0), begun = false;
     for (;;) {
       const { done, value } = await sound.read(); clearTimeout(timer);
@@ -142,5 +141,37 @@ Return JSON:
     if (!LOOK.properties.view.enum.includes(o.view) || typeof o.note !== "string") throw new Error("shape");
     const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0));
     return { view: o.view, matches: o.matches === true, note: o.note.trim().slice(0, 240), x: spot(o.x), y: spot(o.y) };
+  } catch { throw new HttpError(502, "The answer could not be read"); }
+}
+
+export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; note: string; x: number; y: number };
+/**
+ * The look that leads the live lesson. It works from a plain photo at any angle, on any table, with the page cut off.
+ * The model only says which parts it can find. Whether that is enough to go on is worked out here.
+ */
+export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[] }): Promise<Parts> {
+  const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "not_there", "different"];
+  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", "note", "x", "y"], properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])), enough: { type: "boolean" }, note: LOOK.properties.note, x: LOOK.properties.x, y: LOOK.properties.y } };
+  const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
+    model: "gemma4", temperature: 0.1, max_tokens: 250,
+    response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema } },
+    messages: [{ role: "user", content: [
+      { type: "text", text: `Someone is sketching ${b.drawing.subject} on paper, one step at a time. Image 1 is the picture they follow. Its dark lines belong to this step, and its pale lines are from earlier steps. Image 2 is a photo of their paper from a camera that may be at any angle, on any table. Look only at pencil lines on the paper. Ignore the table, cloth, pens and shadows.
+This step: "${b.stage.say}"
+First, view: "covered" if something hides the drawing or the paper is not in the photo, "nothing_yet" if the paper is empty, otherwise "clear".
+Then look at the photo for each part of this step, one at a time:
+${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
+For each part say "there" if it is drawn, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
+- enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${STRICT[b.drawing.level]} A part that is not there at all is not enough.
+- note: one warm, plain sentence under 14 words, said to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, name one thing you like in their lines. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".
+- x, y: the spot in image 2 the note is about, from 0 to 1000, left to right and top to bottom.` },
+      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
+    ] }],
+  }, 8000);
+  try {
+    const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => String(o[k]));
+    if (!LOOK.properties.view.enum.includes(String(o.view)) || typeof o.note !== "string" || found.some((f) => !states.includes(f))) throw new Error("shape");
+    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0)), clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different");
+    return { view: o.view as Look["view"], there: clear && o.enough === true && !found.includes("not_there"), done: found.filter((f) => f !== "not_there").length / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, note: o.note.trim().slice(0, 200), x: spot(o.x), y: spot(o.y) };
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }

@@ -1,102 +1,110 @@
 {
- "What I can see follows the picture. Keep going.": {
-  "said": "जितना मुझे दिख रहा है, वह तस्वीर जैसा है। बनाते रहिए।",
-  "file": "f64d9028ac89.mp3"
+ "It's following the picture nicely. Carry on whenever you like.": {
+  "said": "यह चित्र के साथ बहुत अच्छे से मेल खा रहा है। जब मन हो, आगे बढ़िए।",
+  "file": "e61f72ada872.mp3"
  },
- "Your hand is over it. Lift it for a second and I'll look.": {
-  "said": "आपका हाथ उसके ऊपर है। एक पल के लिए हटाइए, मैं देख लूँ।",
-  "file": "eba4c14e0b81.mp3"
+ "I can't quite see it from here. Could you show me the whole drawing for a moment?": {
+  "said": "यहाँ से ठीक से दिख नहीं रहा। ज़रा एक पल के लिए पूरा चित्र दिखाइए।",
+  "file": "d88cfce24d55.mp3"
  },
- "I can't tell yet. Draw a little more of this step, then ask me again.": {
-  "said": "अभी ठीक से पता नहीं चल रहा। थोड़ा और बनाइए, फिर मुझसे पूछिए।",
-  "file": "47b8fa7afb51.mp3"
+ "I'm not sure yet. Draw a little more, and we can look again together.": {
+  "said": "अभी ठीक से कहना मुश्किल है। थोड़ा और बनाइए, फिर साथ में दोबारा देखते हैं।",
+  "file": "10cd340f5f39.mp3"
  },
- "I don't see any lines for this step yet. Take your time.": {
-  "said": "इस हिस्से की कोई रेखा अभी नहीं दिखी। आराम से बनाइए।",
-  "file": "153e9479cb40.mp3"
+ "The page is still open for this part. Take all the time you like.": {
+  "said": "इस हिस्से के लिए पन्ना अभी खाली है। आराम से, जितना समय चाहिए लीजिए।",
+  "file": "38f35b01c900.mp3"
  },
- "I can't hear you just now, but I can still see your page. Keep drawing.": {
-  "said": "अभी मुझे आपकी आवाज़ नहीं आ रही, पर आपका पन्ना दिख रहा है। बनाते रहिए।",
-  "file": "fe2edc5243f0.mp3"
+ "I can't hear you for the moment, but I can still see your page. Please carry on.": {
+  "said": "अभी आपकी आवाज़ नहीं आ रही, पर आपका पन्ना दिख रहा है। आप बनाते रहिए।",
+  "file": "a2681dda3111.mp3"
  },
- "I can see your marks going in. Add as many as you like, then say next.": {
-  "said": "आपके निशान मुझे दिख रहे हैं। जितने चाहें बनाइए, फिर कहिए, आगे।",
-  "file": "9c200175b310.mp3"
+ "I can see your marks going in. Add as many as you like, then just say next.": {
+  "said": "आपके निशान दिख रहे हैं। जितने चाहें उतने बनाइए, फिर बस अगला कहिए।",
+  "file": "d63d2fe790b9.mp3"
+ },
+ "Let me have a look.": {
+  "said": "ज़रा देखते हैं।",
+  "file": "d4b2d4c0c0f6.mp3"
+ },
+ "I couldn't get a clear look just then. Could you ask me once more?": {
+  "said": "इस बार ठीक से दिखा नहीं। क्या एक बार फिर पूछेंगे?",
+  "file": "18538fb2d8cb.mp3"
  },
  "Look near the top left of your drawing.": {
   "said": "अपने चित्र में ऊपर बाईं तरफ़ देखिए।",
-  "file": "df64b9e2b4d3.mp3"
+  "file": "c9be2da73ea0.mp3"
  },
  "Look at the top of your drawing.": {
   "said": "अपने चित्र में ऊपर की तरफ़ देखिए।",
-  "file": "8e6e5be3fddf.mp3"
+  "file": "e4df2e138826.mp3"
  },
  "Look near the top right of your drawing.": {
   "said": "अपने चित्र में ऊपर दाईं तरफ़ देखिए।",
-  "file": "0f0d86c1273c.mp3"
+  "file": "78f0b8216091.mp3"
  },
  "Look on the left of your drawing.": {
   "said": "अपने चित्र में बाईं तरफ़ देखिए।",
-  "file": "0b55594dfedd.mp3"
+  "file": "0a0813825e22.mp3"
  },
  "Look in the middle of your drawing.": {
   "said": "अपने चित्र के बीच में देखिए।",
-  "file": "4b51c7553a25.mp3"
+  "file": "ecd9ca45c560.mp3"
  },
  "Look on the right of your drawing.": {
   "said": "अपने चित्र में दाईं तरफ़ देखिए।",
-  "file": "b7312ac727d5.mp3"
+  "file": "d6c2bcd9b263.mp3"
  },
  "Look near the bottom left of your drawing.": {
   "said": "अपने चित्र में नीचे बाईं तरफ़ देखिए।",
-  "file": "8dd71931716d.mp3"
+  "file": "60e1f78aed6c.mp3"
  },
  "Look at the bottom of your drawing.": {
   "said": "अपने चित्र में नीचे की तरफ़ देखिए।",
-  "file": "41da72eae978.mp3"
+  "file": "edaecb80c85b.mp3"
  },
  "Look near the bottom right of your drawing.": {
   "said": "अपने चित्र में नीचे दाईं तरफ़ देखिए।",
-  "file": "3ccdc15da045.mp3"
+  "file": "59a975650585.mp3"
  },
  "In the picture, that line sits a little higher.": {
   "said": "तस्वीर में वह रेखा थोड़ी ऊपर है।",
-  "file": "71a1fa31ef41.mp3"
+  "file": "bef9957f677b.mp3"
  },
  "In the picture, that line sits a little lower.": {
   "said": "तस्वीर में वह रेखा थोड़ी नीचे है।",
-  "file": "952427f5de3a.mp3"
+  "file": "765fff33f29e.mp3"
  },
  "In the picture, that line sits a little further left.": {
   "said": "तस्वीर में वह रेखा थोड़ी और बाईं तरफ़ है।",
-  "file": "21bef455e6ec.mp3"
+  "file": "493852afaea4.mp3"
  },
  "In the picture, that line sits a little further right.": {
   "said": "तस्वीर में वह रेखा थोड़ी और दाईं तरफ़ है।",
-  "file": "b4400a053d2e.mp3"
+  "file": "219b5a4fd95e.mp3"
  },
  "In the picture, that line runs a little differently.": {
   "said": "तस्वीर में वह रेखा थोड़ी अलग है।",
-  "file": "c45f8c57d5b5.mp3"
+  "file": "449b1f1d7401.mp3"
  },
  "Two long curves that cross near the tail. Leave the front open, and put the eye up near the nose.": {
   "said": "दो लंबी घुमावदार रेखाएँ बनाइए, जो पूँछ के पास एक-दूसरे को काटें। आगे का हिस्सा खुला छोड़िए, और आँख ऊपर, नाक के पास बनाइए।",
-  "file": "3c29e611e8d0.mp3"
+  "file": "94ebf95ded99.mp3"
  },
  "Close the tail and the mouth. Then draw one curve behind the eye for the gill.": {
   "said": "पूँछ और मुँह को बंद कीजिए। फिर आँख के पीछे, गलफड़े के लिए एक घुमावदार रेखा बनाइए।",
-  "file": "c3cdc9c6fa6a.mp3"
+  "file": "cd90cf5cbb3f.mp3"
  },
  "Now the fins. A spiky row on top, small ones below, and one on its side.": {
   "said": "अब पंख। ऊपर नुकीले पंखों की एक कतार, नीचे छोटे पंख, और एक पंख बगल में।",
-  "file": "bf6820ce1db5.mp3"
+  "file": "921bc046f7c1.mp3"
  },
  "Small curved marks for scales. Press harder on the top fin and around the mouth.": {
   "said": "मछली के छिलकों के लिए छोटे घुमावदार निशान बनाइए। ऊपर वाले पंख पर और मुँह के आसपास पेंसिल ज़रा दबाकर चलाइए।",
-  "file": "c222c113e35b.mp3"
+  "file": "64487db06f58.mp3"
  },
  "That's your fish. Hold it up and look at it from far away.": {
   "said": "यह रही आपकी मछली। इसे उठाकर थोड़ा दूर से देखिए।",
-  "file": "6d47452c5cc0.mp3"
+  "file": "d299e2f18533.mp3"
  }
 }

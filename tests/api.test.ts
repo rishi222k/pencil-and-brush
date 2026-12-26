@@ -11,6 +11,7 @@ import { POST as say } from "@/app/api/say/route";
 import { POST as watch } from "@/app/api/watch/route";
 import { LIVE } from "@/live/books";
 import { LASTS } from "@/lib/live";
+import { BOOK } from "@/lib/lessons";
 import { newPass } from "@/server/pass";
 import { liveTrouble, WATCH } from "@/server/spend";
 
@@ -65,6 +66,16 @@ test("a book step tells the model which lines are new, and an unknown lesson nev
 test("an unreadable look is an error, never a judgement", async () => {
   for (looked of ["not json", "{}", '{"view":"maybe","note":"x"}']) expect((await send(check, views)).status).toBe(502);
 });
+test("the live look asks about each part of the step, and our code decides whether that is enough", async () => {
+  const fish = { ...views, lesson: "fish", step: 0, live: true }, say = (o: object) => { looked = JSON.stringify({ view: "clear", part1: "there", part2: "there", part3: "there", part4: "there", enough: true, note: "Those curves flow nicely.", x: 500, y: 250, ...o }); };
+  say({}); expect((await send(check, fish)).json).toEqual({ view: "clear", there: true, done: 1, off: null, note: "Those curves flow nicely.", x: 0.5, y: 0.25 });
+  const text = JSON.parse(seen[0].body).messages[0].content[0].text as string; for (const p of LIVE.fish.parts[0]) expect(text).toContain(p); expect(text).toContain("any table");
+  say({ part4: "not_there" }); expect((await send(check, fish)).json).toMatchObject({ there: false, done: 0.75, off: null }); // the model said "enough", and the missing eye still counts
+  say({ part4: "different", enough: false }); expect((await send(check, fish)).json).toMatchObject({ there: false, off: "the eye, up near the nose" });
+  say({ view: "covered" }); expect((await send(check, fish)).json).toMatchObject({ there: false, view: "covered" });
+  say({ part2: "maybe" }); expect((await send(check, fish)).status).toBe(502);
+});
+test("every live lesson names the parts of each step", () => { for (const [id, l] of Object.entries(LIVE)) { const steps = BOOK.find((b) => b.id === id)!.stages.length; expect(l.parts).toHaveLength(steps); expect(l.where).toHaveLength(steps); for (const p of l.parts) expect(p.length).toBeGreaterThan(0); } });
 test("words GPT-Live already heard skip speech to text", async () => {
   expect((await send(hear, { heard: "go on", lesson: "mug", step: 2 })).json).toEqual({ heard: "go on", intent: "next", sure: 0.8 }); expect(seen.map((s) => s.path)).toEqual(["/v2/systemone"]);
 });

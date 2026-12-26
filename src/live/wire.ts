@@ -2,7 +2,7 @@
 export type Up =
   | { t: "start" } | { t: "pause" } | { t: "hush" }
   | { t: "judge"; id: string; lesson: string; step: number }
-  | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number; sure: boolean; off?: { at: number; way: string }; noticed?: string }
+  | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number | null; sure: boolean; off?: { at: number; way: string }; noticed?: string; view?: "clear" | "covered" | "nothing_yet" }
   | { t: "tell"; id: string; lesson: string; step: number; note: string };
 /** What comes back. The voice itself comes as plain sound, after a "voice" message that says whose it is. */
 export type Down =
