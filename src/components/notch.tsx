@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Flashlight, FlashlightOff, Mic, MicOff, X } from "lucide-react";
 import type { LessonState } from "@/lib/lesson";
+import { lessonText } from "@/lib/lesson-text";
 import type { LessonActions } from "./lesson-screen";
 import { Mark } from "./sketch";
 
@@ -28,6 +29,7 @@ export function Notch({ s, act }: { s: LessonState; act: LessonActions }) {
   const first = s.screen === "see", open = first || isOpen(s), waiting = s.status === "connecting";
   const looking = s.eye === "looking", ring = s.eye === "fix" && !!s.mark, glance = s.eye === "glance";
   const says = first ? "" : waiting ? "" : looking ? "Let me look" : s.eye === "open" || !open ? "" : s.line || (s.eye === "right" ? "That's it" : "");
+  const wide = matchesWide();
   // Keep the last words while the window folds away, so they don't vanish before it does.
   const [kept, setKept] = useState(""); if (says && says !== kept) setKept(says);
   // The window crops the picture. A spot pulls the picture part of the way, so the spot shows without losing the drawing.
@@ -44,23 +46,26 @@ export function Notch({ s, act }: { s: LessonState; act: LessonActions }) {
           {ring && <Mark mark={s.mark!} flipped={false} />}
         </span>
         <span aria-hidden className={`pointer-events-none absolute inset-0 rounded-[inherit] ring-3 ring-light ring-inset transition-opacity duration-200 ${glance || looking ? "animate-pulse motion-reduce:animate-none" : "opacity-0"}`} />
-        <button type="button" onClick={act.toggleEye} disabled={first || waiting} aria-expanded={open} aria-label={open ? "Make your paper smaller" : "Show your paper bigger"} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-light focus-visible:ring-inset" />
-        {!first && <div inert={!open} className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${open ? "delay-150" : "opacity-0"}`}>
+        <button type="button" onClick={act.toggleEye} disabled={first || waiting || wide} aria-expanded={open} aria-label={open ? "Make your paper smaller" : "Show your paper bigger"} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-light focus-visible:ring-inset" />
+        {!first && <div inert={!open && !wide} className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${open ? "delay-150" : "opacity-0 md:opacity-100"}`}>
           {s.torch !== null && <Glass label="Light the paper" on={s.torch} onClick={act.toggleTorch} className="top-3 left-3">{s.torch ? <Flashlight /> : <FlashlightOff />}</Glass>}
-          <Glass label="Fold the window away" onClick={act.toggleEye} className="top-3 right-3"><X /></Glass>
+          <Glass label="Fold the window away" onClick={act.toggleEye} className="top-3 right-3 md:hidden"><X /></Glass>
+          <Glass label={lessonText(s.lang).stop} onClick={act.stop} className="top-3 right-3 hidden md:grid"><X /></Glass>
           {s.mic !== null && <Glass label="Microphone" on={s.mic} onClick={act.toggleMic} className="bottom-3 left-3">{s.mic ? <Mic /> : <MicOff />}</Glass>}
         </div>}
         {waiting && <span className="absolute inset-0 grid place-items-center text-base font-medium">Getting ready</span>}
       </div>
-      <div className={`grid shrink-0 transition-[grid-template-rows] ${panel(open)} ${says ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+      <div className={`grid shrink-0 transition-[grid-template-rows] ${panel(open)} ${says ? "grid-rows-[1fr]" : "grid-rows-[0fr]"} md:grid-rows-[1fr]`}>
         <div className="min-h-0 overflow-hidden">
-          <div className={`flex w-[calc(var(--open-w)-0.875rem)] items-center gap-3.5 px-4 pt-3.5 pb-3 transition-opacity duration-200 ${says ? "opacity-100 delay-150" : "opacity-0"}`}>
+          <div className={`flex w-[calc(var(--open-w)-0.875rem)] items-center gap-3.5 px-4 pt-3.5 pb-3 transition-opacity duration-200 ${says ? "opacity-100 delay-150" : "opacity-0 md:opacity-100"}`}>
             {s.eye === "right" ? <Check className="size-6 shrink-0 text-light" aria-hidden /> : <Wave on={s.talking || looking} />}
-            <p aria-live="polite" className="line-clamp-5 min-h-[2lh] content-center text-lg leading-snug text-pretty">{says || kept}</p>
+            <p aria-live="polite" className="line-clamp-5 min-h-[2lh] content-center text-lg leading-snug text-pretty md:min-h-[1lh] md:text-2xl">{says || kept}</p>
           </div>
         </div>
       </div>
     </div>
   );
 }
+/** On a wide screen the paper is always big, beside the words and buttons. */
+export const matchesWide = () => typeof window !== "undefined" && matchMedia("(min-width: 48rem)").matches;
 export const isOpen = (s: LessonState) => !!s.stream && s.eye !== "small" && s.eye !== "glance";

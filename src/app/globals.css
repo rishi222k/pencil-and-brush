@@ -147,4 +147,6 @@
 }
 @media (min-width: 48rem) {
   .lesson { --open-w: min(100vw - 28rem - 12rem, 34rem); --open-h: 50dvh; --first-h: 70dvh; }
+  /* On a wide screen the paper is the big picture. It stays big and never moves. */
+  .lesson[data-camera="true"] { --island: 0.4375rem; --open-w: calc(100vw - 28rem - 1.25rem); --open-h: calc(100dvh - 1.25rem); --small-w: var(--open-w); --small-h: var(--open-h); --first-h: var(--open-h); }
 }

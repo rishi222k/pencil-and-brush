@@ -4,7 +4,7 @@ import { Flashlight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, instruction, lessonText, permissionNote } from "@/lib/lesson-text";
-import { Notch, isOpen, panel } from "./notch";
+import { Notch, isOpen, matchesWide, panel } from "./notch";
 import { MugGuide } from "./sketch";
 import { Step } from "./step";
 
@@ -15,7 +15,7 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
   const end = s.drawing.stages.length - 1; if (s.step === end) return null;
   return (
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
-      className="absolute top-3 right-4 z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring md:right-10">
+      className={`absolute top-3 right-4 z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring ${s.stream ? "md:right-0" : "md:right-10"}`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-20 rounded-2xl shadow-sm md:size-28" />
       {s.lang === "en-IN" && <span className="block pt-1 text-muted-foreground">{on ? "This step" : "Finished"}</span>}
     </button>
@@ -43,32 +43,34 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
   const t = lessonText(s.lang), english = s.lang === "en-IN", [ahead, setAhead] = useState<number | null>(null);
   const { drawing } = s, steps = drawing.stages.length, book = drawing.from === "book", last = s.step === steps - 1;
   const waiting = s.status === "connecting", first = s.screen === "see", camera = !!s.stream || waiting, open = isOpen(s) || first, look = !!s.seen && !!s.stream && canLook;
-  return (
-    <main lang={s.lang} className="lesson flex h-dvh flex-col overflow-hidden bg-background md:flex-row">
-      <section className="relative flex min-h-0 flex-1 flex-col" aria-label="Picture and camera">
-        <p role="status" className="sr-only">{STATUS[s.status]}</p>
-        {camera && <Notch s={s} act={act} />}
-        <div className={`absolute inset-x-4 top-[calc(1rem+env(safe-area-inset-top)*0.8)] z-10 flex justify-between transition-opacity duration-200 ${open ? "pointer-events-none opacity-0 md:pointer-events-auto md:opacity-100" : ""}`} inert={open && !matchesWide()}>
-          <Button variant="secondary" size="icon" className="size-12" onClick={act.stop} aria-label={t.stop}><X /></Button>
-          {s.torch !== null && <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={act.toggleTorch} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
-        </div>
-        <div aria-hidden className={`shrink-0 transition-[height] ${panel(open)}`} style={{ height: first ? "calc(var(--first-h) + 1.75rem)" : !camera ? "calc(5rem + env(safe-area-inset-top))" : open ? "calc(var(--open-h) + 1.75rem)" : "calc(var(--small-h) + 1.75rem)" }} />
-        {!first && <>
-          <div className="mx-6 flex shrink-0 gap-1.5 md:mx-10" role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>
+  const picture = <>
+          <div className={`mx-6 flex shrink-0 gap-1.5 ${camera ? "md:mx-0" : "md:mx-10"}`} role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>
           <div className="relative min-h-0 flex-1 overflow-hidden [container-type:size]">
-            <div className="absolute inset-0 m-auto aspect-square w-[min(100cqw-2rem,135cqh)]" style={{ top: "50%", left: "50%", right: "auto", bottom: "auto", translate: "-50% -50%" }}>
+            <div className={`absolute top-1/2 left-1/2 aspect-square w-[min(100cqw-2rem,135cqh)] -translate-x-1/2 -translate-y-1/2 ${camera ? "md:left-0 md:w-[min(100cqw-7.5rem,118cqh)] md:translate-x-0" : ""}`}>
               {book ? <Step drawing={drawing} step={ahead === s.step ? steps - 1 : s.step} now={ahead !== s.step} bare className="w-full" />
                 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
                 : s.seen ? <img src={s.seen} alt="The mug as you saw it" className="mx-auto h-[74%] w-[74%] translate-y-[17.5%] rounded-3xl object-cover" /> : !waiting && <MugGuide step={s.step} className="size-full" />}
             </div>
             {book && <Finished s={s} on={ahead === s.step} onTap={() => setAhead(ahead === s.step ? null : s.step)} />}
           </div>
-        </>}
+  </>;
+  return (
+    <main lang={s.lang} data-camera={camera} className="lesson flex h-dvh flex-col overflow-hidden bg-background md:flex-row">
+      <section className="relative flex min-h-0 flex-1 flex-col" aria-label="Picture and camera">
+        <p role="status" className="sr-only">{STATUS[s.status]}</p>
+        {camera && <Notch s={s} act={act} />}
+        <div className={`absolute inset-x-4 top-[calc(1rem+env(safe-area-inset-top)*0.8)] z-10 flex justify-between transition-opacity duration-200 ${open ? "pointer-events-none opacity-0 md:pointer-events-auto md:opacity-100" : ""} ${camera ? "md:hidden" : ""}`} inert={open && !matchesWide()}>
+          <Button variant="secondary" size="icon" className="size-12" onClick={act.stop} aria-label={t.stop}><X /></Button>
+          {s.torch !== null && <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={act.toggleTorch} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
+        </div>
+        <div aria-hidden className={`shrink-0 transition-[height] ${panel(open)} ${camera ? "md:hidden" : ""}`} style={{ height: first ? "calc(var(--first-h) + 1.75rem)" : !camera ? "calc(5rem + env(safe-area-inset-top))" : open ? "calc(var(--open-h) + 1.75rem)" : "calc(var(--small-h) + 1.75rem)" }} />
+        {!first && <div className={`flex min-h-0 flex-1 flex-col ${camera ? "md:hidden" : ""}`}>{picture}</div>}
       </section>
-      <section className="flex shrink-0 flex-col gap-4 px-6 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:w-md md:justify-center md:p-10" aria-label="What to do">
+      <section className={`flex shrink-0 flex-col gap-4 px-6 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:w-md md:p-10 ${camera ? "md:py-8" : "md:justify-center"}`} aria-label="What to do">
+        {!first && camera && <div className="hidden min-h-0 flex-1 flex-col md:flex">{picture}</div>}
         <div className="space-y-1">
           {!waiting && <p className="font-medium text-muted-foreground">{first ? "First, look" : `${t.step} ${s.step + 1} ${english ? "of" : "/"} ${steps}`}</p>}
-          <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-[1.6875rem] leading-tight tracking-tight md:text-4xl" : "text-xl leading-snug md:text-3xl"}`} aria-live="polite">{(!waiting && (first ? s.line : instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
+          <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? `text-[1.6875rem] leading-tight tracking-tight ${camera ? "md:text-3xl" : "md:text-4xl"}` : `text-xl leading-snug ${camera ? "md:text-2xl" : "md:text-3xl"}`}`} aria-live="polite">{(!waiting && (first ? s.line : instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
         </div>
         {!first && !waiting && <How s={s} />}
         {s.note && <p role="status" className="text-muted-foreground">{permissionNote(s.note, s.lang)}</p>}
@@ -83,5 +85,3 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
     </main>
   );
 }
-/** On a wide screen the window never covers the buttons. */
-const matchesWide = () => typeof window !== "undefined" && matchMedia("(min-width: 48rem)").matches;
