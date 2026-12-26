@@ -41,7 +41,7 @@ export const LIVE: Record<string, Live> = {
     know: "Any size is fine. A long one is easier, because the strokes get more room. The leaf shape is about three times as long as it is wide, and a bit wider on the upper left side. About the bottom quarter of the line stays bare. Two or three gaps on each side are plenty. The strokes slant up towards the tip and never go straight out to the side. There are four dark bands and a dark tip. The stroke that presses at the start and lifts off at the end is the one that draws hair, fur, grass and lashes too. A stroke that went wrong disappears under the next ones. A line can be rubbed out later. No two feathers look the same, so yours doesn't have to match the picture.",
     where: [
       `${FEATHER} The leaf shape goes around the upper three quarters of the line. The lower quarter stays bare.`,
-      `${FEATHER} The gaps start at the edge and slant down towards the middle line. There are three at the upper left and two at the lower right.`,
+      `${FEATHER} The gaps start at the edge and slant down towards the middle line. There are three at the upper left and two at the lower right. The middle line is now a thin stem, two lines close together.`,
       `${FEATHER} Every stroke starts at the middle line and slants up and out to the edge.`,
       `${FEATHER} The second layer stays close to the middle line, on both sides of it. The edges stay lighter.`,
       `${FEATHER} The bands go across the feather, with lighter space between them. The dark tip is at the upper right. The fluff is at the bottom of the leaf shape, where the bare stem begins.`,
@@ -56,15 +56,15 @@ export const LIVE: Record<string, Live> = {
     loose: [2, 3, 4],
   },
   eye: {
-    know: "Any size is fine, and bigger is easier. The eye is a bit more than twice as wide as it is tall. The big circle is about two fifths as wide as the eye, and the small circle is a bit less than half as wide as the big one. The top of the big circle is always hidden by the upper lid. If the whole circle shows, the eye looks surprised. The fold runs just above the lid. The white window is a reflection, and it stays empty paper to the end. The white of the eye is never pure white, because it is a ball in the shade of the lid. Lashes are quick strokes that start at the lid, press and lift off. They come in little groups and never stand straight like a comb. A line that went wrong can be rubbed out later. Shading that got too dark can be dabbed lighter with an eraser.",
+    know: "Any size is fine, and bigger is easier. The eye is about two and a half times as wide as it is tall. The big circle is about two fifths as wide as the eye, and the small circle is a bit less than half as wide as the big one. The top of the big circle is always hidden by the upper lid. If the whole circle shows, the eye looks surprised. The fold runs just above the lid. The white window is a reflection, and it stays empty paper to the end. The white of the eye is never pure white, because it is a ball in the shade of the lid. Lashes are quick strokes that start at the lid, press and lift off. They come in little groups and never stand straight like a comb. A line that went wrong can be rubbed out later. Shading that got too dark can be dabbed lighter with an eraser.",
     where: [
       `${EYE} The two light lines cross in the middle. The lemon shape goes from the left end to the right end, and its top is higher than its bottom is low.`,
       `${EYE} The top of the big circle goes under the upper lid, and its bottom touches the lower lid. The tiny window sits at the upper left of the small circle and overlaps it a little.`,
-      `${EYE} The fold is above the upper lid and follows its curve. The thin rim is just under the lower lid.`,
+      `${EYE} The fold is above the upper lid and follows its curve. The thin rim is just under the lower lid. The outline of the eye is drawn again, and a small curve closes the inner corner.`,
       `${EYE} The grey goes in the left and right corners of the eye and along the top, under the upper lid. The part next to the big circle stays nearly white.`,
       `${EYE} The darkest part is the small circle. The thin lines run from it out to the edge of the big circle. The window at the upper left stays white.`,
       `${EYE} The skin is darkest along the fold above the eye and near the inner corner on the left. The lid itself, between the fold and the lashes, stays lighter.`,
-      `${EYE} The upper lashes start at the upper lid and curve up, leaning out towards the right end. The lower lashes are short and start at the thin rim below.`,
+      `${EYE} The upper lashes start at the upper lid and curve up. Near the inner corner they lean left, in the middle they stand up, and near the outer corner they lean right. The lower lashes are short and start at the thin rim below.`,
     ],
     parts: [
       ["a light line across and a light line down, crossing in the middle", "a wide lemon or almond shape, pointed at both ends"],
@@ -78,9 +78,9 @@ export const LIVE: Record<string, Live> = {
     loose: [3, 4, 5, 6],
   },
   shell: {
-    know: "Any size is fine, as long as there is room for a shadow at the lower right. The big oval is about as wide as it is tall. The small oval, which is the opening, is clearly smaller than the big one, a bit more than half its width. The tip is not far above the big oval, about a third of its height. There are about five rings between the tip and the body. What makes it look round is going slowly darker towards the lower right and leaving the upper left bright. A line that went wrong can stay: draw a new one beside it and rub the old one out later. Shading that got too dark can be dabbed lighter with an eraser. A shell never has to match the picture exactly, because no two real shells do.",
+    know: "Any size is fine, as long as there is room for a shadow at the lower right. The big oval is about as wide as it is tall. The small oval, which is the opening, is clearly smaller than the big one, about two thirds of its width. The tip is not far above the big oval, about a third of its height. There are about five rings between the tip and the body. What makes it look round is going slowly darker towards the lower right and leaving the upper left bright. A line that went wrong can stay: draw a new one beside it and rub the old one out later. Shading that got too dark can be dabbed lighter with an eraser. A shell never has to match the picture exactly, because no two real shells do.",
     where: [
-      SHELL,
+      `${SHELL} The light line down the middle of the cone is only a guide.`,
       `${SHELL} The slanted lines cross the pointed top, between the tip and the body. The thin rim goes all around the opening.`,
       `${SHELL} The ribs run down the big round body, from the seam at the top to the bottom. They bend outward with the shape.`,
       `${SHELL} The grey goes on the lower right of the body, inside the opening, and on the table at the lower right. The upper left of the body stays white.`,

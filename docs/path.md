@@ -13,9 +13,9 @@ Nothing is locked. The app suggests the first drawing you haven't done, and you 
 
 ## Why this order
 
-**Inside every drawing, the steps go the same way:** light guide lines, the big shapes, the real outline, one even grey, soft layers, the darkest parts and the small details last. The lessons we compared share most of this order: Harold Speed, Arthur Guptill, RapidFireArt, Proko, York University and City Tech.
+**Inside every drawing, the steps go roughly the same way:** light guide lines, the big shapes, the real outline, one even grey, soft layers, the darkest parts and the small details last. The lessons we compared share most of this order: Harold Speed, Arthur Guptill, RapidFireArt, Proko, York University and City Tech. The feather uses strokes instead of an even grey, and the eye's dark centre comes before the skin.
 
-**They disagree on two things.** Ruskin starts with tone, and Speed and Guptill start with outline. We start with outline, because a camera can see a line before it can judge a grey. RapidFireArt puts the darkest parts in early. Guptill says teachers differ. We put them last, because a dark that is too early is hard to take back.
+**They disagree on two things.** Ruskin starts with tone, and Speed and Guptill start with outline. We start with outline, because a camera can see a line before it can judge a grey. RapidFireArt puts the darkest parts in early. Guptill says teachers differ. Apart from the eye's dark centre we put them last, because a dark that is too early is hard to take back.
 
 **One technique at a time, and its name.** Chamberlain and others (2015) argue for teaching one technique by name in one drawing. So each level has one, and the app says it on the home screen and again when you finish.
 
@@ -27,7 +27,7 @@ Nothing is locked. The app suggests the first drawing you haven't done, and you 
 
 ## What the camera can and can't see
 
-`lab/path.ts` shows the vision model every step of all four drawings: finished, not drawn yet, and with one part left out. The pages are our own pictures, bent a little, drawn lighter, tilted, on a wooden table in uneven light. That is easier than a real page, so real ones will do worse.
+`lab/path.ts` shows the vision model every step of all four drawings, finished and not drawn yet, and 11 pages with one part left out. The pages are our own pictures, bent a little, drawn lighter, tilted, on a wooden table in uneven light. That is easier than a real page, so real ones will do worse.
 
 Run on 27 December, on two different tilts of the page:
 
@@ -53,6 +53,7 @@ We learnt the method and the order of the steps. The pictures and the words are 
 - **Feather:** [LethalChris Drawing](https://www.youtube.com/watch?v=Kbjcz6qwJtI), [Lino Neto](https://www.youtube.com/watch?v=j560A49jBr4)
 - **Pear:** [a pear in graphite](https://www.youtube.com/watch?v=mSA112DbmD4), [Artchive for beginners](https://www.artchive.com/art-tutorials/graphite-pencil/beginners/)
 - **Light and shading:** RapidFireArt, [for beginners](https://rapidfireart.com/how-to-draw-for-beginners/) and [lesson 9](https://rapidfireart.com/2017/09/30/lesson-9-learn-how-to-shade/), [Proko's drawing basics](https://www.proko.com/course/drawing-basics/overview)
+- **Drawing courses:** [York University](https://www.yorku.ca/colleges/ccsc/drawing-essentials-series/), [City Tech](https://openlab.citytech.cuny.edu/antallaracomd1123d038fa2023/page/3)
 - **Books, all out of copyright:** [Ruskin, *The Elements of Drawing*](https://www.gutenberg.org/files/30325/30325-h/30325-h.htm), [Speed, *The Practice and Science of Drawing*](https://gutenberg.org/files/14264/14264-h/14264-h.htm), [Guptill, *Sketching and Rendering in Pencil*](https://chestofbooks.com/arts/drawing/Sketching-Pencil/index.html)
 - **Research:** [Chamberlain 2015](https://repository.uwtsd.ac.uk/id/eprint/755) and [2021](https://research.gold.ac.uk/id/eprint/25885), [a summary of Cohen 2005](https://artplantae.com/2013/09/13/what-do-those-who-draw-accurately-do-differently-than-those-who-do-not), [ArtKrit](https://arxiv.org/html/2509.17268v1)
 

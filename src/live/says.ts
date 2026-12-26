@@ -12,7 +12,7 @@ export type Says = {
 export const SAYS: Record<string, Says[]> = {
   pear: [
     { good: ["Two circles, and it already looks like a pear.", "Those two circles hold the whole pear."], parts: [
-      { add: "Start with the big circle. That's the bottom of the pear.", fix: "The big circle sits low on the page. Try leaving more room above it." },
+      { add: "Start with the big circle. That's the bottom of the pear.", fix: "In the picture, the big circle sits low on the page. Try leaving more room above yours." },
       { add: "Now the smaller circle, on top of the big one.", fix: "The small circle overlaps the top of the big one. Try bringing yours down a little." },
     ] },
     { good: ["There's your pear. That curve at the neck gives it away.", "Now it's one shape, and not two circles."], parts: [
@@ -57,7 +57,7 @@ export const SAYS: Record<string, Says[]> = {
     { good: ["Those three shapes already look like a shell.", "That's the whole frame. Everything else sits on top of it."], parts: [
       { add: "Start with the big oval. That's the body of the shell.", fix: "The big oval is nearly a circle in the picture. Try making yours a bit rounder." },
       { add: "Add the cone next. Take it up to a tip on the upper left.", fix: "The tip leans to the upper left in the picture. Try taking yours that way." },
-      { add: "Now a smaller oval at the lower right. That's the opening.", fix: "The small oval sits low on the right, a little over the big one. Try yours there." },
+      { add: "Now a smaller oval at the lower right. That's the opening.", fix: "The small oval sits low on the right, and overlaps the big one. Try yours there." },
     ] },
     { good: ["Now it looks like a shell, even with no shading.", "There's your shell. You can already see how it twists up to the tip."], parts: [
       { add: "Go around the outside now, from the tip down to the body.", fix: "The shell is narrow at the tip and wide at the body. Try following that edge once more." },
@@ -82,14 +82,14 @@ export const SAYS: Record<string, Says[]> = {
     ] },
   ],
   eye: [
-    { good: ["That lemon shape already looks like an eye.", "That's the frame. The rest fits inside it."], parts: [
+    { good: ["That lemon shape already looks like an eye.", "That's the frame. Everything else is placed around it."], parts: [
       { add: "Start with two light lines, one across and one down the middle.", fix: "The two lines cross in the middle of the eye. Keep them light." },
       { add: "Now the lemon shape, with a point at each side.", fix: "The top curves up more than the bottom. Try lifting yours a little." },
     ] },
     { good: ["Now it's looking back at you.", "That little window is where the light will be."], parts: [
       { add: "Draw the big circle in the middle of the eye.", fix: "The big circle touches the bottom lid, and its top hides under the upper one." },
       { add: "Now a small circle, right in the centre of the big one.", fix: "The small circle sits in the centre of the big one. Try moving yours in a little." },
-      { add: "Add a tiny window at the upper left. That spot stays white to the end.", fix: "The window sits at the upper left, just touching the small circle." },
+      { add: "Add a tiny window at the upper left. That spot stays white to the end.", fix: "The window sits at the upper left, and overlaps the small circle a little." },
     ] },
     { good: ["Now there's a real lid over that eye.", "That fold gives the eye its depth."], parts: [
       { add: "Draw the fold above the eye. It follows the top lid.", fix: "The fold runs just above the lid, with the same curve. Try bringing yours closer." },
@@ -126,10 +126,10 @@ export function says(lesson: string, step: number, found: string[], there: boole
  */
 export const HINDI: Record<string, string> = {
   // The Shell, step by step
-  "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": "शुरुआत एकदम हल्के हाथ से कीजिए। एक बड़ा oval बनाइए, ये शंख का गोल हिस्सा है। फिर ऊपर नोक तक एक cone, और नीचे मुँह के लिए एक छोटा oval।",
+  "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": "शुरुआत एकदम हल्के हाथ से कीजिए। गोल हिस्से के लिए एक बड़ा oval, ऊपर नोक तक एक cone, और नीचे मुँह के लिए एक छोटा oval बनाइए।",
   "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.": "अब इन्हीं shapes के ऊपर शंख की असली outline बनाइए। फिर नोक वाले हिस्से पर कुछ तिरछी lines, जिससे rings दिखने लगें।",
   "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.": "अब शंख की धारियाँ बनाते हैं। ऊपर से नीचे curved lines खींचिए, जो शंख की गोलाई के साथ मुड़ती जाएँ।",
-  "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.": "अब shading शुरू करते हैं। शंख के नीचे दाईं तरफ़, मुँह के अंदर, और table पर, एक जैसा हल्का grey भरिए।",
+  "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.": "अब shading शुरू करते हैं। गोल हिस्से पर नीचे दाईं तरफ़, मुँह के अंदर, और table पर, एक जैसा हल्का grey भरिए।",
   "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.": "अब इसमें गोलाई लाते हैं। नीचे दाईं तरफ़ धीरे-धीरे गहरा करते जाइए, और ऊपर बाईं तरफ़ को हल्का ही छोड़ दीजिए।",
   "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.": "अब आख़िरी step, सबसे गहरी जगहें। मुँह के एकदम अंदर, rings के बीच में, और शंख के ठीक नीचे।",
   "And that's your shell. Hold it up and look at it from a little further away.": "लीजिए, आपका शंख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
@@ -151,7 +151,7 @@ export const HINDI: Record<string, string> = {
   "Add the cone next. Take it up to a tip on the upper left.": "अब cone बनाइए। उसे ऊपर बाईं तरफ़ एक नोक तक ले जाइए।",
   "The tip leans to the upper left in the picture. Try taking yours that way.": "Picture में नोक ऊपर बाईं तरफ़ झुकी है। अपनी नोक को भी उधर ले जाइए।",
   "Now a smaller oval at the lower right. That's the opening.": "अब नीचे दाईं तरफ़ एक छोटा oval। वो शंख का मुँह है।",
-  "The small oval sits low on the right, a little over the big one. Try yours there.": "छोटा oval नीचे दाईं तरफ़ है, बड़े वाले के थोड़ा ऊपर चढ़ा हुआ। अपना भी वहीं बनाइए।",
+  "The small oval sits low on the right, and overlaps the big one. Try yours there.": "छोटा oval नीचे दाईं तरफ़ है, बड़े वाले के थोड़ा ऊपर चढ़ा हुआ। अपना भी वहीं बनाइए।",
   // Step 2
   "Now it looks like a shell, even with no shading.": "अब ये शंख लग रहा है, वो भी बिना shading के।",
   "There's your shell. You can already see how it twists up to the tip.": "शंख सामने आ गया। नोक तक इसका घुमाव भी दिख रहा है।",
@@ -169,7 +169,7 @@ export const HINDI: Record<string, string> = {
   // Step 4
   "Now you can tell where the light comes from.": "अब पता चल रहा है कि light किधर से आ रही है।",
   "That shadow puts the shell down on the table.": "परछाईं से लग रहा है कि शंख सच में table पर रखा है।",
-  "Shade the lower right of the body. That side is away from the light.": "शंख के नीचे दाईं तरफ़ shade कीजिए। वहाँ light नहीं पड़ रही।",
+  "Shade the lower right of the body. That side is away from the light.": "गोल हिस्से पर नीचे दाईं तरफ़ shade कीजिए। वहाँ light नहीं पड़ रही।",
   "Keep the shading on the lower right, and leave the upper left white.": "Shading नीचे दाईं तरफ़ ही रखिए। ऊपर बाईं तरफ़ सफ़ेद छोड़ दीजिए।",
   "Shade inside the opening too. Not much light gets in there.": "मुँह के अंदर भी shade कीजिए। वहाँ light कम पहुँचती है।",
   "Keep that grey inside the opening, and leave the rim white.": "Grey को मुँह के अंदर ही रखिए, और किनारा सफ़ेद छोड़ दीजिए।",
@@ -199,12 +199,12 @@ export const HINDI: Record<string, string> = {
   "Two circles, and it already looks like a pear.": "सिर्फ़ दो circles, और नाशपाती अभी से दिखने लगी है।",
   "Those two circles hold the whole pear.": "पूरी नाशपाती इन्हीं दो circles पर टिकी है।",
   "Start with the big circle. That's the bottom of the pear.": "पहले बड़ा circle बनाइए। वही नाशपाती का नीचे वाला हिस्सा है।",
-  "The big circle sits low on the page. Try leaving more room above it.": "बड़ा circle page पर थोड़ा नीचे है। उसके ऊपर थोड़ी और जगह छोड़िए।",
+  "In the picture, the big circle sits low on the page. Try leaving more room above yours.": "Picture में बड़ा circle page पर नीचे की तरफ़ है। अपने वाले के ऊपर थोड़ी और जगह छोड़िए।",
   "Now the smaller circle, on top of the big one.": "अब बड़े वाले के ऊपर छोटा circle बनाइए।",
   "The small circle overlaps the top of the big one. Try bringing yours down a little.": "छोटा circle बड़े वाले पर थोड़ा चढ़ा हुआ है। अपने वाले को थोड़ा नीचे लाइए।",
   "There's your pear. That curve at the neck gives it away.": "नाशपाती सामने आ गई। ऊपर वाला वो मोड़ देखते ही समझ आ जाता है।",
   "Now it's one shape, and not two circles.": "अब ये दो circles नहीं, एक ही shape लग रही है।",
-  "Draw one line around both circles now, all the way round.": "अब दोनों circles के बाहर से एक ही line घुमाइए, पूरी गोल।",
+  "Draw one line around both circles now, all the way round.": "अब दोनों circles के बाहर से एक ही line घुमाइए, चारों तरफ़।",
   "The pear is narrow at the top and wide at the bottom. Try following the circles once more.": "नाशपाती ऊपर पतली है और नीचे चौड़ी। Circles के साथ-साथ एक बार और चलिए।",
   "It still needs a stem. Give it a short one on top.": "अभी डंडी बाक़ी है। ऊपर एक छोटी सी लगा दीजिए।",
   "The stem comes out of the very top, and leans a little to the right.": "डंडी एकदम ऊपर से निकलती है, और थोड़ी दाईं तरफ़ झुकी है।",
@@ -223,7 +223,7 @@ export const HINDI: Record<string, string> = {
   "Darken the stem too, so it stands out.": "डंडी को भी गहरा कीजिए, ताकि वो अलग से दिखे।",
   "The stem is darkest at the bottom, where it goes into the pear.": "डंडी नीचे सबसे गहरी है, जहाँ वो नाशपाती के अंदर जाती है।",
   // The Feather
-  "Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे से ऊपर दाईं तरफ़ एक लंबी curve खींचिए, फिर उसके ज़्यादातर हिस्से के चारों तरफ़ एक लंबे पत्ते जैसी shape।",
+  "Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे से ऊपर दाईं तरफ़ लंबी curve खींचिए, फिर उसके ऊपरी हिस्से के चारों तरफ़ लंबे पत्ते जैसी shape।",
   "Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.": "अब पंख का असली किनारा। उसी shape के साथ चलिए, और जहाँ पंख अलग हुआ है वहाँ कुछ पतले gaps छोड़िए।",
   "Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.": "अब इसे तेज़ strokes से भरिए। हर stroke बीच वाली line से शुरू कीजिए, किनारे तक ले जाइए, और pencil उठा लीजिए।",
   "Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.": "अब दूसरी layer। इस बार strokes छोटे रखिए, बीच वाली line के पास, ताकि वहाँ थोड़ा गहरा हो जाए।",
@@ -233,7 +233,7 @@ export const HINDI: Record<string, string> = {
   "One line and one shape. The whole feather hangs on those.": "एक line और एक shape। पूरा पंख इन्हीं पर बनेगा।",
   "Start with the long curve, from the lower left up to the right.": "पहले लंबी curve खींचिए, नीचे बाईं तरफ़ से ऊपर दाईं तरफ़ तक।",
   "The line bends gently, like a bow. Try giving yours a little more curve.": "ये line धनुष की तरह हल्की सी मुड़ी है। अपनी line को भी थोड़ा और मोड़िए।",
-  "Now the leaf shape around it. Leave the bottom of the line bare.": "अब उसके चारों तरफ़ पत्ते जैसी shape। नीचे की line ख़ाली छोड़ दीजिए।",
+  "Now the leaf shape around it. Leave the bottom of the line bare.": "अब उसके चारों तरफ़ पत्ते जैसी shape। Line का नीचे वाला हिस्सा ख़ाली छोड़ दीजिए।",
   "The leaf shape is long and narrow, around the top part. Try yours a little slimmer.": "पत्ते वाली shape लंबी और पतली है, ऊपर वाले हिस्से पर। अपनी वाली को थोड़ा और पतला कीजिए।",
   "Those gaps make it look like a real feather.": "इन gaps से ये असली पंख जैसा लगने लगा है।",
   "Now it's a feather, and not a leaf.": "अब ये पत्ता नहीं, पंख लग रहा है।",
@@ -260,19 +260,19 @@ export const HINDI: Record<string, string> = {
   "Add some loose fluff at the bottom, where the bare stem begins.": "नीचे, जहाँ से ख़ाली डंडी शुरू होती है, वहाँ थोड़े मुलायम रोएँ बनाइए।",
   "The fluff sits low, right where the bare stem begins.": "रोएँ नीचे की तरफ़ हैं, ठीक वहीं जहाँ से ख़ाली डंडी शुरू होती है।",
   // The Eye
-  "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.": "शुरुआत एकदम हल्के हाथ से कीजिए। एक line आड़ी, एक line बीच से खड़ी, फिर उनके ऊपर नींबू जैसी एक चौड़ी shape बनाइए।",
-  "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.": "बीच में एक बड़ा circle बनाइए, जिसका ऊपर का हिस्सा पलक के नीचे छुपा हो। उसके अंदर एक छोटा circle, और light के लिए एक छोटी सी खिड़की।",
+  "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.": "शुरुआत एकदम हल्के हाथ से कीजिए। एक line आड़ी, एक line बीच से खड़ी, फिर उनके ऊपर बादाम जैसी एक चौड़ी shape बनाइए।",
+  "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.": "बीच में एक बड़ा circle बनाइए, ऊपर से पलक के नीचे छुपा हुआ। उसके अंदर एक छोटा circle, और light के लिए एक छोटी सी खिड़की।",
   "Now the lids. Draw a long fold above the eye, and a thin rim just below the eye. Then rub out the two straight lines.": "अब पलकें। आँख के ऊपर एक लंबी curved line, और नीचे एक पतला किनारा। फिर वो दोनों सीधी lines मिटा दीजिए।",
   "The white of the eye isn't really white. Shade both corners lightly, then a soft shadow under the top lid.": "आँख का सफ़ेद हिस्सा असल में पूरा सफ़ेद नहीं होता। दोनों कोनों में हल्का shade कीजिए, फिर ऊपर वाली पलक के नीचे हल्की परछाईं।",
-  "Fill the small circle dark, but keep the window white. Then thin lines out from it, and a dark outer edge.": "छोटे circle को गहरा भरिए, पर खिड़की सफ़ेद रहने दीजिए। फिर उससे बाहर की तरफ़ पतली lines, और बड़े circle का किनारा गहरा।",
+  "Fill the small circle dark, but not the window. Then draw thin lines from the dark circle to the big one, and darken its edge.": "छोटे circle को गहरा भरिए, पर खिड़की सफ़ेद रहने दीजिए। फिर छोटे circle से बाहर तक पतली lines, और बड़े circle का किनारा गहरा।",
   "Shade the skin. Go darker along the fold and near the inner corner, and let the rest fade into the paper.": "अब skin पर shade कीजिए। पलक की fold पर और अंदर वाले कोने के पास गहरा, बाक़ी को धीरे-धीरे page में घुलने दीजिए।",
   "Last step, the lashes. Start each one at the lid, curve it up and out, and lift off. Then short ones below.": "अब आख़िरी step, पलकों के बाल। हर एक को पलक से शुरू कीजिए, ऊपर और बाहर मोड़िए, और pencil उठा लीजिए। फिर नीचे छोटे-छोटे।",
   "And the eye is done. Hold it up and look at it from a little further away.": "लीजिए, आँख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
-  "That lemon shape already looks like an eye.": "नींबू जैसी shape से ही आँख दिखने लगी है।",
-  "That's the frame. The rest fits inside it.": "ढाँचा बन गया। बाक़ी सब इसी के अंदर आएगा।",
+  "That lemon shape already looks like an eye.": "बादाम जैसी shape से ही आँख दिखने लगी है।",
+  "That's the frame. Everything else is placed around it.": "ढाँचा बन गया। बाक़ी सब इसी के हिसाब से बनेगा।",
   "Start with two light lines, one across and one down the middle.": "पहले दो हल्की lines, एक आड़ी और एक बीच से खड़ी।",
   "The two lines cross in the middle of the eye. Keep them light.": "दोनों lines आँख के बीच में मिलती हैं। उन्हें हल्का ही रखिए।",
-  "Now the lemon shape, with a point at each side.": "अब नींबू जैसी shape, जिसके दोनों तरफ़ नोक हो।",
+  "Now the lemon shape, with a point at each side.": "अब बादाम जैसी shape, जिसके दोनों तरफ़ नोक हो।",
   "The top curves up more than the bottom. Try lifting yours a little.": "ऊपर वाला हिस्सा नीचे वाले से ज़्यादा उठा हुआ है। अपने वाले को थोड़ा और उठाइए।",
   "Now it's looking back at you.": "अब तो ये आपको ही देख रही है।",
   "That little window is where the light will be.": "उसी छोटी खिड़की में light चमकेगी।",
@@ -281,7 +281,7 @@ export const HINDI: Record<string, string> = {
   "Now a small circle, right in the centre of the big one.": "अब बड़े circle के ठीक बीच में एक छोटा circle।",
   "The small circle sits in the centre of the big one. Try moving yours in a little.": "छोटा circle बड़े वाले के ठीक बीच में है। अपने वाले को थोड़ा बीच की तरफ़ लाइए।",
   "Add a tiny window at the upper left. That spot stays white to the end.": "ऊपर बाईं तरफ़ एक छोटी सी खिड़की बनाइए। वो जगह आख़िर तक सफ़ेद रहेगी।",
-  "The window sits at the upper left, just touching the small circle.": "खिड़की ऊपर बाईं तरफ़ है, छोटे circle को ज़रा सा छूती हुई।",
+  "The window sits at the upper left, and overlaps the small circle a little.": "खिड़की ऊपर बाईं तरफ़ है, छोटे circle पर थोड़ी चढ़ी हुई।",
   "Now there's a real lid over that eye.": "अब आँख के ऊपर सच में पलक दिख रही है।",
   "That fold gives the eye its depth.": "उस fold से आँख में गहराई आ गई है।",
   "Draw the fold above the eye. It follows the top lid.": "आँख के ऊपर पलक की fold बनाइए। वो पलक के साथ-साथ चलती है।",
@@ -299,7 +299,7 @@ export const HINDI: Record<string, string> = {
   "Draw thin lines out from the centre, all the way around.": "बीच से बाहर की तरफ़ पतली lines खींचिए, चारों तरफ़।",
   "The thin lines start at the small circle and run out, like spokes.": "पतली lines छोटे circle से शुरू होकर बाहर जाती हैं, cycle के पहिए की तीलियों की तरह।",
   "That shading sets the eye back into the face.": "Shading से आँख अब चेहरे में बैठी हुई लग रही है।",
-  "Now the lid looks like it has some weight.": "अब पलक में थोड़ा वज़न दिख रहा है।",
+  "Now the lid looks like it has some weight.": "अब पलक उभरकर दिख रही है।",
   "Shade the skin around the eye, and let it fade out.": "आँख के आसपास की skin पर shade कीजिए, और धीरे-धीरे हल्का कर दीजिए।",
   "The shading is strongest near the eye, and fades as it moves away.": "Shading आँख के पास सबसे गहरी है, और दूर जाते-जाते हल्की हो जाती है।",
   "Go darker along the fold above the eye.": "आँख के ऊपर वाली fold पर थोड़ा और गहरा कीजिए।",
@@ -333,7 +333,7 @@ export const FACTS_HINDI: Record<string, { subject: string; where: string[]; kno
     subject: "एक पंख",
     where: [
       `${PANKH} पत्ते जैसी shape line के ऊपर वाले तीन-चौथाई हिस्से के चारों तरफ़ है। नीचे का हिस्सा ख़ाली रहता है।`,
-      `${PANKH} Gaps किनारे से शुरू होते हैं और बीच वाली line की तरफ़ नीचे झुकते हैं। तीन ऊपर बाईं तरफ़ हैं और दो नीचे दाईं तरफ़।`,
+      `${PANKH} Gaps किनारे से शुरू होते हैं और बीच वाली line की तरफ़ नीचे झुकते हैं। तीन ऊपर बाईं तरफ़ हैं और दो नीचे दाईं तरफ़। बीच वाली line अब पतली डंडी है, यानी पास-पास दो lines।`,
       `${PANKH} हर stroke बीच वाली line से शुरू होकर ऊपर की तरफ़ तिरछा, किनारे तक जाता है।`,
       `${PANKH} दूसरी layer बीच वाली line के पास रहती है, दोनों तरफ़। किनारे हल्के रहते हैं।`,
       `${PANKH} पट्टियाँ पंख के आर-पार हैं, और उनके बीच की जगह हल्की है। गहरी नोक ऊपर दाईं तरफ़ है। रोएँ नीचे हैं, जहाँ से ख़ाली डंडी शुरू होती है।`,
@@ -343,26 +343,26 @@ export const FACTS_HINDI: Record<string, { subject: string; where: string[]; kno
   shell: {
     subject: "table पर रखा एक घुमावदार शंख",
     where: [
-      SHANKH,
+      `${SHANKH} Cone के बीच वाली हल्की line बस अंदाज़े के लिए है।`,
       `${SHANKH} तिरछी lines, यानी rings, नोक और गोल हिस्से के बीच में हैं। मुँह के चारों तरफ़ एक पतला किनारा है।`,
       `${SHANKH} धारियाँ गोल हिस्से पर ऊपर से नीचे जाती हैं और बाहर की तरफ़ मुड़ती हैं।`,
       `${SHANKH} Grey तीन जगह भरना है: गोल हिस्से के नीचे दाईं तरफ़, मुँह के अंदर, और table पर नीचे दाईं तरफ़। ऊपर बाईं तरफ़ सफ़ेद रहता है।`,
       `${SHANKH} सबसे हल्की जगह गोल हिस्से में ऊपर बाईं तरफ़ है। नीचे दाईं तरफ़ जाते हुए गहरा होता जाता है।`,
       `${SHANKH} सबसे गहरी जगहें हैं: मुँह के एकदम अंदर, rings के बीच की lines, और table पर शंख के ठीक नीचे।`,
     ],
-    know: "शंख किसी भी size का बना सकते हैं, बस नीचे दाईं तरफ़ परछाईं के लिए जगह छोड़िए। बड़ा oval क़रीब-क़रीब गोल है। शंख का मुँह, यानी छोटा oval, बड़े oval से थोड़ा छोटा है। नोक बड़े oval से थोड़ी ही ऊपर है। क़रीब पाँच rings हैं। शंख को गोल दिखाने के लिए नीचे दाईं तरफ़ धीरे-धीरे गहरा कीजिए और ऊपर बाईं तरफ़ हल्का छोड़ दीजिए। कोई line बिगड़ जाए तो उसे रहने दीजिए, पास में नई बना लीजिए, पुरानी बाद में मिटा दीजिए। Shade ज़्यादा गहरा हो जाए तो eraser से थपथपाकर हल्का कर लीजिए। शंख का picture जैसा हूबहू होना ज़रूरी नहीं, क्योंकि कोई दो शंख एक जैसे नहीं होते।",
+    know: "शंख किसी भी size का बना सकते हैं, बस नीचे दाईं तरफ़ परछाईं के लिए जगह छोड़िए। बड़ा oval क़रीब-क़रीब गोल है। शंख का मुँह, यानी छोटा oval, बड़े oval का क़रीब दो-तिहाई चौड़ा है। नोक बड़े oval से थोड़ी ही ऊपर है। क़रीब पाँच rings हैं। शंख को गोल दिखाने के लिए नीचे दाईं तरफ़ धीरे-धीरे गहरा कीजिए और ऊपर बाईं तरफ़ हल्का छोड़ दीजिए। कोई line बिगड़ जाए तो उसे रहने दीजिए, पास में नई बना लीजिए, पुरानी बाद में मिटा दीजिए। Shade ज़्यादा गहरा हो जाए तो eraser से थपथपाकर हल्का कर लीजिए। शंख का picture जैसा हूबहू होना ज़रूरी नहीं, क्योंकि कोई दो शंख एक जैसे नहीं होते।",
   },
   eye: {
     subject: "पास से देखी हुई एक खुली आँख",
     where: [
-      `${AANKH} दोनों हल्की lines बीच में मिलती हैं। नींबू जैसी shape बाएँ से दाएँ तक जाती है, और ऊपर की तरफ़ ज़्यादा उठी हुई है।`,
+      `${AANKH} दोनों हल्की lines बीच में मिलती हैं। बादाम जैसी shape बाएँ से दाएँ तक जाती है, और ऊपर की तरफ़ ज़्यादा उठी हुई है।`,
       `${AANKH} बड़े circle का ऊपर का हिस्सा पलक के नीचे छुपा है, और नीचे वो पलक को छूता है। छोटी खिड़की छोटे circle के ऊपर बाईं तरफ़ है और उस पर थोड़ी चढ़ी हुई है।`,
-      `${AANKH} Fold ऊपर वाली पलक के ठीक ऊपर है और उसी की तरह मुड़ती है। पतला किनारा नीचे वाली पलक के ठीक नीचे है।`,
+      `${AANKH} Fold ऊपर वाली पलक के ठीक ऊपर है और उसी की तरह मुड़ती है। पतला किनारा नीचे वाली पलक के ठीक नीचे है। आँख की outline दोबारा बनी है, और अंदर वाले कोने में एक छोटी curve है।`,
       `${AANKH} Grey आँख के बाएँ और दाएँ कोने में है, और ऊपर पलक के ठीक नीचे। बड़े circle के पास वाला हिस्सा क़रीब-क़रीब सफ़ेद रहता है।`,
       `${AANKH} सबसे गहरा छोटा circle है। पतली lines उससे निकलकर बड़े circle के किनारे तक जाती हैं। ऊपर बाईं तरफ़ वाली खिड़की सफ़ेद रहती है।`,
       `${AANKH} Skin सबसे गहरी fold पर और बाईं तरफ़ अंदर वाले कोने के पास है। Fold और आँख के बीच की पलक हल्की रहती है।`,
-      `${AANKH} ऊपर के बाल पलक से शुरू होकर ऊपर मुड़ते हैं, और दाईं तरफ़ झुकते जाते हैं। नीचे के बाल छोटे हैं और पतले किनारे से शुरू होते हैं।`,
+      `${AANKH} ऊपर के बाल पलक से शुरू होकर ऊपर मुड़ते हैं। अंदर वाले कोने के पास वो बाईं तरफ़ झुकते हैं, बीच में सीधे खड़े रहते हैं, और बाहर वाले कोने के पास दाईं तरफ़। नीचे के बाल छोटे हैं और पतले किनारे से शुरू होते हैं।`,
     ],
-    know: "आँख किसी भी size की बना सकते हैं, बड़ी बनाना आसान है। आँख जितनी ऊँची है, उससे दोगुनी से थोड़ी ज़्यादा चौड़ी है। बड़ा circle आँख की चौड़ाई का आधे से थोड़ा कम है, और छोटा circle बड़े वाले के आधे से थोड़ा कम। बड़े circle का ऊपर का हिस्सा हमेशा पलक के नीचे छुपा रहता है। पूरा circle दिखे तो आँख चौंकी हुई लगती है। सफ़ेद खिड़की light की चमक है, उसे आख़िर तक ख़ाली छोड़िए। आँख का सफ़ेद हिस्सा पूरा सफ़ेद नहीं होता, क्योंकि उस पर पलक की छाया पड़ती है। पलकों के बाल तेज़ strokes हैं: पलक से शुरू, थोड़ा दबाव, फिर pencil उठा लीजिए। वो छोटे-छोटे गुच्छों में होते हैं, कंघी की तरह सीधे नहीं। कोई line बिगड़ जाए तो बाद में मिटा दीजिए। Shade ज़्यादा गहरा हो जाए तो eraser से थपथपाकर हल्का कर लीजिए।",
+    know: "आँख किसी भी size की बना सकते हैं, बड़ी बनाना आसान है। आँख जितनी ऊँची है, उससे क़रीब ढाई गुना चौड़ी है। बड़ा circle आँख की चौड़ाई के आधे से थोड़ा कम है, और छोटा circle बड़े वाले के आधे से थोड़ा कम। बड़े circle का ऊपर का हिस्सा हमेशा पलक के नीचे छुपा रहता है। पूरा circle दिखे तो आँख चौंकी हुई लगती है। सफ़ेद खिड़की light की चमक है, उसे आख़िर तक ख़ाली छोड़िए। आँख का सफ़ेद हिस्सा पूरा सफ़ेद नहीं होता, क्योंकि उस पर पलक की छाया पड़ती है। पलकों के बाल तेज़ strokes हैं: पलक से शुरू, थोड़ा दबाव, फिर pencil उठा लीजिए। वो छोटे-छोटे गुच्छों में होते हैं, कंघी की तरह सीधे नहीं। कोई line बिगड़ जाए तो बाद में मिटा दीजिए। Shade ज़्यादा गहरा हो जाए तो eraser से थपथपाकर हल्का कर लीजिए।",
   },
 };

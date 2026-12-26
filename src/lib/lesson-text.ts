@@ -83,7 +83,7 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
     { pencil: "HB, हल्के हाथ से", hand: "हर line को शंख के साथ मोड़िए। बीच में जगह ज़्यादा रखिए।" },
     { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Pencil को झुकाकर उसकी side से भरिए। Grey सब जगह एक जैसा रखिए।" },
     { pencil: "2B, हर बार थोड़ा और दबाकर", hand: "धारियों के साथ-साथ कई हल्की layers। एक ही बार में ज़ोर से नहीं।" },
-    { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर सबसे हल्की जगहें eraser से निकाल लीजिए।" },
+    { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर जहाँ सबसे ज़्यादा चमक है, वहाँ eraser से हल्का कर लीजिए।" },
   ] },
 };
 export const howTo = (d: Drawing, step: number, lang: Lang) => HOW[lang]?.[d.id]?.[step] ?? d.stages[step].how;

@@ -21,6 +21,7 @@ test("everything the app says in every drawing is written in Hindi too, never tr
   for (const s of [...lines, MORE, ...Object.values(LINES)]) expect(HINDI[s], s).toBeTruthy();
   for (const d of DRAWINGS) {
     for (const s of [...d.stages.map((x) => x.say), d.done]) expect(HINDI[s], s).toBeTruthy();
+    for (const x of d.stages) expect(HINDI[x.say].length, HINDI[x.say]).toBeLessThanOrEqual(130);
     expect(SAYS[d.id], d.id).toBeTruthy(); expect(FACTS_HINDI[d.id].where).toHaveLength(d.stages.length); expect(LIVE[d.id].where).toHaveLength(d.stages.length); expect(LIVE[d.id].know).toBeTruthy();
     d.stages.forEach((s, i) => expect(howTo(d, i, "hi-IN"), s.say).not.toBe(s.how));
   }

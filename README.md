@@ -27,7 +27,7 @@ The longer version is in [docs/intent.md](docs/intent.md).
 1. Pick your language.
 2. Pick a drawing. There are four on the path: a pear, a feather, a spiral shell and an eye. Each adds one new thing, and you can start anywhere. [Why this order](docs/path.md).
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
-4. Draw what the step adds. New lines are orange, and earlier ones are pale. Your paper stays live in a small window in the notch.
+4. Draw what the step adds. While you draw outlines, new lines are orange and earlier ones are pale. Your paper stays live in a small window in the notch.
 5. When your hand pauses, it takes a look. If something is off, the window opens, rings the spot and says one thing about it. If all is well, it stays quiet.
 6. Say "next", "say that again", "is this right?", or ask anything.
 
@@ -112,7 +112,7 @@ To time a live reply, open http://localhost:3000/?speed and ask a drawing questi
 | `src/server/talk.ts` | The live line to Sarvam |
 | `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit, in total and in one day |
 | `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
-| `public/voices/` | Sentences recorded with Sarvam, so help needs no connection. `npm run voices` records them again |
+| `public/voices/` | The steps and the general lines, recorded with Sarvam, so they need no connection. `npm run voices` records them again |
 | `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
 | `docs/path.md` | The four levels, why they come in this order, and how to add a drawing |
 
@@ -120,7 +120,7 @@ Next.js, React, Tailwind and shadcn/ui, on Vercel.
 
 ## Where the drawings come from
 
-All four are our own drawings, and nothing in them is traced or copied. Their steps follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours. [docs/path.md](docs/path.md) names every lesson we learnt from.
+All four are our own drawings, and nothing in them is traced or copied. Their steps roughly follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours. [docs/path.md](docs/path.md) names every lesson we learnt from.
 
 The first version of the app used drawings from E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks/74518) (1913), from Project Gutenberg, which is out of copyright in the US and in India. They are no longer in the app. Our tests still use them.
 
