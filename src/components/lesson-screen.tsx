@@ -10,7 +10,7 @@ import { Step } from "./step";
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
 
 /** On a phone the open window leaves only a strip here. A cut-off drawing helps nobody, so it fades until the window folds away. */
-const room = (open: boolean) => `transition-opacity duration-200 ${open ? "[@container_(max-height:7rem)]:pointer-events-none [@container_(max-height:7rem)]:opacity-0" : ""}`;
+const room = (open: boolean) => `transition-[opacity,visibility] duration-200 ${open ? "[@container_(max-height:7rem)]:invisible [@container_(max-height:7rem)]:opacity-0" : ""}`;
 
 /** The finished drawing, small in the corner. A tap makes it big, and another tap goes back to the step. */
 function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => void }) {
@@ -66,7 +66,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
         <div aria-hidden className={`shrink-0 transition-[height] ${panel(open)} ${camera ? "md:hidden" : ""}`} style={{ height: !camera ? "calc(5rem + env(safe-area-inset-top))" : open ? "calc(var(--open-h) + 1.75rem)" : "calc(var(--small-h) + 1.75rem)" }} />
         <div className={`flex min-h-0 flex-1 flex-col ${camera ? "md:hidden" : ""}`}>{picture}</div>
       </section>
-      <section className={`flex shrink-0 flex-col gap-4 short:gap-2 px-6 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:w-md md:p-10 ${camera ? "md:py-8" : "md:justify-center"}`} aria-label="What to do">
+      <section className={`flex shrink-0 flex-col gap-2.5 short:gap-2 px-6 md:gap-4 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:w-md md:p-10 ${camera ? "md:py-8" : "md:justify-center"}`} aria-label="What to do">
         {camera && <div className="hidden min-h-0 flex-1 flex-col md:flex">{picture}</div>}
         <div className="space-y-1">
           {!waiting && <p className="font-medium text-muted-foreground">{`${t.step} ${s.step + 1} ${english ? "of" : "/"} ${steps}`}</p>}

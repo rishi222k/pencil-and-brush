@@ -23,8 +23,8 @@ export const way = (s: Slip) => { const w = s.line.split(" ")[1]; return w in WA
 /** Two short sentences, so nine places and five ways need only fourteen recordings. */
 export const look = (at: number) => `Look ${PLACES[at] ?? PLACES[4]} of your drawing.`, differs = (w: string) => `In the picture, that line ${WAY[w] ?? WAY.other}.`;
 export const help = (s: Slip, drawing: Pt[]) => `${look(cell(s.at, drawing))} ${differs(way(s))}`;
-/** Everything the app says on its own, in any lesson. Recorded ahead of time, so it works with no connection. */
-export const ALWAYS = [...Object.values(LINES), ...PLACES.map((_, i) => look(i)), ...Object.keys(WAY).map(differs)];
+/** What the app says on its own in this lesson, besides the steps. Loaded ahead of time, so it works with no connection. Pointing at a line is only for drawings whose lines are traced. */
+export const always = (traced = false) => [...Object.values(LINES), ...(traced ? [...PLACES.map((_, i) => look(i)), ...Object.keys(WAY).map(differs)] : [])];
 
 /** How it talks: like someone at the same table, not like a greeting card. */
 const TONE = `Talk the way a relaxed friend who draws would talk across the table: short, everyday words, straight to the point. Say what to do, not how nice things are. Call them nothing at all: no "dear", "friend" or "sir". Never end on a tag such as "okay?", "yes?" or "right?". Say that's, it's and don't, never the long forms. Never mark the work, and never use stiff words such as "ensure", "aligns", "provides", "defined" or "utilise".`;

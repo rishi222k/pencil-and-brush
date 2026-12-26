@@ -31,62 +31,6 @@
   "said": "ठीक से दिखा नहीं। एक बार फिर पूछिए।",
   "file": "4b72adab054b.mp3"
  },
- "Look near the top left of your drawing.": {
-  "said": "अपने चित्र में ऊपर बाईं तरफ़ देखिए।",
-  "file": "351f12f33695.mp3"
- },
- "Look at the top of your drawing.": {
-  "said": "अपने चित्र में ऊपर की तरफ़ देखिए।",
-  "file": "f8f00217ecc3.mp3"
- },
- "Look near the top right of your drawing.": {
-  "said": "अपने चित्र में ऊपर दाईं तरफ़ देखिए।",
-  "file": "f6158b0c0b52.mp3"
- },
- "Look on the left of your drawing.": {
-  "said": "अपने चित्र में बाईं तरफ़ देखिए।",
-  "file": "876f43f3410a.mp3"
- },
- "Look in the middle of your drawing.": {
-  "said": "अपने चित्र के बीच में देखिए।",
-  "file": "3c8d0ec38bde.mp3"
- },
- "Look on the right of your drawing.": {
-  "said": "अपने चित्र में दाईं तरफ़ देखिए।",
-  "file": "90f8820b99ba.mp3"
- },
- "Look near the bottom left of your drawing.": {
-  "said": "अपने चित्र में नीचे बाईं तरफ़ देखिए।",
-  "file": "a0b061a42a1c.mp3"
- },
- "Look at the bottom of your drawing.": {
-  "said": "अपने चित्र में नीचे की तरफ़ देखिए।",
-  "file": "3956fdd3bddc.mp3"
- },
- "Look near the bottom right of your drawing.": {
-  "said": "अपने चित्र में नीचे दाईं तरफ़ देखिए।",
-  "file": "8ee38b759906.mp3"
- },
- "In the picture, that line sits a little higher.": {
-  "said": "तस्वीर में वह रेखा थोड़ी ऊपर है।",
-  "file": "680a2f43c99a.mp3"
- },
- "In the picture, that line sits a little lower.": {
-  "said": "तस्वीर में वह रेखा थोड़ी नीचे है।",
-  "file": "beaaae0c2496.mp3"
- },
- "In the picture, that line sits a little further left.": {
-  "said": "तस्वीर में वह रेखा थोड़ी और बाईं तरफ़ है।",
-  "file": "43d449206781.mp3"
- },
- "In the picture, that line sits a little further right.": {
-  "said": "तस्वीर में वह रेखा थोड़ी और दाईं तरफ़ है।",
-  "file": "8e316d029464.mp3"
- },
- "In the picture, that line runs a little differently.": {
-  "said": "तस्वीर में वह रेखा थोड़ी अलग है।",
-  "file": "db5b01607cdd.mp3"
- },
  "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": {
   "said": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे एक बड़ा circle बनाइए, और उसके ऊपर एक छोटा, जो बड़े वाले पर थोड़ा चढ़ा हो।",
   "file": "f00c31577058.mp3"

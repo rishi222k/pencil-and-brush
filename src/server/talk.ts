@@ -22,6 +22,13 @@ export const QUESTIONS = {
 };
 /** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
 const TONGUES: Record<string, Lang> = { english: "en-IN", hindi: "hi-IN" };
+const NAMED: [Lang, string][] = [["hi-IN", "hindi|हिंदी|हिन्दी"], ["en-IN", "english|अंग्रेज\u093c?ी|इंग्लिश|इंगलिश"]];
+/** The language they ask us to talk in, such as "please speak in Hindi" or "English mein boliye". Prism takes that for a question, or for nothing at all, and only says which language it was asked in. */
+export function asksFor(said: string) {
+  let at = -1, to: Lang | undefined;
+  for (const [lang, n] of NAMED) for (const m of said.normalize("NFC").matchAll(new RegExp(`(?:\\b(?:in|to|use|speak|talk)\\s+(?:${n}))|(?:${n})\\s*(?:(?:mein|main|mei|me|please|bolo|boliye)\\b|में|बोल)`, "gi"))) if (m.index > at) { at = m.index; to = lang; }
+  return to;
+}
 /** What people say while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". Only tried in English. */
 const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "what do you mean", "where does it go", "next step", "I'm done", "I've done that", "gill", "fin", "fins", "tail", "scales", "eye", "mouth", "curve", "shading", "pencil", "press harder"]);
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
@@ -104,8 +111,13 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const book = drawing(m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) { if (m.t === "judge" || m.t === "tell" || m.t === "answer") trouble(m.t === "judge" ? "judge" : "speak", "not a step we know"); return; } // the page may be older or newer than this server, and it must not wait for ever
     const id = words(m.id, 400);
     if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
-      const to = TONGUES[a.tongue?.choice], other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang) && id.split(" ").length > 1 && a.tongue.probabilities[a.tongue.choice] > 0.8; if (other) change(to);
-      say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: certain(a.wants.choice, a.wants.probabilities, a.done.noul), ...(other && { lang: to }) });
+      if (over) return;
+      const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, asked = asksFor(id), spoken = TONGUES[a.tongue?.choice];
+      // Speaking the other language is enough to change, unless they asked for this one, or the words were for someone else in the room.
+      const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
+      // "Please speak in Hindi" and no more: say the step again in Hindi.
+      const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
+      say({ t: "judged", id, whole: a.done.noul, ...(again ? { wants: "repeat", sure: 1 } : { wants, sure: certain(wants, p, a.done.noul) }), ...(other && { lang: to }), ...(asked && { asked: true }) });
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {

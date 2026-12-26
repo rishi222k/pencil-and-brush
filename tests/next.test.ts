@@ -31,3 +31,10 @@ test("asking for a look needs less certainty, because a look changes nothing", (
   expect(enough("check", 0.45, 0.9)).toBe(false); expect(enough("check", 0.6, 0.2)).toBe(false);
   for (const other of ["next", "question", "repeat"]) expect(enough(other, 0.6, 0.9), other).toBe(false);
 });
+test("one next is one step, also when the lesson went on by itself while we worked out what they said", () => {
+  let step = 0, now = 0, later = () => {}; const looks: number[] = [], lines: number[] = [];
+  const s = new Session({ now: () => now, later: (_, f) => { later = f; return () => { later = () => {}; }; }, show: (n) => { step = n; }, play: (id) => { lines.push(id); }, live: (id) => { lines.push(id); }, hush: () => {}, send: () => {}, look: (id) => { looks.push(id); }, over: () => {} }, DRAWINGS[0], [], false, true);
+  s.wire(true); const run = (ms: number) => { for (const end = now + ms; now < end; ) { now += 50; lines.splice(0).forEach((id) => s.said(id)); s.tell({ t: "tick" }); for (const id of looks.splice(0)) s.tell({ t: "looked", id, view: "clear", there: true, done: 1, off: null, note: "" }); } };
+  while (s.mind.agree < 1) run(50); s.voice(true); run(400); s.voice(false); expect(s.settled).toBe(false); s.down({ t: "heard", text: "Next" }); run(1200); s.down({ t: "judged", id: "Next", wants: "next", sure: 0.93, whole: 0.28 }); expect(step).toBe(0); while (step < 1 && now < 60_000) run(50); expect(step).toBe(1); later(); expect(step).toBe(1);
+  now += 5000; s.voice(true); s.voice(false); s.down({ t: "heard", text: "Next" }); s.down({ t: "judged", id: "Next", wants: "next", sure: 0.93, whole: 0.9 }); expect(step).toBe(2); // the next one counts again
+});

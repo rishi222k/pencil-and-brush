@@ -22,7 +22,7 @@ import { microphone, Sound, toRaw } from "./sound.ts";
 import { Voices } from "./voices.ts";
 import { Trial } from "./trial";
 import { Wire } from "./wire.ts";
-import { ALWAYS } from "./words.ts";
+import { always } from "./words.ts";
 
 const WHERE = "I can't see your whole page yet. Keep all four corners in view, with something darker around it.";
 const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", offline: "say", end: "say" };
@@ -54,10 +54,10 @@ export class Beside {
   async start(drawing: Drawing, wanted: Mode, lang: Lang, camera: PhoneCamera = "environment") {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound()), sharing = shareScreen(this.services.talk);
     const mode: Mode = canRun(wanted, this.services) && wanted === "pair" ? "pair" : "sarvam";
-    this.requested = mode;
+    this.requested = mode; this.keep = false;
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
     this.set({ ...Lesson.initial(), drawing, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
-    const voices = (this.voices = new Voices(lang, sound)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...ALWAYS];
+    const voices = (this.voices = new Voices(lang, sound)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
     void voices.ready(say, () => !gone() && this.state.screen === "lesson");
     const loading = Promise.all([
       LIVE[drawing.id].lines ? fetch(`/lines/${drawing.id}.json`).then((r) => r.ok ? r.json() as Promise<Lines> : []).catch(() => []) : [],
@@ -85,7 +85,7 @@ export class Beside {
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
       look: (id, step) => void this.compare(id, step, run),
-      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m); },
+      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(this.voices ?? voices, id, clip, sentences, slip),
@@ -98,7 +98,7 @@ export class Beside {
     this.set({ status: this.eyes || this.sees ? "watching" : "idle" });
     const tick = setInterval(() => {
       const s = this.saying; if (s && !s.more && !this.sound?.busy) { this.saying = null; this.session?.said(s.id); this.set({ talking: false }); this.fold(2200); }
-      if (!this.eyes) this.session?.tell({ t: "tick" }); if (!this.saying && !this.session?.mind.talking) this.wire?.quiet();
+      if (!this.eyes) this.session?.tell({ t: "tick" }); if (!this.saying && this.session?.settled) this.wire?.quiet();
     }, 50); this.undo.push(() => clearInterval(tick));
     if (hears) void this.listen(stream!, run);
   }
@@ -126,12 +126,12 @@ export class Beside {
   private requested: Mode = "sarvam";
   private voice = ""; private lies: Turn = 0;
 
-  private voices: Voices | null = null;
+  private voices: Voices | null = null; private keep = false;
   /** They spoke another language, so the words on the screen, the prepared sentences and the answers change to it. */
   private goOnIn(lang: Lang) {
     const { drawing, step } = this.state, run = this.run; if (!this.sound) return; const voices = (this.voices = new Voices(lang, this.sound)), now = drawing.stages[step].say, here = () => run === this.run && this.voices === voices && this.state.screen === "lesson";
     this.film?.note("language", { lang }); this.set({ lang, task: lang === "en-IN" ? now : "" }); this.wire?.renew();
-    void voices.ready([...drawing.stages.map((s) => s.say), drawing.done, ...ALWAYS], here); void voices.get(now).then((l) => { if (here() && this.state.step === step) this.set({ task: l.said }); }, () => {});
+    void voices.ready([...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)], here); void voices.get(now).then((l) => { if (here() && this.state.step === step) this.set({ task: l.said }); }, () => {});
   }
   /** Hears without ever waiting for its own voice to finish. */
   private async listen(stream: MediaStream, run: number) {
@@ -150,6 +150,7 @@ export class Beside {
         else if (m.t === "trouble" && m.at === "limit") this.rest();
         else {
           if (m.t === "heard") { this.trial?.heard(); finished("Saaras heard"); }
+          if (m.t === "judged" && m.asked) this.keep = true;
           if (m.t === "judged" && m.lang && m.lang !== this.state.lang) this.goOnIn(m.lang);
           if (m.t === "judged") { this.trial?.understood(); finished("Prism understood"); }
           this.session?.down(m);

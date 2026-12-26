@@ -1,26 +1,27 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
-import { talk } from "@/server/talk";
+import { asksFor, talk } from "@/server/talk";
 import type { Down, Up } from "@/live/wire";
 import { untagged } from "@/live/words";
 import { FACTS_HINDI, HINDI, SAYS } from "@/live/says";
 import { drawing } from "@/lib/lessons";
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
-let mouths = 0, tongue = "", sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
+let mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
   const rooms = new WebSocketServer({ noServer: true });
   sarvam = createServer((q, r) => {
     let b = ""; q.on("data", (d) => (b += d)).on("end", async () => {
       asked.push({ path: q.url!, key: q.headers["api-subscription-key"], body: JSON.parse(b) });
-      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, wants: { choice: "question", probabilities: { question: 0.8 } } } }));
+      if (q.url === "/v2/systemone") await wait(think);
+      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
       for (const w of says) { r.write(`data: ${JSON.stringify({ choices: [{ delta: { content: w } }] })}\n\n`); await wait(slow); } r.end("data: [DONE]\n\n");
     });
   }).on("upgrade", (q: IncomingMessage, s, h) => rooms.handleUpgrade(q, s, h, (w) => {
     if (q.url!.startsWith("/speech-to-text")) { ears = w; asks.push(q.url!); w.send('{"event":"session.begin"}'); w.on("message", (d, bin) => { heard.push(bin ? (d as Buffer).length : JSON.parse(String(d)).event); if (!bin && String(d).includes("speech_end")) w.send('{"event":"transcript.final","text":"Where is the mouth?"}'); }); }
-    else { mouths++; w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); }); }
+    else { mouths++; open++; w.on("close", () => open--); w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); }); }
   }));
   await new Promise<void>((ok) => sarvam.listen(0, "127.0.0.1", ok)); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${port(sarvam)}`;
   ours = new WebSocketServer({ port: 0, host: "127.0.0.1" }); ours.on("connection", (w, q) => talk(w, q.url === "/en" ? "en-IN" : "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; })); await new Promise((ok) => ours.once("listening", ok));
@@ -125,4 +126,22 @@ test("speak Hindi in the middle, and it answers in Hindi from then on", async ()
   tongue = "hindi"; c.send({ t: "judge", id: "Achha", lesson: "shell", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0; // one word is not enough to be sure
   c.send({ t: "judge", id: "Kya yeh theek hai?", lesson: "shell", step: 1 }); expect(await c.until("judged")).toMatchObject({ lang: "hi-IN" }); asked = [];
   c.send(answer); await c.until("spoken"); expect(asked[0].body.messages[0].content).toContain("everyday spoken Hindi"); expect(c.sound.length).toBeGreaterThan(0); tongue = ""; c.w.close();
+});
+test("asking for a language is heard in either language, and a language only mentioned is not a request", () => {
+  for (const s of ["Hindi mein boliye.", "हिंदी में बोलिए", "हिन्दी में बताइए", "Please speak in Hindi", "Can you talk in Hindi?", "Hindi please", "मुझे हिंदी में समझाओ", "Switch to Hindi", "क्या आप हिंदी बोल सकते हैं?", "Not in English, in Hindi"]) expect(asksFor(s), s).toBe("hi-IN");
+  for (const s of ["English mein boliye", "अंग्रेज़ी में बोलिए", "अंग्रेजी में बोलिए", "इंग्लिश में बताओ", "Speak English please", "Can you say that in English?"]) expect(asksFor(s), s).toBe("en-IN");
+  for (const s of ["I have a Hindi exam tomorrow", "मेरा हिंदी का paper है कल", "My English is not very good", "It was an English medium school", "हिंदी मेरी भाषा है", "ये line कहाँ से शुरू करूँ?", "Next"]) expect(asksFor(s), s).toBeUndefined();
+});
+test("Hindi spoken to someone else in the room does not change the language, and asking for it does, whichever language they ask in", async () => {
+  const c = await call("/en"), judge = async (id: string, more = {}) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1, ...more }); return c.until("judged"); };
+  tongue = "hindi"; wants = "nothing"; expect(await judge("मम्मी, एक कप चाय ला दो")).toEqual({ t: "judged", id: "मम्मी, एक कप चाय ला दो", whole: 0.9, wants: "nothing", sure: 0.8 });
+  expect(await judge("हिंदी में बोलिए")).toMatchObject({ lang: "hi-IN", asked: true, wants: "repeat", sure: 1 }); // Prism takes this for "nothing" too
+  tongue = "english"; wants = "question"; expect(await judge("Where do I start?", { keep: true })).not.toHaveProperty("lang"); // they asked for Hindi, so English words do not undo it
+  tongue = "hindi"; expect(await judge("English mein boliye", { keep: true })).toMatchObject({ lang: "en-IN", asked: true, wants: "repeat" });
+  tongue = "english"; expect(await judge("Where on the page do I start with the small oval, tell me in Hindi")).toMatchObject({ lang: "hi-IN", wants: "question" }); // a real question gets its answer, in Hindi
+  tongue = "hindi"; wants = "next"; c.got.length = 0; expect(await judge("अगला step English में")).toMatchObject({ lang: "en-IN", wants: "next" });
+  tongue = ""; wants = "question"; c.w.close();
+});
+test("hanging up while the language changes leaves no voice connection open", async () => {
+  await wait(50); const before = open, c = await call("/en"); tongue = "hindi"; think = 60; c.send({ t: "judge", id: "ये कहाँ बनाऊँ?", lesson: "shell", step: 1 }); await wait(20); c.w.close(); await wait(150); expect(open).toBe(before); tongue = ""; think = 0;
 });

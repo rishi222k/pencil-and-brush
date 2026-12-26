@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { LANGUAGES, type Lang } from "@/lib/languages";
+import { isLang, LANGUAGES, type Lang } from "@/lib/languages";
 import { instruction, lessonText, permissionNote } from "@/lib/lesson-text";
 import { drawing } from "@/lib/lessons";
 import { Session } from "@/live/session";
@@ -46,4 +46,4 @@ test.each(Object.keys(LANGUAGES) as Lang[])("%s shows the Shell instructions, in
   expect(messages).toContainEqual({ t: "hush" });
   expect(s.mind.step).toBe(1);
   s.stop();
-});
+});test("only our own languages are languages", () => { expect(isLang("hi-IN")).toBe(true); for (const x of ["constructor", "toString", "__proto__", "fr-FR", 1]) expect(isLang(x)).toBe(false); });
