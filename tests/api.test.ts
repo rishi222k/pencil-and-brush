@@ -12,7 +12,7 @@ import { POST as watch } from "@/app/api/watch/route";
 import { LIVE } from "@/live/books";
 import { LASTS } from "@/lib/live";
 import { DRAWINGS } from "@/lib/lessons";
-import { SAYS } from "@/live/says";
+import { MORE, SAYS } from "@/live/says";
 import { newPass } from "@/server/pass";
 import { liveTrouble, WATCH } from "@/server/spend";
 
@@ -73,6 +73,9 @@ test("the live look asks about each part of the step, and our code decides wheth
   const text = JSON.parse(seen[0].body).messages[0].content[0].text as string; for (const p of LIVE.shell.parts[0]) expect(text).toContain(p); expect(text).toContain("any table");
   say({ part3: "not_there" }); expect((await send(check, shell)).json).toMatchObject({ there: false, done: expect.closeTo(2 / 3), off: null, note: SAYS.shell[0].parts[2].add }); // the model said "enough", and the missing opening still counts
   say({ part3: "different", enough: false }); expect((await send(check, shell)).json).toMatchObject({ there: false, off: LIVE.shell.parts[0][2], note: SAYS.shell[0].parts[2].fix });
+  say({ enough: false }); expect((await send(check, shell)).json).toMatchObject({ there: true, note: expect.toBeOneOf(SAYS.shell[0].good) }); // every line is there, so a step of lines is done
+  say({ enough: false, part2: "different" }); expect((await send(check, shell)).json).toMatchObject({ there: false });
+  say({ enough: false }); expect((await send(check, { ...shell, step: 3 })).json).toMatchObject({ there: false, done: 1, note: MORE }); // shading can be there and still be too light
   say({ view: "covered" }); expect((await send(check, shell)).json).toMatchObject({ there: false, view: "covered" });
   say({ part2: "maybe" }); expect((await send(check, shell)).status).toBe(502);
 });

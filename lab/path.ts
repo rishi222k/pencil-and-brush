@@ -1,20 +1,22 @@
 // Can the vision model follow the drawings on the path? The live look, exactly as the app asks for it, on every step of every drawing:
 // with the step on the page, with only the step before it, and for some steps with one part left out. It should let the first pass, and name what is missing in the others.
 // The pages are our own pictures: bent a little, drawn lighter, tilted, on a wooden table in uneven light. Easier than a real person's page, so read the result as a lower bar.
-// Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/path.ts [ask|score|show] [pear,eye-3]     (SEED=1 tilts the pages another way)     All of it is about 60 looks, or ₹9.
+// Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/path.ts [ask|score|show] [pear,eye-3]     (SEED=1 tilts the pages another way, SIZE=1280 sends a larger photo than the app does, PLAIN=1 leaves the photo as the camera took it, BY=1.7 makes it clearer than the app does)     All of it is about 60 looks, or ₹9.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
+import { clearer, PHOTO } from "../src/lib/camera.ts";
 import { DRAWINGS, type Drawing } from "../src/lib/lessons.ts";
 import { LIVE } from "../src/live/books.ts";
 import { SAYS } from "../src/live/says.ts";
 import { lookAtParts } from "../src/server/sarvam.ts";
 import { rng } from "./sim.ts";
 import { key, wait } from "./voice/key.ts";
-process.env.SARVAM_API_KEY = key; const SEED = Number(process.env.SEED ?? 0), DIR = `lab/out/path-${SEED}`; mkdirSync(DIR, { recursive: true });
+process.env.SARVAM_API_KEY = key; const SEED = Number(process.env.SEED ?? 0), SIZE = Number(process.env.SIZE ?? PHOTO), DIR = `lab/out/path-${SEED}-${SIZE}${process.env.TAG ?? ""}`; mkdirSync(DIR, { recursive: true });
 const W = 1280, H = 960, C = 560;
 const cell = async (d: Drawing, step: number, row: number, px = C) => sharp(`public/lessons/${d.id}.webp`).extract({ left: step * C, top: row * C, width: C, height: C }).flatten({ background: "#fff" }).resize(px).greyscale().raw().toBuffer();
-/** What the app shows the model: earlier lines faint, this step's lines dark. The same as src/lib/picture.ts. */
+/** What the app shows the model: earlier lines faint, this step's lines dark. The same as src/lib/picture.ts, but a browser draws it a little differently, and that alone can change an answer. SEEN=folder uses pictures saved from the app. */
 async function seen(d: Drawing, step: number) {
+  if (process.env.SEEN) return "data:image/jpeg;base64," + readFileSync(`${process.env.SEEN}/${d.id}-${step + 1}.jpg`).toString("base64");
   const all = await cell(d, step, 0, 640), now = await cell(d, step, 1, 640), plain = step === 0 || d.stages[step].tidy, out = Buffer.from(all.map((v, i) => (plain ? v : Math.min(255 - (255 - v) * 0.3, now[i]))));
   return "data:image/jpeg;base64," + (await sharp(out, { raw: { width: 640, height: 640, channels: 1 } }).jpeg({ quality: 85 }).toBuffer()).toString("base64");
 }
@@ -46,16 +48,17 @@ async function photo(d: Drawing, step: number, hole?: Hole) {
       const k = 1 - (on ? 1 - at(hole?.at(X, Y) ? old : ink, X * C, Y * C) / 255 : 0) * light; b[i] = 238 * k * shade + n; b[i + 1] = 235 * k * shade + n; b[i + 2] = 226 * k * shade + n;
     } else { const g = 13 * Math.sin(y * 0.9 + 3 * Math.sin(x * 0.004) + 2 * Math.sin(y * 0.11)); b[i] = (150 + g) * shade + n; b[i + 1] = (112 + g) * shade + n; b[i + 2] = (78 + g * 0.8) * shade + n; }
   }
-  return sharp(b, { raw: { width: W, height: H, channels: 3 } }).blur(0.7).jpeg({ quality: 85 }).toBuffer();
+  const { data, info } = await sharp(b, { raw: { width: W, height: H, channels: 3 } }).blur(0.7).resize(SIZE).raw().toBuffer({ resolveWithObject: true }); if (!process.env.PLAIN) clearer(data, 3, Number(process.env.BY ?? 1.35));
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).jpeg({ quality: 85 }).toBuffer();
 }
-type Row = { id: string; step: number; kind: "done" | "before" | "without"; part: number; there: boolean; view: string; note: string; ms: number };
+type Row = { id: string; step: number; kind: "done" | "before" | "without"; part: number; there: boolean; all?: boolean; view: string; note: string; ms: number };
 const pick = process.argv[3]?.split(","), jobs = DRAWINGS.flatMap((d) => d.stages.flatMap((_, i) => [{ d, i, kind: "done" as const, hole: undefined }, { d, i, kind: "before" as const, hole: undefined }, ...(HOLES[d.id] ?? []).filter((h) => h.step === i + 1).map((hole) => ({ d, i, kind: "without" as const, hole }))])).filter((j) => !pick || pick.includes(j.d.id) || pick.includes(`${j.d.id}-${j.i + 1}`)), file = (j: (typeof jobs)[number]) => `${DIR}/${j.d.id}-${j.i + 1}-${j.kind}${j.hole?.part ?? ""}`;
 const mode = process.argv[2] ?? "ask";
 if (mode !== "score") {
   const todo = jobs.filter((j) => mode === "show" || !existsSync(file(j) + ".json"));
   await Promise.all([0, 1, 2].map(async () => { for (let j; (j = todo.shift()); ) {
     const img = await photo(j.d, j.kind === "before" ? j.i - 1 : j.i, j.hole); writeFileSync(file(j) + ".jpg", img); if (mode === "show") continue;
-    for (let n = 0; ; n++) try { const t = performance.now(), r = await lookAtParts({ drawing: j.d, stage: j.d.stages[j.i], parts: LIVE[j.d.id].parts[j.i], seen: await seen(j.d, j.i), paper: "data:image/jpeg;base64," + img.toString("base64") }); writeFileSync(file(j) + ".json", JSON.stringify({ id: j.d.id, step: j.i + 1, kind: j.kind, part: j.hole?.part ?? 0, there: r.there, view: r.view, note: r.note, ms: Math.round(performance.now() - t) } satisfies Row)); break; } catch (e) { if (n > 3) throw e; await wait(4000 * (n + 1)); }
+    for (let n = 0; ; n++) try { const t = performance.now(), r = await lookAtParts({ drawing: j.d, stage: j.d.stages[j.i], parts: LIVE[j.d.id].parts[j.i], seen: await seen(j.d, j.i), paper: "data:image/jpeg;base64," + img.toString("base64") }); writeFileSync(file(j) + ".json", JSON.stringify({ id: j.d.id, step: j.i + 1, kind: j.kind, part: j.hole?.part ?? 0, there: r.there, all: r.done === 1 && !r.off, view: r.view, note: r.note, ms: Math.round(performance.now() - t) } satisfies Row)); break; } catch (e) { if (n > 3) throw e; await wait(4000 * (n + 1)); }
   } }));
 }
 if (mode !== "show") {

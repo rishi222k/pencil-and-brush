@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { looksDown, openCamera } from "@/lib/camera";
+import { clearer, looksDown, openCamera } from "@/lib/camera";
 import { DRAWINGS } from "@/lib/lessons";
 import { Room } from "@/lib/room";
 
@@ -78,3 +78,8 @@ test("a phone across the paper turns its picture upright, and a phone above it d
   expect(getUserMedia.mock.calls[1][0].video.facingMode).toBe("environment");
   room.stop();
 });
+test("faint pencil stands out more in the photo we compare, in a bright room and a dim one", () => {
+  for (const paper of [240, 200, 130]) { const line = paper - 24, px = new Uint8ClampedArray(4 * 7000); for (let i = 0; i < px.length; i += 4) px.set(i % 200 ? [paper, paper, paper, 255] : [line, line, line, 255], i);
+    clearer(px); const at = px[4], drawn = px[0]; expect(at, `paper ${paper}`).toBeGreaterThan(245); expect(at - drawn, `paper ${paper}`).toBeGreaterThan(28); expect(drawn).toBeGreaterThan(150); expect(px[3]).toBe(255); }
+});
+test("a covered lens stays dark, and never turns into an empty page", () => { for (const v of [0, 12, 40]) { const px = new Uint8ClampedArray(4 * 700).fill(v); clearer(px); expect(Math.max(...px)).toBe(v); } });

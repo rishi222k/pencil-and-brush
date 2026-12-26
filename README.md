@@ -67,7 +67,7 @@ Every call is in [`src/server/sarvam.ts`](src/server/sarvam.ts).
 | Works on the live site | All six Sarvam products, four drawings on one path, and the camera window in the notch. It speaks all 11 languages, and moves between English and Hindi when you do |
 | Works, tested with recordings | Interrupting it in Hindi, with a question and with "next step" |
 | Works, tested with computer voices | Live talking in all 11 languages, on an earlier drawing: a question, cutting in, "is this right?" and "next". Answers start about 0.7 seconds after you stop speaking. [What we measured](docs/lesson-trials.md) |
-| Works, tested with pretend pages | Following all 23 steps of the four drawings: it accepted 44 of 46 finished steps and noticed 45 of 46 that weren't drawn yet. [How we checked](docs/path.md#what-the-camera-can-and-cant-see) |
+| Works, tested with pretend pages | Following all 23 steps of the four drawings: it accepted 44 of 46 finished steps and noticed 43 of 46 that weren't drawn yet. [How we checked](docs/path.md#what-the-camera-can-and-cant-see) |
 | Not tested yet | These four drawings with a real pencil and paper. We drew an earlier one that way, with a phone as the camera |
 | Built, not connected yet | GPT-Live as a second pair of eyes that watches without pausing |
 | Next | More drawings, brush lessons, drawing from your own picture |

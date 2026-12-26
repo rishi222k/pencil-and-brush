@@ -78,6 +78,7 @@ export const SAYS: Record<string, Says[]> = {
     ] },
     { good: ["Those dark parts make the light parts glow.", "Now the opening looks deep."], parts: [
       { add: "Go darker inside the opening. You can press harder there.", fix: "The darkest part is deep inside the opening. The rim stays light." },
+      { add: "Now darken the lines between the rings.", fix: "Only the lines between the rings go dark. The rings themselves stay lighter." },
       { add: "Put the darkest line right under the shell, where it touches the table.", fix: "Keep that dark line close to the shell, and let it fade as it moves away." },
     ] },
   ],
@@ -187,6 +188,8 @@ export const HINDI: Record<string, string> = {
   "Now the opening looks deep.": "अब शंख का मुँह सच में गहरा लग रहा है।",
   "Go darker inside the opening. You can press harder there.": "मुँह के अंदर और गहरा कीजिए। वहाँ थोड़ा ज़ोर से दबा सकते हैं।",
   "The darkest part is deep inside the opening. The rim stays light.": "सबसे गहरा मुँह के एकदम अंदर है। किनारा हल्का रहेगा।",
+  "Now darken the lines between the rings.": "अब rings के बीच की lines को गहरा कीजिए।",
+  "Only the lines between the rings go dark. The rings themselves stay lighter.": "सिर्फ़ rings के बीच की lines गहरी होंगी। Rings को हल्का ही रहने दीजिए।",
   "Put the darkest line right under the shell, where it touches the table.": "शंख के ठीक नीचे, जहाँ वो table को छूता है, सबसे गहरी line दीजिए।",
   "Keep that dark line close to the shell, and let it fade as it moves away.": "वो गहरी line शंख के पास ही रखिए, और दूर जाते-जाते हल्की कर दीजिए।",
   // The Pear

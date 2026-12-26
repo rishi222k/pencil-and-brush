@@ -89,11 +89,11 @@ export const LIVE: Record<string, Live> = {
     ],
     parts: [
       ["one big oval for the body of the shell", "a pointed cone shape going up to a tip at the upper left", "a second oval at the lower right, for the opening"],
-      ["the outline of the shell, with a pointed tip at the upper left", "slanted lines across the pointed top that split it into rings", "the opening at the lower right, with a thin rim"],
+      ["the outline of the shell, with a pointed tip at the upper left", "a pointed top made of rings stacked on each other, smaller towards the tip", "the opening at the lower right, with a thin rim"],
       ["curved lines running down the big round body"],
       ["pencil shading on the lower right side of the big round body", "pencil shading inside the opening", "a pencil shadow on the table, to the lower right of the shell"],
       ["shading on the big round body that goes softly from light to dark", "shading on the smaller rings near the tip"],
-      ["a very dark, almost black inside of the opening", "a very dark shadow right where the shell touches the table"],
+      ["the inside of the opening almost black", "dark lines between the rings", "an almost black shadow on the table, right where the shell touches it"],
     ],
     loose: [3, 4, 5],
   },

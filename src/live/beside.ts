@@ -110,7 +110,7 @@ export class Beside {
     const v = this.video, seen = this.pages[step]?.image, lies = this.lies, gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson", t = performance.now();
     try {
       if (!v || !seen || !this.state.drawing) throw new Error("nothing to compare");
-      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper: photo(v, lies).image, live: true }); if (gone()) return;
+      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper: photo(v, lies, true).image, live: true }); if (gone()) return;
       const [x, y] = BACK[lies](r.x, r.y); this.spot = { note: r.note, there: r.there, mark: { x, y, w: v.videoWidth, h: v.videoHeight } };
       this.film?.note("looked", { ...r, step, lies, ms: Math.round(performance.now() - t) });
       if (this.state.eye === "fix" && !this.saying && r.there) this.set({ eye: "small", mark: null }); // they changed it

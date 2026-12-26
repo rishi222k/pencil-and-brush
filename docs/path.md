@@ -29,15 +29,17 @@ Nothing is locked. The app suggests the first drawing you haven't done, and you 
 
 `lab/path.ts` shows the vision model every step of all four drawings, finished and not drawn yet, and 11 pages with one part left out. The pages are our own pictures, bent a little, drawn lighter, tilted, on a wooden table in uneven light. That is easier than a real page, so real ones will do worse.
 
-Run on 27 December, on two different tilts of the page:
+Run on 27 December, on two different tilts of the page, with the step pictures exactly as the app draws them:
 
 | | Right |
 | --- | --- |
 | A finished step is accepted | 44 of 46 |
-| A step that isn't drawn yet is noticed | 45 of 46 |
-| One part left out is noticed | 19 of 22 |
-| Time for one look | about 0.5 seconds, 1.3 at most |
+| A step that isn't drawn yet is noticed | 43 of 46 |
+| One part left out is noticed | 20 of 22 |
+| Time for one look | about 0.4 seconds, 0.6 at most |
 
+- **Test what the app really sends.** Our first run used step pictures made outside the browser, and nearly everything passed. With the app's own pictures only 38 of 46 finished steps were accepted. The two looked the same to us, and thin pencil lines were the ones missed. Two changes brought it to 44: the photo is made a little clearer before it is sent, and a step that is only lines is done as soon as every line is found.
+- The last layer of shading is the hardest to judge. If someone asks before adding it, the app may already say it's there. That happened on the shell's last step and the feather's fourth.
 - Very thin parts are the weak spot. The rim under the eye was missed on finished pages, so the app asks for it and never judges it.
 - "The fold of the lid" was often not found. "An arched line over the whole eye, like a low eyebrow" was found every time it was there. How a part is described matters as much as how it is drawn.
 - Whether you were gentle enough, and which way your strokes run, are not judged at all. [The measurements](lesson-trials.md) say why.
