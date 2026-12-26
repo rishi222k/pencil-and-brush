@@ -4,6 +4,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { talk } from "@/server/talk";
 import type { Down, Up } from "@/live/wire";
 import { untagged } from "@/live/words";
+import { HINDI, SAYS } from "@/live/says";
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
 let mouths = 0, tongue = "", sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
@@ -38,7 +39,7 @@ test("sound goes up, words come back, and what they want comes back with them", 
 });
 test("an answer is worded from our own lesson, in their language, and says whose voice it is before the voice", async () => {
   const c = await call(); c.send(answer); expect(await c.until("words")).toMatchObject({ id: "7", text: "On the right, just under the nose." }); await c.until("spoken");
-  const system = asked[0].body.messages[0].content; for (const words of ["a fish", "Close the tail and the mouth", "The mouth is on the right", "simple spoken Hindi", "40%"]) expect(system).toContain(words);
+  const system = asked[0].body.messages[0].content; for (const words of ["a fish", "Close the tail and the mouth", "The mouth is on the right", "everyday spoken Hindi", "40%"]) expect(system).toContain(words);
   expect(voiced).toEqual(["On the right, just under the nose."]); // one breath, never cut at a comma
    expect(c.sound.length).toBeGreaterThan(0);
   // The words and the voice come over separate connections, so either may be first. Only the name must come before its sound.
@@ -62,6 +63,17 @@ test("in English a note that is already worded for them is spoken at once, and o
   const note: Up = { t: "tell", id: "9", lesson: "fish", step: 1, note: "The gill curve sits just behind the eye.", plain: true }, en = await call("/en"); en.send(note);
   expect(await en.until("words")).toMatchObject({ id: "9", text: note.note }); await en.until("spoken"); expect(voiced).toEqual([note.note]); expect(asked).toHaveLength(0);
   en.send({ ...note, id: "10", plain: false }); await wait(60); expect(asked).toHaveLength(1); en.w.close(); const hi = await call(); hi.send(note); await hi.until("words"); expect(asked).toHaveLength(2); hi.w.close();
+});
+test("our own sentences are spoken in Hindi exactly as they were written, and no model words them", async () => {
+  const c = await call(), note = SAYS.shell[0].parts[1].add; c.send({ t: "tell", id: "3", lesson: "shell", step: 0, note, plain: true }); expect(await c.until("words")).toMatchObject({ text: HINDI[note] }); await c.until("spoken"); expect(voiced).toEqual([HINDI[note]]); expect(asked).toHaveLength(0);
+  c.send({ t: "tell", id: "4", lesson: "shell", step: 0, note: "constructor", plain: true }); await wait(60); expect(asked).toHaveLength(1); c.w.close();
+});
+test("an answer stops after two sentences, and the words on the screen are the ones that were spoken", async () => {
+  const c = await call("/en"); says = ["Leave that line there. ", "Draw a new one next to it. ", "Then shade the table. ", "And press harder."]; c.send(answer); expect(await c.until("words")).toMatchObject({ text: "Leave that line there. Draw a new one next to it." }); await c.until("spoken"); expect(voiced).toEqual(["Leave that line there.", "Draw a new one next to it."]); c.w.close();
+});
+test("asked what it means right after a step, it is given our own first small thing to do, in their language", async () => {
+  const c = await call(), step = HINDI["Next, the ribs. Draw curved lines down the shell, and let them bend with its shape."]; c.send({ ...answer, lesson: "shell", step: 2, words: "मतलब?", said: step }); await c.until("words"); const p = asked[0].body.messages[0].content; expect(p).toContain(HINDI[SAYS.shell[2].parts[0].add]); expect(p).toContain("table पर रखा एक घुमावदार शंख");
+  c.send({ ...answer, id: "8", lesson: "shell", step: 2, words: "मतलब?", said: "कुछ और" }); await wait(60); expect(asked[1].body.messages[0].content).not.toContain("word for word"); c.w.close();
 });
 test("a pet name or a tag at the end never reaches the voice", async () => {
   says = ["The top fin is not dark enough, ", "dear. ", "Press a bit harder there, ", "okay?"]; const c = await call("/en"); c.send(answer); expect(await c.until("words")).toMatchObject({ text: "The top fin is not dark enough. Press a bit harder there." }); await c.until("spoken"); expect(voiced).toEqual(["The top fin is not dark enough.", "Press a bit harder there."]); c.w.close();
@@ -106,5 +118,5 @@ test("speak Hindi in the middle, and it answers in Hindi from then on", async ()
   const c = await call("/en"); tongue = "english"; c.send({ t: "judge", id: "Is this right?", lesson: "fish", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0;
   tongue = "hindi"; c.send({ t: "judge", id: "Achha", lesson: "fish", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0; // one word is not enough to be sure
   c.send({ t: "judge", id: "Kya yeh theek hai?", lesson: "fish", step: 1 }); expect(await c.until("judged")).toMatchObject({ lang: "hi-IN" }); asked = [];
-  c.send(answer); await c.until("spoken"); expect(asked[0].body.messages[0].content).toContain("simple spoken Hindi"); expect(c.sound.length).toBeGreaterThan(0); tongue = ""; c.w.close();
+  c.send(answer); await c.until("spoken"); expect(asked[0].body.messages[0].content).toContain("everyday spoken Hindi"); expect(c.sound.length).toBeGreaterThan(0); tongue = ""; c.w.close();
 });

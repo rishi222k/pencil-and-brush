@@ -1,35 +1,35 @@
 {
- "It's following the picture nicely. Carry on whenever you like.": {
-  "said": "यह चित्र के साथ बहुत अच्छे से मेल खा रहा है। जब मन हो, आगे बढ़िए।",
-  "file": "e61f72ada872.mp3"
+ "This is coming along well. Keep going.": {
+  "said": "बढ़िया चल रहा है। आप बनाते रहिए।",
+  "file": "192a326f5293.mp3"
  },
- "I can't quite see it from here. Could you show me the whole drawing for a moment?": {
-  "said": "यहाँ से ठीक से दिख नहीं रहा। ज़रा एक पल के लिए पूरा चित्र दिखाइए।",
-  "file": "d88cfce24d55.mp3"
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "अभी पूरी drawing नहीं दिख रही। एक second के लिए हाथ हटाइए।",
+  "file": "bc2f2228de59.mp3"
  },
- "I'm not sure yet. Draw a little more, and we can look again together.": {
-  "said": "अभी ठीक से कहना मुश्किल है। थोड़ा और बनाइए, फिर साथ में दोबारा देखते हैं।",
-  "file": "10cd340f5f39.mp3"
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "अभी ठीक से समझ नहीं आ रहा। थोड़ा और बनाइए, फिर देखते हैं।",
+  "file": "074a588be90b.mp3"
  },
- "The page is still open for this part. Take all the time you like.": {
-  "said": "इस हिस्से के लिए पन्ना अभी खाली है। आराम से, जितना समय चाहिए लीजिए।",
-  "file": "38f35b01c900.mp3"
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "ये step अभी शुरू नहीं हुआ है। आराम से कीजिए, कोई जल्दी नहीं है।",
+  "file": "69b7390e84a0.mp3"
  },
- "I can't hear you for the moment, but I can still see your page. Please carry on.": {
-  "said": "अभी आपकी आवाज़ नहीं आ रही, पर आपका पन्ना दिख रहा है। आप बनाते रहिए।",
-  "file": "a2681dda3111.mp3"
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "अभी आपकी आवाज़ नहीं आ रही, लेकिन page दिख रहा है। आप बनाते रहिए।",
+  "file": "536873aaa326.mp3"
  },
- "I can see your marks going in. Add as many as you like, then just say next.": {
-  "said": "आपके निशान दिख रहे हैं। जितने चाहें उतने बनाइए, फिर बस अगला कहिए।",
-  "file": "d63d2fe790b9.mp3"
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "आपके pencil marks दिख रहे हैं। जितने चाहें उतने बनाइए, फिर next बोल दीजिए।",
+  "file": "fa3cbbe7f30b.mp3"
  },
- "Let me have a look.": {
-  "said": "ज़रा देखते हैं।",
-  "file": "d4b2d4c0c0f6.mp3"
+ "One second, let me look.": {
+  "said": "एक second, देखते हैं।",
+  "file": "a2763e4fae12.mp3"
  },
- "I couldn't get a clear look just then. Could you ask me once more?": {
-  "said": "इस बार ठीक से दिखा नहीं। क्या एक बार फिर पूछेंगे?",
-  "file": "18538fb2d8cb.mp3"
+ "I didn't get a clear look. Ask me once more.": {
+  "said": "ठीक से दिखा नहीं। एक बार फिर पूछिए।",
+  "file": "74fad80259d7.mp3"
  },
  "Look near the top left of your drawing.": {
   "said": "अपने चित्र में ऊपर बाईं तरफ़ देखिए।",
@@ -103,36 +103,36 @@
   "said": "मछली के छिलकों के लिए छोटे घुमावदार निशान बनाइए। ऊपर वाले पंख पर और मुँह के आसपास पेंसिल ज़रा दबाकर चलाइए।",
   "file": "64487db06f58.mp3"
  },
- "That's your fish. Hold it up and look at it from far away.": {
-  "said": "यह रही आपकी मछली। इसे उठाकर थोड़ा दूर से देखिए।",
-  "file": "d299e2f18533.mp3"
+ "And that's your fish. Hold it up and look at it from a little further away.": {
+  "said": "और ये तुम्हारी मछली है। इसे ऊपर उठाओ और इसे थोड़ी दूर से देखो।",
+  "file": "1537461a9a67.mp3"
  },
- "Very lightly, one big oval for the body, a pointed cone up to the tip, and a smaller oval for the opening.": {
-  "said": "बहुत हल्के हाथ से, शरीर के लिए एक बड़ा अंडाकार, ऊपर नोक तक एक कोन, और मुँह के लिए एक छोटा अंडाकार बनाइए।",
-  "file": "1388c355625f.mp3"
+ "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": {
+  "said": "शुरुआत एकदम हल्के हाथ से कीजिए। एक बड़ा oval बनाइए, ये शंख का गोल हिस्सा है। फिर ऊपर नोक तक एक cone, और नीचे मुँह के लिए एक छोटा oval।",
+  "file": "a61574b145b0.mp3"
  },
- "Now the real outline. Follow the ovals, then add slanted lines across the top for the rings.": {
-  "said": "अब असली आउटलाइन। अंडाकारों के साथ-साथ चलिए, फिर ऊपर छल्लों के लिए तिरछी लाइनें बनाइए।",
-  "file": "ff28c3f3a163.mp3"
+ "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.": {
+  "said": "अब इन्हीं shapes के ऊपर शंख की असली outline बनाइए। फिर नोक वाले हिस्से पर कुछ तिरछी lines, जिससे rings दिखने लगें।",
+  "file": "ec92bdcfa024.mp3"
  },
- "Curved lines down the shell for the ribs. Let them bend with the shape.": {
-  "said": "अब शंख पर नीचे की ओर मुड़ती हुई धारियाँ बनाइए। उन्हें शंख की गोलाई के साथ मुड़ने दीजिए।",
-  "file": "4b01eaed5f22.mp3"
+ "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.": {
+  "said": "अब शंख की धारियाँ बनाते हैं। ऊपर से नीचे curved lines खींचिए, जो शंख की गोलाई के साथ मुड़ती जाएँ।",
+  "file": "06a60981b5ec.mp3"
  },
- "One even grey on the side away from the light, inside the opening, and on the table.": {
-  "said": "जहाँ रोशनी नहीं पड़ती, वहाँ एक जैसा हल्का ग्रे भरिए। शंख के मुँह के अंदर भी, और मेज़ पर भी।",
-  "file": "cc0a154d927a.mp3"
+ "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.": {
+  "said": "अब shading शुरू करते हैं। शंख के नीचे दाईं तरफ़, मुँह के अंदर, और table पर, एक जैसा हल्का grey भरिए।",
+  "file": "02df630748f4.mp3"
  },
- "Now make it round. Go from light to dark in soft layers, and keep the upper left bright.": {
-  "said": "अब इसे गोल बनाइए। हल्के से गहरे की ओर, नरम परतों में। ऊपर बाईं तरफ़ को चमकता रहने दीजिए।",
-  "file": "6a6917e58e0b.mp3"
+ "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.": {
+  "said": "अब इसमें गोलाई लाते हैं। नीचे दाईं तरफ़ धीरे-धीरे गहरा करते जाइए, और ऊपर बाईं तरफ़ को हल्का ही छोड़ दीजिए।",
+  "file": "e3ec818d7be4.mp3"
  },
- "The darkest darks. Deep inside the opening, in the seams, and right under the shell.": {
-  "said": "अब सबसे गहरे हिस्से। मुँह के अंदर, छल्लों के बीच, और शंख के ठीक नीचे।",
-  "file": "36258d011f2c.mp3"
+ "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.": {
+  "said": "अब आख़िरी step, सबसे गहरी जगहें। मुँह के एकदम अंदर, rings के बीच में, और शंख के ठीक नीचे।",
+  "file": "8238c5d66c66.mp3"
  },
- "That's your shell. Hold it up and look at it from far away.": {
-  "said": "ये रहा आपका शंख। इसे उठाइए और थोड़ी दूर से देखिए।",
-  "file": "2b42e1b4fcd3.mp3"
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "लीजिए, आपका शंख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
+  "file": "523821867962.mp3"
  }
 }

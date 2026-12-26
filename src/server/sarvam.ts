@@ -3,6 +3,7 @@ import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
+import { says } from "@/live/says";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
@@ -171,7 +172,7 @@ For each part say "there" if it is drawn, "not_there" if you cannot find it on t
   try {
     const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => String(o[k]));
     if (!LOOK.properties.view.enum.includes(String(o.view)) || typeof o.note !== "string" || found.some((f) => !states.includes(f))) throw new Error("shape");
-    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0)), clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different");
-    return { view: o.view as Look["view"], there: clear && o.enough === true && !found.includes("not_there"), done: found.filter((f) => f !== "not_there").length / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, note: o.note.trim().slice(0, 200), x: spot(o.x), y: spot(o.y) };
+    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0)), clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different"), there = clear && o.enough === true && !found.includes("not_there");
+    return { view: o.view as Look["view"], there, done: found.filter((f) => f !== "not_there").length / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, note: (clear && says(b.drawing.id, b.drawing.stages.indexOf(b.stage), found, there)) || o.note.trim().slice(0, 200), x: spot(o.x), y: spot(o.y) };
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }

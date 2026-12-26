@@ -68,12 +68,12 @@ const words: Record<Lang, Copy> = {
 /** How to hold the pencil, in other languages. Not yet checked by a native speaker. */
 const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[]>>> = {
   "hi-IN": { shell: [
-    { pencil: "HB, बस छूते हुए", hand: "पूरी बाँह से ढीली लाइनें। ये बाद में मिट जाएँगी।" },
-    { pencil: "HB, हल्के हाथ से", hand: "एक धीमी लाइन। साथ-साथ अंडाकार मिटाते जाइए।" },
-    { pencil: "HB, हल्के हाथ से", hand: "हर लाइन को शंख के साथ मोड़िए। बीच में ज़्यादा जगह छोड़िए।" },
-    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "पेंसिल झुकाइए और नोक की साइड से भरिए। सब जगह एक जैसा ग्रे।" },
-    { pencil: "2B, हर बार थोड़ा ज़्यादा दबाव", hand: "धारियों के साथ कई हल्की परतें। एक ही बार में ज़ोर से नहीं।" },
-    { pencil: "4B, दबाकर। या HB को ज़ोर से", hand: "छोटी, पास-पास लाइनें। फिर सबसे चमकीली जगहें रबर से उठाइए।" },
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरी बाँह घुमाकर ढीली lines खींचिए। ये बाद में मिट जाएँगी।" },
+    { pencil: "HB, हल्के हाथ से", hand: "एक ही line, धीरे-धीरे। साथ में ovals मिटाते जाइए।" },
+    { pencil: "HB, हल्के हाथ से", hand: "हर line को शंख के साथ मोड़िए। बीच में जगह ज़्यादा रखिए।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Pencil को झुकाकर उसकी side से भरिए। Grey सब जगह एक जैसा रखिए।" },
+    { pencil: "2B, हर बार थोड़ा और दबाकर", hand: "धारियों के साथ-साथ कई हल्की layers। एक ही बार में ज़ोर से नहीं।" },
+    { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर सबसे हल्की जगहें eraser से निकाल लीजिए।" },
   ] },
 };
 export const howTo = (d: Drawing, step: number, lang: Lang) => HOW[lang]?.[d.id]?.[step] ?? d.stages[step].how;

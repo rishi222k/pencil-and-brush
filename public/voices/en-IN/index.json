@@ -1,35 +1,35 @@
 {
- "It's following the picture nicely. Carry on whenever you like.": {
-  "said": "It's following the picture nicely. Carry on whenever you like.",
-  "file": "fd8ff80a7bba.mp3"
+ "This is coming along well. Keep going.": {
+  "said": "This is coming along well. Keep going.",
+  "file": "de36cdfac866.mp3"
  },
- "I can't quite see it from here. Could you show me the whole drawing for a moment?": {
-  "said": "I can't quite see it from here. Could you show me the whole drawing for a moment?",
-  "file": "91224310c272.mp3"
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "I can't see the whole drawing right now. Move your hand away for a second.",
+  "file": "b823b4c6e795.mp3"
  },
- "I'm not sure yet. Draw a little more, and we can look again together.": {
-  "said": "I'm not sure yet. Draw a little more, and we can look again together.",
-  "file": "b8b569a5a9b4.mp3"
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "I can't tell yet. Draw a little more and I'll look again.",
+  "file": "59a06e28f220.mp3"
  },
- "The page is still open for this part. Take all the time you like.": {
-  "said": "The page is still open for this part. Take all the time you like.",
-  "file": "b09f1d02b7c5.mp3"
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "There's nothing on the page for this step yet. No rush.",
+  "file": "8c1798f71c87.mp3"
  },
- "I can't hear you for the moment, but I can still see your page. Please carry on.": {
-  "said": "I can't hear you for the moment, but I can still see your page. Please carry on.",
-  "file": "98b0f8201d0c.mp3"
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "I can't hear you right now, but I can still see your page. Keep drawing.",
+  "file": "21da70a00854.mp3"
  },
- "I can see your marks going in. Add as many as you like, then just say next.": {
-  "said": "I can see your marks going in. Add as many as you like, then just say next.",
-  "file": "483515109cee.mp3"
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "I can see your marks. Add as many as you like, then say next.",
+  "file": "d597d47a1a81.mp3"
  },
- "Let me have a look.": {
-  "said": "Let me have a look.",
-  "file": "2dcdc10f6531.mp3"
+ "One second, let me look.": {
+  "said": "One second, let me look.",
+  "file": "1b87d25ba9b8.mp3"
  },
- "I couldn't get a clear look just then. Could you ask me once more?": {
-  "said": "I couldn't get a clear look just then. Could you ask me once more?",
-  "file": "802cd906e7bf.mp3"
+ "I didn't get a clear look. Ask me once more.": {
+  "said": "I didn't get a clear look. Ask me once more.",
+  "file": "aab9fecab2ea.mp3"
  },
  "Look near the top left of your drawing.": {
   "said": "Look near the top left of your drawing.",
@@ -103,36 +103,36 @@
   "said": "Small curved marks for scales. Press harder on the top fin and around the mouth.",
   "file": "240487369d97.mp3"
  },
- "That's your fish. Hold it up and look at it from far away.": {
-  "said": "That's your fish. Hold it up and look at it from far away.",
-  "file": "4106bce876c5.mp3"
+ "And that's your fish. Hold it up and look at it from a little further away.": {
+  "said": "And that's your fish. Hold it up and look at it from a little further away.",
+  "file": "1d155d5273c9.mp3"
  },
- "Very lightly, one big oval for the body, a pointed cone up to the tip, and a smaller oval for the opening.": {
-  "said": "Very lightly, one big oval for the body, a pointed cone up to the tip, and a smaller oval for the opening.",
-  "file": "11830769b810.mp3"
+ "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": {
+  "said": "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.",
+  "file": "4be203b6b693.mp3"
  },
- "Now the real outline. Follow the ovals, then add slanted lines across the top for the rings.": {
-  "said": "Now the real outline. Follow the ovals, then add slanted lines across the top for the rings.",
-  "file": "68611fab1d5c.mp3"
+ "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.": {
+  "said": "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.",
+  "file": "c8dbb3f78230.mp3"
  },
- "Curved lines down the shell for the ribs. Let them bend with the shape.": {
-  "said": "Curved lines down the shell for the ribs. Let them bend with the shape.",
-  "file": "deca4a9de119.mp3"
+ "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.": {
+  "said": "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.",
+  "file": "e4e236af3861.mp3"
  },
- "One even grey on the side away from the light, inside the opening, and on the table.": {
-  "said": "One even grey on the side away from the light, inside the opening, and on the table.",
-  "file": "446b5fb4ef41.mp3"
+ "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.": {
+  "said": "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.",
+  "file": "caa40925bb9b.mp3"
  },
- "Now make it round. Go from light to dark in soft layers, and keep the upper left bright.": {
-  "said": "Now make it round. Go from light to dark in soft layers, and keep the upper left bright.",
-  "file": "784375e952eb.mp3"
+ "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.": {
+  "said": "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.",
+  "file": "48bd8a84234a.mp3"
  },
- "The darkest darks. Deep inside the opening, in the seams, and right under the shell.": {
-  "said": "The darkest darks. Deep inside the opening, in the seams, and right under the shell.",
-  "file": "611501bb6cf4.mp3"
+ "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.": {
+  "said": "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.",
+  "file": "f64b5bb05268.mp3"
  },
- "That's your shell. Hold it up and look at it from far away.": {
-  "said": "That's your shell. Hold it up and look at it from far away.",
-  "file": "30c75a6fea72.mp3"
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "And that's your shell. Hold it up and look at it from a little further away.",
+  "file": "7aa6a245576c.mp3"
  }
 }
