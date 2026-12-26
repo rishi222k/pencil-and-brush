@@ -237,7 +237,7 @@ export class Beside {
     if (clip !== "looking") this.told = sentences.join(" ");
     const me: { id: number; live: boolean; more: boolean } = (this.saying = { id, live: false, more: true }), gone = () => this.saying !== me, put = (line: string) => {
       if (clip === "step") return this.set({ task: line, ...(this.state.eye === "right" ? {} : { eye: "small" as const }) });
-      const v = this.video; this.set({ line, eye: EYE[clip], mark: slip?.mark && v ? { x: slip.mark[0], y: slip.mark[1], w: v.videoWidth, h: v.videoHeight } : null });
+      const v = this.video, spot = this.spot?.note === sentences[0] && !this.spot.there ? this.spot.mark : null; if (spot) return this.set({ line, eye: "fix", mark: spot }); this.set({ line, eye: EYE[clip], mark: slip?.mark && v ? { x: slip.mark[0], y: slip.mark[1], w: v.videoWidth, h: v.videoHeight } : null });
     };
     clearTimeout(this.folding); this.film?.note("say", { clip, sentences, slip });
     try { const all = await Promise.all(sentences.map((s) => voices.get(s))); if (gone()) return; put(all.map((a) => a.said).join(" ")); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true }); }

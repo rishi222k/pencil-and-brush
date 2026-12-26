@@ -3,7 +3,7 @@ import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
-import { says } from "@/live/says";
+import { HINDI, says } from "@/live/says";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
@@ -32,7 +32,7 @@ const call = async <T>(path: string, body: FormData | object, ms = 15000) => (aw
 
 /** Sarvam Translate: everything is written once in English. */
 export async function translate(text: string, lang: Lang) {
-  if (lang === "en-IN") return text;
+  if (lang === "en-IN") return text; if (lang === "hi-IN" && Object.hasOwn(HINDI, text)) return HINDI[text]; // ours, written by hand
   const r = await call<{ translated_text: string }>("/translate", {
     input: text, source_language_code: "en-IN", target_language_code: lang, model: "sarvam-translate:v1",
   });

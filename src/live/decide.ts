@@ -28,7 +28,8 @@ export type Fact =
   | { t: "wire"; up: boolean }
   | { t: "next" };
 export type Act =
-  | { do: "play"; id: number; clip: Clip; step: number; slip?: Slip }
+  /** `line`: said in place of the prepared sentence, when we know more than it does. */
+  | { do: "play"; id: number; clip: Clip; step: number; slip?: Slip; line?: string }
   | { do: "answer"; id: number; words: string; step: number; done: number | null; slip: Slip | null; sure: boolean; before: string; noticed: string | null; view?: Glance["view"] }
   /** `plain`: already written as words for the person, so it can be spoken as it is in English. */
   | { do: "tell"; id: number; note: string; step: number; plain: boolean }
@@ -36,7 +37,7 @@ export type Act =
   /** Take a photo and ask the vision model. It makes no sound. */
   | { do: "look"; id: number; step: number }
   | { do: "show"; step: number };
-type Saying = { id: number; clip: Clip | "answer" | "tell"; slip?: Slip; since: number };
+type Saying = { id: number; clip: Clip | "answer" | "tell"; slip?: Slip; line?: string; since: number };
 /** Said by a model over the connection, so it cannot be picked up again and is lost with the connection. */
 const live = (s: Saying | null | undefined) => s?.clip === "answer" || s?.clip === "tell";
 /** `loose` steps are shading and small marks, where lines cannot be compared. `speakUp` lets the second eyes start a sentence there. */
@@ -65,8 +66,8 @@ export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, res
 const FRESH = { looking: null, glance: null, asked: null, agree: 0, same: 0, stirred: true, kind: false };
 export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, loose: lesson.loose ?? [], speakUp: !!lesson.speakUp, note: null, notes: 0, steps, step: 0, now, id: 0, up: true, talking: false, saying: null, cut: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "" }, "step", [{ do: "show", step: 0 }]);
 
-function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip): [Mind, Act[]] {
-  const id = m.id + 1; return [{ ...m, id, saying: { id, clip, slip, since: m.now }, cut: null, last: slip ? `help: ${slip.line}` : clip, told: slip ? [...m.told, slip.line] : m.told }, [...first, { do: "play", id, clip, step: m.step, ...(slip && { slip }) }]];
+function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip, line?: string): [Mind, Act[]] {
+  const id = m.id + 1; return [{ ...m, id, saying: { id, clip, slip, line, since: m.now }, cut: null, last: slip ? `help: ${slip.line}` : clip, told: slip ? [...m.told, slip.line] : m.told }, [...first, { do: "play", id, clip, step: m.step, ...(slip && { slip }), ...(line && { line }) }]];
 }
 function onward(m: Mind): [Mind, Act[]] {
   const stop: Act[] = m.saying ? [{ do: "hush" }] : []; if (m.step + 1 >= m.steps) return m.last === "end" ? [m, []] : say(m, "end", stop);
@@ -97,7 +98,7 @@ function reply(was: Mind): [Mind, Act[]] {
   const g = was.glance!, m: Mind = { ...was, asked: null }; if (g.view === "covered") return say(m, "hand"); if (g.view === "nothing_yet") return say(m, "nothing-yet");
   if (!g.there && g.done > 0 && suggested(m)) return onward({ ...m, agree: 2 });
   const sure: Mind = g.there ? { ...m, agree: Math.max(2, m.agree), kind: true, stillAt: Math.min(m.stillAt, m.now - RULES.rest) } : g.off || m.loose.includes(m.step) ? { ...m, told: [...m.told, g.off ?? "shading"] } : m;
-  return m.up && g.note ? tell(sure, g.note) : say(sure, g.there ? "fine" : "not-sure");
+  return m.up && g.note ? tell(sure, g.note) : say(sure, g.there ? "fine" : "not-sure", [], undefined, g.note); // with no microphone or no connection it still says what it saw
 }
 /** What it does on its own when a vision model leads. */
 function led(m: Mind): [Mind, Act[]] {
@@ -135,7 +136,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   if (f.t === "meant") {
     if (f.tapped) m = { ...m, talking: false }; if (m.talking) return [m, []]; // they went on talking: wait for the rest
     const stop: Act[] = m.saying ? [{ do: "hush" }] : [], calm: Mind = { ...m, saying: null, asked: null };
-    if (f.wants === "nothing") { const c = m.cut; if (!c || m.saying) return [{ ...m, cut: null }, []]; return c.clip === "answer" || c.clip === "tell" ? [{ ...m, cut: null }, []] : say({ ...m, told: m.told.filter((l) => l !== c.slip?.line) }, c.clip, [], c.slip); }
+    if (f.wants === "nothing") { const c = m.cut; if (!c || m.saying) return [{ ...m, cut: null }, []]; return c.clip === "answer" || c.clip === "tell" ? [{ ...m, cut: null }, []] : say({ ...m, told: m.told.filter((l) => l !== c.slip?.line) }, c.clip, [], c.slip, c.line); }
     if (f.wants === "next") return onward(m);
     if (f.wants === "repeat") { const [n, a] = say(calm, "step"); return [n, [...stop, ...a]]; }
     if (f.wants === "check") { const [n, a] = check(calm); return [n, [...stop, ...a]]; }
