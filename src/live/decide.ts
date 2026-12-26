@@ -12,7 +12,8 @@ export type Clip = "step" | "help" | "fine" | "hand" | "nothing-yet" | "not-sure
 export type Fact =
   | { t: "tick" }
   | { t: "voice"; on: boolean }
-  | { t: "meant"; wants: Wants; words: string }
+  /** `tapped`: they pressed a button, so there is nothing more to wait for. */
+  | { t: "meant"; wants: Wants; words: string; tapped?: true }
   /** What the page shows now. `sure` means it was judged and nothing stood out. `done` is how much of this step is there, `hidden` how much of it the hand covers. */
   | { t: "page"; done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean }
   /** What the second pair of eyes says it sees. It may be wrong, so the decider treats it as a hint. */
@@ -132,7 +133,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   if (f.t === "said") return m.saying?.id === f.id ? [{ ...m, saying: null, spokeAt: now }, []] : [m, []];
   if (f.t === "next") return onward(m);
   if (f.t === "meant") {
-    if (m.talking) return [m, []]; // they went on talking: wait for the rest
+    if (f.tapped) m = { ...m, talking: false }; if (m.talking) return [m, []]; // they went on talking: wait for the rest
     const stop: Act[] = m.saying ? [{ do: "hush" }] : [], calm: Mind = { ...m, saying: null, asked: null };
     if (f.wants === "nothing") { const c = m.cut; if (!c || m.saying) return [{ ...m, cut: null }, []]; return c.clip === "answer" || c.clip === "tell" ? [{ ...m, cut: null }, []] : say({ ...m, told: m.told.filter((l) => l !== c.slip?.line) }, c.clip, [], c.slip); }
     if (f.wants === "next") return onward(m);

@@ -11,6 +11,7 @@ import { POST as pass } from "@/app/api/pass/route";
 import { POST as say } from "@/app/api/say/route";
 import { GET as talk } from "@/app/api/talk/route";
 import { POST as watch } from "@/app/api/watch/route";
+import { seat } from "@/server/http";
 import { newPass, visitorOf } from "@/server/pass";
 
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
@@ -153,4 +154,13 @@ test("the page fetches one pass, uses it for everything, and renews it once when
   void getPass(); await Promise.all([post("say", {}), post("hear", {})]); expect(log).toEqual(["/api/pass -", "/api/say p1", "/api/hear p1"]);
   good = "p2"; log.length = 0; expect(await Promise.all([post("say", {}), post("ask", {})])).toEqual([{ fine: true }, { fine: true }]); expect(log.filter((l) => l.startsWith("/api/pass"))).toHaveLength(1);
   good = "never"; await expect(post("say", {})).rejects.toBeInstanceOf(ApiError);
+});
+test("a request we turn away ourselves uses up nobody's money", async () => {
+  const one = visitor("1.0.1.9"); for (let i = 0; i < 20; i++) { expect((await one(say, { text: "a".repeat(9000), lang: "en-IN" })).status).toBe(400); wait(MINUTE); }
+  expect(paid).toBe(0); expect(await spend(one, 1)).toBe(1);
+});
+test("one visitor holds three live connections at most, and letting go makes room again", () => {
+  const who = { visitor: "a", network: "n" }, mine = [seat(who), seat(who), seat(who)]; expect(mine.every(Boolean)).toBe(true); expect(seat(who)).toBeNull();
+  mine[0]!(); mine[0]!(); expect(seat(who)).not.toBeNull(); expect(seat(who)).toBeNull(); // letting go twice counts once
+  let more = 0; for (let i = 0; i < 60; i++) if (seat({ visitor: `b${i}`, network: "n" })) more++; expect(more).toBe(21); // 24 for one network
 });

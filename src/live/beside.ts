@@ -237,9 +237,9 @@ export class Beside {
   }
   private words(id: string, text: string) { this.told = text; this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.set({ line: text, ...(t && !t.there ? { eye: "fix" as const, mark: t.mark } : { eye: t ? "right" as const : "say" as const, mark: null }) }); } }
   /** An answer that failed must not leave the app waiting for it. */
-  private lost() { const s = this.saying; if (!s?.live) return; this.saying = null; this.sound?.hush(); this.session?.said(s.id); this.set({ talking: false, note: "I couldn't answer just then. Ask me again." }); }
+  private lost() { const s = this.saying; if (!s?.live) return; this.saying = null; this.sound?.hush(); this.session?.said(s.id); this.set({ talking: false, note: "I couldn't answer just then. Ask me again.", ...(this.state.eye === EYE.looking && { eye: "small" as const }) }); }
   /** This hour's talking is used up. The device still watches, and the recorded sentences still play. */
-  private rest() { this.lost(); this.wire?.close(); this.wire = null; this.session?.wire(false); this.set({ mic: null, note: "That is all the talking for this hour. I'm still watching, and the buttons work." }); }
+  private rest() { this.lost(); this.wire?.close(); this.wire = null; this.session?.wire(false); if (this.session?.mind.talking) this.session.voice(false); this.state.stream?.getAudioTracks().forEach((t) => t.stop()); this.set({ mic: null, note: "That is all the talking for this hour. I'm still watching, and the buttons work." }); }
   private fold(ms: number) { clearTimeout(this.folding); this.folding = setTimeout(() => { if (this.state.eye === "say" || this.state.eye === "right") this.set({ eye: "small" }); }, ms); }
 
   private over(ended: StepEnd) {
@@ -254,9 +254,9 @@ export class Beside {
     this.second?.close();
   }
 
-  check = () => this.session?.tell({ t: "meant", wants: "check", words: "" });
+  check = () => this.session?.tell({ t: "meant", wants: "check", words: "", tapped: true });
   next = () => this.session?.tell({ t: "next" });
-  repeat = () => this.session?.tell({ t: "meant", wants: "repeat", words: "" });
+  repeat = () => this.session?.tell({ t: "meant", wants: "repeat", words: "", tapped: true });
   remember = () => {};
   toggleEye = () => { clearTimeout(this.folding); this.set({ eye: this.state.eye === "small" || this.state.eye === "glance" ? "open" : "small" }); };
   toggleMic = () => { const on = !this.state.mic; this.state.stream?.getAudioTracks().forEach((t) => { t.enabled = on; }); this.set({ mic: on }); };

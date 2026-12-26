@@ -28,7 +28,7 @@ export class Wire {
     w.onclose = () => {
       if (w === this.next) { this.next = null; return; } if (w !== this.ws || this.over) return;
       if (this.up) { this.up = false; this.on.wire(false); }
-      this.timer = setTimeout(this.again, Math.min(2000, 250 * 2 ** this.fails++) * (0.8 + Math.random() * 0.4)); // never long after the network is back, and not everyone at once
+      this.timer = setTimeout(this.again, Math.min(this.fails < 60 ? 2000 : 60_000, 250 * 2 ** this.fails++) * (0.8 + Math.random() * 0.4)); // soon after the network is back, not everyone at once, and rarely after two minutes of being refused
     };
     return w;
   }

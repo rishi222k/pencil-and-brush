@@ -20,15 +20,19 @@ export const QUESTIONS = {
 const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "what do you mean", "where does it go", "next step", "I'm done", "I've done that", "gill", "fin", "fins", "tail", "scales", "eye", "mouth", "curve", "shading", "pencil", "press harder"]);
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
 const CALLS = 40;
+/** Times in a minute someone may cut us off mid-sentence. Each one opens a new voice connection to Sarvam. */
+const CUTS = 30;
+/** What came in, or nothing if it is not one of our messages. A strange message must never stop the server for everyone else. */
+const read = (d: unknown) => { try { const m = JSON.parse(String(d)); return m && typeof m === "object" ? m : null; } catch { return null; } };
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** `pay` counts rupees, and says no when a limit is reached. Then the connection ends, and the lesson goes on with its recorded sentences. */
 export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true) {
-  const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key } };
+  const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
   const voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
-  let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], over = false, sound = 0;
+  let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], cuts: number[] = [], over = false, sound = 0;
   // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
   let pending = 0, complete = false;
   const settle = () => {
@@ -42,12 +46,12 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   const open = () => {
     const m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=${voice.model}&send_completion_event=true`, head));
     warm = new Promise((ok, no) => { m.on("open", () => { m.send(JSON.stringify({ type: "config", data: { language_code: lang, speaker: voice.speaker, output_audio_codec: "linear16", speech_sample_rate: 24000, min_buffer_size: 30, max_chunk_length: 100 } })); ok(); }); m.on("error", no); }); warm.catch(() => {});
-    m.on("message", (d) => { if (m !== mouth) return; const e = JSON.parse(String(d)); if (e.type === "audio") { if (told !== speaking) { told = speaking; say({ t: "voice", id: speaking }); } if (me.readyState === 1) me.send(Buffer.from(e.data.audio, "base64")); } else if (e.type === "event" && pending > 0) { pending--; settle(); } else if (e.type === "error") trouble("mouth", e.data?.message); });
+    m.on("message", (d) => { const e = read(d); if (m !== mouth || !e) return; if (e.type === "audio" && typeof e.data?.audio === "string") { if (told !== speaking) { told = speaking; say({ t: "voice", id: speaking }); } if (me.readyState === 1) me.send(Buffer.from(e.data.audio, "base64")); } else if (e.type === "event" && pending > 0) { pending--; settle(); } else if (e.type === "error") trouble("mouth", e.data?.message); });
     m.on("close", () => { if (m === mouth && !over) me.close(1012); });
   };
   open();
   const alive = setInterval(() => { if (mouth.readyState === 1) mouth.send(JSON.stringify({ type: "ping" })); if (ears.readyState === 1) ears.send(JSON.stringify({ event: "ping" })); }, 20_000);
-  ears.on("message", (d) => { const e = JSON.parse(String(d)); if (e.event === "session.begin") void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x)); else if (e.event === "transcript.final" && e.text?.trim()) say({ t: "heard", text: e.text.trim() }); });
+  ears.on("message", (d) => { const e = read(d); if (!e) return; if (e.event === "session.begin") void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x)); else if (e.event === "transcript.final" && typeof e.text === "string" && e.text.trim()) say({ t: "heard", text: e.text.trim() }); });
   ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) me.close(1012); }); // the browser comes back by itself
 
   const post = async (path: string, body: object, rupees: number) => {
@@ -82,11 +86,13 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (mine !== turn) return; if (!all.trim()) throw new Error("nothing to say"); send(tidy(held)); say({ t: "words", id, text: tidy(all.trim()) }); complete = true; settle();
   };
 
-  me.on("message", (d, bin) => {
+  const hear = (d: unknown, bin: boolean) => {
     if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) { ears.send(b); sound += b.length; if (sound >= 5 * SECOND) try { listened(); } catch { /* the connection is already closing */ } } return; }
-    let m: Up; try { m = JSON.parse(String(d)); } catch { return; }
+    const m: Up | null = read(d); if (!m) return;
     if (m.t === "start" || m.t === "pause") { if (ears.readyState === 1) ears.send(JSON.stringify({ event: m.t === "start" ? "speech_start" : "speech_end" })); return; }
-    if (m.t === "hush") { turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
+    if (m.t === "hush") {
+      if (!speaking) return; // nothing to cut off
+      const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
     const book = BOOK.find((b) => b.id === m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) return; const id = words(m.id, 400);
     if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice] })).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang] };
@@ -95,7 +101,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
       void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined, said: words(m.said, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
     }
-  });
+  };
+  me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
   me.on("close", () => { over = true; turn++; pay((sound / SECOND) * PRICE.secondHeard); clearInterval(alive); ears.close(); mouth.close(); });
   me.on("error", () => me.close());
 }

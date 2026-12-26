@@ -52,16 +52,25 @@ const hourly = (what: string, amount: number, most: Most, { visitor, network }: 
   { key: `hour:${what}:n:${network}`, amount, most: most.network, ms: HOUR },
   { key: `hour:${what}:all`, amount, most: most.all, ms: HOUR },
 ];
+const inRupees = (rupees: number, who: Who): Count[] => [...hourly("rupees", rupees, SPEND, who), { key: "day:rupees:all", amount: rupees, most: RUPEES_A_DAY, ms: DAY }];
 /** Counts rupees for this visitor, their network and the whole app. Returns which limit is full, if any. */
 export function pay(rupees: number, who: Who) {
-  const full = take([...hourly("rupees", rupees, SPEND, who), { key: "day:rupees:all", amount: rupees, most: RUPEES_A_DAY, ms: DAY }]);
+  const full = take(inRupees(rupees, who));
   if (full?.endsWith(":all")) console.warn(`The whole app has reached its limit: ${full}`);
   return full;
+}
+const here = new Map<string, number>(), SEATS = { visitor: 3, network: 24 };
+/** Live talking holds a connection open, so only a few at once. Returns how to let go of it, or nothing when there is no room. */
+export function seat({ visitor, network }: Who) {
+  const mine: [string, number][] = [[`v:${visitor}`, SEATS.visitor], [`n:${network}`, SEATS.network]], count = (k: string) => here.get(k) ?? 0;
+  if (mine.some(([k, most]) => count(k) >= most)) return null;
+  for (const [k] of mine) here.set(k, count(k) + 1);
+  let left = false; return () => { if (left) return; left = true; for (const [k] of mine) if (count(k) > 1) here.set(k, count(k) - 1); else here.delete(k); };
 }
 /** Counts what this call will cost before it is made. Returns a way to take that back. */
 function charge(name: string, body: Body, who: Who) {
   const rupees = RUPEES[name], nothing = () => {};
-  if (rupees) { const full = pay(rupees(body), who); if (full) throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); return nothing; }
+  if (rupees) { const cost = rupees(body), full = pay(cost, who); if (full) throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); return () => give(inRupees(cost, who)); }
   if (!GPT_LIVE.includes(name) || body.end) return nothing; // saying that a call is over costs nothing
   const turns = hourly("GPT-Live calls", 1, CALLS, who), full = take(turns); if (full?.endsWith(":all")) console.warn(`The whole app has reached its limit: ${full}`);
   if (full) throw new HttpError(429, "GPT-Live is resting for a while"); return () => give(turns);
@@ -123,6 +132,6 @@ export function route(name: string, perMinute: number, fn: (body: Body) => Promi
     try { body = JSON.parse(raw); } catch { throw new HttpError(400, "Not valid JSON"); }
     if (!body || typeof body !== "object") throw new HttpError(400, "Not valid JSON");
     const undo = charge(name, body, who);
-    try { return await fn(body); } catch (e) { if (e instanceof HttpError) undo(); throw e; } // we only know it cost nothing when we refused it, or were refused, ourselves
+    try { return await fn(body); } catch (e) { if (e instanceof HttpError && (e.status === 400 || GPT_LIVE.includes(name))) undo(); throw e; } // 400 is our own answer, given before Sarvam is asked
   });
 }

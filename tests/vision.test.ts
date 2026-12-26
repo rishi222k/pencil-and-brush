@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { begin, decide, RULES, type Act, type Fact, type Mind } from "@/live/decide";
+import { Ears, FRAME } from "@/live/ears";
 import { Hands } from "@/live/hands";
 import { Look } from "@/live/look";
 import { lines } from "./whole";
@@ -106,4 +107,18 @@ describe("a page that is not all in view", () => {
     for (let t = 0; t < 5; t += 0.2) { const r = look.see({ data, width: w, height: h }, t); if (r.seen) { any = true; expect(r.whole).toBe(false); expect(r.seen).toMatchObject({ slip: null, sure: false, hidden: 0, done: 0 }); } }
     expect(any).toBe(true);
   }, 30_000);
+});
+
+describe("a noisy room", () => {
+  /** A voice is a low hum with overtones. A fan is hiss at a steady level. */
+  const sound = (voice: number, noise: number, n: number) => Float32Array.from({ length: FRAME }, (_, i) => { const t = (n * FRAME + i) / 16_000; return voice * (Math.sin(2 * Math.PI * 140 * t) + 0.5 * Math.sin(2 * Math.PI * 280 * t)) + noise * 1.73 * (Math.sin(n * 7919 + i * 104729.7) > 0 ? 1 : -1) * Math.abs(Math.sin(i * 12.9898 + n * 78.233)); });
+  it("never takes a fan for someone who goes on speaking, and still hears them afterwards", () => {
+    const ears = new Ears(); let n = 0; const run = (seconds: number, voice: number, noise = 0.03) => { const got: string[] = []; for (let i = 0; i < seconds * 50; i++) { const h = ears.hear(sound(voice, noise, n++)); if (h) got.push(h); } return got; };
+    expect(run(1, 0.2)).toEqual(["start"]); expect(run(14, 0)).toEqual(["pause"]); expect(ears.speaking).toBe(false);
+    expect(run(1, 0.2)).toEqual(["start"]); expect(run(1, 0)).toEqual(["pause"]); // it has learnt the room, so this time the pause is noticed at once
+  });
+  it("buttons work even while it thinks someone is speaking", () => {
+    const { tells, looks } = play(() => ({}), [[3000, { t: "voice", on: true }], [20_000, { t: "meant", wants: "check", words: "", tapped: true }]], 26_000);
+    expect(looks.some((l) => l.at >= 20_000 && l.at < 20_200)).toBe(true); expect(tells.length).toBeGreaterThan(0);
+  });
 });

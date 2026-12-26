@@ -6,7 +6,7 @@ import type { Down, Up } from "@/live/wire";
 import { untagged } from "@/live/words";
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
-let sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
+let mouths = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
   const rooms = new WebSocketServer({ noServer: true });
@@ -18,7 +18,7 @@ beforeAll(async () => {
     });
   }).on("upgrade", (q: IncomingMessage, s, h) => rooms.handleUpgrade(q, s, h, (w) => {
     if (q.url!.startsWith("/speech-to-text")) { ears = w; asks.push(q.url!); w.send('{"event":"session.begin"}'); w.on("message", (d, bin) => { heard.push(bin ? (d as Buffer).length : JSON.parse(String(d)).event); if (!bin && String(d).includes("speech_end")) w.send('{"event":"transcript.final","text":"Where is the mouth?"}'); }); }
-    else w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); });
+    else { mouths++; w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); }); }
   }));
   await new Promise<void>((ok) => sarvam.listen(0, "127.0.0.1", ok)); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${port(sarvam)}`;
   ours = new WebSocketServer({ port: 0, host: "127.0.0.1" }); ours.on("connection", (w, q) => talk(w, q.url === "/en" ? "en-IN" : "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; })); await new Promise((ok) => ours.once("listening", ok));
@@ -93,3 +93,12 @@ test("when a limit is reached it says so, hangs up, and asks Sarvam for nothing 
   c.send(answer); expect(await c.until("trouble")).toEqual({ t: "trouble", at: "limit" }); expect(await gone).toBe(4029); expect(asked.map((a) => a.path)).toEqual(["/v2/systemone"]); expect(voiced).toEqual([]);
 });
 test("if Sarvam's hearing drops, we hang up so the page comes back by itself", async () => { const c = await call(), gone = new Promise((ok) => c.w.once("close", ok)); ears!.close(); await gone; });
+
+test("a strange message is ignored, and the conversation goes on", async () => {
+  const c = await call(); for (const m of ["null", "7", "[]", "{", '{"t":"judge","id":"x","lesson":"fish","step":{"valueOf":1,"toString":1}}', '{"t":"answer","lesson":"fish","step":{"valueOf":1,"toString":1}}']) c.w.send(m);
+  ears!.send("null"); ears!.send("not json"); await wait(40); c.send(answer); expect(await c.until("words")).toMatchObject({ id: "7" }); c.w.close();
+});
+test("nobody can make us open voice connections without end", async () => {
+  const c = await call(), before = mouths; for (let i = 0; i < 200; i++) c.send({ t: "hush" }); await wait(60); expect(mouths).toBe(before); // nothing was being said
+  let code = 0; c.w.on("close", (n) => { code = n; }); for (let i = 0; i < 60; i++) { c.send(answer); c.send({ t: "hush" }); } await wait(150); expect(mouths - before).toBeLessThanOrEqual(30); expect(code).toBe(4029);
+});
