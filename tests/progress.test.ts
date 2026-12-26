@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
+import { drawing, DRAWINGS, LEVELS, type Drawing } from "@/lib/lessons";
 import { finish, fresh, pick, read, streak } from "@/lib/progress";
 import { stripOf } from "@/lib/picture";
 import { LIVE } from "@/live/books";
@@ -35,8 +35,8 @@ describe("what you have drawn", () => {
 
 describe("drawings", () => {
   it("are only our own: the 1913 book, the mug and the practice lessons are gone, pictures too", () => {
-    expect(DRAWINGS.map((d) => d.id)).toEqual(["shell"]);
-    expect(readdirSync("public/lessons").sort()).toEqual(DRAWINGS.flatMap((d) => [d.id + "-close.webp", d.id + ".webp"])); expect(existsSync("public/lines")).toBe(false);
+    expect(DRAWINGS.map((d) => d.id)).toEqual(["pear", "feather", "shell", "eye"]);
+    expect(readdirSync("public/lessons").sort()).toEqual(DRAWINGS.flatMap((d) => [d.id + "-close.webp", d.id + ".webp"]).sort()); expect(existsSync("public/lines")).toBe(false);
     for (const id of ["fish", "owl", "mug", "kana"]) { expect(drawing(id)).toBeUndefined(); expect(() => stepOf({ lesson: id, step: 0 })).toThrow(); }
   });
   it.each(DRAWINGS)("$title has a picture and short words for every step, and can run live", async (d) => {
@@ -44,6 +44,9 @@ describe("drawings", () => {
     const close = await sharp(`public/lessons/${d.id}-close.webp`).metadata(); expect(close.width).toBe(close.height! * d.stages.length);
     d.stages.forEach((s, i) => { expect(s.say.length, s.say).toBeLessThanOrEqual(130); expect(s.compare).toBeTruthy(); expect(s.how).toBeTruthy(); expect(stepOf({ lesson: d.id, step: i })).toEqual({ drawing: d, stage: s }); });
     expect(() => stepOf({ lesson: d.id, step: d.stages.length })).toThrow(); expect(LIVE[d.id]).toBeTruthy();
+  });
+  it("follow one path: they come in the order of the levels, and every level has a drawing", () => {
+    const at = DRAWINGS.map((d) => d.level); expect(at).toEqual([...at].sort((a, b) => a - b)); expect([...new Set(at)]).toEqual(LEVELS.map((_, i) => i));
   });
   it("shows no score anywhere on the screens", () => {
     for (const f of readdirSync("src/components").filter((x) => x.endsWith(".tsx"))) expect(readFileSync("src/components/" + f, "utf8"), f).not.toMatch(/rating|first try|\bpoints?\b|score|delta|LEVELS/i);

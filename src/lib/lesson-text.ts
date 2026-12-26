@@ -53,9 +53,29 @@ const words: Record<Lang, Copy> = {
   },
 };
 
-/** How to hold the pencil, in other languages. Not yet checked by a native speaker. */
+/** How to hold the pencil, in other languages. The three newer drawings are not yet checked by a native speaker. */
 const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[]>>> = {
-  "hi-IN": { shell: [
+  "hi-IN": { pear: [
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरी बाँह घुमाकर ढीली lines खींचिए। चाहें तो दो बार घुमा लीजिए।" },
+    { pencil: "HB, हल्के हाथ से", hand: "एक ही line, धीरे-धीरे। साथ में circles मिटाते जाइए।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Pencil को झुकाकर उसकी side से भरिए। Grey सब जगह एक जैसा रखिए।" },
+    { pencil: "2B, एकदम हल्के हाथ से", hand: "कई हल्की layers। हर layer गहरी तरफ़ से शुरू होकर थोड़ा और आगे तक जाए।" },
+    { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर चमक वाली जगह eraser से साफ़ कर लीजिए।" },
+  ], feather: [
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "कंधे से एक ही बार में खींचिए। पहले हवा में घुमाकर देख लीजिए।" },
+    { pencil: "HB, हल्के हाथ से", hand: "हर gap बीच वाली line की तरफ़ नीचे झुका रहे।" },
+    { pencil: "HB, अच्छी तरह छिली हुई", hand: "शुरू में दबाइए, आख़िर में उठा लीजिए। सँभलकर नहीं, तेज़ी से।" },
+    { pencil: "2B, हल्के हाथ से", hand: "वही तेज़ strokes, बस क़रीब आधे लंबे।" },
+    { pencil: "4B। या HB को ही ज़ोर से", hand: "हर पट्टी उन्हीं तेज़ strokes से बनाइए। रोएँ किसी भी तरफ़ मुड़ सकते हैं।" },
+  ], eye: [
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "ऊपर वाला हिस्सा नीचे वाले से ज़्यादा उठा रहे। दोनों lines बाद में मिट जाएँगी।" },
+    { pencil: "HB, हल्के हाथ से", hand: "Page को घुमाते जाइए। Curve को अपनी तरफ़ खींचना आसान होता है।" },
+    { pencil: "HB, हल्के हाथ से", hand: "दोनों lines धीरे-धीरे, एक ही बार में। दोनों आँख के साथ मुड़ती हैं।" },
+    { pencil: "2B, एकदम हल्के हाथ से", hand: "Pencil की side से छोटे-छोटे गोल घुमाइए। बीच का हिस्सा क़रीब-क़रीब सफ़ेद छोड़िए।" },
+    { pencil: "गहरे हिस्से के लिए 4B, lines के लिए 2B", hand: "तेज़ strokes, शुरू में गहरे और आख़िर में हल्के, पहिए की तीलियों की तरह।" },
+    { pencil: "2B, हल्के हाथ से", hand: "हल्की layers, पलकों के साथ-साथ। पलक को थोड़ा हल्का छोड़ दीजिए।" },
+    { pencil: "4B, अच्छी तरह छिली हुई", hand: "तेज़ झटके, छोटे-छोटे गुच्छों में। सबसे लंबे बाल बाहर वाली तरफ़।" },
+  ], shell: [
     { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरी बाँह घुमाकर ढीली lines खींचिए। ये बाद में मिट जाएँगी।" },
     { pencil: "HB, हल्के हाथ से", hand: "एक ही line, धीरे-धीरे। साथ में ovals मिटाते जाइए।" },
     { pencil: "HB, हल्के हाथ से", hand: "हर line को शंख के साथ मोड़िए। बीच में जगह ज़्यादा रखिए।" },

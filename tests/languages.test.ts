@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { LANGUAGES, type Lang } from "@/lib/languages";
 import { instruction, lessonText, permissionNote } from "@/lib/lesson-text";
-import { DRAWINGS } from "@/lib/lessons";
+import { drawing } from "@/lib/lessons";
 import { Session } from "@/live/session";
 import { LANGUAGE } from "@/live/words";
 import { HINDI } from "@/live/says";
@@ -17,7 +17,7 @@ const prompts: Record<Lang, [string, string]> = {
   "te-IN": ["నోరు ఎక్కడ ఉంది?", "తర్వాత"],
 };
 test.each(Object.keys(LANGUAGES) as Lang[])("%s shows the Shell instructions, interrupts, asks, then moves on exactly once", (lang) => {
-  const shell = DRAWINGS[0], t = lessonText(lang);
+  const shell = drawing("shell")!, t = lessonText(lang);
   expect(LANGUAGE[lang]).toBeTruthy();
   expect(permissionNote(lessonText("en-IN").noCamera, lang)).toBe(t.noCamera);
   for (const [step, english] of [...shell.stages.map((s) => s.say), shell.done].entries()) {

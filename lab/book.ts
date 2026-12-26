@@ -7,7 +7,7 @@ import type { Live } from "../src/live/books.ts";
  * Their pictures are in lab/book, cut by scripts/cut_lessons.py. lab/book/fish.json holds the Fish's lines, traced by lab/trace.mjs.
  */
 const book = (id: string, title: string, subject: string, stages: [say: string, compare: string, tidy?: true][]): Drawing => ({
-  id, title, subject, done: `And that's your ${title.toLowerCase()}. Hold it up and look at it from a little further away.`,
+  id, title, level: 0, subject, done: `And that's your ${title.toLowerCase()}. Hold it up and look at it from a little further away.`,
   stages: stages.map(([say, compare, tidy]): Stage => ({ say, compare, ...(tidy && { tidy }) })),
 });
 export const BOOK: Drawing[] = [

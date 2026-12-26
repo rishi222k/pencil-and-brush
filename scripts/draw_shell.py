@@ -110,7 +110,7 @@ row=lambda J:np.concatenate([np.array(Image.fromarray((np.clip(j,0,1)*255).astyp
 # The new lines of each step. Shading is shown whole, so it has none.
 new=[steps[0]]+[np.clip(steps[k]-steps[k-1],0,1) if k<3 else np.zeros_like(steps[k]) for k in range(1,6)]
 A=np.concatenate([row(steps),row(new)],0).astype(np.uint8)
-Image.fromarray(np.dstack([np.full_like(A,46),np.full_like(A,45),np.full_like(A,46),A]),"RGBA").save("public/lessons/shell.webp",quality=50,alpha_quality=30,method=6)
+Image.fromarray(np.dstack([np.full_like(A,46),np.full_like(A,45),np.full_like(A,46),A]),"RGBA").save("public/lessons/shell.webp",quality=50,alpha_quality=65,method=6)
 # A close look at what each step should feel like: centre and size, in the drawing's own pixels.
 close=[(690,455,230),(420,320,230),(330,560,250),(560,560,250),(470,470,250),(560,760,250)]
 Image.fromarray(np.concatenate([np.array(Image.fromarray(show(steps[k])).crop((x-w//2,y-w//2,x+w//2,y+w//2)).resize((240,240),Image.LANCZOS)) for k,(x,y,w) in enumerate(close)],1)).convert("L").save("public/lessons/shell-close.webp",quality=62,method=6)

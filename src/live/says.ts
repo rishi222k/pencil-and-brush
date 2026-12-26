@@ -10,6 +10,49 @@ export type Says = {
   parts: { add: string; fix: string }[];
 };
 export const SAYS: Record<string, Says[]> = {
+  pear: [
+    { good: ["Two circles, and it already looks like a pear.", "Those two circles hold the whole pear."], parts: [
+      { add: "Start with the big circle. That's the bottom of the pear.", fix: "The big circle sits low on the page. Try leaving more room above it." },
+      { add: "Now the smaller circle, on top of the big one.", fix: "The small circle overlaps the top of the big one. Try bringing yours down a little." },
+    ] },
+    { good: ["There's your pear. That curve at the neck gives it away.", "Now it's one shape, and not two circles."], parts: [
+      { add: "Draw one line around both circles now, all the way round.", fix: "The pear is narrow at the top and wide at the bottom. Try following the circles once more." },
+      { add: "It still needs a stem. Give it a short one on top.", fix: "The stem comes out of the very top, and leans a little to the right." },
+    ] },
+    { good: ["Now you can tell where the light comes from.", "That shadow puts the pear down on the table."], parts: [
+      { add: "Shade down the right side. The light doesn't reach there.", fix: "Keep the grey on the right side, and leave the left side white." },
+      { add: "Give it a shadow on the table, to the right.", fix: "The shadow falls to the right, away from the light." },
+    ] },
+    { good: ["Now it looks round, like you could pick it up.", "Going slowly from dark to light makes the pear look round."], parts: [
+      { add: "Carry the grey further across the pear, a little lighter each time.", fix: "It's darkest on the right, and gets lighter as you move left." },
+    ] },
+    { good: ["Those dark parts make the light parts glow.", "Now it really sits on the table."], parts: [
+      { add: "Put the darkest line right under the pear, where it touches the table.", fix: "Keep that dark line close to the pear, and let it fade as it moves away." },
+      { add: "Darken the stem too, so it stands out.", fix: "The stem is darkest at the bottom, where it goes into the pear." },
+    ] },
+  ],
+  feather: [
+    { good: ["That curve already has some life in it.", "One line and one shape. The whole feather hangs on those."], parts: [
+      { add: "Start with the long curve, from the lower left up to the right.", fix: "The line bends gently, like a bow. Try giving yours a little more curve." },
+      { add: "Now the leaf shape around it. Leave the bottom of the line bare.", fix: "The leaf shape is long and narrow, around the top part. Try yours a little slimmer." },
+    ] },
+    { good: ["Those gaps make it look like a real feather.", "Now it's a feather, and not a leaf."], parts: [
+      { add: "Go around the edge now. A little uneven is fine.", fix: "The edge comes together at the tip and at the bottom. Try following the leaf shape." },
+      { add: "Cut a few thin gaps into the edge, two or three on each side.", fix: "The gaps are thin, and slant down towards the middle line." },
+    ] },
+    { good: ["Those strokes look soft already.", "All those strokes together start to look like one soft surface."], parts: [
+      { add: "Fill the upper left side. Quick strokes, from the middle line out to the edge.", fix: "Start each stroke at the middle line, and let it run out to the edge." },
+      { add: "Now the lower right side, the same way.", fix: "On this side too, every stroke starts at the middle line." },
+    ] },
+    { good: ["Now the middle line stands out.", "Two layers, and it already has some depth."], parts: [
+      { add: "Go over it again near the middle line, with shorter strokes.", fix: "The dark part stays close to the middle line, and fades towards the edge." },
+    ] },
+    { good: ["Those bands bring the whole feather together.", "It looks light enough to blow away."], parts: [
+      { add: "Put a few dark bands across it, from one edge to the other.", fix: "The bands run across the feather, with lighter space between them." },
+      { add: "Now darken the tip, the same way as the bands.", fix: "The dark tip is at the upper right, at the very end." },
+      { add: "Add some loose fluff at the bottom, where the bare stem begins.", fix: "The fluff sits low, right where the bare stem begins." },
+    ] },
+  ],
   shell: [
     { good: ["Those three shapes already look like a shell.", "That's the whole frame. Everything else sits on top of it."], parts: [
       { add: "Start with the big oval. That's the body of the shell.", fix: "The big oval is nearly a circle in the picture. Try making yours a bit rounder." },
@@ -38,6 +81,37 @@ export const SAYS: Record<string, Says[]> = {
       { add: "Put the darkest line right under the shell, where it touches the table.", fix: "Keep that dark line close to the shell, and let it fade as it moves away." },
     ] },
   ],
+  eye: [
+    { good: ["That lemon shape already looks like an eye.", "That's the frame. The rest fits inside it."], parts: [
+      { add: "Start with two light lines, one across and one down the middle.", fix: "The two lines cross in the middle of the eye. Keep them light." },
+      { add: "Now the lemon shape, with a point at each side.", fix: "The top curves up more than the bottom. Try lifting yours a little." },
+    ] },
+    { good: ["Now it's looking back at you.", "That little window is where the light will be."], parts: [
+      { add: "Draw the big circle in the middle of the eye.", fix: "The big circle touches the bottom lid, and its top hides under the upper one." },
+      { add: "Now a small circle, right in the centre of the big one.", fix: "The small circle sits in the centre of the big one. Try moving yours in a little." },
+      { add: "Add a tiny window at the upper left. That spot stays white to the end.", fix: "The window sits at the upper left, just touching the small circle." },
+    ] },
+    { good: ["Now there's a real lid over that eye.", "That fold gives the eye its depth."], parts: [
+      { add: "Draw the fold above the eye. It follows the top lid.", fix: "The fold runs just above the lid, with the same curve. Try bringing yours closer." },
+      { add: "Add a thin rim along the bottom, just under the eye.", fix: "The rim stays very close to the lower lid. Try bringing yours up a little." },
+    ] },
+    { good: ["Now it looks round, like a ball behind the lids.", "That soft grey makes the white look real."], parts: [
+      { add: "Shade the two corners, very lightly.", fix: "Keep the grey in the corners, and leave the middle nearly white." },
+      { add: "Put a soft shadow along the top, right under the lid.", fix: "The shadow sits right under the upper lid, and fades as it goes down." },
+    ] },
+    { good: ["The dark makes that little window shine.", "Now the eye looks alive."], parts: [
+      { add: "Fill in the small circle, as dark as you can. Go around the window.", fix: "The dark stays inside the small circle, and the window stays white." },
+      { add: "Draw thin lines out from the centre, all the way around.", fix: "The thin lines start at the small circle and run out, like spokes." },
+    ] },
+    { good: ["That shading sets the eye back into the face.", "Now the lid looks like it has some weight."], parts: [
+      { add: "Shade the skin around the eye, and let it fade out.", fix: "The shading is strongest near the eye, and fades as it moves away." },
+      { add: "Go darker along the fold above the eye.", fix: "The darkest part follows the fold, and gets softer going up." },
+    ] },
+    { good: ["Those lashes finish it.", "That's a real pair of lids now, lashes and all."], parts: [
+      { add: "Add lashes along the top lid. Start at the lid and flick up.", fix: "The upper lashes start at the lid, and curve up and out." },
+      { add: "Now the short ones below. Just a few.", fix: "The lower lashes are short, and start at the bottom rim." },
+    ] },
+  ],
 };
 /** Every part is there, and it still needs more. */
 export const MORE = "It's all there. Go over it once more, a little stronger.";
@@ -52,7 +126,7 @@ export function says(lesson: string, step: number, found: string[], there: boole
  * which is also what Bulbul reads best. Always "aap", with बनाइए and कीजिए. Checked by ear by Rishi before it goes live.
  */
 export const HINDI: Record<string, string> = {
-  // The steps
+  // The Shell, step by step
   "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": "शुरुआत एकदम हल्के हाथ से कीजिए। एक बड़ा oval बनाइए, ये शंख का गोल हिस्सा है। फिर ऊपर नोक तक एक cone, और नीचे मुँह के लिए एक छोटा oval।",
   "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.": "अब इन्हीं shapes के ऊपर शंख की असली outline बनाइए। फिर नोक वाले हिस्से पर कुछ तिरछी lines, जिससे rings दिखने लगें।",
   "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.": "अब शंख की धारियाँ बनाते हैं। ऊपर से नीचे curved lines खींचिए, जो शंख की गोलाई के साथ मुड़ती जाएँ।",
@@ -116,11 +190,159 @@ export const HINDI: Record<string, string> = {
   "The darkest part is deep inside the opening. The rim stays light.": "सबसे गहरा मुँह के एकदम अंदर है। किनारा हल्का रहेगा।",
   "Put the darkest line right under the shell, where it touches the table.": "शंख के ठीक नीचे, जहाँ वो table को छूता है, सबसे गहरी line दीजिए।",
   "Keep that dark line close to the shell, and let it fade as it moves away.": "वो गहरी line शंख के पास ही रखिए, और दूर जाते-जाते हल्की कर दीजिए।",
+  // The Pear
+  "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे एक बड़ा circle बनाइए, और उसके ऊपर एक छोटा, जो बड़े वाले पर थोड़ा चढ़ा हो।",
+  "Now draw one outline around both circles. Let it curve in at the neck, and give it a short stem.": "अब दोनों circles के बाहर से एक ही outline बनाइए। बीच में थोड़ी अंदर मुड़ने दीजिए, और ऊपर एक छोटी डंडी लगाइए।",
+  "Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.": "अब shading शुरू करते हैं। Light ऊपर बाईं तरफ़ से आ रही है, तो दाईं तरफ़ और table पर एक जैसा हल्का grey भरिए।",
+  "Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.": "अब इसमें गोलाई लाते हैं। Grey को हल्की layers में बाईं तरफ़ ले जाइए, और हल्का करते जाइए। बस एक जगह सफ़ेद छोड़ दीजिए।",
+  "Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.": "अब आख़िरी step, सबसे गहरी जगहें। नाशपाती के ठीक नीचे, दाईं तरफ़ नीचे, और डंडी पर थोड़ा ज़ोर से चलाइए।",
+  "And that's your pear. Hold it up and look at it from a little further away.": "लीजिए, आपकी नाशपाती तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
+  "Two circles, and it already looks like a pear.": "सिर्फ़ दो circles, और नाशपाती अभी से दिखने लगी है।",
+  "Those two circles hold the whole pear.": "पूरी नाशपाती इन्हीं दो circles पर टिकी है।",
+  "Start with the big circle. That's the bottom of the pear.": "पहले बड़ा circle बनाइए। वही नाशपाती का नीचे वाला हिस्सा है।",
+  "The big circle sits low on the page. Try leaving more room above it.": "बड़ा circle page पर थोड़ा नीचे है। उसके ऊपर थोड़ी और जगह छोड़िए।",
+  "Now the smaller circle, on top of the big one.": "अब बड़े वाले के ऊपर छोटा circle बनाइए।",
+  "The small circle overlaps the top of the big one. Try bringing yours down a little.": "छोटा circle बड़े वाले पर थोड़ा चढ़ा हुआ है। अपने वाले को थोड़ा नीचे लाइए।",
+  "There's your pear. That curve at the neck gives it away.": "नाशपाती सामने आ गई। ऊपर वाला वो मोड़ देखते ही समझ आ जाता है।",
+  "Now it's one shape, and not two circles.": "अब ये दो circles नहीं, एक ही shape लग रही है।",
+  "Draw one line around both circles now, all the way round.": "अब दोनों circles के बाहर से एक ही line घुमाइए, पूरी गोल।",
+  "The pear is narrow at the top and wide at the bottom. Try following the circles once more.": "नाशपाती ऊपर पतली है और नीचे चौड़ी। Circles के साथ-साथ एक बार और चलिए।",
+  "It still needs a stem. Give it a short one on top.": "अभी डंडी बाक़ी है। ऊपर एक छोटी सी लगा दीजिए।",
+  "The stem comes out of the very top, and leans a little to the right.": "डंडी एकदम ऊपर से निकलती है, और थोड़ी दाईं तरफ़ झुकी है।",
+  "That shadow puts the pear down on the table.": "परछाईं से लग रहा है कि नाशपाती सच में table पर रखी है।",
+  "Shade down the right side. The light doesn't reach there.": "दाईं तरफ़ ऊपर से नीचे shade कीजिए। वहाँ light नहीं पहुँचती।",
+  "Keep the grey on the right side, and leave the left side white.": "Grey दाईं तरफ़ ही रखिए, और बाईं तरफ़ सफ़ेद छोड़ दीजिए।",
+  "Give it a shadow on the table, to the right.": "अब table पर परछाईं बनाइए, दाईं तरफ़।",
+  "The shadow falls to the right, away from the light.": "परछाईं दाईं तरफ़ पड़ेगी, light से दूर।",
+  "Now it looks round, like you could pick it up.": "अब ये गोल लग रही है, जैसे हाथ में उठा लें।",
+  "Going slowly from dark to light makes the pear look round.": "गहरे से हल्का धीरे-धीरे हुआ है, इसीलिए नाशपाती गोल लग रही है।",
+  "Carry the grey further across the pear, a little lighter each time.": "Grey को थोड़ा और आगे तक ले जाइए, हर बार थोड़ा हल्का।",
+  "It's darkest on the right, and gets lighter as you move left.": "सबसे गहरा दाईं तरफ़ है, और बाईं तरफ़ जाते हुए हल्का होता जाता है।",
+  "Now it really sits on the table.": "अब नाशपाती सच में table पर टिकी हुई लग रही है।",
+  "Put the darkest line right under the pear, where it touches the table.": "नाशपाती के ठीक नीचे, जहाँ वो table को छूती है, सबसे गहरी line दीजिए।",
+  "Keep that dark line close to the pear, and let it fade as it moves away.": "वो गहरी line नाशपाती के पास ही रखिए, और दूर जाते-जाते हल्की कर दीजिए।",
+  "Darken the stem too, so it stands out.": "डंडी को भी गहरा कीजिए, ताकि वो अलग से दिखे।",
+  "The stem is darkest at the bottom, where it goes into the pear.": "डंडी नीचे सबसे गहरी है, जहाँ वो नाशपाती के अंदर जाती है।",
+  // The Feather
+  "Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे से ऊपर दाईं तरफ़ एक लंबी curve खींचिए, फिर उसके ज़्यादातर हिस्से के चारों तरफ़ एक लंबे पत्ते जैसी shape।",
+  "Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.": "अब पंख का असली किनारा। उसी shape के साथ चलिए, और जहाँ पंख अलग हुआ है वहाँ कुछ पतले gaps छोड़िए।",
+  "Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.": "अब इसे तेज़ strokes से भरिए। हर stroke बीच वाली line से शुरू कीजिए, किनारे तक ले जाइए, और pencil उठा लीजिए।",
+  "Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.": "अब दूसरी layer। इस बार strokes छोटे रखिए, बीच वाली line के पास, ताकि वहाँ थोड़ा गहरा हो जाए।",
+  "Last step. Add a few dark bands across it, darken the tip, and put some loose fluff at the bottom.": "अब आख़िरी step। पंख पर कुछ गहरी पट्टियाँ बनाइए, नोक गहरी कीजिए, और नीचे थोड़े मुलायम रोएँ।",
+  "And that's your feather. Hold it up and look at it from a little further away.": "लीजिए, आपका पंख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
+  "That curve already has some life in it.": "इस curve में अभी से जान आ गई है।",
+  "One line and one shape. The whole feather hangs on those.": "एक line और एक shape। पूरा पंख इन्हीं पर बनेगा।",
+  "Start with the long curve, from the lower left up to the right.": "पहले लंबी curve खींचिए, नीचे बाईं तरफ़ से ऊपर दाईं तरफ़ तक।",
+  "The line bends gently, like a bow. Try giving yours a little more curve.": "ये line धनुष की तरह हल्की सी मुड़ी है। अपनी line को भी थोड़ा और मोड़िए।",
+  "Now the leaf shape around it. Leave the bottom of the line bare.": "अब उसके चारों तरफ़ पत्ते जैसी shape। नीचे की line ख़ाली छोड़ दीजिए।",
+  "The leaf shape is long and narrow, around the top part. Try yours a little slimmer.": "पत्ते वाली shape लंबी और पतली है, ऊपर वाले हिस्से पर। अपनी वाली को थोड़ा और पतला कीजिए।",
+  "Those gaps make it look like a real feather.": "इन gaps से ये असली पंख जैसा लगने लगा है।",
+  "Now it's a feather, and not a leaf.": "अब ये पत्ता नहीं, पंख लग रहा है।",
+  "Go around the edge now. A little uneven is fine.": "अब चारों तरफ़ किनारा बनाइए। थोड़ा ऊपर-नीचे हो जाए तो भी ठीक है।",
+  "The edge comes together at the tip and at the bottom. Try following the leaf shape.": "किनारा नोक पर और नीचे आकर मिल जाता है। पत्ते वाली shape के साथ-साथ चलिए।",
+  "Cut a few thin gaps into the edge, two or three on each side.": "किनारे में कुछ पतले gaps बनाइए, हर तरफ़ दो या तीन।",
+  "The gaps are thin, and slant down towards the middle line.": "Gaps पतले हैं, और बीच वाली line की तरफ़ नीचे झुके हुए हैं।",
+  "Those strokes look soft already.": "ये strokes अभी से मुलायम लग रहे हैं।",
+  "All those strokes together start to look like one soft surface.": "सारे strokes मिलकर अब एक मुलायम पंख जैसे दिखने लगे हैं।",
+  "Fill the upper left side. Quick strokes, from the middle line out to the edge.": "ऊपर बाईं तरफ़ वाला हिस्सा भरिए। तेज़ strokes, बीच वाली line से किनारे तक।",
+  "Start each stroke at the middle line, and let it run out to the edge.": "हर stroke बीच वाली line से शुरू कीजिए, और किनारे तक जाने दीजिए।",
+  "Now the lower right side, the same way.": "अब नीचे दाईं तरफ़ वाला हिस्सा, बिल्कुल वैसे ही।",
+  "On this side too, every stroke starts at the middle line.": "इस तरफ़ भी हर stroke बीच वाली line से ही शुरू होगा।",
+  "Now the middle line stands out.": "अब बीच वाली line उभरकर दिख रही है।",
+  "Two layers, and it already has some depth.": "दो ही layers में इसमें गहराई आ गई है।",
+  "Go over it again near the middle line, with shorter strokes.": "बीच वाली line के पास एक बार और चलाइए, छोटे strokes से।",
+  "The dark part stays close to the middle line, and fades towards the edge.": "गहरा हिस्सा बीच वाली line के पास रहेगा, और किनारे की तरफ़ हल्का होता जाएगा।",
+  "Those bands bring the whole feather together.": "इन पट्टियों से पूरा पंख निखर आया है।",
+  "It looks light enough to blow away.": "इतना हल्का लग रहा है कि फूँक से उड़ जाए।",
+  "Put a few dark bands across it, from one edge to the other.": "पंख पर कुछ गहरी पट्टियाँ बनाइए, एक किनारे से दूसरे किनारे तक।",
+  "The bands run across the feather, with lighter space between them.": "पट्टियाँ पंख के आर-पार जाती हैं, और उनके बीच की जगह हल्की रहती है।",
+  "Now darken the tip, the same way as the bands.": "अब नोक को भी गहरा कीजिए, पट्टियों की तरह ही।",
+  "The dark tip is at the upper right, at the very end.": "गहरी नोक ऊपर दाईं तरफ़ है, एकदम आख़िर में।",
+  "Add some loose fluff at the bottom, where the bare stem begins.": "नीचे, जहाँ से ख़ाली डंडी शुरू होती है, वहाँ थोड़े मुलायम रोएँ बनाइए।",
+  "The fluff sits low, right where the bare stem begins.": "रोएँ नीचे की तरफ़ हैं, ठीक वहीं जहाँ से ख़ाली डंडी शुरू होती है।",
+  // The Eye
+  "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.": "शुरुआत एकदम हल्के हाथ से कीजिए। एक line आड़ी, एक line बीच से खड़ी, फिर उनके ऊपर नींबू जैसी एक चौड़ी shape बनाइए।",
+  "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.": "बीच में एक बड़ा circle बनाइए, जिसका ऊपर का हिस्सा पलक के नीचे छुपा हो। उसके अंदर एक छोटा circle, और light के लिए एक छोटी सी खिड़की।",
+  "Now the lids. Draw a long fold above the eye, and a thin rim just under it. Then rub out the two lines.": "अब पलकें। आँख के ऊपर एक लंबी curved line, और नीचे एक पतला किनारा। फिर वो दोनों सीधी lines मिटा दीजिए।",
+  "The white of the eye isn't really white. Shade both corners lightly, then a soft shadow under the top lid.": "आँख का सफ़ेद हिस्सा असल में पूरा सफ़ेद नहीं होता। दोनों कोनों में हल्का shade कीजिए, फिर ऊपर वाली पलक के नीचे हल्की परछाईं।",
+  "Fill the small circle dark, but keep the window white. Then thin lines out from it, and a dark outer edge.": "छोटे circle को गहरा भरिए, पर खिड़की सफ़ेद रहने दीजिए। फिर उससे बाहर की तरफ़ पतली lines, और बड़े circle का किनारा गहरा।",
+  "Shade the skin. Go darker along the fold and near the inner corner, and let the rest fade into the paper.": "अब skin पर shade कीजिए। पलक की fold पर और अंदर वाले कोने के पास गहरा, बाक़ी को धीरे-धीरे page में घुलने दीजिए।",
+  "Last step, the lashes. Start each one at the lid, curve it up and out, and lift off. Then short ones below.": "अब आख़िरी step, पलकों के बाल। हर एक को पलक से शुरू कीजिए, ऊपर और बाहर मोड़िए, और pencil उठा लीजिए। फिर नीचे छोटे-छोटे।",
+  "And the eye is done. Hold it up and look at it from a little further away.": "लीजिए, आँख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
+  "That lemon shape already looks like an eye.": "नींबू जैसी shape से ही आँख दिखने लगी है।",
+  "That's the frame. The rest fits inside it.": "ढाँचा बन गया। बाक़ी सब इसी के अंदर आएगा।",
+  "Start with two light lines, one across and one down the middle.": "पहले दो हल्की lines, एक आड़ी और एक बीच से खड़ी।",
+  "The two lines cross in the middle of the eye. Keep them light.": "दोनों lines आँख के बीच में मिलती हैं। उन्हें हल्का ही रखिए।",
+  "Now the lemon shape, with a point at each side.": "अब नींबू जैसी shape, जिसके दोनों तरफ़ नोक हो।",
+  "The top curves up more than the bottom. Try lifting yours a little.": "ऊपर वाला हिस्सा नीचे वाले से ज़्यादा उठा हुआ है। अपने वाले को थोड़ा और उठाइए।",
+  "Now it's looking back at you.": "अब तो ये आपको ही देख रही है।",
+  "That little window is where the light will be.": "उसी छोटी खिड़की में light चमकेगी।",
+  "Draw the big circle in the middle of the eye.": "आँख के बीच में बड़ा circle बनाइए।",
+  "The big circle touches the bottom lid, and its top hides under the upper one.": "बड़ा circle नीचे वाली पलक को छूता है, और ऊपर से थोड़ा पलक के नीचे छुपा रहता है।",
+  "Now a small circle, right in the centre of the big one.": "अब बड़े circle के ठीक बीच में एक छोटा circle।",
+  "The small circle sits in the centre of the big one. Try moving yours in a little.": "छोटा circle बड़े वाले के ठीक बीच में है। अपने वाले को थोड़ा बीच की तरफ़ लाइए।",
+  "Add a tiny window at the upper left. That spot stays white to the end.": "ऊपर बाईं तरफ़ एक छोटी सी खिड़की बनाइए। वो जगह आख़िर तक सफ़ेद रहेगी।",
+  "The window sits at the upper left, just touching the small circle.": "खिड़की ऊपर बाईं तरफ़ है, छोटे circle को ज़रा सा छूती हुई।",
+  "Now there's a real lid over that eye.": "अब आँख के ऊपर सच में पलक दिख रही है।",
+  "That fold gives the eye its depth.": "उस fold से आँख में गहराई आ गई है।",
+  "Draw the fold above the eye. It follows the top lid.": "आँख के ऊपर पलक की fold बनाइए। वो पलक के साथ-साथ चलती है।",
+  "The fold runs just above the lid, with the same curve. Try bringing yours closer.": "Fold पलक के ठीक ऊपर है, उसी की तरह मुड़ी हुई। अपनी वाली को थोड़ा पास लाइए।",
+  "Add a thin rim along the bottom, just under the eye.": "आँख के ठीक नीचे एक पतला किनारा बनाइए।",
+  "The rim stays very close to the lower lid. Try bringing yours up a little.": "वो किनारा नीचे वाली पलक के एकदम पास है। अपने वाले को थोड़ा ऊपर लाइए।",
+  "Now it looks round, like a ball behind the lids.": "अब ये गोल लग रही है, जैसे पलकों के पीछे एक ball हो।",
+  "That soft grey makes the white look real.": "उस हल्के grey से आँख का सफ़ेद हिस्सा असली लग रहा है।",
+  "Shade the two corners, very lightly.": "दोनों कोनों में shade कीजिए, एकदम हल्का।",
+  "Keep the grey in the corners, and leave the middle nearly white.": "Grey को कोनों में ही रखिए, और बीच का हिस्सा क़रीब-क़रीब सफ़ेद।",
+  "Put a soft shadow along the top, right under the lid.": "ऊपर, पलक के ठीक नीचे एक हल्की परछाईं दीजिए।",
+  "The shadow sits right under the upper lid, and fades as it goes down.": "परछाईं ऊपर वाली पलक के ठीक नीचे है, और नीचे आते-आते हल्की हो जाती है।",
+  "The dark makes that little window shine.": "गहरे रंग की वजह से वो छोटी खिड़की चमक उठी है।",
+  "Now the eye looks alive.": "अब आँख में जान आ गई है।",
+  "Fill in the small circle, as dark as you can. Go around the window.": "छोटे circle को जितना गहरा हो सके भरिए। खिड़की को छोड़ते हुए चलिए।",
+  "The dark stays inside the small circle, and the window stays white.": "गहरा रंग छोटे circle के अंदर ही रहेगा, और खिड़की सफ़ेद।",
+  "Draw thin lines out from the centre, all the way around.": "बीच से बाहर की तरफ़ पतली lines खींचिए, चारों तरफ़।",
+  "The thin lines start at the small circle and run out, like spokes.": "पतली lines छोटे circle से शुरू होकर बाहर जाती हैं, cycle के पहिए की तीलियों की तरह।",
+  "That shading sets the eye back into the face.": "Shading से आँख अब चेहरे में बैठी हुई लग रही है।",
+  "Now the lid looks like it has some weight.": "अब पलक में थोड़ा वज़न दिख रहा है।",
+  "Shade the skin around the eye, and let it fade out.": "आँख के आसपास की skin पर shade कीजिए, और धीरे-धीरे हल्का कर दीजिए।",
+  "The shading is strongest near the eye, and fades as it moves away.": "Shading आँख के पास सबसे गहरी है, और दूर जाते-जाते हल्की हो जाती है।",
+  "Go darker along the fold above the eye.": "आँख के ऊपर वाली fold पर थोड़ा और गहरा कीजिए।",
+  "The darkest part follows the fold, and gets softer going up.": "सबसे गहरा हिस्सा fold के साथ-साथ है, और ऊपर जाते हुए हल्का होता जाता है।",
+  "Those lashes finish it.": "इन बालों के साथ आँख पूरी हो गई।",
+  "That's a real pair of lids now, lashes and all.": "अब दोनों पलकें पूरी लग रही हैं, बालों के साथ।",
+  "Add lashes along the top lid. Start at the lid and flick up.": "ऊपर वाली पलक पर बाल बनाइए। पलक से शुरू कीजिए और झटके से ऊपर ले जाइए।",
+  "The upper lashes start at the lid, and curve up and out.": "ऊपर के बाल पलक से शुरू होते हैं, और ऊपर बाहर की तरफ़ मुड़ते हैं।",
+  "Now the short ones below. Just a few.": "अब नीचे छोटे-छोटे बाल। बस थोड़े से।",
+  "The lower lashes are short, and start at the bottom rim.": "नीचे के बाल छोटे हैं, और नीचे वाले किनारे से शुरू होते हैं।",
 };
 
 /** The facts an answer may use, in Hindi. Given them in English, the model mixed up light with shadow, and rings with ribs. The same facts as in books.ts, step by step. */
 const SHANKH = "नोक ऊपर बाईं तरफ़ है। बड़ा गोल हिस्सा बीच में है, थोड़ा बाईं तरफ़। शंख का मुँह नीचे दाईं तरफ़ है। Light ऊपर बाईं तरफ़ से आ रही है, इसलिए परछाईं नीचे दाईं तरफ़ पड़ती है।";
+const NASHPATI = "नाशपाती सीधी खड़ी है। चौड़ा गोल हिस्सा नीचे है, पतला हिस्सा और डंडी ऊपर। Light ऊपर बाईं तरफ़ से आ रही है, इसलिए दाईं तरफ़ गहरी है और परछाईं table पर दाईं तरफ़ पड़ती है।";
+const PANKH = "ख़ाली डंडी नीचे बाईं तरफ़ से शुरू होती है। पंख मुड़ता हुआ ऊपर दाईं तरफ़ अपनी नोक तक जाता है। बीच वाली line एक सिरे से दूसरे सिरे तक है। पंख का एक हिस्सा उसके ऊपर बाईं तरफ़ है, दूसरा नीचे दाईं तरफ़।";
+const AANKH = "आँख का अंदर वाला कोना, नाक की तरफ़, बाईं तरफ़ है और थोड़ा नीचे है। बाहर वाला कोना दाईं तरफ़ है। बड़ा circle बीच में है, और उसके बीच में छोटा गहरा circle। Light ऊपर बाईं तरफ़ से आ रही है।";
 export const FACTS_HINDI: Record<string, { subject: string; where: string[]; know: string }> = {
+  pear: {
+    subject: "table पर रखी एक नाशपाती",
+    where: [
+      `${NASHPATI} बड़ा circle नीचे है। छोटा circle उसके ऊपर है, थोड़ा दाईं तरफ़, और उस पर थोड़ा चढ़ा हुआ।`,
+      `${NASHPATI} Outline दोनों circles के बाहर से जाती है, और जहाँ वो मिलते हैं वहाँ दोनों तरफ़ से थोड़ी अंदर मुड़ती है। डंडी सबसे ऊपर से निकलती है।`,
+      `${NASHPATI} Grey पूरी दाईं तरफ़ जाता है और नीचे थोड़ा मुड़ जाता है। दूसरा grey हिस्सा table पर है, दाईं तरफ़। बाईं तरफ़ सफ़ेद रहता है।`,
+      `${NASHPATI} सबसे गहरा दाईं तरफ़ है, और बाईं तरफ़ जाते हुए हल्का होता जाता है। सफ़ेद जगह चौड़े हिस्से में बाईं तरफ़ है।`,
+      `${NASHPATI} सबसे गहरी जगहें हैं: table पर नाशपाती के ठीक नीचे, नाशपाती का नीचे दाईं तरफ़ वाला हिस्सा, और डंडी।`,
+    ],
+    know: "नाशपाती किसी भी size की बना सकते हैं, बस दाईं तरफ़ परछाईं के लिए जगह छोड़िए। छोटा circle बड़े वाले से क़रीब आधा चौड़ा है। पूरी नाशपाती जितनी चौड़ी है, उससे थोड़ी ज़्यादा ऊँची है। डंडी छोटी है और थोड़ी दाईं तरफ़ झुकी है। गोल दिखाने के लिए दाईं तरफ़ गहरा रखिए और बाईं तरफ़ धीरे-धीरे हल्का कीजिए। सफ़ेद जगह चौड़े हिस्से में बाईं तरफ़ है। कोई line बिगड़ जाए तो उसे रहने दीजिए, पास में नई बना लीजिए, पुरानी बाद में मिटा दीजिए। Shade ज़्यादा गहरा हो जाए तो eraser से थपथपाकर हल्का कर लीजिए। नाशपाती का दोनों तरफ़ से बराबर होना ज़रूरी नहीं, असली वाली भी नहीं होती।",
+  },
+  feather: {
+    subject: "एक पंख",
+    where: [
+      `${PANKH} पत्ते जैसी shape line के ऊपर वाले तीन-चौथाई हिस्से के चारों तरफ़ है। नीचे का हिस्सा ख़ाली रहता है।`,
+      `${PANKH} Gaps किनारे से शुरू होते हैं और बीच वाली line की तरफ़ नीचे झुकते हैं। तीन ऊपर बाईं तरफ़ हैं और दो नीचे दाईं तरफ़।`,
+      `${PANKH} हर stroke बीच वाली line से शुरू होकर ऊपर की तरफ़ तिरछा, किनारे तक जाता है।`,
+      `${PANKH} दूसरी layer बीच वाली line के पास रहती है, दोनों तरफ़। किनारे हल्के रहते हैं।`,
+      `${PANKH} पट्टियाँ पंख के आर-पार हैं, और उनके बीच की जगह हल्की है। गहरी नोक ऊपर दाईं तरफ़ है। रोएँ नीचे हैं, जहाँ से ख़ाली डंडी शुरू होती है।`,
+    ],
+    know: "पंख किसी भी size का बना सकते हैं। लंबा बनाना आसान है, क्योंकि strokes को जगह मिलती है। पत्ते वाली shape जितनी चौड़ी है, उससे क़रीब तीन गुना लंबी है। Line का नीचे वाला चौथाई हिस्सा ख़ाली रहता है। हर तरफ़ दो या तीन gaps काफ़ी हैं। Strokes नोक की तरफ़ तिरछे जाते हैं, सीधे बाहर नहीं। चार गहरी पट्टियाँ हैं और एक गहरी नोक। शुरू में दबाना और आख़िर में उठा लेना, यही stroke बाल, घास और पलकों में भी काम आता है। कोई stroke बिगड़ जाए तो अगले strokes उसे ढक देंगे। कोई भी दो पंख एक जैसे नहीं होते, इसलिए picture जैसा हूबहू होना ज़रूरी नहीं।",
+  },
   shell: {
     subject: "table पर रखा एक घुमावदार शंख",
     where: [
@@ -132,5 +354,18 @@ export const FACTS_HINDI: Record<string, { subject: string; where: string[]; kno
       `${SHANKH} सबसे गहरी जगहें हैं: मुँह के एकदम अंदर, rings के बीच की lines, और table पर शंख के ठीक नीचे।`,
     ],
     know: "शंख किसी भी size का बना सकते हैं, बस नीचे दाईं तरफ़ परछाईं के लिए जगह छोड़िए। बड़ा oval क़रीब-क़रीब गोल है। शंख का मुँह, यानी छोटा oval, बड़े oval से थोड़ा छोटा है। नोक बड़े oval से थोड़ी ही ऊपर है। क़रीब पाँच rings हैं। शंख को गोल दिखाने के लिए नीचे दाईं तरफ़ धीरे-धीरे गहरा कीजिए और ऊपर बाईं तरफ़ हल्का छोड़ दीजिए। कोई line बिगड़ जाए तो उसे रहने दीजिए, पास में नई बना लीजिए, पुरानी बाद में मिटा दीजिए। Shade ज़्यादा गहरा हो जाए तो eraser से थपथपाकर हल्का कर लीजिए। शंख का picture जैसा हूबहू होना ज़रूरी नहीं, क्योंकि कोई दो शंख एक जैसे नहीं होते।",
+  },
+  eye: {
+    subject: "पास से देखी हुई एक खुली आँख",
+    where: [
+      `${AANKH} दोनों हल्की lines बीच में मिलती हैं। नींबू जैसी shape बाएँ से दाएँ तक जाती है, और ऊपर की तरफ़ ज़्यादा उठी हुई है।`,
+      `${AANKH} बड़े circle का ऊपर का हिस्सा पलक के नीचे छुपा है, और नीचे वो पलक को छूता है। छोटी खिड़की छोटे circle के ऊपर बाईं तरफ़ है और उस पर थोड़ी चढ़ी हुई है।`,
+      `${AANKH} Fold ऊपर वाली पलक के ठीक ऊपर है और उसी की तरह मुड़ती है। पतला किनारा नीचे वाली पलक के ठीक नीचे है।`,
+      `${AANKH} Grey आँख के बाएँ और दाएँ कोने में है, और ऊपर पलक के ठीक नीचे। बड़े circle के पास वाला हिस्सा क़रीब-क़रीब सफ़ेद रहता है।`,
+      `${AANKH} सबसे गहरा छोटा circle है। पतली lines उससे निकलकर बड़े circle के किनारे तक जाती हैं। ऊपर बाईं तरफ़ वाली खिड़की सफ़ेद रहती है।`,
+      `${AANKH} Skin सबसे गहरी fold पर और बाईं तरफ़ अंदर वाले कोने के पास है। Fold और आँख के बीच की पलक हल्की रहती है।`,
+      `${AANKH} ऊपर के बाल पलक से शुरू होकर ऊपर मुड़ते हैं, और दाईं तरफ़ झुकते जाते हैं। नीचे के बाल छोटे हैं और पतले किनारे से शुरू होते हैं।`,
+    ],
+    know: "आँख किसी भी size की बना सकते हैं, बड़ी बनाना आसान है। आँख जितनी ऊँची है, उससे दोगुनी से थोड़ी ज़्यादा चौड़ी है। बड़ा circle आँख की चौड़ाई का आधे से थोड़ा कम है, और छोटा circle बड़े वाले के आधे से थोड़ा कम। बड़े circle का ऊपर का हिस्सा हमेशा पलक के नीचे छुपा रहता है। पूरा circle दिखे तो आँख चौंकी हुई लगती है। सफ़ेद खिड़की light की चमक है, उसे आख़िर तक ख़ाली छोड़िए। आँख का सफ़ेद हिस्सा पूरा सफ़ेद नहीं होता, क्योंकि उस पर पलक की छाया पड़ती है। पलकों के बाल तेज़ strokes हैं: पलक से शुरू, थोड़ा दबाव, फिर pencil उठा लीजिए। वो छोटे-छोटे गुच्छों में होते हैं, कंघी की तरह सीधे नहीं। कोई line बिगड़ जाए तो बाद में मिटा दीजिए। Shade ज़्यादा गहरा हो जाए तो eraser से थपथपाकर हल्का कर लीजिए।",
   },
 };
