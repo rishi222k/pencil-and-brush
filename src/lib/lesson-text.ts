@@ -65,6 +65,18 @@ const words: Record<Lang, Copy> = {
   },
 };
 
+/** How to hold the pencil, in other languages. Not yet checked by a native speaker. */
+const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[]>>> = {
+  "hi-IN": { shell: [
+    { pencil: "HB, बस छूते हुए", hand: "पूरी बाँह से ढीली लाइनें। ये बाद में मिट जाएँगी।" },
+    { pencil: "HB, हल्के हाथ से", hand: "एक धीमी लाइन। साथ-साथ अंडाकार मिटाते जाइए।" },
+    { pencil: "HB, हल्के हाथ से", hand: "हर लाइन को शंख के साथ मोड़िए। बीच में ज़्यादा जगह छोड़िए।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "पेंसिल झुकाइए और नोक की साइड से भरिए। सब जगह एक जैसा ग्रे।" },
+    { pencil: "2B, हर बार थोड़ा ज़्यादा दबाव", hand: "धारियों के साथ कई हल्की परतें। एक ही बार में ज़ोर से नहीं।" },
+    { pencil: "4B, दबाकर। या HB को ज़ोर से", hand: "छोटी, पास-पास लाइनें। फिर सबसे चमकीली जगहें रबर से उठाइए।" },
+  ] },
+};
+export const howTo = (d: Drawing, step: number, lang: Lang) => HOW[lang]?.[d.id]?.[step] ?? d.stages[step].how;
 export function lessonText(lang: Lang) { return words[lang]; }
 export function instruction(d: Drawing, step: number, lang: Lang, spoken: string) {
   const english = d.stages[step]?.say ?? d.done;

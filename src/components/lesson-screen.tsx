@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Flashlight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
-import { instruction, lessonText, permissionNote } from "@/lib/lesson-text";
+import { howTo, instruction, lessonText, permissionNote } from "@/lib/lesson-text";
 import { Notch, isOpen, panel } from "./notch";
 import { MugGuide } from "./sketch";
 import { Step } from "./step";
@@ -17,14 +17,14 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
       className="absolute top-3 right-4 z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring md:right-10">
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-20 rounded-2xl shadow-sm md:size-28" />
-      <span className="block pt-1 text-muted-foreground">{on ? "This step" : "Finished"}</span>
+      {s.lang === "en-IN" && <span className="block pt-1 text-muted-foreground">{on ? "This step" : "Finished"}</span>}
     </button>
   );
 }
 
 /** Which pencil and how to move it, beside a close look at the texture it gives. */
 function How({ s }: { s: LessonState }) {
-  const how = s.drawing.stages[s.step].how, n = s.drawing.stages.length; if (!how) return null;
+  const how = howTo(s.drawing, s.step, s.lang), n = s.drawing.stages.length; if (!how) return null;
   return (
     <div className="flex items-center gap-4">
       <span aria-hidden className="size-20 shrink-0 rounded-full bg-paper ring-1 ring-foreground/10 md:size-24" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />

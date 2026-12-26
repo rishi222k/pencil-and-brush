@@ -1,3 +1,4 @@
+import type { Lang } from "../lib/languages.ts";
 /** What the browser asks for. It names the lesson, the step and plain facts. The words for the models are written on the server. */
 export type Up =
   | { t: "start" } | { t: "pause" } | { t: "hush" }
@@ -6,7 +7,7 @@ export type Up =
   | { t: "tell"; id: string; lesson: string; step: number; note: string; plain?: boolean };
 /** What comes back. The voice itself comes as plain sound, after a "voice" message that says whose it is. */
 export type Down =
-  | { t: "ready" } | { t: "heard"; text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number }
+  | { t: "ready" } | { t: "heard"; text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang }
   | { t: "voice"; id: string } | { t: "words"; id: string; text: string } | { t: "spoken"; id: string } | { t: "trouble"; at: string };
 
 /** Keeps one connection open. It holds no lesson, so losing it loses nothing. */
@@ -34,6 +35,8 @@ export class Wire {
   }
   send(m: Up | ArrayBuffer) { if (this.up && this.ws?.readyState === 1) this.ws.send(m instanceof ArrayBuffer ? m : JSON.stringify(m)); }
   /** Our server ends every connection after five minutes. Call this whenever it is quiet, and a fresh one takes over before that. */
-  quiet() { if (this.up && !this.next && performance.now() - this.since > 200_000) { this.since += 20_000; this.next = this.open(); } }
+  quiet() { if (this.up && !this.next && performance.now() - this.since > 200_000) { this.since = Math.max(this.since + 20_000, performance.now() - 180_000); this.next = this.open(); } }
+  /** Opens a fresh connection at the next quiet moment, for example because the language changed. */
+  renew() { this.since = -Infinity; }
   close() { this.over = true; this.up = false; clearTimeout(this.timer); globalThis.removeEventListener?.("online", this.now); this.ws?.close(); this.next?.close(); }
 }

@@ -15,7 +15,10 @@ import type { Lang } from "../lib/languages.ts";
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
   wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" The words may be misheard, such as "Gmail like this"', question: 'Asking how, where or what to draw, such as "how do I draw this?"', next: "Asking to move on, saying next or next step, or saying they are finished or have already done it", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
+  tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
+/** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
+const TONGUES: Record<string, Lang> = { english: "en-IN", hindi: "hi-IN" };
 /** What people say while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". Only tried in English. */
 const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "what do you mean", "where does it go", "next step", "I'm done", "I've done that", "gill", "fin", "fins", "tail", "scales", "eye", "mouth", "curve", "shading", "pencil", "press harder"]);
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
@@ -31,7 +34,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
-  const voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
+  let voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
   let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], cuts: number[] = [], over = false, sound = 0;
   // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
   let pending = 0, complete = false;
@@ -50,6 +53,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     m.on("close", () => { if (m === mouth && !over) me.close(1012); });
   };
   open();
+  /** Goes on in another language. What was being said stops, and the next voice opens. */
+  const change = (to: Lang) => { turn++; pending = 0; complete = false; speaking = told = ""; lang = to; voice = VOICE[to]; const old = mouth; open(); old.close(); };
   const alive = setInterval(() => { if (mouth.readyState === 1) mouth.send(JSON.stringify({ type: "ping" })); if (ears.readyState === 1) ears.send(JSON.stringify({ event: "ping" })); }, 20_000);
   ears.on("message", (d) => { const e = read(d); if (!e) return; if (e.event === "session.begin") void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x)); else if (e.event === "transcript.final" && typeof e.text === "string" && e.text.trim()) say({ t: "heard", text: e.text.trim() }); });
   ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) me.close(1012); }); // the browser comes back by itself
@@ -94,7 +99,10 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       if (!speaking) return; // nothing to cut off
       const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
     const book = BOOK.find((b) => b.id === m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) return; const id = words(m.id, 400);
-    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice] })).catch((e) => trouble("judge", e));
+    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
+      const to = TONGUES[a.tongue?.choice], other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang) && id.split(" ").length > 1 && a.tongue.probabilities[a.tongue.choice] > 0.8; if (other) change(to);
+      say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice], ...(other && { lang: to }) });
+    }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang] };
     if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200), m.plain === true && lang === "en-IN" ? untagged(words(m.note, 200)) : "").catch((e) => trouble("speak", e));
     if (m.t === "answer") {

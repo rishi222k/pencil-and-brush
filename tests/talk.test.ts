@@ -6,14 +6,14 @@ import type { Down, Up } from "@/live/wire";
 import { untagged } from "@/live/words";
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
-let mouths = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
+let mouths = 0, tongue = "", sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
   const rooms = new WebSocketServer({ noServer: true });
   sarvam = createServer((q, r) => {
     let b = ""; q.on("data", (d) => (b += d)).on("end", async () => {
       asked.push({ path: q.url!, key: q.headers["api-subscription-key"], body: JSON.parse(b) });
-      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { done: { noul: 0.9 }, wants: { choice: "question", probabilities: { question: 0.8 } } } }));
+      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, wants: { choice: "question", probabilities: { question: 0.8 } } } }));
       for (const w of says) { r.write(`data: ${JSON.stringify({ choices: [{ delta: { content: w } }] })}\n\n`); await wait(slow); } r.end("data: [DONE]\n\n");
     });
   }).on("upgrade", (q: IncomingMessage, s, h) => rooms.handleUpgrade(q, s, h, (w) => {
@@ -101,4 +101,10 @@ test("a strange message is ignored, and the conversation goes on", async () => {
 test("nobody can make us open voice connections without end", async () => {
   const c = await call(), before = mouths; for (let i = 0; i < 200; i++) c.send({ t: "hush" }); await wait(60); expect(mouths).toBe(before); // nothing was being said
   let code = 0; c.w.on("close", (n) => { code = n; }); for (let i = 0; i < 60; i++) { c.send(answer); c.send({ t: "hush" }); } await wait(150); expect(mouths - before).toBeLessThanOrEqual(30); expect(code).toBe(4029);
+});
+test("speak Hindi in the middle, and it answers in Hindi from then on", async () => {
+  const c = await call("/en"); tongue = "english"; c.send({ t: "judge", id: "Is this right?", lesson: "fish", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0;
+  tongue = "hindi"; c.send({ t: "judge", id: "Achha", lesson: "fish", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0; // one word is not enough to be sure
+  c.send({ t: "judge", id: "Kya yeh theek hai?", lesson: "fish", step: 1 }); expect(await c.until("judged")).toMatchObject({ lang: "hi-IN" }); asked = [];
+  c.send(answer); await c.until("spoken"); expect(asked[0].body.messages[0].content).toContain("simple spoken Hindi"); expect(c.sound.length).toBeGreaterThan(0); tongue = ""; c.w.close();
 });
