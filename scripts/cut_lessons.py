@@ -3,7 +3,7 @@
 Source: https://www.gutenberg.org/ebooks/74518
 Run:    python3 -m venv .venv && .venv/bin/pip install numpy scipy pillow && .venv/bin/python scripts/cut_lessons.py [preview.png]
 
-Every lesson becomes public/lessons/<name>.webp, a strip of square steps. The top row is the whole step.
+Every lesson becomes lab/book/<name>.webp, a strip of square steps. The top row is the whole step.
 The bottom row holds only the lines that step adds. Regions are percentages of the plate.
 """
 import io, os, sys, urllib.request
@@ -94,10 +94,10 @@ def lesson(name):
     return Image.fromarray(out), len(S)
 
 if __name__ == "__main__":
-    os.makedirs("public/lessons", exist_ok=True); rows = []
+    os.makedirs("lab/book", exist_ok=True); rows = []
     for name in L:
-        im, n = lesson(name); im.save(f"public/lessons/{name}.webp", quality=70, alpha_quality=80, method=6)
-        print(name, n, os.path.getsize(f"public/lessons/{name}.webp") // 1024, "KB"); rows.append((name, im))
+        im, n = lesson(name); im.save(f"lab/book/{name}.webp", quality=70, alpha_quality=80, method=6)
+        print(name, n, os.path.getsize(f"lab/book/{name}.webp") // 1024, "KB"); rows.append((name, im))
     if len(sys.argv) > 1:
         T = 150; sheet = Image.new("RGB", (2 * (8*T + 20), 8 * (2*T + 12)), (247, 238, 219))
         for i, (name, im) in enumerate(rows):

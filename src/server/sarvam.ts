@@ -3,6 +3,7 @@ import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
+import { HINDI, says } from "@/live/says";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
@@ -31,7 +32,7 @@ const call = async <T>(path: string, body: FormData | object, ms = 15000) => (aw
 
 /** Sarvam Translate: everything is written once in English. */
 export async function translate(text: string, lang: Lang) {
-  if (lang === "en-IN") return text;
+  if (lang === "en-IN") return text; if (lang === "hi-IN" && Object.hasOwn(HINDI, text)) return HINDI[text]; // ours, written by hand
   const r = await call<{ translated_text: string }>("/translate", {
     input: text, source_language_code: "en-IN", target_language_code: lang, model: "sarvam-translate:v1",
   });
@@ -101,7 +102,7 @@ export async function answer(b: { drawing: Drawing; stage: Stage; question: stri
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "sarvam-105b-conversations", temperature: 0.4, max_tokens: 120,
     messages: [
-      { role: "system", content: `You are the voice of Pencil and Brush, an app that helps people draw. Someone is drawing, and you talk with them aloud, calmly and warmly. Never sound like someone marking work. If asked who you are, say: "I'm Pencil and Brush, an app that helps you draw." They are drawing ${b.drawing.subject}${b.drawing.from === "life" ? " from life" : ", copying a picture one step at a time"}. They are on this step: "${b.stage.say}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} The learner's words come from speech recognition, so a word may be a sound-alike. If one makes no sense for this drawing, answer about the part of the drawing they most likely mean, and don't mention the mix-up. Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at ${b.drawing.from === "life" ? "the object" : "the picture"}. You cannot see the paper right now: never describe it or say how it is going. If they ask how theirs looks, tell them to say "look at mine".` },
+      { role: "system", content: `You are the voice of Pencil and Brush, an app that helps people draw. Someone is drawing, and you talk with them aloud, calmly and warmly. Never sound like someone marking work. If asked who you are, say: "I'm Pencil and Brush, an app that helps you draw." They are drawing ${b.drawing.subject}, copying a picture one step at a time. They are on this step: "${b.stage.say}"${b.lastNote ? ` You last noticed: "${b.lastNote}"` : ""} The learner's words come from speech recognition, so a word may be a sound-alike. If one makes no sense for this drawing, answer about the part of the drawing they most likely mean, and don't mention the mix-up. Answer in one or two short plain sentences in English, with no lists or symbols. Send them back to looking at the picture. You cannot see the paper right now: never describe it or say how it is going. If they ask how theirs looks, tell them to say "look at mine".` },
       { role: "user", content: b.question },
     ],
   });
@@ -117,7 +118,7 @@ const LOOK = {
   },
 };
 
-const STRICT = ["This is a first-timer: accept anything with the right idea.", "This learner has some practice: accept small wobbles, but not wrong proportions.", "This learner is practised: only accept it if the proportions and directions are close."];
+const KIND = "This is a first-timer: accept anything with the right idea.";
 
 /** Gemma, on Sarvam's Token Factory: compares the reference for this step with what is on the paper. */
 export async function look(b: { seen: string; paper: string; drawing: Drawing; stage: Stage }): Promise<Look> {
@@ -125,9 +126,9 @@ export async function look(b: { seen: string; paper: string; drawing: Drawing; s
     model: "gemma4", temperature: 0.2, max_tokens: 250,
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema: LOOK } },
     messages: [{ role: "user", content: [
-      { type: "text", text: `You help someone draw by comparing their page with a reference. ${b.drawing.from === "life" ? `Image 1 is ${b.drawing.subject} exactly as the learner sees it.` : `Image 1 is one step of a drawing of ${b.drawing.subject}. Its dark lines are what this step adds. Its pale lines were drawn in earlier steps.`} Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
+      { type: "text", text: `You help someone draw by comparing their page with a reference. Image 1 is one step of a drawing of ${b.drawing.subject}. Its dark lines are what this step adds. Its pale lines were drawn in earlier steps. Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
 This step: "${b.stage.say}"
-Compare only ${b.stage.compare}. ${STRICT[b.drawing.level]} Size, position on the page and line quality do not matter. The drawing is unfinished: never mention missing parts, style, neatness or shading unless that is what you are comparing.
+Compare only ${b.stage.compare}. ${KIND} Size, position on the page and line quality do not matter. The drawing is unfinished: never mention missing parts, style, neatness or shading unless that is what you are comparing.
 Return JSON:
 - view: "covered" if a hand hides the drawing or the paper is not in image 2, "nothing_yet" if there is no drawing, otherwise "clear".
 - matches: true if this step is on the paper and the learner should move on.
@@ -162,8 +163,8 @@ First, view: "covered" if something hides the drawing or the paper is not in the
 Then look at the photo for each part of this step, one at a time:
 ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
 For each part say "there" if it is drawn, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
-- enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${STRICT[b.drawing.level]} A part that is not there at all is not enough.
-- note: one plain sentence under 14 words, said aloud to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, say one thing that works in the drawing, like "That roof sits well on the walls." Talk about the drawing, not the person: "the fish's body", never "your body" or "your curves". Everyday words, not gushing: no "lovely", "beautiful" or "natural". No "please", no pet names, no question. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".
+- enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${KIND} A part that is not there at all is not enough.
+- note: one plain sentence under 14 words, said aloud to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, say what works and what it does for the drawing, like "Those light ovals give you a good frame to build on." or "The roof sits well on the walls, so the house feels solid." Never only describe what is on the page. It is a calm statement, never a question. Talk about the drawing, not the person: "the fish's body", never "your body" or "your curves". Everyday words, not gushing: no "lovely", "beautiful" or "natural". No "please", no pet names, no question. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".
 - x, y: the spot in image 2 the note is about, from 0 to 1000, left to right and top to bottom.` },
       { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
     ] }],
@@ -171,7 +172,7 @@ For each part say "there" if it is drawn, "not_there" if you cannot find it on t
   try {
     const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => String(o[k]));
     if (!LOOK.properties.view.enum.includes(String(o.view)) || typeof o.note !== "string" || found.some((f) => !states.includes(f))) throw new Error("shape");
-    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0)), clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different");
-    return { view: o.view as Look["view"], there: clear && o.enough === true && !found.includes("not_there"), done: found.filter((f) => f !== "not_there").length / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, note: o.note.trim().slice(0, 200), x: spot(o.x), y: spot(o.y) };
+    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0)), clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different"), there = clear && !found.includes("not_there") && (o.enough === true || (!b.stage.tidy && found.every((f) => f === "there"))); // a step that is only lines is done when every line is there. Shading can be there and still too light
+    return { view: o.view as Look["view"], there, done: found.filter((f) => f !== "not_there").length / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, note: (clear && says(b.drawing.id, b.drawing.stages.indexOf(b.stage), found, there)) || o.note.trim().slice(0, 200), x: spot(o.x), y: spot(o.y) };
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }

@@ -1,4 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
+import { DRAWINGS } from "@/lib/lessons";
+import { LIVE } from "@/live/books";
+import { HINDI } from "@/live/says";
+import { always } from "@/live/words";
 import type { Sound } from "@/live/sound";
 import { Voices } from "@/live/voices";
 
@@ -15,4 +20,8 @@ test("leaving the lesson cancels later requests for unrecorded speech", async ()
   drawing = false;
   await vi.runAllTimersAsync();
   expect(load.mock.calls).toEqual([["First"]]);
+});
+test("every sentence a lesson loads is recorded in English, Hindi and Tamil, and none that it can never say", () => {
+  const all = [...always(), ...DRAWINGS.flatMap((d) => [...d.stages.map((s) => s.say), d.done])].sort(); expect(DRAWINGS.some((d) => LIVE[d.id].lines)).toBe(false); expect(always(true).length).toBeGreaterThan(always().length);
+  for (const lang of ["en-IN", "hi-IN", "ta-IN"]) { const kept = JSON.parse(readFileSync(`public/voices/${lang}/index.json`, "utf8")) as Record<string, { said: string; file: string }>; expect(Object.keys(kept).sort(), lang).toEqual(all); expect(readdirSync(`public/voices/${lang}`).filter((f) => f.endsWith(".mp3")).sort()).toEqual(Object.values(kept).map((k) => k.file).sort()); if (lang === "hi-IN") for (const s of all) expect(kept[s].said).toBe(HINDI[s]); }
 });

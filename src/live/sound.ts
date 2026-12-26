@@ -2,6 +2,8 @@
 export class Sound {
   private out = new AudioContext(); private meter = this.out.createAnalyser(); private wave = new Float32Array(1024); private until = 0;
   private line: { gain: GainNode; parts: AudioBufferSourceNode[] } | null = null;
+  /** The app's own voice as a stream, for keeping a session. */
+  copy() { const to = this.out.createMediaStreamDestination(); this.meter.connect(to); return to.stream; }
   /** Make it inside a tap, or phones keep it silent. */
   constructor() { this.meter.fftSize = 1024; this.meter.connect(this.out.destination); void this.out.resume(); }
   decode(b: ArrayBuffer) { return this.out.decodeAudioData(b); }

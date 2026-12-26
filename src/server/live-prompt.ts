@@ -46,9 +46,7 @@ export function livePrompt(d: Drawing, mode: Mode, lang: Lang) {
 
 Speak ${part.speak || `${ENGLISH_NAME[lang]}.`} Use one short sentence at a time, under fifteen words. Never use lists.
 
-${d.from === "life"
-  ? "First the learner shows you the object from their own eye level. Remember that view. It is the only truth to compare their drawing with. Then the camera rests above the paper and looks down. The object may look different from up there: ignore that and compare with the first view."
-  : "Your picture has two halves. The left half is the lesson: the dark lines are what this step adds, the pale lines came earlier. The right half is the learner's paper, live. Compare the right half with the left half. The steps come from a drawing book and are fixed: never invent, skip or reorder them. Size and position on the page do not matter."}
+Your picture has two halves. The left half is the lesson: the dark lines are what this step adds, the pale lines came earlier. The right half is the learner's paper, live. Compare the right half with the left half. The steps are fixed: never invent, skip or reorder them. Size and position on the page do not matter.
 
 The lesson has these steps:
 ${d.stages.map((s, i) => `${i + 1}. ${s.say} Compare ${s.compare}.`).join("\n")}

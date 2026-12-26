@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { WebSocket, WebSocketServer } from "ws";
 import { LANGUAGES, type Lang } from "../../src/lib/languages.ts";
-import { BOOK } from "../../src/lib/lessons.ts";
+import { DRAWINGS } from "../../src/lib/lessons.ts";
 import { Ears } from "../../src/live/ears.ts";
 import { Session } from "../../src/live/session.ts";
 import type { Down } from "../../src/live/wire.ts";
@@ -28,7 +28,7 @@ const SAY: Record<Lang, [string, string, string, string, string]> = {
 };
 /** The letters each language is written in, so an answer in the wrong one is caught. */
 const SCRIPT: Record<Lang, RegExp> = { "en-IN": /[a-z]/i, "hi-IN": /[ऀ-ॿ]/, "mr-IN": /[ऀ-ॿ]/, "bn-IN": /[ঀ-৿]/, "pa-IN": /[਀-੿]/, "gu-IN": /[઀-૿]/, "od-IN": /[଀-୿]/, "ta-IN": /[஀-௿]/, "te-IN": /[ఀ-౿]/, "kn-IN": /[ಀ-೿]/, "ml-IN": /[ഀ-ൿ]/ };
-const VOICES = ["priya", "rahul"], DIR = "lab/out/voice/languages", FISH = BOOK[0]; mkdirSync(DIR, { recursive: true });
+const VOICES = ["priya", "rahul"], DIR = "lab/out/voice/languages", SHELL = DRAWINGS[0]; mkdirSync(DIR, { recursive: true });
 
 async function clip(lang: Lang, voice: string, k: number) {
   const f = `${DIR}/${lang}-${voice}-${KINDS[k]}.wav`;
@@ -48,7 +48,7 @@ async function conversation(port: number, lang: Lang, voice: string): Promise<Ro
     now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, send: (m) => ws.send(JSON.stringify(m)), show: () => {}, over: () => {},
     hush: () => { if (row && live >= 0) row.hushed ??= since(); live = -1; own = ""; playing = 0; }, live: (id) => { live = id; own = ""; playing = 0; },
     play: (id, c) => { played = c; setTimeout(() => session.said(id), 30); },
-  }, FISH, [3]);
+  }, SHELL, [3, 4, 5]);
   ws.on("message", (d, bin) => {
     if (bin) { if (live < 0 || own !== String(live)) { if (row) row.late = (row.late ?? 0) + 1; return; } if (!playing) { playing = now(); if (row) row.firstSound ??= since(); } playing += (d as Buffer).length / 48; return; }
     const m = JSON.parse(String(d)) as Down; if (m.t === "voice") own = m.id; else if (m.t === "words") { if (row && m.id === String(live)) row.said = m.text; } else if (m.t === "spoken") { const id = Number(m.id); setTimeout(() => session.said(id), Math.max(0, playing - now())); } else { if (row && m.t === "heard") row.heard += (row.heard ? " " : "") + m.text; if (row && m.t === "judged") { row.wants = m.wants; row.sure = +m.sure.toFixed(2); row.whole = +m.whole.toFixed(2); } if (m.t === "trouble") console.log(lang, voice, "trouble at", m.at); session.down(m); }

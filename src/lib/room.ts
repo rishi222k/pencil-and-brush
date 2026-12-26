@@ -16,10 +16,9 @@ export class Room {
   start(d: Drawing, mode: Mode, lang: Lang, camera: PhoneCamera) {
     const to = this.services.talk && d.id in LIVE && mode !== "live" ? this.live : this.one;
     if (to !== this.now) { const was = this.now; was.attach(null); this.now = to; was.stop(); to.attach(this.video); }
-    // The mug starts with a picture taken from the learner's own eye level.
-    return to.start(d, mode, lang, d.from === "life" ? "environment" : camera);
+    return to.start(d, mode, lang, camera);
   }
   attach = (v: HTMLVideoElement | null) => { this.video = v; this.now.attach(v); };
-  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; repeat = () => { this.now.repeat(); }; remember = () => this.now.remember();
+  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; repeat = () => { this.now.repeat(); };
   toggleEye = () => this.now.toggleEye(); toggleMic = () => this.now.toggleMic(); toggleTorch = () => this.now.toggleTorch();
 }

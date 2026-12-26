@@ -37,12 +37,12 @@ We are trying Sarvam alone first. If it feels live enough, that is the version w
 ## How it grows
 
 - **Pencil first, then brush.** Brush lessons use the same small steps: one press makes a petal, a few petals make a flower.
-- **Levels.** Every drawing has a rating. The next one is always a small stretch.
+- **Small stretches.** Each drawing asks a little more than the one before. [The path](path.md) has four so far.
 - **The world around you.** Draw the mug on your table, then your street.
 - **A style you love.** Bring a picture, and learn how to draw in that direction.
 
 ## What we won't do
 
 - Draw it for you.
-- Invent steps. They come from real drawing books, so they are the same for everyone.
-- Judge. It says what it sees and where to look again, one thing at a time. Finishing never costs points.
+- Invent steps. They follow real drawing lessons, so they are the same for everyone.
+- Judge. It says what it sees and where to look again, one thing at a time. There is no score.

@@ -1,20 +1,22 @@
 // Records every sentence the live app says on its own, in each language, so it can speak with no connection.
+// Hindi is written by hand in src/live/says.ts: correct it there. The other languages are translated.
 // Run: npm run voices     To correct a translation, edit "said" in public/voices/<language>/index.json and run it again: only that sentence is recorded again.
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { BOOK } from "../src/lib/lessons.ts";
+import { DRAWINGS } from "../src/lib/lessons.ts";
 import { LIVE } from "../src/live/books.ts";
-import { ALWAYS } from "../src/live/words.ts";
+import { always } from "../src/live/words.ts";
+import { HINDI } from "../src/live/says.ts";
 import type { Lang } from "../src/lib/languages.ts";
 import { VOICE } from "../src/server/voice.ts";
 import { sarvam, wait } from "./voice/key.ts";
 const LANGS = process.argv[2]?.split(",") ?? ["en-IN", "hi-IN", "ta-IN"];
-const all = [...ALWAYS, ...BOOK.filter((b) => b.id in LIVE).flatMap((b) => [...b.stages.map((s) => s.say), b.done])]; let calls = 0;
+const all = [...always(Object.values(LIVE).some((l) => l.lines)), ...DRAWINGS.filter((b) => b.id in LIVE).flatMap((b) => [...b.stages.map((s) => s.say), b.done])]; let calls = 0;
 await Promise.all(LANGS.map(async (lang, n) => {
   await wait(n * 500); const dir = `public/voices/${lang}`, file = `${dir}/index.json`; mkdirSync(dir, { recursive: true });
   const had: Record<string, { said: string; file: string }> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, now: typeof had = {};
   for (const text of all) {
-    const said = had[text]?.said ?? (lang === "en-IN" ? text : (calls++, await wait(700), ((await (await sarvam("/translate", { input: text, source_language_code: "en-IN", target_language_code: lang, model: "sarvam-translate:v1" })).json()) as { translated_text: string }).translated_text.trim()));
+    const said = (lang === "hi-IN" && HINDI[text]) || had[text]?.said || (lang === "en-IN" ? text : (calls++, await wait(700), ((await (await sarvam("/translate", { input: text, source_language_code: "en-IN", target_language_code: lang, model: "sarvam-translate:v1" })).json()) as { translated_text: string }).translated_text.trim()));
     const name = createHash("sha1").update(VOICE[lang as Lang].speaker + said).digest("hex").slice(0, 12) + ".mp3"; now[text] = { said, file: name };
     if (!existsSync(`${dir}/${name}`)) { calls++; await wait(900); const r = (await (await sarvam("/text-to-speech", { text: said, language_code: lang, ...VOICE[lang as Lang], output_audio_codec: "mp3", speech_sample_rate: 24000 })).json()) as { audios: string[] }; writeFileSync(`${dir}/${name}`, Buffer.from(r.audios.join(""), "base64")); }
     writeFileSync(file, JSON.stringify({ ...had, ...now }, null, 1));

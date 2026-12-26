@@ -38,7 +38,7 @@ const ASK = {
 };
 if (mode === "ask") {
   const { sarvam, wait } = await import("./voice/key.ts");
-  if (!existsSync(`${DIR}/book.jpg`)) { const w = (await sharp("public/lessons/fish.webp").metadata()).height! / 2; await sharp("public/lessons/fish.webp").flatten({ background: "#fff" }).extract({ left: Math.round(3 * w), top: Math.round(w), width: Math.floor(w), height: Math.floor(w) }).resize(640).jpeg({ quality: 90 }).toFile(`${DIR}/book.jpg`); }
+  if (!existsSync(`${DIR}/book.jpg`)) { const w = (await sharp("lab/book/fish.webp").metadata()).height! / 2; await sharp("lab/book/fish.webp").flatten({ background: "#fff" }).extract({ left: Math.round(3 * w), top: Math.round(w), width: Math.floor(w), height: Math.floor(w) }).resize(640).jpeg({ quality: 90 }).toFile(`${DIR}/book.jpg`); }
   const pic = (n: string) => "data:image/jpeg;base64," + readFileSync(`${DIR}/${n}.jpg`).toString("base64"), book = pic("book");
   await Promise.all(rows().filter((r) => +r.name.slice(5) >= +a && +r.name.slice(5) < +b).map(async (r, i) => {
     await wait(i * 900); const images = [book, pic(r.name)]; let t = performance.now();

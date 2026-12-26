@@ -2,7 +2,7 @@
 // Wordings are chosen on `choose`. Only `fair` is a test of them: none of its sentences were looked at while choosing.
 // Run: node --no-warnings --experimental-transform-types lab/voice/meaning.ts [choose|fair]      Needs SARVAM_API_KEY. A sentence costs ₹0.01.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { BOOK } from "../../src/lib/lessons.ts";
+import { BOOK } from "../book.ts";
 import { enough } from "../../src/live/session.ts";
 import { QUESTIONS } from "../../src/server/talk.ts";
 import { sarvam, wait } from "./key.ts";

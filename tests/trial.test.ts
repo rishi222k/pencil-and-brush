@@ -16,7 +16,7 @@ test("a comparison includes unanswered turns and a real fallback, and ignores la
   }
   t.watch(false);
   vi.advanceTimersByTime(1000);
-  expect(t.finish("fish", "ta-IN", "pair", "sarvam", "user")).toMatchObject({
+  expect(t.finish("shell", "ta-IN", "pair", "sarvam", "user")).toMatchObject({
     medianMs: 650, unanswered: 1, requested: "pair", finalMode: "sarvam", watchSeconds: 1.5,
     replies: [{ heardMs: 160, understoodMs: 200, queuedMs: 450 }, { heardMs: 160 }, { queuedMs: 850 }],
   });
@@ -24,5 +24,5 @@ test("a comparison includes unanswered turns and a real fallback, and ignores la
 
 test("no real reply is distinct from a fast reply", () => {
   const t = new Trial();
-  expect(t.finish("fish", "en-IN", "sarvam", "sarvam", "none").medianMs).toBeNull();
+  expect(t.finish("shell", "en-IN", "sarvam", "sarvam", "none").medianMs).toBeNull();
 });

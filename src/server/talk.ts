@@ -7,7 +7,10 @@ import { WebSocket } from "ws";
 import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
 import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, untagged, VIEW } from "../live/words.ts";
-import { BOOK } from "../lib/lessons.ts";
+import { FACTS_HINDI, HINDI, SAYS } from "../live/says.ts";
+import { howTo } from "../lib/lesson-text.ts";
+import { certain } from "../live/session.ts";
+import { drawing } from "../lib/lessons.ts";
 import { PRICE } from "./prices.ts";
 import { VOICE } from "./voice.ts";
 import type { Lang } from "../lib/languages.ts";
@@ -15,7 +18,17 @@ import type { Lang } from "../lib/languages.ts";
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
   wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" The words may be misheard, such as "Gmail like this"', question: 'Asking how, where or what to draw, such as "how do I draw this?"', next: "Asking to move on, saying next or next step, or saying they are finished or have already done it", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
+  tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
+/** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
+const TONGUES: Record<string, Lang> = { english: "en-IN", hindi: "hi-IN" };
+const NAMED: [Lang, string][] = [["hi-IN", "hindi|हिंदी|हिन्दी"], ["en-IN", "english|अंग्रेज\u093c?ी|इंग्लिश|इंगलिश"]];
+/** The language they ask us to talk in, such as "please speak in Hindi" or "English mein boliye". Prism takes that for a question, or for nothing at all, and only says which language it was asked in. */
+export function asksFor(said: string) {
+  let at = -1, to: Lang | undefined;
+  for (const [lang, n] of NAMED) for (const m of said.normalize("NFC").matchAll(new RegExp(`(?:\\b(?:in|to|use|speak|talk)\\s+(?:${n}))|(?:${n})\\s*(?:(?:mein|main|mei|me|please|bolo|boliye)\\b|में|बोल)`, "gi"))) if (m.index > at) { at = m.index; to = lang; }
+  return to;
+}
 /** What people say while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". Only tried in English. */
 const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "what do you mean", "where does it go", "next step", "I'm done", "I've done that", "gill", "fin", "fins", "tail", "scales", "eye", "mouth", "curve", "shading", "pencil", "press harder"]);
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
@@ -31,7 +44,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
-  const voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
+  let voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
   let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], cuts: number[] = [], over = false, sound = 0;
   // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
   let pending = 0, complete = false;
@@ -50,6 +63,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     m.on("close", () => { if (m === mouth && !over) me.close(1012); });
   };
   open();
+  /** Goes on in another language. What was being said stops, and the next voice opens. */
+  const change = (to: Lang) => { turn++; pending = 0; complete = false; speaking = told = ""; lang = to; voice = VOICE[to]; const old = mouth; open(); old.close(); };
   const alive = setInterval(() => { if (mouth.readyState === 1) mouth.send(JSON.stringify({ type: "ping" })); if (ears.readyState === 1) ears.send(JSON.stringify({ event: "ping" })); }, 20_000);
   ears.on("message", (d) => { const e = read(d); if (!e) return; if (e.event === "session.begin") void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x)); else if (e.event === "transcript.final" && typeof e.text === "string" && e.text.trim()) say({ t: "heard", text: e.text.trim() }); });
   ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) me.close(1012); }); // the browser comes back by itself
@@ -68,19 +83,19 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     pending++;
     mouth.send(JSON.stringify({ type: "flush" }));
   };
-  /** `ready` is a sentence that needs no wording, so it is spoken at once. */
+  /** `ready` is a sentence that needs no wording, so it is spoken at once. An answer stops after two sentences: a third was always advice nobody asked for. */
   const speak = async (id: string, system: string, user: string, ready = "") => {
     const mine = ++turn; speaking = id; pending = 0; complete = false; await warm;
     if (mine !== turn) return; if (ready) { send(ready); say({ t: "words", id, text: ready }); complete = true; return settle(); }
-    const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.3, max_tokens: 90, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer);
-    let buf = "", held = "", all = ""; const dec = new TextDecoder(), english = lang === "en-IN", tidy = (s: string) => (english ? untagged(s) : s);
-    for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
+    const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.2, max_tokens: 120, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer);
+    let buf = "", held = "", all = "", said = 0; const dec = new TextDecoder(), english = lang === "en-IN", tidy = (s: string) => (english ? untagged(s) : s);
+    read: for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
       if (mine !== turn) return; buf += dec.decode(chunk, { stream: true });
       for (let i; (i = buf.indexOf("\n")) >= 0; ) {
         const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!l.startsWith("data:") || l.endsWith("[DONE]")) continue;
         const w = JSON.parse(l.slice(5)).choices?.[0]?.delta?.content ?? ""; all += w; held += w;
         // Only whole sentences go to the voice. Cut at a comma, it left an odd gap in the middle.
-        const cut = held.search(/[.!?।]\s|[.!?।]$/); if (w && cut >= 0 && held.length > 12) { send(tidy(held.slice(0, cut + 1))); held = held.slice(cut + 1).trimStart(); }
+        const cut = held.search(/[.!?।]\s|[.!?।]$/); if (w && cut >= 0 && held.length > 12) { send(tidy(held.slice(0, cut + 1))); const rest = held.slice(cut + 1); held = rest.trimStart(); if (++said === 2) { all = all.slice(0, all.length - rest.length); held = ""; break read; } }
       }
     }
     if (mine !== turn) return; if (!all.trim()) throw new Error("nothing to say"); send(tidy(held)); say({ t: "words", id, text: tidy(all.trim()) }); complete = true; settle();
@@ -93,13 +108,28 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (m.t === "hush") {
       if (!speaking) return; // nothing to cut off
       const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
-    const book = BOOK.find((b) => b.id === m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) return; const id = words(m.id, 400);
-    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => say({ t: "judged", id, whole: a.done.noul, wants: a.wants.choice, sure: a.wants.probabilities[a.wants.choice] })).catch((e) => trouble("judge", e));
-    const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang] };
-    if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200), m.plain === true && lang === "en-IN" ? untagged(words(m.note, 200)) : "").catch((e) => trouble("speak", e));
+    const book = drawing(m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) { if (m.t === "judge" || m.t === "tell" || m.t === "answer") trouble(m.t === "judge" ? "judge" : "speak", "not a step we know"); return; } // the page may be older or newer than this server, and it must not wait for ever
+    const id = words(m.id, 400);
+    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
+      if (over) return;
+      const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, asked = asksFor(id), spoken = TONGUES[a.tongue?.choice];
+      // Speaking the other language is enough to change, unless they asked for this one, or the words were for someone else in the room.
+      const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
+      // "Please speak in Hindi" and no more: say the step again in Hindi.
+      const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
+      say({ t: "judged", id, whole: a.done.noul, ...(again ? { wants: "repeat", sure: 1 } : { wants, sure: certain(wants, p, a.done.noul) }), ...(other && { lang: to }), ...(asked && { asked: true }) });
+    }).catch((e) => trouble("judge", e));
+    const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
+    if (m.t === "tell") {
+      const note = words(m.note, 200), own = lang === "hi-IN" && Object.hasOwn(HINDI, note) ? HINDI[note] : ""; // our own sentence needs no model to word it
+      return void speak(id, telling(about), note, own || (m.plain === true && lang === "en-IN" ? untagged(note) : "")).catch((e) => trouble("speak", e));
+    }
     if (m.t === "answer") {
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
-      void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined, said: words(m.said, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
+      const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang), told = words(m.said, 200), mine = (s = "") => (lang === "hi-IN" ? HINDI[s] ?? s : s);
+      // "What do you mean?" right after a step: only the first thing to draw, in our own words.
+      const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject, step: HINDI[step.say] ?? step.say }), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: (facts ?? live).know, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 200) || undefined, said: told || undefined, simply }), words(m.words, 400)).catch((e) => trouble("speak", e));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
