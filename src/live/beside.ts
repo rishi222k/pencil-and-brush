@@ -201,7 +201,7 @@ export class Beside {
   }
 
   /** GPT-Live is paid by the second, and the device follows lines better. So it only opens for steps of shading and small marks. */
-  private wantsSecond() { const { drawing, step, mode, stream, screen } = this.state; return !!drawing && !!stream && mode === "pair" && screen === "lesson" && LIVE[drawing.id].loose.includes(step); }
+  private wantsSecond() { const { drawing, step, mode, stream, screen } = this.state; return !!drawing && !!stream && mode === "pair" && screen === "lesson" && !!LIVE[drawing.id].second?.includes(step); }
   private secondEyes() {
     if (!this.wantsSecond()) { this.trial?.watch(false); const call = this.second; this.second = null; this.session?.secondEyes(false); call?.close(); return; }
     if (this.second) this.current(this.state.step); else if (!this.opening) { this.opening = true; void this.addSecondEyes(this.state.drawing, this.state.lang, this.run).finally(() => { this.opening = false; }); }

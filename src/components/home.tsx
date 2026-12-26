@@ -142,7 +142,7 @@ export function Home({ practice, progress, lang, onPick, onSetup }: { practice: 
         <h2 className="font-heading text-3xl font-medium tracking-tight">{LEVELS[level].name}</h2>
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4">{all.map((d) => <Tile key={d.id} drawing={d} progress={progress} onPick={onPick} />)}</div>
       </section>
-      <p className="text-sm text-muted-foreground">Drawings by E. G. Lutz, from <a className="underline underline-offset-4" href="https://www.gutenberg.org/ebooks/74518">What to Draw and How to Draw It</a>, 1913.</p>
+      <p className="text-sm text-muted-foreground">Drawings by E. G. Lutz, from <a className="underline underline-offset-4" href="https://www.gutenberg.org/ebooks/74518">What to Draw and How to Draw It</a>, 1913. The Shell is our own.</p>
     </main>
   );
 }

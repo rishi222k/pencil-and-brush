@@ -7,7 +7,10 @@ export type Live = {
   parts: string[][];
   /** Steps of shading and small marks, counted from 0. Lines cannot be compared there. */
   loose: number[];
+  /** Steps where GPT-Live may watch too, on our own computers. It is paid by the second, so only where it has earned it. */
+  second?: number[];
 };
+const SHELL = "The pointed tip is at the upper left. The big round body is in the middle, a little to the left. The opening is at the lower right. The light comes from the upper left, so the shadow falls on the table at the lower right.";
 const FISH = "The two curves cross left of the middle. The tail is left of that crossing. The nose is on the right. The eye goes at the upper right, just behind the nose.";
 export const LIVE: Record<string, Live> = {
   fish: {
@@ -24,6 +27,26 @@ export const LIVE: Record<string, Live> = {
       ["small curved scale marks on the body", "pencil pressed harder on the top fin", "pencil pressed harder around the mouth"],
     ],
     loose: [3],
+    second: [3],
+  },
+  shell: {
+    where: [
+      SHELL,
+      `${SHELL} The slanted lines cross the pointed top, between the tip and the body. The thin rim goes all around the opening.`,
+      `${SHELL} The ribs run down the big round body, from the seam at the top to the bottom. They bend outward with the shape.`,
+      `${SHELL} The grey goes on the lower right of the body, inside the opening, and on the table at the lower right. The upper left of the body stays white.`,
+      `${SHELL} The brightest part is the upper left of the body. It gets darker towards the lower right.`,
+      `${SHELL} The darkest places are deep inside the opening, the seams between the rings, and the table right under the shell.`,
+    ],
+    parts: [
+      ["one big oval for the body of the shell", "a pointed cone shape going up to a tip at the upper left", "a second oval at the lower right, for the opening"],
+      ["the outline of the shell, with a pointed tip at the upper left", "slanted lines across the pointed top that split it into rings", "the opening at the lower right, with a thin rim"],
+      ["curved lines running down the big round body"],
+      ["pencil shading on the lower right side of the big round body", "pencil shading inside the opening", "a pencil shadow on the table, to the lower right of the shell"],
+      ["shading on the big round body that goes softly from light to dark", "shading on the smaller rings near the tip"],
+      ["a very dark, almost black inside of the opening", "a very dark shadow right where the shell touches the table"],
+    ],
+    loose: [3, 4, 5],
   },
 };
 export type Lines = { all: Pt[][]; add: Pt[][] }[];

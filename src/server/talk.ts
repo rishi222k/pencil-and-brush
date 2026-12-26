@@ -99,7 +99,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (m.t === "tell") return void speak(id, telling(about), words(m.note, 200), m.plain === true && lang === "en-IN" ? untagged(words(m.note, 200)) : "").catch((e) => trouble("speak", e));
     if (m.t === "answer") {
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
-      void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], noticed: words(m.noticed, 200) || undefined, said: words(m.said, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
+      void speak(id, answering({ ...about, seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: live.where[m.step], how: step.how && `${step.how.pencil}. ${step.how.hand}`, noticed: words(m.noticed, 200) || undefined, said: words(m.said, 200) || undefined }), words(m.words, 400)).catch((e) => trouble("speak", e));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });

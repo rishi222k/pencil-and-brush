@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Flashlight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
@@ -9,6 +10,29 @@ import { Step } from "./step";
 
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
 
+/** The finished drawing, small in the corner. A tap makes it big, and another tap goes back to the step. */
+function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => void }) {
+  const end = s.drawing.stages.length - 1; if (s.step === end) return null;
+  return (
+    <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
+      className="absolute top-3 right-4 z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring md:right-10">
+      <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-20 rounded-2xl shadow-sm md:size-28" />
+      <span className="block pt-1 text-muted-foreground">{on ? "This step" : "Finished"}</span>
+    </button>
+  );
+}
+
+/** Which pencil and how to move it, beside a close look at the texture it gives. */
+function How({ s }: { s: LessonState }) {
+  const how = s.drawing.stages[s.step].how, n = s.drawing.stages.length; if (!how) return null;
+  return (
+    <div className="flex items-center gap-4">
+      <span aria-hidden className="size-20 shrink-0 rounded-full bg-paper ring-1 ring-foreground/10 md:size-24" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />
+      <p className="leading-snug"><span className="block font-medium">{how.pencil}</span><span className="block text-muted-foreground">{how.hand}</span></p>
+    </div>
+  );
+}
+
 export type LessonActions = {
   attach: (v: HTMLVideoElement | null) => void; toggleEye: () => void; toggleMic: () => void; stop: () => void; toggleTorch: () => void;
   remember: () => void; check: () => void; next: () => void; repeat: () => void;
@@ -16,7 +40,7 @@ export type LessonActions = {
 
 /** What to draw is the main thing. The live window stays in the notch until it has something to show. */
 export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boolean; act: LessonActions }) {
-  const t = lessonText(s.lang), english = s.lang === "en-IN";
+  const t = lessonText(s.lang), english = s.lang === "en-IN", [ahead, setAhead] = useState<number | null>(null);
   const { drawing } = s, steps = drawing.stages.length, book = drawing.from === "book", last = s.step === steps - 1;
   const waiting = s.status === "connecting", first = s.screen === "see", camera = !!s.stream || waiting, open = isOpen(s) || first, look = !!s.seen && !!s.stream && canLook;
   return (
@@ -33,10 +57,11 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
           <div className="mx-6 flex shrink-0 gap-1.5 md:mx-10" role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>
           <div className="relative min-h-0 flex-1 overflow-hidden [container-type:size]">
             <div className="absolute inset-0 m-auto aspect-square w-[min(100cqw-2rem,135cqh)]" style={{ top: "50%", left: "50%", right: "auto", bottom: "auto", translate: "-50% -50%" }}>
-              {book ? <Step drawing={drawing} step={s.step} now bare className="w-full" />
+              {book ? <Step drawing={drawing} step={ahead === s.step ? steps - 1 : s.step} now={ahead !== s.step} bare className="w-full" />
                 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
                 : s.seen ? <img src={s.seen} alt="The mug as you saw it" className="mx-auto h-[74%] w-[74%] translate-y-[17.5%] rounded-3xl object-cover" /> : !waiting && <MugGuide step={s.step} className="size-full" />}
             </div>
+            {book && <Finished s={s} on={ahead === s.step} onTap={() => setAhead(ahead === s.step ? null : s.step)} />}
           </div>
         </>}
       </section>
@@ -45,6 +70,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
           {!waiting && <p className="font-medium text-muted-foreground">{first ? "First, look" : `${t.step} ${s.step + 1} ${english ? "of" : "/"} ${steps}`}</p>}
           <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-[1.6875rem] leading-tight tracking-tight md:text-4xl" : "text-xl leading-snug md:text-3xl"}`} aria-live="polite">{(!waiting && (first ? s.line : instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
         </div>
+        {!first && !waiting && <How s={s} />}
         {s.note && <p role="status" className="text-muted-foreground">{permissionNote(s.note, s.lang)}</p>}
         {first
           ? <Button className="h-14 w-full text-lg" onClick={act.remember}>This is what I see</Button>
