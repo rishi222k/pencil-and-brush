@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { openCamera } from "@/lib/camera";
+import { looksDown, openCamera } from "@/lib/camera";
 import { BOOK, MUG } from "@/lib/lessons";
 import { Room } from "@/lib/room";
 
 const getUserMedia = vi.fn(), audio = { echoCancellation: true }, here = () => false;
-function stream(side: string, mic = true) {
-  const video = { getSettings: () => ({ facingMode: side }), stop: vi.fn() };
+function stream(side: string, mic = true, label = "") {
+  const video = { label, getSettings: () => ({ facingMode: side }), stop: vi.fn() };
   const sound = mic ? [{ stop: vi.fn() }] : [];
   return { getVideoTracks: () => [video], getAudioTracks: () => sound, getTracks: () => [video, ...sound] };
 }
@@ -36,6 +36,17 @@ test("a laptop still asks for its webcam", async () => {
   getUserMedia.mockResolvedValue(stream("user"));
   expect(await openCamera("environment", audio, here)).toMatchObject({ phone: false, front: true, note: "" });
   expect(getUserMedia.mock.calls[0][0].video.facingMode).toBe("user");
+});
+
+test("a phone used as a computer's camera is already the right way up, and the computer's own is not", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia }, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" });
+  for (const [label, front] of [["Asha Camera", false], ["Asha’s iPhone Camera", false], ["MacBook Pro Desk View Camera", false], ["MacBook Pro Camera", true], ["FaceTime HD Camera (Built-in)", true]] as const) {
+    getUserMedia.mockResolvedValueOnce(stream("user", true, label));
+    expect(await openCamera("environment", audio, here), label).toMatchObject({ phone: false, front });
+  }
+  expect(["Integrated Webcam", "HP TrueVision HD Camera", ""].map((n) => looksDown(n, false))).toEqual([false, false, false]);
+  expect(["Asha's Phone", "DroidCam Source 3", "Iriun Webcam"].map((n) => looksDown(n, false))).toEqual([true, true, true]);
 });
 
 test("missing media support or denied video leaves a manual lesson without a second camera-only prompt", async () => {

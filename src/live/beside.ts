@@ -70,7 +70,7 @@ export class Beside {
     this.set({ stream, torch, mic: hears, half: front, note }); this.attach(this.video);
     const [lines, pages] = await loading; if (gone()) return;
     this.lines = lines; this.pages = pages;
-    this.film = record(stream, this.services.talk); if (this.film) { const f = this.film; f.note("lesson", { id: drawing.id, lang, mode }); this.undo.push(() => f.stop()); }
+    this.film = record(stream, this.services.talk); if (this.film) { const f = this.film; f.note("lesson", { id: drawing.id, lang, mode, camera: stream?.getVideoTracks()[0]?.label, lies: guess }); this.undo.push(() => f.stop()); }
     navigator.wakeLock?.request("screen").then((l) => { if (gone()) void l.release(); else this.undo.push(() => void l.release()); }, () => {});
 
     const books = LIVE[drawing.id], now = () => performance.now();

@@ -2,6 +2,13 @@ const canvas = (w: number, h: number) => Object.assign(document.createElement("c
 
 export type PhoneCamera = "environment" | "user";
 
+/**
+ * On a computer, whether this is a phone or a desk camera looking down at the paper, and not the computer's own.
+ * The computer's own camera sees the page from the far side, so its picture is turned round. A phone's picture is already the right way up.
+ * An iPhone used by a Mac carries its owner's name, so on a Mac anything that is not Apple's own camera counts.
+ */
+export const looksDown = (name: string, mac: boolean) => /desk view/i.test(name) || (mac ? !!name && !/facetime|macbook|imac|built-?in|display/i.test(name) : /phone|droidcam|iriun|camo\b/i.test(name));
+
 /** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
 export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
   const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
@@ -16,7 +23,7 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
   }
   if (gone()) { stream?.getTracks().forEach((t) => t.stop()); return null; }
   const track = stream?.getVideoTracks()[0], actual = track?.getSettings?.().facingMode;
-  const front = (actual ?? facingMode) === "user";
+  const front = (actual ?? facingMode) === "user" && (phone || !looksDown(track?.label ?? "", /mac/i.test(navigator.userAgent ?? "")));
   const torch = (track?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch ? false : null;
   const mic = stream?.getAudioTracks().length ? true : null;
   const notes: string[] = [];
