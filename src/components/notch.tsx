@@ -36,7 +36,7 @@ export function Notch({ s, act }: { s: LessonState; act: LessonActions }) {
   const toward = (v: number) => 0.5 + (v - 0.5) * 0.55, fx = ring ? toward(s.half || s.facing ? 1 - s.mark!.x : s.mark!.x) : 0.5, fy = ring ? toward(s.half ? 1 - s.mark!.y : s.mark!.y) : 0.5;
 
   return (
-    <div data-open={open} data-eye={s.eye} className={`absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 flex-col overflow-hidden bg-island p-1.75 pt-(--island) text-island-foreground transition-[width,height,border-radius] ${panel(open)} ${open ? "rounded-[2.75rem]" : "rounded-[2.125rem]"}`} style={{ width: open ? "var(--open-w)" : waiting ? "11rem" : "var(--small-w)", height: first ? "var(--first-h)" : open ? "var(--open-h)" : waiting ? "calc(var(--island) + 2.5rem)" : "var(--small-h)" }}>
+    <div data-open={open} data-eye={s.eye} className={`absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 md:top-1/2 md:-translate-y-1/2 flex-col overflow-hidden bg-island p-1.75 pt-(--island) text-island-foreground transition-[width,height,border-radius] ${panel(open)} ${open ? "rounded-[2.75rem]" : "rounded-[2.125rem]"}`} style={{ width: open ? "var(--open-w)" : waiting ? "11rem" : "var(--small-w)", height: first ? "var(--first-h)" : open ? "var(--open-h)" : waiting ? "calc(var(--island) + 2.5rem)" : "var(--small-h)" }}>
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-[1.6875rem] [container-type:size] in-data-[open=true]:rounded-[2.3125rem]">
         <span className={`absolute block transition-[--fx,--fy] ${panel(open)} ${s.half ? "rotate-180" : s.facing ? "-scale-x-100" : ""}`} style={{
           "--fx": fx, "--fy": fy, "--w": `max(100cqw, 100cqh * ${shape})`, "--h": `max(100cqh, 100cqw / ${shape})`, width: "var(--w)", height: "var(--h)",
