@@ -30,6 +30,9 @@ export class Voice {
     });
   }
 
+  /** Someone is talking now. */
+  get busy() { return this.hearing; }
+
   /** Loads a line early, so there is no wait between parts. */
   prepare(text: string, lang: Lang) {
     const k = lang + text;

@@ -66,6 +66,12 @@ test("live asks GPT-Live 1.2 to hand decisions back to us", async () => {
   const r = await send(live, { sdp: "v=0 offer", lesson: "owl", mode: "pair", lang: "hi-IN" }), b = JSON.parse(seen[0].body);
   expect(r.json).toEqual({ sdp: "v=0 answer" }); expect(b.session.model).toBe("gpt-live-1.2"); expect(b.session.delegation.type).toBe("client"); expect(b.session.instructions).toContain("Speak English");
 });
+test("when Sarvam listens and speaks, GPT-Live is the only one judging the paper", async () => {
+  await send(live, { sdp: "v=0", lesson: "owl", mode: "pair", lang: "ta-IN" }); const eyes = JSON.parse(seen[0].body).session.instructions; seen = [];
+  for (const line of ["the only one who can see the paper", "without being asked", "You cannot hear the learner", "Never delegate"]) expect(eyes).toContain(line);
+  expect(eyes).not.toContain("Careful look");
+  await send(live, { sdp: "v=0", lesson: "owl", mode: "live", lang: "ta-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Careful look");
+});
 test("live speaks the learner's language when it does the talking", async () => {
   await send(live, { sdp: "v=0", lesson: "owl", mode: "live", lang: "hi-IN" }); expect(JSON.parse(seen[0].body).session.instructions).toContain("Speak Hindi");
 });
