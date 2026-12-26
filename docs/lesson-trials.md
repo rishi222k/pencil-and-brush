@@ -1,6 +1,6 @@
 # Trying the lessons
 
-The app now has one drawing, the Shell. Everything measured below was measured on earlier drawings, mostly the Fish, before 27 December. Those drawings are no longer in the app, and the Shell has not been measured this way yet. Report simulated, replayed and physical sessions separately.
+The app now has four drawings: the Pear, the Feather, the Shell and the Eye. How well the vision model follows them is in [path.md](path.md#what-the-camera-can-and-cant-see). Everything measured below was measured on earlier drawings, mostly the Fish, before 27 December. Those drawings are no longer in the app. Report simulated, replayed and physical sessions separately.
 
 ## One drawing, three stands
 
@@ -10,7 +10,7 @@ The app now has one drawing, the Shell. Everything measured below was measured o
 4. Finish and open **Live test results**. Save the JSON locally. The times are cumulative milliseconds from the end of your speech to recognition, intent and first queued audio. The median excludes unanswered turns. The report contains no pictures, voice or transcripts. Check actual speaker delay separately.
 5. Repeat on a laptop. Record the browser, camera placement, report filename, echo, misplaced hints, any early advance and whether the learner needed help. Pick the position that works twice in a row.
 
-For a local comparison, use `npm run live` with the team's private settings. Compare Sarvam alone and the paired mode on the same drawing. In live talking, the second watcher opens only on steps listed under `second` in `src/live/books.ts`, and the Shell lists none yet. Check the requested and final modes, watch duration and failures. A fallback or zero watch time cannot establish paired performance. Use the difference in the local spending ledger before and after the settled run for the GPT cost and check Sarvam usage separately. Keep GPT-Live off Vercel, as in #15.
+For a local comparison, use `npm run live` with the team's private settings. Compare Sarvam alone and the paired mode on the same drawing. In live talking, the second watcher opens only on steps listed under `second` in `src/live/books.ts`. None of the four lists any yet, so the setup screen doesn't offer it. Check the requested and final modes, watch duration and failures. A fallback or zero watch time cannot establish paired performance. Use the difference in the local spending ledger before and after the settled run for the GPT cost and check Sarvam usage separately. Keep GPT-Live off Vercel, as in #15.
 
 ## Simulated evidence and its limits
 

@@ -8,7 +8,7 @@ The agent is designed to be full duplex: seeing, listening and speaking at the s
 
 **Try it: https://pencil-and-brush.vercel.app**
 
-![Four screens: the welcome page with a spiral shell, the home page, the first step of the shell, and the step that adds the first shading](docs/screens.png)
+![Four screens: the welcome page with a spiral shell, the home page with the path of four drawings, the first step of the pear, and the app speaking about someone's drawing of an eye](docs/screens.png)
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 
@@ -25,13 +25,13 @@ The longer version is in [docs/intent.md](docs/intent.md).
 ## How it goes
 
 1. Pick your language.
-2. Start the drawing. For now there is one: a spiral shell, from light shapes to soft shading.
+2. Pick a drawing. There are four on the path: a pear, a feather, a spiral shell and an eye. Each adds one new thing, and you can start anywhere. [Why this order](docs/path.md).
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
-4. Draw the lines shown in orange. Your paper stays live in a small window in the notch.
+4. Draw what the step adds. New lines are orange, and earlier ones are pale. Your paper stays live in a small window in the notch.
 5. When your hand pauses, it takes a look. If something is off, the window opens, rings the spot and says one thing about it. If all is well, it stays quiet.
 6. Say "next", "say that again", "is this right?", or ask anything.
 
-There is no score. When you finish, you see your drawing next to the picture you followed.
+There is no score. When you finish, you see your drawing next to the picture you followed, what it was for, and what comes next on the path.
 
 ## What Sarvam does
 
@@ -64,12 +64,13 @@ Every call is in [`src/server/sarvam.ts`](src/server/sarvam.ts).
 
 | | |
 | --- | --- |
-| Works on the live site | All six Sarvam products, one drawing (the Shell, in six steps), and the camera window in the notch. It speaks all 11 languages |
+| Works on the live site | All six Sarvam products, four drawings on one path, and the camera window in the notch. It speaks all 11 languages, and moves between English and Hindi when you do |
 | Works, tested with recordings | Interrupting it in Hindi, with a question and with "next step" |
 | Works, tested with computer voices | Live talking in all 11 languages, on an earlier drawing: a question, cutting in, "is this right?" and "next". Answers start about 0.7 seconds after you stop speaking. [What we measured](docs/lesson-trials.md) |
-| Not tested yet | The Shell with a real pencil, paper and phone, including echo from the phone's speaker |
+| Works, tested with pretend pages | Following all 23 steps of the four drawings: it accepted 44 of 46 finished steps and noticed 45 of 46 that weren't drawn yet. [How we checked](docs/path.md#what-the-camera-can-and-cant-see) |
+| Not tested yet | These four drawings with a real pencil and paper. We drew an earlier one that way, with a phone as the camera |
 | Built, not connected yet | GPT-Live as a second pair of eyes that watches without pausing |
-| Next | Faster replies (now about 4 to 7 seconds), more drawings, brush lessons, drawing from your own picture |
+| Next | More drawings, brush lessons, drawing from your own picture |
 
 ## Run it yourself
 
@@ -102,22 +103,24 @@ To time a live reply, open http://localhost:3000/?speed and ask a drawing questi
 | `src/lib/lessons.ts` | Every drawing, and what is said at each step |
 | `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi |
 | `src/lib/voice.ts` | Speaking and listening at the same time |
+| `src/lib/path.ts` | Where each drawing sits on the path, and what is said about it at the end |
 | `src/lib/progress.ts` | What you have drawn, and on which days |
 | `src/server/sarvam.ts` | Every call to Sarvam |
 | `src/lib/live.ts` | The optional GPT-Live call |
 | `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
-| `src/live/eyes.ts` | Following lines on paper, on the device, for drawings whose lines are traced. The Shell is watched through photos instead |
+| `src/live/eyes.ts` | Following lines on paper, on the device, for drawings whose lines are traced. The four on the path are watched through photos instead |
 | `src/server/talk.ts` | The live line to Sarvam |
 | `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit, in total and in one day |
 | `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
 | `public/voices/` | Sentences recorded with Sarvam, so help needs no connection. `npm run voices` records them again |
-| `public/lessons/` | The step pictures, drawn by `scripts/draw_shell.py` |
+| `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
+| `docs/path.md` | The four levels, why they come in this order, and how to add a drawing |
 
 Next.js, React, Tailwind and shadcn/ui, on Vercel.
 
 ## Where the drawings come from
 
-The Shell is our own drawing. Its steps follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours.
+All four are our own drawings, and nothing in them is traced or copied. Their steps follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours. [docs/path.md](docs/path.md) names every lesson we learnt from.
 
 The first version of the app used drawings from E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks/74518) (1913), from Project Gutenberg, which is out of copyright in the US and in India. They are no longer in the app. Our tests still use them.
 

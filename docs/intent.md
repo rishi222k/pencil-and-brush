@@ -37,7 +37,7 @@ We are trying Sarvam alone first. If it feels live enough, that is the version w
 ## How it grows
 
 - **Pencil first, then brush.** Brush lessons use the same small steps: one press makes a petal, a few petals make a flower.
-- **Small stretches.** Each drawing asks a little more than the one before.
+- **Small stretches.** Each drawing asks a little more than the one before. [The path](path.md) has four so far.
 - **The world around you.** Draw the mug on your table, then your street.
 - **A style you love.** Bring a picture, and learn how to draw in that direction.
 
