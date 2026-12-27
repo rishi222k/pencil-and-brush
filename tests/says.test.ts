@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { howTo, lessonText } from "@/lib/lesson-text";
 import { LANGUAGES, type Lang } from "@/lib/languages";
 import { ours } from "@/server/lines";
-import { plain, sides } from "../lab/lines";
+import { plain, sides } from "../lab/lines-rules";
 import { DRAWINGS } from "@/lib/lessons";
 import { LIVE } from "@/live/books";
 import { FACTS_HINDI, HINDI, MORE, SAYS, says, subject } from "@/live/says";

@@ -4,7 +4,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ENGLISH_NAME, type Lang } from "../src/lib/languages.ts";
 import { HINDI } from "../src/live/says.ts";
-import { plain, tidy, write, wrong } from "./lines.ts";
+import { write } from "./lines.ts";
+import { plain, tidy, wrong } from "./lines-rules.ts";
 import { sarvam, wait } from "./voice/key.ts";
 type Found = { number: number; kind: string; why: string }; const all = Object.keys(HINDI), langs = process.argv[2].split(",") as Lang[]; let calls = 0;
 async function read(lang: Lang, had: Record<string, string>, keys: string[]) {

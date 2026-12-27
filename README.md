@@ -8,7 +8,7 @@ The agent is designed to be full duplex: seeing, listening and speaking at the s
 
 **Try it: https://pencil-and-brush.vercel.app** · [How it works](#how-the-live-lesson-works)
 
-![Three screens: the home page with the path of four drawings, a step of the pear on a phone, and the shell on a wide screen. On both steps the app has named a part, and that part has drawn itself again in orange](docs/screens.png)
+![Three screens: the home page with the path of four drawings, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. On both steps the app has named a part, and that part has drawn itself again in orange](docs/screens.png)
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 
