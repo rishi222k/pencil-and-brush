@@ -32,7 +32,7 @@ function replay(mode, early, visionMs) {
       if (t === 3500) send(t, { t: "meant", wants: "check", words: "How does this look?" });
     } else if (t % 100 === 0) {
       const grey = new Uint8Array(96 * 96).fill(200);
-      if (t >= 9000 && t < 10_000) grey.fill(60, 0, t % 200 ? 400 : 800);
+      if (t >= 9000 && t < 10_000) for (let y = 0; y < 40; y++) grey.fill(60, y * 96 + 30, y * 96 + (t % 200 ? 45 : 60)); // an arm that swings
       if (t >= 10_000) grey.fill(100, 300, 360);
       if (hands.feed(grey, t)) send(t, { t: "hand", moving: hands.moving });
       if (early && page.feed(grey, hands.moving, t)) send(t, { t: "changed" });

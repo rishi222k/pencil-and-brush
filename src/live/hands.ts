@@ -1,20 +1,49 @@
 /**
  * Whether anything is moving in the camera picture. That is all the lesson needs to choose a good moment for a photo.
- * Pure, so it can be tested: feed it small grey pictures, 48 by 48, about ten times a second.
+ * Pure, so it can be tested: feed it small square grey pictures, about ten times a second.
  */
+type Grey = ArrayLike<number>;
+/** How far the picture has slid between the two, in small pixels, up to `reach`. A phone in the hand never comes to rest in quite the same place. */
+function slid(a: Grey, b: Grey, gain: number, side: number, reach: number) {
+  let best = Infinity, by = [0, 0];
+  for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+    let sum = 0;
+    for (let y = reach; y < side - reach; y += 2) for (let x = reach; x < side - reach; x++) sum += Math.abs(b[(y + dy) * side + x + dx] - a[y * side + x] * gain);
+    if (sum < best || sum === best && Math.hypot(dx, dy) < Math.hypot(by[0], by[1])) { best = sum; by = [dx, dy]; }
+  }
+  return by;
+}
+/** The darkest and the lightest close by. */
+function range(g: Grey, side: number, x: number, y: number, near: number) {
+  let low = 255, high = 0;
+  for (let v = Math.max(0, y - near); v <= Math.min(side - 1, y + near); v++) for (let u = Math.max(0, x - near); u <= Math.min(side - 1, x + near); u++) { const o = g[v * side + u]; if (o < low) low = o; if (o > high) high = o; }
+  return [low, high];
+}
+
 export class Hands {
-  moving = false; private last: ArrayLike<number> | null = null; private at = -1e9;
+  moving = false; private last: Grey | null = null; private at = -1e9;
   private hold: number;
   constructor(hold = 900) { this.hold = hold; }
   /** Returns true when the answer has changed. */
-  feed(now: ArrayLike<number>, t: number) {
+  feed(now: Grey, t: number) {
     const was = this.last, old = this.moving; this.last = now; if (!was) return false;
     // When the camera adjusts to the light, or a lamp flickers, the whole picture gets brighter or darker by the same share. That is not a hand.
     let a = 0, b = 0; for (let i = 0; i < now.length; i++) { a += was[i]; b += now[i]; }
     const k = a > 0 && b > 0 ? Math.min(1.6, Math.max(0.6, b / a)) : 1;
     let n = 0; for (let i = 0; i < now.length; i++) if (Math.abs(now[i] - was[i]) > 26 && Math.abs(now[i] - was[i] * k) > 26) n++;
-    if (n > now.length * 0.008) this.at = t; // a pencil and two fingers are enough
+    const enough = now.length * 0.004; // the tip of a pencil and a finger. In a film of someone drawing, a shaking camera alone gave none at all
+    if (n > enough && this.apart(was, now, k) > enough) this.at = t;
     this.moving = t - this.at < this.hold; return this.moving !== old;
+  }
+  /** How much moved by itself, and not because the phone did. A phone in the hand always shakes a little, and then every line and edge of the page moves at once. */
+  private apart(was: Grey, now: Grey, gain: number) {
+    const side = Math.sqrt(now.length), [dx, dy] = slid(was, now, gain, side, 3); let n = 0;
+    const beyond = (v: number, [low, high]: number[]) => v < low - 26 || v > high + 26;
+    for (let y = Math.max(0, -dy); y < side - Math.max(0, dy); y++) for (let x = Math.max(0, -dx); x < side - Math.max(0, dx); x++) {
+      const a = was[y * side + x] * gain, b = now[(y + dy) * side + x + dx]; if (Math.abs(a - b) <= 26) continue;
+      if (beyond(b / gain, range(was, side, x, y, 1)) || beyond(a, range(now, side, x + dx, y + dy, 1))) n++;
+    }
+    return n;
   }
 }
 
@@ -33,16 +62,6 @@ export class PageChanges {
     for (const v of frame) sum += v;
     return sum / frame.length;
   }
-  /** How far the picture has slid between the two, in small pixels. A phone in the hand never comes to rest in quite the same place. */
-  private slid(a: Uint8Array, b: Uint8Array, gain: number) {
-    let best = Infinity, by = [0, 0];
-    for (let dy = -REACH; dy <= REACH; dy++) for (let dx = -REACH; dx <= REACH; dx++) {
-      let sum = 0;
-      for (let y = REACH; y < SIDE - REACH; y += 2) for (let x = REACH; x < SIDE - REACH; x++) sum += Math.abs(b[(y + dy) * SIDE + x + dx] - a[y * SIDE + x] * gain);
-      if (sum < best || sum === best && Math.hypot(dx, dy) < Math.hypot(by[0], by[1])) { best = sum; by = [dx, dy]; }
-    }
-    return by;
-  }
   private different(a: Uint8Array, b: Uint8Array) {
     const before = this.mean(a), after = this.mean(b);
     const gain = before > 0 ? after / before : 1, shift = after - before;
@@ -54,12 +73,11 @@ export class PageChanges {
     if (count < 10) return false;
     // Line the two up before believing it. A small turn is still left then, so
     // a mark only counts if it is darker or lighter than all that was close by.
-    const [dx, dy] = this.slid(a, b, gain), end = SIDE - NEAR; count = 0;
-    const range = (g: Uint8Array, x: number, y: number) => { let low = 255, high = 0; for (let v = y - NEAR; v <= y + NEAR; v++) for (let u = x - NEAR; u <= x + NEAR; u++) { const o = g[v * SIDE + u]; if (o < low) low = o; if (o > high) high = o; } return [low, high]; };
+    const [dx, dy] = slid(a, b, gain, SIDE, REACH), end = SIDE - NEAR; count = 0;
     for (let y = Math.max(NEAR, NEAR - dy); y < Math.min(end, end - dy); y++) for (let x = Math.max(NEAR, NEAR - dx); x < Math.min(end, end - dx); x++) {
-      const was = a[y * SIDE + x], is = b[(y + dy) * SIDE + x + dx], [low, high] = range(a, x, y);
+      const was = a[y * SIDE + x], is = b[(y + dy) * SIDE + x + dx], [low, high] = range(a, SIDE, x, y, NEAR);
       let mark = beyond(is, low * gain, high * gain) && beyond(is - shift, low, high);
-      if (!mark && beyond(is, was * gain, was * gain)) { const [l, h] = range(b, x + dx, y + dy); mark = beyond(was * gain, l, h) && beyond(was + shift, l, h); }
+      if (!mark && beyond(is, was * gain, was * gain)) { const [l, h] = range(b, SIDE, x + dx, y + dy, NEAR); mark = beyond(was * gain, l, h) && beyond(was + shift, l, h); }
       if (mark && ++count >= 10) return true;
     }
     return false;
