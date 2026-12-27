@@ -41,12 +41,12 @@ function How({ s, have }: { s: LessonState; have: Pencil[] }) {
   );
 }
 
-/** Both sides of the talk, newest at the bottom. What they say shows at once, so they know it was heard. The box keeps one size all through: older words scroll away under its top edge. */
+/** Both sides of the talk, newest at the bottom. What they say shows at once, so they know it was heard. The box keeps one size, so nothing moves as people talk: older words scroll away under its top edge. It gives up room only when the camera is opened large on a low screen. */
 function Talk({ s }: { s: LessonState }) {
   const box = useRef<HTMLDivElement>(null), { t, read } = useLetters(s.lang), last = s.talk.findLastIndex((x) => x.who === "app");
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [s.talk]);
   return (
-    <div className="hidden h-(--talk-h) shrink-0 overflow-hidden rounded-3xl bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring md:block">
+    <div className="hidden h-(--talk-h) min-h-0 overflow-hidden rounded-3xl bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring md:block">
       <div ref={box} role="log" aria-label="What was said" tabIndex={0} className="flex h-full flex-col overflow-y-auto overscroll-contain mask-[linear-gradient(to_bottom,transparent,black_1.25rem)] px-5 py-4 outline-none">
         {s.talk.length ? <ol className="mt-auto space-y-3">
           {s.talk.map((x, i) => <li key={i}>
@@ -116,7 +116,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
       </section>
       <section className="flex shrink-0 flex-col gap-2.5 px-6 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] short:gap-2 md:min-h-0 md:gap-4 md:p-0" aria-label="What to do">
         {camera && <div className={`hidden shrink-0 transition-[height] md:block ${panel(open)}`} style={height}>{!open && <div className="h-full pl-[calc(var(--small-w)+1rem)]"><Seeing s={s} act={act} /></div>}</div>}
-        <div className="flex shrink-0 flex-col gap-2.5 short:gap-2 md:my-auto md:gap-5">
+        <div className="flex shrink-0 flex-col gap-2.5 short:gap-2 md:mt-[clamp(0rem,14dvh-5.5rem,4rem)] md:mb-auto md:gap-5">
           <div className="space-y-1 md:space-y-2">
             <div className="flex items-center gap-3">
               <p className="mr-auto font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
@@ -126,11 +126,11 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
             </div>
             <p className={`min-h-[2lh] md:min-h-[3lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[clamp(1.625rem,3.9dvh,2.25rem)]" : "text-xl leading-snug md:text-[clamp(1.375rem,3.4dvh,1.875rem)]"}`} aria-live="polite">{(!waiting && read(instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
           </div>
-          {!waiting && <div className={fresh ? "hidden md:block" : ""}><How s={s} have={have} /></div>}
+          {!waiting && <div className={`${fresh ? "hidden md:block" : ""} ${open ? "md:[@media(max-height:46rem)]:hidden" : ""}`}><How s={s} have={have} /></div>}
         </div>
         {fresh && <div className="md:hidden"><Latest s={s} /></div>}
-        <Talk s={s} />
         {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{read(permissionNote(s.note, s.lang))}</p>}
+        <Talk s={s} />
         <div className="flex shrink-0 gap-2">
           <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
           {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.eye === "fix" ? t.recheck : t.check}</Button>}
