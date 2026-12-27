@@ -1,5 +1,5 @@
 import { getPass, passNow, post } from "../lib/api.ts";
-import { CLOSE, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
+import { ASKED, CLOSE, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
 import { Notes } from "../lib/notes.ts";
 import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
@@ -13,6 +13,7 @@ import { RULES, slow, type Clip, type Remark, type Slip } from "./decide.ts";
 import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
 import { Hands, PageChanges } from "./hands.ts";
+import { past } from "./memory.ts";
 import type { FromEyes, ToEyes } from "./look-worker.ts";
 import type { Recorder } from "./record.ts";
 import { record, shareScreen } from "./record.ts";
@@ -98,7 +99,10 @@ export class Beside {
       look: (id, step, { asked, ...more }) => { if (asked && !this.session?.mind.prepared) this.set({ eye: "looking" }); void this.compare(id, step, run, more); },
       reused: (ready) => { if (this.trial) this.trial.live.reused++; if (ready) this.set({ view: "clear" }); },
       cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (this.state.eye === "looking") this.set({ eye: "small" }); if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, echoed: () => this.notes?.add("heard itself"),
-      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told, have: store.get()?.pencils } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
+      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id);
+        if (m.t === "answer" && m.look && !this.shown) this.showPage();
+        this.wire?.send(m.t === "answer" ? { ...m, said: this.told, have: store.get()?.pencils, past: past(this.state.talk, m.words), ...(this.state.grid && { grid: true as const }) } : m.t === "judge" ? { ...m, keep: this.keep } : m);
+        if (m.t === "judge") { this.shown = false; if (m.id.split(" ").length > 2) this.showPage(); } if (m.t === "answer") this.shown = false; },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(this.voices ?? voices, id, clip, sentences, slip),
@@ -121,6 +125,15 @@ export class Beside {
     if (hears) void this.listen(stream!, run);
   }
   private trial?: Trial;
+  /** Our server has a photo of the page from when they said this. */
+  private shown = false; private pictured = -1;
+  /** Sends the page along while Prism still works out what they meant. A question about it can then be answered at once. */
+  private showPage() {
+    if (!this.sees || !this.video?.videoWidth || !this.wire?.up) return;
+    try { const { step, drawing } = this.state, seen = this.pages[step]?.image; this.wire.send({ t: "page", lesson: drawing.id, step, paper: photo(this.video, this.lies, true, ASKED).image, ...(this.pictured !== step && seen && { seen }) }); this.shown = true; if (seen) this.pictured = step; } catch { /* then the answer says that it can't tell */ }
+  }
+  /** Remembers what they told us about themselves, and leaves out what was meant for someone else. */
+  private mark(words: string, flags: Pick<Said, "keep" | "aside">) { const { talk } = this.state, i = talk.findLastIndex((x) => x.who === "you"); if (talk[i]?.text === words) this.set({ talk: talk.map((x, j) => j === i ? { ...x, ...flags } : x) }); }
   /** What went wrong in this lesson, without any words, sound or photos. */
   private notes: Notes | null = null;
   /** A vision model leads this lesson. */
@@ -229,6 +242,7 @@ export class Beside {
         else {
           if (m.t === "heard") { this.trial?.heard(); finished("Saaras heard"); }
           if (m.t === "judged" && m.asked) this.keep = true;
+          if (m.t === "judged" && (m.about || m.wants === "nothing")) this.mark(m.id, m.about ? { keep: true } : { aside: true });
           if (m.t === "judged" && m.lang && m.lang !== this.state.lang) this.goOnIn(m.lang);
           if (m.t === "judged") { this.trial?.understood(); finished("Prism understood"); }
           if (m.t === "judged" && (m.wants === "check" || m.wants === "question")) this.notes?.asked();
@@ -244,7 +258,7 @@ export class Beside {
           this.set({ talking: true });
         }
       },
-      wire: (up) => { if (!up) { this.notes?.add("connection dropped"); this.lost(); if (this.trial) this.trial.drops++; } this.session?.wire(up); },
+      wire: (up) => { this.shown = false; this.pictured = -1; if (!up) { this.notes?.add("connection dropped"); this.lost(); if (this.trial) this.trial.drops++; } this.session?.wire(up); },
     });
     const pause = 200, ears = new Ears(pause), before: ArrayBuffer[] = [], stop = await microphone(stream, (x) => {
       if (gone() || !this.wire) return;

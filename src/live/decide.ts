@@ -20,7 +20,7 @@ export type Fact =
   | { t: "grid" }
   | { t: "voice"; on: boolean }
   /** `tapped`: they pressed a button, so there is nothing more to wait for. */
-  | { t: "meant"; wants: Wants; words: string; tapped?: true }
+  | { t: "meant"; wants: Wants; words: string; tapped?: true; /** They ask about one thing on their page, so the answer has to come from a photo. False: it is about something else. Nothing: we can't tell. */ part?: boolean }
   /** What the page shows now. `sure` means it was judged and nothing stood out. `done` is how much of this step is there, `hidden` how much of it the hand covers. */
   | { t: "page"; done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean }
   /** A vision model compared a photo of the paper with the picture. `there`: every part of this step is drawn. `done`: how many of them, from 0 to 1. `off`: a part that is drawn, but in another place or shape. `need`: what the note asks for, such as "add 1", when a part is not finished. */
@@ -44,7 +44,7 @@ export type Light = "dark" | "glare";
 export type Act =
   /** `line`: said in place of the prepared sentence, when we know more than it does. */
   | { do: "play"; id: number; clip: Clip; step: number; slip?: Slip; line?: string }
-  | { do: "answer"; id: number; words: string; step: number; done: number | null; slip: Slip | null; sure: boolean; before: string; noticed: string | null; view?: Glance["view"] }
+  | { do: "answer"; id: number; words: string; step: number; done: number | null; slip: Slip | null; sure: boolean; before: string; noticed: string | null; view?: Glance["view"]; /** Answer it from a photo of the page. */ look?: true }
   /** `plain`: already written as words for the person, so it can be spoken as it is in English. */
   | { do: "tell"; id: number; note: string; step: number; plain: boolean }
   | { do: "hush" }
@@ -108,16 +108,19 @@ export type Mind = {
   again: boolean;
   /** They asked for a moment. Until then we start nothing. */
   hold: number; begunAt: number;
+  /** When we last answered from a photo of their page. "And how do I fix that?" right after it is about the page too. */
+  regarded: number;
 };
 /** Milliseconds, chosen by us and easy to change. */
 export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, rest: 2000, done: 0.9, hidden: 0.3, giveUp: 6000, longest: 30000, /* what a look saw is worth knowing for this long */ recent: 20000,
   /* one early look per utterance at most, brief reuse window, spacing between page changes and confirmation */
   prepare: 5000, reuse: 2500, unchanged: 8000, change: 4600, confirm: 1100,
   background: 14,
+  /* a question this soon after an answer about their page is still about it */ follow: 45000,
   /* looks: this long after the last one, sooner to make sure, now and then while the hand never stops, and rarely when nothing seems to move */ look: 4000, again: 2500, busy: 9000, /* and sooner when most of the step was there already */ nearly: 6000, idle: 20000, /* once the step is done and praised */ after: 15000, /* a look they asked for takes this long before we say a word about it */ hum: 2800, /* and not again for */ hush: 30000, still: 600, late: 6000, /* after one that was too slow, the next gets longer */ later: 15000, /* no sound by now means the live voice is gone */ mute: 4000, /* a look we still owe them is told for this long */ owe: 90000, /* and with a look: long enough after our last sentence, a hand that will not stop, the moment they asked for, and how fresh a look must be to say we can see */ nudge: 12000, patient: 10000, hold: 20000, fresh: 6000, /* something has moved in the picture all along, such as a phone held in the hand. That is no reason to wait */ restless: 4000,
   /* and for what someone beside them would notice: time to begin first, between two corrections, how many in a step, how long before it speaks up although the hand goes on, between two closer looks, and how long a change is still worth mentioning */ settle: 8000, space: 25000, most: 2, over: 6000, notice: 8000, open: 60000,
   /* going on by itself: this long after the kind word, after an answer, and before the drawing is finished; how long the hand rests first; and how long they have for something we suggested, or at most, when their hand is busy with it, or when something has moved all along */ onto: 1000, answered: 6000, last: 4000, ease: 1200, think: 2000, attempt: 8000, enough: 20000, plenty: 10000 };
-const FRESH = { prepared: null, preparedAt: -1e9, changedAt: null, reactedAt: -1e9, looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, lately: [], doubt: 0, stirred: true, kind: false, taken: false, readyAt: 0, again: false, hold: 0, refining: false, hint: null, good: null, open: null, nudges: 0, noticedAt: -1e9 };
+const FRESH = { prepared: null, preparedAt: -1e9, changedAt: null, reactedAt: -1e9, looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, lately: [], doubt: 0, stirred: true, kind: false, taken: false, readyAt: 0, again: false, hold: 0, refining: false, hint: null, good: null, open: null, nudges: 0, noticedAt: -1e9, regarded: -1e9 };
 export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9, hummedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
 
 function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip, line?: string): [Mind, Act[]] {
@@ -321,7 +324,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     // the camera stays still. Never wait that long for a slow prediction.
     const life = m.prepared.result ? RULES.unchanged : RULES.reuse;
     const discard = now - m.prepared.at > life || !m.talking && now - m.heardAt > RULES.reuse ||
-      f.t === "meant" && (f.wants !== "check" || f.tapped) ||
+      f.t === "meant" && (f.wants !== "check" || f.tapped || f.part) ||
       f.t === "wire" && !f.up || f.t === "voice" && f.on || f.t === "hand" && f.moving;
     if (discard) m = { ...m, prepared: null, looking: null };
     else if ((f.t === "looked" || f.t === "unseen") && f.id === m.prepared.id) {
@@ -375,6 +378,10 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
       const [n, a] = glanceAt(calm); return [{ ...n, asked: { ...n.looking!, seen: true } }, [...stop, ...a]];
     }
     if (f.wants === "repeat") { const [n, a] = say(calm, "step"); return [n, [...stop, ...a]]; }
+    // One thing on their page. A look at the whole step would tell them about something else, and an answer without looking would be a guess.
+    if (m.sees && (f.wants === "check" || f.wants === "question") && (f.part || f.part === undefined && f.wants === "question" && now - m.regarded < RULES.follow)) {
+      const id = m.id + 1; return [{ ...calm, id, saying: { id, clip: "answer", since: now }, cut: null, last: "answer", regarded: now, nudgedAt: now }, [...stop, { do: "answer", id, words: f.words, step: m.step, done: null, slip: null, sure: false, before: m.cut?.clip ?? m.last, noticed: null, look: true }]];
+    }
     if (f.wants === "check" && m.asked && !m.asked.seen && m.looking?.id === m.asked.id) return [{ ...m, cut: null }, []]; // already looking for them. Starting again each time they ask would never end
     if (f.wants === "check") { const [n, a] = check(calm); return [n, [...stop, ...a]]; }
     if (m.sees) {

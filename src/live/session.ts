@@ -36,6 +36,8 @@ export type Body = {
   over: (ended: Ended) => void;
 };
 export type Drawing = { id: string; stages: { say: string }[]; done: string; page?: keyof typeof PAGE };
+/** Which pencil, and how to hold it, is never a question about their page, even right after one. */
+const PENCIL = /\b(?:pencil|eraser|rubber|[2-9]?[hb]b?)\b|पेंसिल|पेन्सिल|பென்சில்|పెన్సిల్|পেন্সিল|પેન્સિલ|ಪೆನ್ಸಿಲ್|പെൻസിൽ|ਪੈਨਸਿਲ|ପେନ୍ସିଲ/i;
 /** Longer than this without being sure what someone wants, and we take the safest guess. */
 const DOUBT = 900;
 /** After a sound with no words in it, how long to wait for words before going on with what was said before it. */
@@ -107,7 +109,7 @@ export class Session {
       if (a.do === "show") body.show(a.step, a.step > was.step ? this.ended(was) : null);
       if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, a.line ? [a.line] : this.sentences(a.clip, a.step, a.slip), a.slip); }
       if (a.do === "answer" || a.do === "tell") { this.live = a.id; body.live(a.id); }
-      if (a.do === "answer") body.send({ t: "answer", id: String(a.id), ...about, step: a.step, words: a.words, done: a.done, sure: a.sure, ...(a.slip && { off: { at: a.slip.cell ?? 4, way: way(a.slip) } }), ...(a.noticed && { noticed: a.noticed }), ...(a.view && { view: a.view }) });
+      if (a.do === "answer") body.send({ t: "answer", id: String(a.id), ...about, step: a.step, words: a.words, done: a.done, sure: a.sure, ...(a.slip && { off: { at: a.slip.cell ?? 4, way: way(a.slip) } }), ...(a.noticed && { noticed: a.noticed }), ...(a.view && { view: a.view }), ...(a.look && { look: a.look }) });
       if (a.do === "tell") body.send({ t: "tell", id: String(a.id), ...about, step: a.step, note: a.note, plain: a.plain });
     }
   }
@@ -141,7 +143,7 @@ export class Session {
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); }
     if (m.t === "judged") {
-      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id }); }; // they pressed the button as well, so they have what they asked for
+      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
       this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }

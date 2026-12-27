@@ -1,0 +1,51 @@
+# Asking about your own drawing
+
+"Why does my ear look weird?" can only be answered by someone who looks at the ear. Before this, such a question was answered from short notes of the last look at the whole step, which may not mention the ear at all. Now the photo and the question go to the model together.
+
+## What happens
+
+1. They stop talking. [Beside](../src/live/beside.ts) sends the words to be understood and, at the same moment, one photo of the page to our server. The lesson's picture goes along once for each step.
+2. Prism says what they want, as before, and now also whether it is about one part of their page (`part`) or a lasting fact about themselves (`about`). These are two more questions in the same call.
+3. If it is about their page, [the decider](../src/live/decide.ts) asks for an answer from the photo. A follow-up such as "How do I fix that?" within 45 seconds counts too. "How am I doing?" still gets the full check of the step, and a question about pencils goes to 105B.
+4. [The talk server](../src/server/talk.ts) gives Gemma 4 the lesson's picture, the photo, the question and the talk so far. Gemma describes that part in both, says whether they differ, and writes one or two sentences. Only those are spoken.
+
+If there is no usable photo, the coach answers without one and is told that it can't tell how the page looks.
+
+## What it remembers
+
+[memory.ts](../src/live/memory.ts) sends the last 8 lines of the talk, up to 6 facts they told us and 4 earlier things we said. Words meant for someone else in the room are left out. All of it stays on the device and ends with the lesson. The facts stand right before the question: further up in the prompt, the advice for the step won, and someone with only an HB pencil was told to use a 2B.
+
+## Why it compares two pictures
+
+Asked "why is it weird?", a model that sees finds something weird, also in a good drawing. We tried three ways on the same pages:
+
+| Way | Fine parts left alone | Real flaws found | Time to the answer |
+| --- | ---: | ---: | ---: |
+| Answer directly | 3 of 24 | 21 of 24 | not compared |
+| Answer, then doubt it in a second call | 32 of 36 | 14 of 24 | 503 ms |
+| Describe the part in both pictures first (what we use) | 36 of 36 | 17 of 24 | 337 ms |
+
+We chose the way that left every good line alone in this comparison. The price is that it misses some real flaws.
+
+## How well it does
+
+`lab/ask.ts` asks 30 questions, 3 times each, through our own talk server with the real Sarvam models, on 27 December 2026. 25 questions have a right answer to check for. The five others, in Hindi, Tamil, Telugu and Bengali, are read by eye.
+
+- 66 of 75 answers were right. In 27 answers about a real flaw, 8 missed it. In 27 about a part that was fine, 1 found a fault that wasn't there.
+- It is weak on **size**: a far too small circle was called close to the picture every time.
+- From the finished words to the first sound took 539 ms in the middle of all answers. Most took under 0.7 seconds. The slowest of the 90 took 2.8 seconds.
+
+The answers are checked by looking for words in them, and we corrected a few of those checks after reading the answers, so take the total as a guide. The pages are our own pictures in pretend pencil, bent and tilted like a photo. The times leave out the phone, its network and speech recognition. Real learners and real phones have not been measured yet.
+
+```
+node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/ask.ts 3
+```
+
+## Try it on a phone
+
+Choose Pear and draw the bottom circle much too flat.
+
+1. Ask "Why does my bottom circle look weird?" It should say it is too flat.
+2. Ask "How do I fix that?" It should stay with the same circle.
+3. Draw it well and ask the first question again. It should not invent a fault.
+4. Say "I only have an HB pencil". Two steps later, ask which pencil to use.
