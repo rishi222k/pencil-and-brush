@@ -62,11 +62,13 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 
 ```mermaid
 flowchart TD
-    P["Paper and pencil"] --> C["Camera and motion detection in the browser"]
+    P["Paper and pencil"] --> C["Motion and settled page changes in the browser"]
+    C -->|New marks or erasures| D
     C -->|Selected still and step picture| V["Server /api/check · Gemma on Token Factory"]
     V -->|Which parts are there| D["Lesson decisions in the browser"]
     M["Microphone and local speech detection"] -->|Interrupt immediately| D
     M -->|Speech over WebSocket| T["Live talk server · Saaras and Prism"]
+    T -->|Possible visual question| C
     T -->|Words and intent| D
     D -->|Question and context| A["Sarvam 105B and Bulbul"]
     A -->|Streamed speech via talk server| S["Speaker and captions"]
@@ -75,7 +77,9 @@ flowchart TD
     D -->|Finish| L["Completion dates on this device"]
 ```
 
-[Room](src/lib/room.ts) selects the live lesson when a talk server is available. [Beside](src/live/beside.ts) connects the camera, sound and network to [Session](src/live/session.ts). [The decision rules](src/live/decide.ts) choose when to wait and when to help. Only the person moves the lesson on. A camera reply can affect only the active request on the current step. If the voice connection drops, the app retries and keeps the step and buttons available.
+[Room](src/lib/room.ts) selects the live lesson when a talk server is available. [Beside](src/live/beside.ts) connects the camera, sound and network to [Session](src/live/session.ts). [The decision rules](src/live/decide.ts) choose when to wait and when to help. The lesson can advance after a confirmed step and a pause. A tentative speech cue alone can never move it on. A camera reply can affect only the active request on the current step. If the voice connection drops, the app retries and keeps the step and buttons available.
+
+The [continuous coach guide](docs/continuous-coach.md) explains how the phone tracks strokes, how a partial transcript can start a silent comparison and how to replay the timing experiment. The microphone can interrupt speech while a camera request is running.
 
 The server holds the API key. [HTTP routes](src/server/http.ts) and the [talk relay](src/server/talk.ts) apply limits. The in-memory limits on a deployed instance do not provide a shared budget across instances.
 
@@ -161,7 +165,7 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 ## Privacy
 
-During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
+During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. For up to a minute on the current step the browser can hold one photo behind a verified suggestion and send it alongside a newer one to check progress. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
 
 While a lesson runs, the app counts what goes wrong, such as a look that took too long, a lamp shining on the page or a question that got no answer. It sends those counts to our own server's log so we can fix them. A note has the drawing, the step, the language, how long things took, and the kind of phone and browser, such as "iPhone, Safari". It never has photos, sound or anything anyone said, and nothing in it says who drew. The server only keeps names from [its own list](src/server/note.ts) and numbers, whatever a browser sends.
 

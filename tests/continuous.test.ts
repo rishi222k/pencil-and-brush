@@ -91,6 +91,16 @@ it("acts on a new mark during speech, ignores a result from the old page and wai
   expect(state().nudges).toBe(1);
 });
 
+it("rechecks a second stroke after the closer-look limit even if the hand stays still", () => {
+  const { at, state } = lesson();
+  expect(at(1500, changed)).toMatchObject([{ notice: true }]);
+  at(2000, result(state().id));
+  expect(at(6200, changed)[0]).not.toHaveProperty("notice");
+  at(6600, result(state().id));
+  expect(at(9000)).toEqual([]);
+  expect(at(9500)).toMatchObject([{ do: "look", notice: true }]);
+});
+
 it("keeps background traffic bounded on a noisy camera and leaves room for a tap", () => {
   const { at, state } = lesson();
   let count = 0;

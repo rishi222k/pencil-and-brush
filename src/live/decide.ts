@@ -198,6 +198,10 @@ function due(m: Mind) {
   if (!slow(m) && !m.moving && m.changedAt !== null) {
     if (m.changedAt > m.reactedAt) return m.now - m.reactedAt >= RULES.change && since >= RULES.confirm;
     if (m.now - m.changedAt < RULES.fresh && (pending(m) || mending(m))) return since >= RULES.confirm;
+    // A second stroke can invalidate a tip while closer looks are cooling
+    // down. Revisit that page when eligible even if the learner stops moving.
+    if (m.changedAt > m.noticedAt && m.glance?.view === "clear" && !m.kind && !m.light && m.nudges < RULES.most &&
+        m.now - m.noticedAt >= RULES.notice && spaced(m) && since >= RULES.again) return true;
   }
   // There are marks, but none match the step. Find out what they drew even if the hand has stopped.
   if (m.glance?.view === "clear" && !m.glance.done && !m.light && !slow(m) && !m.kind && m.noticedAt < m.begunAt && spaced(m)) return since >= RULES.again;
@@ -280,7 +284,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     if (!m.sees) return [m, []];
     // Keep the last spoken correction to check whether it improved. Don't
     // combine votes for different pages, or let an old result start speech.
-    m = { ...m, changedAt: now, prepared: null, glance: null, hint: null, good: null, same: 0, agree: 0,
+    m = { ...m, changedAt: now, prepared: null, glance: null, hint: null, good: null, same: 0, agree: 0, taken: false, again: m.again || m.kind,
       open: m.open && { ...m.open, n: 0, fixed: "" }, light: null, stirred: true, looking: null };
     if (m.asked) {
       // A learner may move the page into view as they ask. Refresh once,
