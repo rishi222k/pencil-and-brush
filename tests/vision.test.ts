@@ -77,7 +77,7 @@ describe("a vision model leads", () => {
   it("a good drawing: says that the step is there, and goes on to the next by itself, whatever the device measured", () => {
     const r = play(() => ({ there: true }), Array.from({ length: 600 }, (_, i) => [i * 200, fooled] as [number, Fact]), 120_000);
     expect(r.shows.map((x) => (x.act as { step: number }).step)).toEqual([0, 1, 2]); expect(notes(r)).toEqual(["note 0", "note 1", "note 2"]); expect(r.tells[0].at).toBeLessThan(10_000); expect(r.shows[1].at - r.tells[0].at).toBeLessThan(6000);
-    expect(r.clips.map((c) => c.what)).toEqual(["step", "step", "step", "end"]); // never "say next", never "your hand is over it", never the wrong slip
+    expect(r.clips.map((c) => c.what)).toEqual(["step", "step", "step", "last", "end"]); // it says that this was the last one, and never "say next" before, never "your hand is over it", never the wrong slip
   });
   it("a step that is not finished stays until they say next, and they can always go on sooner", () => {
     const r = play(() => ({ there: false }), [[20_000, { t: "next" }], ...says(50_000, "next")], 120_000); expect(r.m.step).toBe(2); expect(r.shows.map((x) => x.at)).toEqual([0, 20_000, 50_000]);
@@ -92,17 +92,17 @@ describe("a vision model leads", () => {
     const talks = play((_, step) => ({ there: !step }), [[9000, { t: "voice", on: true }], [20_000, { t: "voice", on: false }]], 40_000); expect(talks.shows[1].at).toBeGreaterThan(20_000);
     const asks = play((_, step) => ({ there: !step }), says(9500, "question"), 60_000); expect(asks.log.some((l) => l.act.do === "answer")).toBe(true); expect(asks.shows[1].at).toBeGreaterThanOrEqual(9500 + RULES.answered);
   });
-  it("something moves in the picture all along, such as a phone in the hand: a finished step still goes on in good time", () => {
-    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], r = play((_, step) => ({ there: !step }), busy, 60_000); expect(r.shows[1].at - r.tells[0].at).toBeLessThan(8000); expect(r.shows[1].at).toBeLessThan(25_000);
+  it("something moves in the picture without a break, such as light on a shiny pencil: a finished step still goes on in good time", () => {
+    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], r = play((_, step) => ({ there: !step }), busy, 60_000); expect(r.shows[1].at - r.tells[0].at).toBeLessThanOrEqual(RULES.patient + 2000);
     const tip = play((_, step) => (step ? {} : { there: true, technique: "adjust", note: "Soften the edge." }), busy, 60_000); expect(notes(tip)).toEqual(["Soften the edge."]); expect(tip.shows[1].at - tip.tells[0].at).toBeLessThan(RULES.plenty + 4000);
   });
   it("a model that is unsure of every other photo doesn't hold back a finished step, and one that is mostly unsure doesn't let it pass", () => {
     const every = (n: number) => { let i = 0; return play((_, step) => ({ there: !step && i++ % n === 0, need: "add 1" }), [], 90_000); };
     expect(every(2).shows[1].at).toBeLessThan(40_000); expect(every(3).m.step).toBe(0); expect(every(4).tells.length + every(4).m.step).toBeLessThanOrEqual(1);
   });
-  it("once it has said that the step is there, one photo that shows it less well doesn't take that back, and two in a row do", () => {
+  it("once it has said that the step is there, later photos that show it less well don't take that back", () => {
     const seen = (bad: number) => { let at = 0, i = 0; return play((t, step) => { if (step) return {}; if (i++ < 2) { at = t; return { there: true }; } return t > at && i <= 2 + bad ? { need: "add 1" } : { there: true }; }, [[8000, { t: "hand", moving: true }], [12_000, { t: "hand", moving: false }], [13_000, { t: "hand", moving: true }], [16_000, { t: "hand", moving: false }]], 60_000); };
-    expect(seen(1).shows[1].at).toBeLessThanOrEqual(seen(9).shows[1]?.at ?? 60_000); expect(seen(60).m.step).toBe(0);
+    expect(seen(1).shows[1].at).toBeLessThan(25_000); expect(seen(60).m.step).toBe(1);
   });
   it("asked while the page is hidden: looks often at first, and then takes it easy", () => {
     const r = play(() => ({ view: "covered" }), [[500, { t: "hand", moving: true }], ...ask(3000)], 90_000), between = (a: number, b: number) => r.looks.filter((l) => l.at >= a && l.at < b).length;
@@ -351,4 +351,43 @@ describe("a noisy room", () => {
     const { tells, looks } = play(() => ({}), [[3000, { t: "voice", on: true }], [20_000, { t: "meant", wants: "check", words: "", tapped: true }]], 26_000);
     expect(looks.some((l) => l.at >= 20_000 && l.at < 20_200)).toBe(true); expect(tells.length).toBeGreaterThan(0);
   });
+});
+
+describe("a first-time tester on 27 December, issue 50", () => {
+  const at = (r: ReturnType<typeof play>, what: string) => r.clips.find((c) => c.what === what)?.at;
+  it("goes on within four seconds of saying that the step is done, once the hand has come to rest", () => {
+    const r = play((_, step) => ({ there: !step }), [[3000, { t: "hand", moving: true }], [6000, { t: "hand", moving: false }]]);
+    expect(r.shows[1].at - r.tells[0].at).toBeLessThanOrEqual(4000);
+  });
+  it("never goes on while they draw, and after a while says how to", () => {
+    const draws = Array.from({ length: 40 }, (_, i) => [[9000 + i * 2000, { t: "hand", moving: true }], [10_500 + i * 2000, { t: "hand", moving: false }]] as [number, Fact][]).flat();
+    const r = play((_, step) => ({ there: !step }), draws, 100_000); expect(r.tells[0].at).toBeLessThan(9000);
+    expect(r.shows[1].at).toBeGreaterThan(89_000); expect(at(r, "enough")! - r.tells[0].at).toBeLessThan(25_000); expect(r.clips.filter((c) => c.what === "enough")).toHaveLength(1);
+  });
+  it("asked again after it said done: a photo that disagrees never takes it back, and it goes on", () => {
+    for (const later of [{ there: false, off: "the grey", note: "The grey goes outside the circle." }, { there: false, need: "more 1", note: "Press harder right under the ball." }]) {
+      const r = play((t, step) => (step ? {} : t > 9000 ? later : { there: true, note: "The first grey is done." }), [[8000, { t: "hand", moving: true }], ...ask(16_000, "so is this fine?"), [17_000, { t: "hand", moving: false }]], 60_000);
+      expect(notes(r)[0]).toBe("The first grey is done."); expect(notes(r)).not.toContain(later.note); expect(at(r, "enough")).toBeLessThan(18_000); expect(r.shows[1].at - at(r, "enough")!).toBeLessThan(9000);
+    }
+  });
+  it("never asks for the same thing twice", () => {
+    const more = "Now one very dark line right under the ball.";
+    const r = play((_, step) => (step ? {} : { there: true, technique: "adjust", note: more }), [[7000, { t: "hand", moving: true }], ...ask(14_000), [40_000, { t: "hand", moving: false }]], 60_000);
+    expect(notes(r).filter((n) => n === more)).toHaveLength(1); expect(at(r, "enough")).toBeDefined(); expect(r.m.step).toBe(1);
+  });
+  it("a step they came back to still gets a real answer", () => {
+    const r = play((_, step) => ({ there: false, need: "add 1", note: step ? "" : "The small circle is missing." }), [[3000, { t: "next" }], [8000, { t: "back" }], ...ask(16_000)], 30_000);
+    expect(notes(r)).toContain("The small circle is missing.");
+  });
+  it("says that it was the last step and how to finish, and leaves time to go on drawing", () => {
+    const r = play(() => ({ there: true }), [[500, { t: "next" }], [1000, { t: "next" }]], 60_000), last = at(r, "last")!;
+    expect(last - r.tells[0].at).toBeLessThan(5000); expect(at(r, "end")! - last).toBeGreaterThanOrEqual(RULES.last);
+  });
+});
+
+describe("a phone held in the hand", () => {
+  /** A dark table, a sheet with a circle on it, and a hand if there is one, all shifted a little as the phone shakes. */
+  const seen = (t: number, draws: boolean) => { const dx = Math.round(2 * Math.sin(t * 7)), dy = Math.round(1.5 * Math.sin(t * 5 + 1)), hx = 50 + 6 * Math.sin(t * 9); return Uint8Array.from({ length: 96 * 96 }, (_, i) => { const x = (i % 96) - dx, y = Math.floor(i / 96) - dy; return draws && x > hx && y > 45 && x - hx < y - 40 ? 120 : x < 12 || x > 84 || y < 10 || y > 86 ? 50 : Math.abs(Math.hypot(x - 45, y - 45) - 20) < 1 ? 110 : 225; }); };
+  const moving = (draws: boolean) => { const h = new Hands(300); let n = 0; for (let i = 0; i < 100; i++) { h.feed(seen(i / 10, draws), i * 100); if (h.moving) n++; } return n; };
+  it("is not a hand that draws, and a hand still is", () => { expect(moving(false)).toBeLessThan(5); expect(moving(true)).toBeGreaterThan(80); });
 });

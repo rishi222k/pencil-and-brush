@@ -37,7 +37,7 @@ The first visit opens with three short screens: what it does, a hello out loud i
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow fills the screen. When a step begins, its new lines draw themselves, so you can see how they go. Tap **Replay** to watch that once more. Your paper stays live in a small picture, which you can tap to make bigger.
 5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange. It brings up at most two things a step by itself, and tells you when one got better.
-6. Say "next", "go back", "say that again", "is this right?", or ask anything. The lesson only moves when you say so.
+6. Say "next", "go back", "say that again", "is this right?", or ask anything. When a step is done and your hand has come to rest, it goes on by itself.
 
 Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
 

@@ -20,6 +20,25 @@ OpenAI describes [continuous audio and video input](https://openai.com/index/int
 - Reserve space for explicit checks by limiting automatic and speculative work to 14 requests per rolling minute across steps. The server still enforces its own rate and spend limits. Looking early can spend credits even if the learner changes their mind.
 - A verified correction can retain one supporting photo in browser memory for up to a minute, cleared on step change or exit. A subsequent check of that same signed observation can send the earlier and current photos together, in order, to Sarvam. A change of orientation or grid, expiry or a large payload falls back to the current photo alone. The budget includes the extra image. The opt-in timing report contains counts and durations only.
 
+## Moving on, and standing by what it said
+
+From [what a first-time tester ran into](https://github.com/rishi222k/pencil-and-brush/issues/50) on 27 December:
+
+- **A shaking phone isn't a hand.** The lesson waits for the hand to rest, but a phone held in the hand moves the whole picture, so the hand never seemed to. [Hands](../src/live/hands.ts) now lines up each frame with the one before and counts only what moved apart from the phone.
+- **It goes on when the hand has rested for 2.5 seconds.** In a film of someone drawing, the longest pause in the middle of a step was 2 seconds. If they draw on, the step stays, and after 20 seconds it tells them once how to go on.
+- **Done stays done.** Once it has said that a step is there, a later photo can't take that back, and it doesn't ask for the same thing again. What could still be better comes up in the look back at the end. A question about one part still gets an honest answer from the page, and so does a step they went back to.
+- **The last step says so**, and how to finish. Then there are 8 seconds to go on drawing.
+
+| Seen as moving | Before | Now |
+| --- | ---: | ---: |
+| Pretend phone in a relaxed hand, nobody drawing | 98% | 0% |
+| The same, much shakier | 98% | 8 to 18% |
+| Pretend phone in a hand, someone drawing | 99% | 99% |
+| Film of someone drawing, shot by hand: nobody touches the page | 64% | 3% |
+| The same film: the hand is on the page | 99% | 76% |
+
+`lab/shake.ts` makes the pretend pictures. The film is private and not in the project. It was shot from above by another phone, so a lesson with the phone in one hand still needs a try.
+
 ## Reproduce the timing experiment
 
 Run `node --experimental-strip-types lab/continuous.mjs`. The replay feeds the same controller simulated speech, frames and answers with early signals disabled and enabled. It measures time **to requesting speech**, starting at the detected pause or the end of the stroke. It excludes speech synthesis, speaker buffering and device latency. The simulated visual question starts 800 ms before the detected pause and final intent arrives 500 ms after it.

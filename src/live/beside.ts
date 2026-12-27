@@ -25,7 +25,7 @@ import { Wire } from "./wire.ts";
 import { always } from "./words.ts";
 
 const WHERE = "I can't see your whole page yet. Keep all four corners in view, with something darker around it.";
-const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", grid: "say", back: "small", wait: "say", here: "say" };
+const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", grid: "say", back: "small", wait: "say", here: "say", enough: "right", last: "right" };
 const MISSED = "I couldn't answer just then. Ask me again.";
 /** An answer that says we are about to look. The model that words it cannot look, so then the app does. */
 const PROMISE = /\b(?:let me|i'll|i will|i can)\b[^.?!]{0,30}\b(?:look|check|see)\b|देख(?:ती|ता|ते) (?:हूँ|हूं|हैं)|देखने दो|देख लेती/i;

@@ -9,7 +9,7 @@ export type Slip = { line: string; at: Spot; cell?: number; mark?: Spot };
 /** "maybe": a word such as "okay", which may mean that they are done and may mean nothing. "wait": they asked for a moment. "there": they called us, or asked whether we can see or hear them. */
 export type Wants = "check" | "question" | "next" | "back" | "repeat" | "wait" | "there" | "maybe" | "nothing";
 /** Sentences written ahead of time and kept on the device. "help" has one version for each place a step can go astray. */
-export type Clip = "step" | "help" | "fine" | "hand" | "nothing-yet" | "not-sure" | "marks" | "offline" | "end" | "looking" | "no-look" | "tilt" | "glare" | "dark" | "lost" | "back" | "wait" | "here" | "grid";
+export type Clip = "step" | "help" | "fine" | "hand" | "nothing-yet" | "not-sure" | "marks" | "offline" | "end" | "looking" | "no-look" | "tilt" | "glare" | "dark" | "lost" | "back" | "wait" | "here" | "grid" | "enough" | "last";
 /** What someone beside them would notice on this page, in its own words. `about` is the kind of thing, `tip` one thing to change, or empty, `good` something that works, or empty, and `claim` what the tip rests on, for the server to look at again. */
 export type Remark = { about: string; tip: string; good: string; claim: string; other?: string };
 export type Fact =
@@ -92,6 +92,8 @@ export type Mind = {
   lately: boolean[]; doubt: number;
   /** We said that this step is there. Once their hand has come to rest, the next one begins by itself. `taken`: there was something left to say about it, we said it, and they left it like that, so it is done. */
   kind: boolean; taken: boolean; readyAt: number;
+  /** We said how to go on, or on the last step how to finish. */
+  parted: boolean;
   /** When we last said "one second", because a look they asked for took long. */
   hummedAt: number;
   /** We suggested a refinement on an otherwise complete step. Notice if it changes. */
@@ -119,8 +121,8 @@ export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, res
   /* a question this soon after an answer about their page is still about it */ follow: 45000,
   /* looks: this long after the last one, sooner to make sure, now and then while the hand never stops, and rarely when nothing seems to move */ look: 4000, again: 2500, busy: 9000, /* and sooner when most of the step was there already */ nearly: 6000, idle: 20000, /* once the step is done and praised */ after: 15000, /* a look they asked for takes this long before we say a word about it */ hum: 2800, /* and not again for */ hush: 30000, still: 600, late: 6000, /* after one that was too slow, the next gets longer */ later: 15000, /* no sound by now means the live voice is gone */ mute: 4000, /* a look we still owe them is told for this long */ owe: 90000, /* and with a look: long enough after our last sentence, a hand that will not stop, the moment they asked for, and how fresh a look must be to say we can see */ nudge: 12000, patient: 10000, hold: 20000, fresh: 6000, /* something has moved in the picture all along, such as a phone held in the hand. That is no reason to wait */ restless: 4000,
   /* and for what someone beside them would notice: time to begin first, between two corrections, how many in a step, how long before it speaks up although the hand goes on, between two closer looks, and how long a change is still worth mentioning */ settle: 8000, space: 25000, most: 2, over: 6000, notice: 8000, open: 60000,
-  /* going on by itself: this long after the kind word, after an answer, and before the drawing is finished; how long the hand rests first; and how long they have for something we suggested, or at most, when their hand is busy with it, or when something has moved all along */ onto: 1000, answered: 6000, last: 4000, ease: 1200, think: 2000, attempt: 8000, enough: 20000, plenty: 10000 };
-const FRESH = { prepared: null, preparedAt: -1e9, changedAt: null, reactedAt: -1e9, looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, lately: [], doubt: 0, stirred: true, kind: false, taken: false, readyAt: 0, again: false, hold: 0, refining: false, hint: null, good: null, open: null, nudges: 0, noticedAt: -1e9, regarded: -1e9 };
+  /* going on by itself: this long after the kind word, after an answer, and before the drawing is finished; how long the hand rests first; and how long they have for something we suggested, or at most, when their hand is busy with it, or when something has moved all along */ onto: 400, answered: 6000, last: 8000, /* the longest a pencil rested in the middle of a step, in a film of someone drawing, was 2 seconds */ ease: 2500, think: 2000, attempt: 8000, enough: 20000, plenty: 10000 };
+const FRESH = { prepared: null, preparedAt: -1e9, changedAt: null, reactedAt: -1e9, looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, lately: [], doubt: 0, stirred: true, kind: false, taken: false, parted: false, readyAt: 0, again: false, hold: 0, refining: false, hint: null, good: null, open: null, nudges: 0, noticedAt: -1e9, regarded: -1e9 };
 export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9, hummedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
 
 function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip, line?: string): [Mind, Act[]] {
@@ -223,7 +225,7 @@ function praise(was: Mind, note: string, tip = worth(was)): [Mind, Act[]] {
   /** The point of this step can be seen in theirs. That says more than anything else, but only once. */
   const shown = was.glance?.technique === "working" && !was.told.includes(note) ? note : "";
   const line = tip ? join(works(was), was.hint!.tip) : adjust && !soon ? note : better || shown || (soon ? "" : note);
-  const n: Mind = { ...m, told: [...m.told, ...(line === shown && shown ? [shown] : [])], kind: true, refining: adjust && !soon, ...(adjust && !soon && { nudgedAt: m.now }) }; return line ? tell(n, line) : say(n, "fine"); // with no microphone or no connection it still says what it saw
+  const n: Mind = { ...m, told: [...m.told, ...(line === note && (shown || adjust) ? [note] : [])], kind: true, refining: adjust && !soon, ...(adjust && !soon && { nudgedAt: m.now }) }; return line ? tell(n, line) : say(n, "fine"); // with no microphone or no connection it still says what it saw
 }
 /** They asked, and we cannot see it. Each time we say something new that may help, never the same thing again, and we tell them as soon as we can see. */
 function blocked(m: Mind): [Mind, Act[]] {
@@ -237,6 +239,8 @@ function reply(was: Mind): [Mind, Act[]] {
   if (g.view === "nothing_yet") return say(m, "nothing-yet");
   const tip = m.hint?.at === g.at; // from this very photo
   if (tip && m.hint?.about === "subject") return m.hint.n >= 2 ? utter(mention(m), m.hint.tip) : say(m, "not-sure");
+  // We said that it is done, and that stays so. What could still be better comes up at the end, and nobody hears the same request twice.
+  if (m.kind && !m.again && (!g.there || tip || g.technique === "adjust" && m.told.includes(g.note))) return say({ ...m, taken: true, refining: false, open: null, hint: null }, "enough");
   if (g.there) return praise({ ...m, agree: Math.max(2, m.agree), readyAt: m.agree < 2 && !m.kind ? m.now : m.readyAt }, g.note, tip);
   if (tip) return utter(mention(m), join(works(m), m.hint!.tip));
   if (heeded(m, g)) return say({ ...m, kind: true, taken: true }, "fine");
@@ -246,20 +250,24 @@ function reply(was: Mind): [Mind, Act[]] {
 const restless = (m: Mind, since: number) => m.moving && m.movedAt <= since;
 /** They had time for what we suggested, their hand has come to rest, and we have seen the page since. */
 const tried = (m: Mind) => { const since = m.now - m.spokeAt; return since >= (restless(m, m.spokeAt) ? RULES.plenty : RULES.enough) || since >= RULES.attempt && !m.moving && m.now - m.stillAt >= RULES.think && !m.stirred && !m.looking && !pending(m) && !mending(m); };
-/** The step is there, they know it, and they have stopped drawing. Nobody has to say "next". One later photo that shows it less well doesn't take that back. Two in a row do. */
+/** Their hand has come to rest. If something has moved without a break ever since the step was there, such as light on a shiny pencil, that isn't a hand, and it holds nobody up for long. */
+const rested = (m: Mind) => (m.moving ? restless(m, m.readyAt) && m.now - m.spokeAt >= RULES.patient : m.now - m.stillAt >= RULES.ease);
+/** The step is there, they know it, and they have stopped drawing. Nobody has to say "next". A later photo that shows it less well doesn't take that back. */
 function through(m: Mind) {
-  if (!m.kind || m.owed !== null || !(m.taken || m.doubt < 2 && m.glance?.view === "clear")) return false; const since = m.now - m.spokeAt, last = m.step + 1 >= m.steps;
+  if (!m.kind || m.owed !== null || !(m.taken || m.glance?.view === "clear")) return false; const since = m.now - m.spokeAt, last = m.step + 1 >= m.steps;
   if (m.again) return m.stillAt > m.begunAt + RULES.think && tried(m); // they came back to change something, so only once they have
   // They changed it, and one more photo will tell whether it is better. That is worth a kind word first.
   if (m.refining && m.glance?.technique === "working" && !standing(m) && since < RULES.enough) return false;
-  if (m.refining || m.open) return tried(m);
-  return since >= (m.last === "answer" ? RULES.answered : last ? RULES.last : RULES.onto) && (!m.moving && m.now - m.stillAt >= (last ? RULES.last : RULES.ease) || since >= (restless(m, m.readyAt) ? RULES.restless : RULES.patient));
+  if (m.refining || m.open) return tried(m) && rested(m);
+  return since >= (m.last === "answer" || m.last === "enough" ? RULES.answered : last && m.parted ? RULES.last : RULES.onto) && rested(m);
 }
 /** What it does on its own when a vision model leads. */
 function led(m: Mind): [Mind, Act[]] {
   if (m.prepared) return [m, []];
   const g = m.glance, quiet = calmNow(m) && m.now >= m.hold, still = !m.moving && m.now - m.stillAt >= RULES.still, rest = !m.moving && m.now - m.stillAt >= RULES.rest, since = m.now - m.spokeAt;
-  if (quiet && through(m)) return onward(m);
+  if (quiet && through(m)) return m.step + 1 >= m.steps && !m.parted ? say({ ...m, parted: true, taken: true, refining: false, open: null }, "last") : onward(m);
+  // They draw on, so the step stays. After a while they hear how to go on, because a picture that never settles must not leave them waiting.
+  if (quiet && m.kind && !m.again && !m.taken && m.moving && since >= RULES.enough) return say({ ...m, taken: true, refining: false, open: null, parted: true }, m.step + 1 >= m.steps ? "last" : "enough");
   if (quiet && !m.kind && g && heeded(m, g) && tried(m)) return say({ ...m, kind: true, taken: true }, "fine");
   const over = still || !!m.hint && m.now - m.hint.since >= RULES.over;
   const improved = m.refining && g?.technique === "working";
@@ -273,9 +281,9 @@ function led(m: Mind): [Mind, Act[]] {
   if (quiet && m.light && !m.lamp && !m.lit && g?.view === "clear" && !g.there && m.same >= 2 && since >= RULES.breath) return say({ ...m, lamp: true }, m.light);
   if (quiet && !m.light && g?.view === "clear" && !m.kind && worth(m) && over && since >= RULES.breath && m.now - m.begunAt >= RULES.settle) return utter(mention(m), m.hint!.tip);
   // If something never stops moving, such as light on a shiny pencil, waiting for a rest would mean never saying it. So the same thing seen often enough will do.
-  if (quiet && g?.off && m.same >= 2 && (still || m.same > 3) && !m.light && !m.loose.includes(m.step) && !m.told.includes(g.off) && !SPOTS.some((x) => m.told.includes(x)) && !pending(m) && !worth(m) && m.nudges < RULES.most && spaced(m) && since >= RULES.breath) return tell({ ...m, told: [...m.told, g.off, ...SPOTS], nudges: m.nudges + 1, nudgedAt: m.now }, g.note);
+  if (quiet && !m.kind && g?.off && m.same >= 2 && (still || m.same > 3) && !m.light && !m.loose.includes(m.step) && !m.told.includes(g.off) && !SPOTS.some((x) => m.told.includes(x)) && !pending(m) && !worth(m) && m.nudges < RULES.most && spaced(m) && since >= RULES.breath) return tell({ ...m, told: [...m.told, g.off, ...SPOTS], nudges: m.nudges + 1, nudgedAt: m.now }, g.note);
   // Some of the step is there, and the same thing is still to do. "add" can be said while they draw, in a short rest. "more" is about the part they are on, so it waits until they have stopped.
-  if (quiet && g?.need && !g.off && g.done > 0 && m.same >= 2 && !m.light && !m.told.includes(g.need) && spaced(m) && since >= RULES.nudge && m.now - m.begunAt >= RULES.idle && (g.need.startsWith("add") ? still || m.same > 3 : rest)) return tell({ ...m, told: [...m.told, g.need] }, g.note);
+  if (quiet && !m.kind && g?.need && !g.off && g.done > 0 && m.same >= 2 && !m.light && !m.told.includes(g.need) && spaced(m) && since >= RULES.nudge && m.now - m.begunAt >= RULES.idle && (g.need.startsWith("add") ? still || m.same > 3 : rest)) return tell({ ...m, told: [...m.told, g.need] }, g.note);
   // A settled page can be examined while they speak. All speech above still waits for quiet.
   return m.talking && (m.changedAt === null || m.now - m.changedAt >= RULES.fresh) || !due(m) ? [m, []] : glanceAt(m);
 }
