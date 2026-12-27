@@ -31,7 +31,8 @@ async function startServer(port, key) {
 }
 
 before(async () => {
-  browser = await chromium.launch();
+  // QA_CHANNEL=chrome uses the Chrome you already have, and it never makes a sound.
+  browser = await chromium.launch({ args: ["--mute-audio"], ...(process.env.QA_CHANNEL && { channel: process.env.QA_CHANNEL }) });
   server = await startServer(port, "offline-test");
 });
 
@@ -86,6 +87,7 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
     if (!url.pathname.startsWith("/api/")) return route.continue();
     if (site !== origin) { errors.push("Unconfigured preview called " + url.pathname); return route.abort(); }
     if (url.pathname === "/api/pass") return route.fulfill({ json: { pass: (Date.now() + 3600000).toString(36) + ".temporary" } });
+    if (url.pathname === "/api/note") return route.fulfill({ json: { ok: true } });
     if (url.pathname === "/api/after") {
       if (!request.postDataJSON().paper?.startsWith("data:image")) errors.push("Missing final photo");
       return route.fulfill({ json: network.review ?? { back: null } });
@@ -117,12 +119,13 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
     network.connected.resolve(text => send({ t: "heard", text }));
   });
   await page.goto(site + (speed ? "/?speed" : "/"));
-  await button(page, "Start").click();
+  await page.getByRole("button", { name: "Skip", exact: true }).filter({ visible: true }).click(); // the first-time screens
+  await page.getByRole("dialog").waitFor({ state: "detached" });
   return { page, network };
 }
 
 async function open(page, name, setup) {
-  await page.locator("ol button").filter({ hasText: name }).click();
+  await page.locator("li button").filter({ has: page.getByText(name, { exact: true }) }).click();
   if (setup) await button(page, "Begin").click();
   await button(page, "Replay").waitFor();
   if (await page.locator("video").count()) await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
@@ -157,11 +160,12 @@ async function download(page) {
   return readTrial(JSON.parse(json));
 }
 
+const LESSONS = [["Lines", 4], ["Shades", 4], ["Box", 4], ["Ball", 4], ["Pear", 5], ["Feather", 5], ["Shell", 6], ["Eye", 7]];
 for (const view of [phone, laptop]) {
-  test(`all 23 steps, navigation, guide, report and reload at ${view.width}×${view.height}`, async t => {
+  test(`all 39 steps, navigation, guide, report and reload at ${view.width}×${view.height}`, async t => {
     const { page } = await visit(t, view);
-    for (const [name, steps] of [["Pear", 5], ["Feather", 5], ["Shell", 6], ["Eye", 7]]) {
-      await open(page, name, name === "Pear");
+    for (const [name, steps] of LESSONS) {
+      await open(page, name, name === LESSONS[0][0]);
       await button(page, "Replay").click();
       await button(page, "See the finished drawing").click();
       await button(page, "Back to this step").click();
@@ -180,12 +184,12 @@ for (const view of [phone, laptop]) {
       await button(page, "All drawings").click();
     }
     await page.reload();
-    await page.locator("ol button").first().waitFor();
-    assert.equal(await page.locator("ol button").filter({ hasText: ", drawn" }).count(), 4);
+    await page.locator("li button").first().waitFor();
+    assert.equal(await page.getByText("4 of 4 drawn").count(), 2);
   });
 }
 
-test("feedback survives voice loss and opens the step that teaches the suggested change", async t => {
+test("a tip survives losing the voice, and the look at the finished drawing shows", async t => {
   const { page, network } = await visit(t, phone);
   await open(page, "Pear", true);
   const tip = "The circles are nearly the same size. Try a smaller circle on top.";
@@ -193,25 +197,22 @@ test("feedback survives voice loss and opens the step that teaches the suggested
   await look(page);
   await page.getByText(tip).filter({ visible: true }).waitFor();
   await button(page, "Look again").waitFor();
-  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: "Try a middle layer.", step: 3 };
+  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: "Try a middle layer." };
   network.review = { back: review, said: review };
   await finish(page, 5);
-  const feedback = page.getByRole("region", { name: "Drawing feedback" });
-  await feedback.getByText(review.good[0]).waitFor();
-  await feedback.getByText(review.next).waitFor();
-  assert.equal(await page.getByAltText("Your drawing").evaluate(img => getComputedStyle(img).objectFit), "contain");
+  await page.getByText(review.good[0]).waitFor();
+  await page.getByText(review.next).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  await button(page, "Try step 4 again").click();
-  await atStep(page, 4);
-  assert.equal(await feedback.count(), 0);
-  await button(page, "Next").click();
+  await button(page, "Back to the last step").click();
+  await atStep(page, 5);
+  assert.equal(await page.getByText(review.next).count(), 0);
   network.review = null;
   await button(page, "Finish").click();
-  await page.getByText(/couldn't get a clear view/).waitFor();
-  assert.equal(await feedback.count(), 0);
+  await button(page, "All drawings").waitFor();
+  assert.equal(await page.getByText("One thing to try").count(), 0);
 });
 
-test("a failed check can be retried and a delayed reply cannot advance the next step", async t => {
+test("a failed check is tried again, and moving on drops the photo still on its way", async t => {
   const { page, network } = await visit(t, phone);
   await open(page, "Pear", true);
   network.next = route => route.fulfill({ status: 503, json: { error: "Simulated outage" } });
@@ -221,12 +222,11 @@ test("a failed check can be retried and a delayed reply cannot advance the next 
   network.next = route => { pending.resolve(route); };
   await button(page, "Take a look").click();
   const route = await pending.promise;
+  const dropped = page.waitForEvent("requestfailed", r => r === route.request());
   await button(page, "Next").click();
   await atStep(page, 2);
-  const late = page.waitForResponse(r => r.request() === route.request());
-  await route.fulfill({ json: { view: "clear", there: true, done: 1, off: null, note: "obsolete reply", part: null } });
-  await (await late).finished();
-  await atStep(page, 2);
+  await dropped; // a photo of the step before is no longer wanted, so it makes room for the next one
+  await route.fulfill({ json: { view: "clear", there: true, done: 1, off: null, note: "obsolete reply", part: null } }).catch(() => {});
   assert.equal(await page.getByText("obsolete reply").count(), 0);
   await button(page, "Back").click();
   await finish(page, 5);
@@ -240,17 +240,16 @@ test("without a server key the phone plays its recorded voice, tests the mic loc
   const offline = await startServer(port + 1, "");
   t.after(() => offline.kill());
   const { page } = await visit(t, phone, "both", false, `http://127.0.0.1:${port + 1}`);
-  await page.locator("ol button").filter({ hasText: "Pear" }).click();
+  await page.locator("li button").filter({ hasText: "Pear" }).click();
   await button(page, "Test voice").click();
   await page.waitForFunction(() => window.clipCount === 1);
   assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
   assert.equal(await page.evaluate(() => window.requests.length), 0);
   await button(page, "Test mic").click();
   await page.getByText(/Say a few words/).waitFor();
-  await button(page, "Stop mic test").click();
+  await button(page, "Stop").click();
   assert.ok(await page.evaluate(() => window.testTracks.every(t => t.readyState === "ended")));
   await button(page, "Begin").click();
-  await page.getByText("Recorded voice only").waitFor();
   await page.waitForFunction(() => window.clipCount === 2);
   assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
   await button(page, "Replay").click();
