@@ -142,5 +142,5 @@
 }
 @media (min-width: 48rem) {
   /* On a wide screen the camera sits small at the top of the column beside the drawing, and grows no wider than that. */
-  .lesson { --side: min(27rem, 42vw); --small-w: 12rem; --small-h: 6.75rem; --open-w: var(--side); --open-h: calc(var(--side) * 0.5625); }
+  .lesson { --side: min(27rem, 42vw); --small-h: clamp(6.75rem, 18dvh, 8.25rem); --small-w: min(var(--small-h) * 16 / 9, var(--side) - 9.5rem); --open-h: min(var(--side) * 0.5625, 32dvh); --open-w: calc(var(--open-h) * 16 / 9); --talk-h: clamp(7rem, 40dvh - 8.25rem, 13rem); }
 }
