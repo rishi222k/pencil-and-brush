@@ -12,6 +12,12 @@ export const looksDown = (name: string, mac: boolean) => /desk view/i.test(name)
 export const NO_MIC = "I can't hear you without the microphone. The buttons work.";
 export const MIC_OPTIONS = { echoCancellation: true, noiseSuppression: false, autoGainControl: true };
 
+/** An iPhone on silent mutes the voice unless the page asks for "playback", as a video would. That ends the microphone, so go back to "auto" before opening it. */
+export function audioMode(type: "playback" | "auto") {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = type;
+}
+
 /** Keep a separate mic-only grant independent of the camera. A late grant must never
  * start a new recording after the learner has left the lesson. */
 export class LessonMic {
@@ -48,6 +54,7 @@ export class LessonMic {
     this.pending = true;
     this.update({ mic: null, micPending: true, micError: "" });
     let stream: MediaStream | undefined;
+    audioMode("auto");
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: MIC_OPTIONS });
       if (!gone()) await listen(stream);
@@ -58,7 +65,7 @@ export class LessonMic {
     } finally {
       if (stream) for (const t of stream.getTracks()) if (t !== this.track) t.stop();
       this.pending = false;
-      if (!gone() && !this.track) this.update({ mic: null, micPending: false });
+      if (!gone() && !this.track) { audioMode("playback"); this.update({ mic: null, micPending: false }); }
     }
   }
 
@@ -68,6 +75,7 @@ export class LessonMic {
     this.track = undefined;
     this.stopListening?.();
     this.stopListening = undefined;
+    audioMode("playback");
   }
 }
 
@@ -76,9 +84,11 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
   const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
   const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
   let stream: MediaStream | null = null;
+  audioMode(audio ? "auto" : "playback");
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video, audio });
   } catch {
+    if (audio && !gone()) audioMode("playback");
     if (audio && !gone() && navigator.mediaDevices?.getUserMedia) {
       stream = await navigator.mediaDevices.getUserMedia({ video, audio: false }).catch(() => null);
     }

@@ -123,6 +123,26 @@ test("a late microphone grant is released when the learner leaves, even if a new
   expect(sockets).toHaveLength(0);
 });
 
+test("an iPhone on silent still plays the voice, and the mic is only opened in a mode that allows it", async () => {
+  const audioSession = { type: "auto" }, asked: string[] = [];
+  vi.stubGlobal("navigator", { audioSession, mediaDevices: { getUserMedia: (o: { audio: unknown }) => { if (o.audio) asked.push(audioSession.type); return media(o); } } });
+  await room.start(DRAWINGS[0], "en-IN", "environment", 0, false);
+  expect(audioSession.type).toBe("playback");
+  media.mockRejectedValueOnce(new Error("mic denied"));
+  await room.toggleMic();
+  expect(audioSession.type).toBe("playback");
+  await room.toggleMic();
+  expect(audioSession.type).toBe("auto");
+  finish();
+  expect(audioSession.type).toBe("playback");
+  await room.start(DRAWINGS[0], "en-IN", "environment");
+  expect(audioSession.type).toBe("auto");
+  media.mockRejectedValueOnce(new Error("mic denied"));
+  await room.start(DRAWINGS[0], "en-IN", "environment");
+  expect(audioSession.type).toBe("playback");
+  expect(asked).toEqual(["auto", "auto", "auto", "auto"]);
+});
+
 test("a denied microphone leaves the camera working and denied video still permits a whole lesson", async () => {
   media.mockRejectedValueOnce(new Error("mic denied"));
   await start();

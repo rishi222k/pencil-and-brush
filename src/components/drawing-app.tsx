@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Mic, Pencil, RotateCcw, Volume2 } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPass } from "@/lib/api";
-import { MIC_OPTIONS, type PhoneCamera } from "@/lib/camera";
+import { audioMode, MIC_OPTIONS, type PhoneCamera } from "@/lib/camera";
 import { instruction } from "@/lib/lesson-text";
 import { afterwards } from "@/lib/path";
 import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
@@ -119,6 +119,7 @@ function MicTest() {
   }, []);
   const test = async () => {
     if (stop.current) return stop.current();
+    audioMode("auto");
     const ctx = new AudioContext();
     let stream: MediaStream | undefined, timer: ReturnType<typeof setInterval> | undefined;
     const finish = (message = "") => {
@@ -162,6 +163,7 @@ function VoiceTest({ lang }: { lang: Lang }) {
   useEffect(() => () => { current.current?.close(); current.current = null; }, []);
   const test = async () => {
     if (current.current) { current.current.close(); current.current = null; setStatus("idle"); return; }
+    audioMode("playback");
     const voice = current.current = new Voice(hasRecordings(lang) ? lang : undefined);
     setStatus("playing");
     try {

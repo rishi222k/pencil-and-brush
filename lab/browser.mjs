@@ -56,6 +56,7 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
   await page.addInitScript(mode => {
     window.testTracks = [];
     window.requests = [];
+    Object.defineProperty(navigator, "audioSession", { value: { type: "auto" } }); // as on an iPhone
     window.clipCount = 0;
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
@@ -64,6 +65,7 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
     };
     navigator.mediaDevices.getUserMedia = async ({ audio, video }) => {
       window.requests.push({ audio: !!audio, video: !!video });
+      if (audio && navigator.audioSession.type !== "auto") throw new DOMException("Playback only", "InvalidStateError");
       if (mode === "none" || (audio && mode !== "both" && !window.grantMic)) throw new DOMException("Refused", "NotAllowedError");
       const canvas = document.createElement("canvas");
       canvas.width = 640; canvas.height = 480;
@@ -241,6 +243,7 @@ test("without a server key the phone plays its recorded voice, tests the mic loc
   await page.locator("ol button").filter({ hasText: "Pear" }).click();
   await button(page, "Test voice").click();
   await page.waitForFunction(() => window.clipCount === 1);
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
   assert.equal(await page.evaluate(() => window.requests.length), 0);
   await button(page, "Test mic").click();
   await page.getByText(/Say a few words/).waitFor();
@@ -249,6 +252,7 @@ test("without a server key the phone plays its recorded voice, tests the mic loc
   await button(page, "Begin").click();
   await page.getByText("Recorded voice only").waitFor();
   await page.waitForFunction(() => window.clipCount === 2);
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
   await button(page, "Replay").click();
   await page.waitForFunction(() => window.clipCount === 3);
   assert.deepEqual(await page.evaluate(() => window.requests), [{ video: false, audio: true }, { video: true, audio: false }]);
