@@ -69,8 +69,8 @@ export function Home({ progress, lang, own, onPick, onSetup, onHow }: { progress
       <section className="grid items-center gap-6 rounded-3xl bg-forest/15 p-6 md:grid-cols-2 md:gap-10 md:p-10" aria-labelledby="how">
         <Desk place="phone" className="w-full pointer-fine:hidden" /><Desk place="laptop" className="hidden w-full pointer-fine:block" />
         <div className="space-y-4">
-          <h2 id="how" className="font-heading text-3xl leading-tight font-medium tracking-tight text-balance md:text-4xl">Eyes on your page</h2>
-          <p className="text-lg leading-snug text-pretty">It sees the paper, hears you and talks you through it, all at once, while you draw.</p>
+          <h2 id="how" className="font-heading text-3xl leading-tight font-medium tracking-tight text-balance md:text-4xl">It sees what you draw</h2>
+          <p className="text-lg leading-snug text-pretty">Draw on real paper. It hears you too, and talks you through each step while you draw.</p>
           <Button className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
         </div>
       </section>

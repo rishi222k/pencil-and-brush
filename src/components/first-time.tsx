@@ -111,8 +111,8 @@ export function FirstTime({ open, lang, live, onLang, onClose, onStart }: { open
                 <Languages lang={lang} onPick={(l) => { onLang(l); hello.say(l); }} />
               </>}
               {at === 2 && <>
-                <Dialog.Title ref={title} tabIndex={-1} className={heading}>Eyes on your page</Dialog.Title>
-                <Dialog.Description className={words}><span className="pointer-fine:hidden">Rest your phone above the paper, on a few books or a stand. It follows along, and your hands stay free to draw.</span><span className="hidden pointer-fine:inline">Lean your screen towards the paper until the whole page is in the frame. It follows along, and your hands stay free to draw.</span></Dialog.Description>
+                <Dialog.Title ref={title} tabIndex={-1} className={heading}>It sees what you draw</Dialog.Title>
+                <Dialog.Description className={words}><span className="pointer-fine:hidden">Rest your phone above your paper, on a few books or a stand. Then just draw, and it helps you as you go.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span></Dialog.Description>
                 <div className="hidden items-center gap-4 rounded-2xl bg-background p-3 pointer-fine:flex"><Code className="size-22 shrink-0 rounded-lg bg-paper p-1" /><p className="leading-snug text-pretty"><span className="font-medium">Even better on your phone.</span> <span className="text-muted-foreground">Scan to carry on there.</span></p></div>
               </>}
             </div>
