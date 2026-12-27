@@ -137,7 +137,7 @@ export function DrawingApp({ services }: { services: Services }) {
       </div>
     </main>
   );
-  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onDifficulty={(difficulty) => store.set({ ...progress, difficulty })} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
+  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
   const letters = { own, setOwn };
   if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
 

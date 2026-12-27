@@ -1,9 +1,5 @@
-import { DRAWINGS, type Drawing, type Kind } from "./lessons";
+import { DRAWINGS, type Drawing } from "./lessons";
 import { pencilsIn, type Pencil } from "./pencils";
-
-/** How hard they want it. They choose, and can change it any time. The app never works it out from how they draw. */
-export const DIFFICULTIES = ["easy", "medium", "hard"] as const satisfies Kind[];
-export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** What has been drawn, and on which days. Nothing in here is a mark: the app never scores a drawing. */
 export type Progress = {
@@ -11,8 +7,6 @@ export type Progress = {
   done: Record<string, { at: number }>;
   /** Days with a finished drawing, newest first, as YYYY-MM-DD. */
   days: string[];
-  /** Easy until they choose. */
-  difficulty?: Difficulty;
   /** The pencils they have. Empty or left out means they didn't say. */
   pencils?: Pencil[];
 };
@@ -23,11 +17,12 @@ export function finish(p: Progress, d: Drawing, now = new Date()): Progress {
   return { ...p, done: { ...p.done, [d.id]: { at: now.getTime() } }, days: p.days[0] === today ? p.days : [today, ...p.days].slice(0, 366) };
 }
 
-const sketches = DRAWINGS.filter((d) => d.kind !== "basics");
-/** What belongs to a difficulty. The warm-ups come first for someone who starts out. */
-export const inside = (k: Difficulty) => DRAWINGS.filter((d) => d.kind === k || (k === "easy" && d.kind === "basics"));
-/** The first one not made yet in the difficulty they chose, then any other. When everything is drawn, the one from longest ago comes back. */
-export const pick = (p: Progress): Drawing => [...inside(p.difficulty ?? "easy"), ...sketches, ...DRAWINGS].find((d) => !p.done[d.id]) ?? DRAWINGS.reduce((a, b) => (p.done[b.id].at < p.done[a.id].at ? b : a));
+/** What to offer next: the one after what they drew last, then the rest of that category, then anything not drawn yet. When everything is drawn, the one from longest ago comes back. */
+export function pick(p: Progress): Drawing {
+  const at = (d: Drawing) => p.done[d.id]?.at ?? 0, last = DRAWINGS.reduce<Drawing | null>((a, d) => (at(d) > (a ? at(a) : 0) ? d : a), null);
+  const after = last ? [...DRAWINGS.slice(DRAWINGS.indexOf(last) + 1), ...DRAWINGS.filter((d) => d.category === last.category)] : [];
+  return [...after, ...DRAWINGS].find((d) => !p.done[d.id]) ?? DRAWINGS.reduce((a, b) => (at(b) < at(a) ? b : a));
+}
 
 export const dayOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** Days in a row, still alive if today's drawing has not happened yet. */
@@ -38,11 +33,11 @@ export function streak(days: string[], now = new Date()) {
   return n;
 }
 
-/** Reads what this device kept. Older versions also kept a rating and a level, which are left behind here. */
+/** Reads what this device kept. Older versions also kept a rating, a level or a difficulty, which are left behind here. */
 export function read(kept: string | null): Progress | null {
   try {
     const v = JSON.parse(kept ?? "null"); if (!v || typeof v.done !== "object" || !v.done || !Array.isArray(v.days)) return null;
-    return { done: Object.fromEntries(Object.entries(v.done as Progress["done"]).filter(([, d]) => typeof d?.at === "number").map(([id, d]) => [id, { at: d.at }])), days: v.days, ...(DIFFICULTIES.includes(v.difficulty) && { difficulty: v.difficulty }), ...(pencilsIn(v.pencils).length && { pencils: pencilsIn(v.pencils) }) };
+    return { done: Object.fromEntries(Object.entries(v.done as Progress["done"]).filter(([, d]) => typeof d?.at === "number").map(([id, d]) => [id, { at: d.at }])), days: v.days, ...(pencilsIn(v.pencils).length && { pencils: pencilsIn(v.pencils) }) };
   } catch { return null; }
 }
 /** Progress lives on this device only. */

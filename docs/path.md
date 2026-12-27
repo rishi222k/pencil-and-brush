@@ -1,8 +1,8 @@
 # The path
 
-Shading 101, then four sketches, from the first loose line to a realistic eye. This page says why they come in this order, what we read and watched to decide, and which drawings could come next.
+Shading 101, then four figures, from the first loose line to a realistic eye. This page says why they come in this order, what we read and watched to decide, and which drawings could come next.
 
-**Shading 101** is four short warm-ups. Every sketch after them is built from these.
+Everything is on one page, in two categories. **Shading 101** is four short warm-ups, and every other drawing is built from these. The first three are easy, and the ball is medium.
 
 | Warm-up | What it is for |
 | --- | --- |
@@ -11,14 +11,20 @@ Shading 101, then four sketches, from the first loose line to a realistic eye. T
 | **Box**, 4 steps | Three clear shades, and a flat shape turns solid |
 | **Ball**, 4 steps | The same light on something round, with a soft change and a shadow |
 
-| Sketch | The one new thing | What it uses again |
+**Figures** are real things, drawn with the same light and shadow.
+
+| Figure | The one new thing | What it uses again |
 | --- | --- | --- |
-| Easy: **Pear**, 5 steps | One light and one dark side, on something real | The ball |
+| Medium: **Pear**, 5 steps | One light and one dark side, on something real | The ball |
 | Medium: **Feather**, 5 steps | A stroke that presses, sweeps and lifts off | The S curves, and two layers |
-| Medium: **Shell**, 6 steps | Lines that bend around a shape, and soft layers | One dark side and a shadow on the table |
+| Hard: **Shell**, 6 steps | Lines that bend around a shape, and soft layers | One dark side and a shadow on the table |
 | Hard: **Eye**, 7 steps | Soft skin, sharp light and the darkest darks | The feather's stroke draws the lashes. The shell's soft layers draw the skin |
 
-**You choose easy, medium or hard, not a level.** A level is something you have to earn. A difficulty is only a choice, and you can change it any day. Easy starts with the warm-ups. Medium and hard start with a sketch and keep the warm-ups underneath. Nothing is locked. A tick means you have drawn it. It never says how well.
+**You pick a drawing, not a level.** Easy, medium or hard is only a mark on each one, so you know what you are picking. A level is something you have to earn, and choosing a difficulty first hides most of the page. The card at the top suggests one: the first warm-up to begin with, then the one after what you drew last. Nothing is locked. A tick means you have drawn it. It never says how well.
+
+**What learning apps do.** We looked at how Uxcel, Skillshare, Brilliant, Babbel, Noom and Coursera lay out their lessons. Most group them by what you will learn, and the difficulty is one quiet line on each card. Apps that ask for a level first, such as Speak, teach one subject in a fixed order. Ours isn't that.
+
+**A new category** is one line in `CATEGORIES` in `src/lib/lessons.ts`. Faces is the likely next one, once there is a second drawing for it.
 
 **Pencils.** HB, 2B and 4B cover everything here, and one HB is enough to start. You can tick the ones you have, and the tips name those. An H stays pale however hard you press, so it can draw the light lines but not the darks. A mechanical pencil works too. It shades with many thin lines in layers, and that takes longer.
 
@@ -40,20 +46,20 @@ Shading 101, then four sketches, from the first loose line to a realistic eye. T
 
 ## What the camera can and can't see
 
-`lab/path.ts` shows the vision model every step of the four sketches, finished and not drawn yet, and 11 pages with one part left out. The pages are our own pictures, bent a little, drawn lighter, tilted, on a wooden table in uneven light. That is easier than a real page, so real ones will do worse.
+`lab/path.ts` shows the vision model every step of the four figures, finished and not drawn yet, and 11 pages with one part left out. The pages are our own pictures, bent a little, drawn lighter, tilted, on a wooden table in uneven light. That is easier than a real page, so real ones will do worse.
 
 Run on 27 December, on two different tilts of the page, with the step pictures exactly as the app draws them:
 
 | | Right |
 | --- | --- |
-| A finished step is accepted | 45 of 46 |
+| A finished step is accepted | 46 of 46 |
 | A step that isn't drawn yet is noticed | 44 of 46 |
-| One part left out is noticed | 18 of 22 |
-| Time for one look | about 0.4 seconds, 0.9 at most |
+| One part left out is noticed | 19 of 22 |
+| Time for one look | about 0.5 seconds, 1.1 at most |
 
 The four warm-ups were measured later the same day, on one tilt: all 16 finished steps were accepted, and all 16 that weren't drawn yet were noticed.
 
-- **Test what the app really sends.** Our first run used step pictures made outside the browser, and nearly everything passed. With the app's own pictures only 38 of 46 finished steps were accepted. The two looked the same to us, and thin pencil lines were the ones missed. Two changes brought it to 44, and the next point to 45: the photo is made a little clearer before it is sent, and a step that is only lines is done as soon as every line is found.
+- **Test what the app really sends.** Our first run used step pictures made outside the browser, and nearly everything passed. With the app's own pictures only 38 of 46 finished steps were accepted. The two looked the same to us, and thin pencil lines were the ones missed. Two changes brought it to 44, and the next point to 45: the photo is made a little clearer before it is sent, and a step that is only lines is done as soon as every line is found. The last one came from redrawing the pictures in clean single lines.
 - **Half a line is not a line.** On a real page the model said "it is there" about circles that were only half drawn, and the app moved on too early. It can now also answer "started". On 20 moments from that page, each asked twice, it went from 30 right answers out of 40 to 40, and never once called a step done too early. On the pretend pages it now misses a left-out part a little more often, 4 times in 22, where it was 2.
 - The last layer of shading is the hardest to judge. If someone asks before adding it, the app may already say it's there. That happened on the shell's last step and the feather's fourth.
 - **Look closer before saying something isn't there.** The lashes under the eye are a few pixels tall in a photo of the whole page, and the model gave nearly the same answer with or without them: 11 right out of 16. A larger photo, one cut to the page, and clearer words did not help. Now it first points to the eye, and then looks at the lower lid from close by, cut from everything the camera has. That was right 32 times out of 32, also with a small eye drawn to one side. It takes about half a second in all, only on that step, and if the closer look fails the first answer stands.
@@ -113,7 +119,7 @@ In the order we would add them. "Camera" is our guess at how well the app could 
 ## Adding a drawing
 
 1. Write a `scripts/draw_<name>.py` with `scripts/pencil.py`. It makes the step pictures and the close-ups.
-2. Add the steps to `src/lib/lessons.ts`, with how hard it is, what it is for, the pencil and the hand. Give every shaded step its greys, from 1 to 4.
+2. Add the steps to `src/lib/lessons.ts`, with its category, how hard it is, what it is for, the pencil and the hand. Give every shaded step its greys, from 1 to 4.
 3. Add where things are and what each step adds to `src/live/books.ts`, what can be said at the end to `src/live/after.ts`, and the sentences, in English and Hindi, to `src/live/says.ts`. Write the Hindi the way friends talk: "tum", short, with the English words people really use. Then run `lab/lines.ts` and `lab/lines-check.ts` for the other nine languages. The tests say what is missing.
 4. Add its lines and shading, part by part, to `scripts/guides.py` and run it, so that each part can draw itself on the screen.
 5. Run `npm run voices` to record the steps.
