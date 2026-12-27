@@ -35,8 +35,8 @@ describe("a vision model leads", () => {
     on({ t: "voice", on: true }, 2000); on({ t: "voice", on: false }, 3000); on({ t: "meant", wants: "question", words: "how dark?" }, 3300); const id = m.saying!.id; on({ t: "sounds", id }, 5000);
     for (let t = 5050; t < 16_000; t += 50) expect(on({ t: "tick" }, t).filter((a) => a.do !== "look")).toEqual([]);
     expect(on({ t: "voice", on: true }, 16_000)).toEqual([{ do: "hush" }]);
-    // One whose sound never comes still gives up, so it cannot block the lesson.
-    on({ t: "voice", on: false }, 16_500); on({ t: "meant", wants: "question", words: "how dark?" }, 17_000); on({ t: "tick" }, 17_000 + RULES.giveUp + 50); expect(m.saying).toBeNull();
+    // One whose sound never comes gives up and says so, so it cannot block the lesson or leave them waiting.
+    on({ t: "voice", on: false }, 16_500); on({ t: "meant", wants: "question", words: "how dark?" }, 17_000); on({ t: "tick" }, 17_000 + RULES.giveUp + 50); expect(m.saying?.clip).toBe("lost");
   });
   it("a good drawing: something kind, then how to go on, once, and then it waits for them, whatever the device measured", () => {
     const r = play(() => ({ there: true }), Array.from({ length: 600 }, (_, i) => [i * 200, fooled] as [number, Fact]), 120_000);
@@ -57,15 +57,15 @@ describe("a vision model leads", () => {
     n = 0; expect(play(() => ({ off: n++ === 0 ? "the eye" : null }), [], 60_000).tells).toHaveLength(0);
   });
   it("the same part in another place twice: says so once, and not again", () => { const r = play(() => ({ off: "the eye", note: "Try the eye a little higher." }), [], 120_000); expect(r.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Try the eye a little higher."]); });
-  it("while the hand never rests it does not speak up, and it lets them draw for a while before it says that the step is there", () => {
-    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play(() => ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(0); expect(off.looks.length).toBeLessThanOrEqual(7);
+  it("while something never stops moving it speaks up late and once, and it lets them draw for a while before it says that the step is there", () => {
+    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play(() => ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(1); expect(off.tells[0].at).toBeGreaterThan(30_000); expect(off.looks.length).toBeLessThanOrEqual(7);
     const good = play(() => ({ there: true }), busy, 60_000), rests = play(() => ({ there: true })); expect(good.tells).toHaveLength(1); expect(good.tells[0].at).toBeGreaterThan(rests.tells[0].at + RULES.patient / 2);
   });
   it("part of the step is there and one thing is still missing: names it once, in a short rest, and not in the first seconds", () => {
     const r = play(() => ({ done: 0.5, need: "add 1", note: "Now the smaller circle." }), [], 120_000); expect(notes(r)).toEqual(["Now the smaller circle."]); expect(r.tells[0].at).toBeGreaterThanOrEqual(RULES.idle); expect(r.m.step).toBe(0);
     expect(play(() => ({ done: 0, need: "add 0" }), [], 120_000).tells).toHaveLength(0); // an empty page is someone who has not begun
     let n = 0; expect(play(() => ({ done: 0.5, need: n++ % 2 ? "add 1" : "add 0" }), [], 120_000).tells).toHaveLength(0); // it cannot make up its mind, so it keeps quiet
-    expect(play(() => ({ done: 0.5, need: "add 1" }), [[500, { t: "hand", moving: true }]], 60_000).tells).toHaveLength(0);
+    expect(play(() => ({ done: 0.5, need: "add 1" }), [[500, { t: "hand", moving: true }]], 60_000).tells[0].at).toBeGreaterThan(30_000); // light on a shiny pencil can look like a hand that never rests
   });
   it("about the part they are drawing now, it waits until they have really stopped", () => {
     // The hand rests for one second in every three. That is long enough to be told about the next thing, and too short to be told about this one.
@@ -154,6 +154,10 @@ describe("noticing the hand", () => {
   it("a hand that draws is moving, a page that lies still is not, and flicker from the camera does not count", () => {
     const h = new Hands(), changes: [number, boolean][] = []; for (let t = 0; t < 8000; t += 100) { const busy = t > 2000 && t < 5000; if (h.feed(grey((i) => (busy && i < 60 && (t / 100) % 2 ? 60 : 180) + ((i * 7 + t) % 9)), t)) changes.push([t, h.moving]); }
     expect(changes.map((c) => c[1])).toEqual([true, false]); expect(changes[0][0]).toBeLessThan(2300); expect(changes[1][0]).toBeGreaterThan(5500); expect(changes[1][0]).toBeLessThan(6200);
+  });
+  it("light that changes all over the picture is not a hand, and a hand under changing light still is", () => {
+    const moved = (busy: boolean) => { const h = new Hands(); let n = 0; for (let t = 0; t < 8000; t += 100) { const lamp = (t / 100) % 3 ? 1 : 0.8; h.feed(grey((i) => (busy && i < 60 && (t / 100) % 2 ? 60 : 200) * lamp), t); if (h.moving) n++; } return n; };
+    expect(moved(false)).toBe(0); expect(moved(true)).toBeGreaterThan(70);
   });
 });
 

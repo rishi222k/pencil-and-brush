@@ -27,9 +27,25 @@
   "said": "ஒரு second, நான் பாக்குறேன்.",
   "file": "2325f8b0d04e.mp3"
  },
- "I didn't get a clear look. Ask me once more.": {
-  "said": "எனக்கு சரியா தெரியல. மறுபடியும் கேளுங்க.",
-  "file": "7d9418cbbb79.mp3"
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "இன்னும் சரியா தெரியலங்க. தொடர்ந்து வரைங்க, கொஞ்சம் தெளிவா தெரியுறப்போ சொல்றேன்.",
+  "file": "bc0fd4cf95d1.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "இன்னும் சரியா தெரியல. page-அ கொஞ்சம் tilt பண்ணுங்க, இல்லனா light-அ ஒரு side நகர்த்துங்க.",
+  "file": "0ba2d156a7f2.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "page-ல light reflect ஆகுது, அதனால அந்த part தெரியல. page-அ கொஞ்சம் tilt பண்ணுங்க.",
+  "file": "2b4cb20b8b76.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "இங்க கொஞ்சம் dark-ஆ இருக்குங்க. ஒரு side-ல lamp வெச்சா நல்லா இருக்கும்.",
+  "file": "1d600341ffff.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "சாரி, அது மிஸ் ஆயிடுச்சு. மறுபடியும் கேளுங்க.",
+  "file": "16c4730d0278.mp3"
  },
  "Say next when you're ready.": {
   "said": "ரெடியா இருந்தா next சொல்லுங்க.",

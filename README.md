@@ -156,6 +156,8 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
 
+While a lesson runs, the app counts what goes wrong, such as a look that took too long, a lamp shining on the page or a question that got no answer. It sends those counts to our own server's log so we can fix them. A note has the drawing, the step, the language, how long things took, and the kind of phone and browser, such as "iPhone, Safari". It never has photos, sound or anything anyone said, and nothing in it says who drew. The server only keeps names from [its own list](src/server/note.ts) and numbers, whatever a browser sends.
+
 The separate local development option `?record` saves media and session notes to `lab/out/trial`. Use it only with permission from everyone involved. Keep recordings out of Git.
 
 ## Team

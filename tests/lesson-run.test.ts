@@ -73,7 +73,7 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: media } });
   const data = new Uint8Array(48 * 48 * 4);
-  vi.stubGlobal("document", { createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data }) }) }) });
+  vi.stubGlobal("document", { visibilityState: "visible", addEventListener() {}, removeEventListener() {}, createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data }) }) }) });
   vi.mocked(post).mockReset().mockResolvedValue(clear);
   track.stop.mockClear(); media.mockClear();
   room = new Room({ talk: "/api/talk", sarvam: true });
@@ -93,7 +93,7 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
   expect(vi.mocked(post).mock.calls).toEqual([
-    ...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }])),
+    ...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }, expect.any(AbortSignal)])),
     ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }], // one more look, at the finished page
   ]);
   expect(track.stop).toHaveBeenCalled();
@@ -123,12 +123,11 @@ test("slow, lost and malformed checks leave the lesson usable and cannot replace
     .mockRejectedValueOnce(new Error("disconnected")).mockResolvedValueOnce({});
   await start();
   room.check(); await wait(RULES.late + 100);
-  room.check(); await wait();
-  room.check(); await wait();
+  room.check(); await wait(); // the look we still owed them stumbled, this one can't be read, and the next is fine
   room.check(); await wait();
   release({ ...clear, note: "obsolete", there: false }); await wait();
   expect(room.get().line).not.toContain("obsolete");
-  expect(finish()?.vision).toMatchObject({ started: 4, successful: 1, failed: 2, timedOut: 1, abandoned: 0 });
+  expect(finish()?.vision).toMatchObject({ started: 5, successful: 2, failed: 2, timedOut: 1, abandoned: 0 });
 });
 
 test("Stop discards the pending photo and the old socket even when the next run reuses their IDs", async () => {
@@ -206,11 +205,11 @@ test("a lost answer and a successful one after reconnect are timed separately", 
   expect(JSON.stringify(report)).not.toContain("private");
 });
 
-test("a superseded check and a check left behind on Next never count as completed", async () => {
+test("asking again while it looks keeps the same look, and one left behind on Next never counts as completed", async () => {
   await start();
   room.check(); room.check(); room.next(); await wait();
   expect(room.get()).toMatchObject({ step: 1, view: null });
-  expect(finish()?.vision).toMatchObject({ started: 2, successful: 0, abandoned: 2 });
+  expect(finish()?.vision).toMatchObject({ started: 1, successful: 0, abandoned: 1 });
 });
 
 test("the report counts checks that return over prepared speech and a learner interruption", async () => {

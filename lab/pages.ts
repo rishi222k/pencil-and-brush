@@ -22,7 +22,8 @@ function tilt(q: number[][]) {
   for (let i = 0; i < 8; i++) { const p = A.slice(i).reduce((b, r, k) => (Math.abs(r[i]) > Math.abs(A[b][i]) ? k + i : b), i); [A[i], A[p]] = [A[p], A[i]]; for (let j = 0; j < 8; j++) if (j !== i) { const f = A[j][i] / A[i][i]; for (let k = i; k < 9; k++) A[j][k] -= f * A[i][k]; } }
   return A.map((r, i) => r[8] / r[i]);
 }
-export async function photo(d: Drawing, step: number, hole?: Hole, size = SIZE) {
+/** `lamp` changes the light in the photo before anything else sees it, and `ready` is how the app gets it ready. */
+export async function photo(d: Drawing, step: number, hole?: Hole, size = SIZE, lamp?: (px: Buffer, w: number, h: number) => void, ready = (px: Buffer) => { clearer(px, 3, Number(process.env.BY ?? 1.35)); }) {
   const r = rng(SEED * 1009 + step * 31 + d.id.charCodeAt(0)), blank = Buffer.alloc(C * C, 255), get = (s: number) => (s < 0 ? Promise.resolve(blank) : cell(d, s, 0)), ink = await get(step), old = hole ? await get(step - 1) : ink, h = tilt(QUADS[(SEED + DRAWINGS.indexOf(d)) % 2]), b = Buffer.alloc(W * H * 3), p = Array.from({ length: 6 }, () => r() * 7), light = 0.72 + r() * 0.16;
   const at = (g: Buffer, x: number, y: number) => { const i = Math.min(C - 2, x | 0), j = Math.min(C - 2, y | 0), u = x - i, v = y - j; return (g[j * C + i] * (1 - u) + g[j * C + i + 1] * u) * (1 - v) + (g[(j + 1) * C + i] * (1 - u) + g[(j + 1) * C + i + 1] * u) * v; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -32,6 +33,6 @@ export async function photo(d: Drawing, step: number, hole?: Hole, size = SIZE) 
       const k = 1 - (on ? 1 - at(hole?.at(X, Y) ? old : ink, X * C, Y * C) / 255 : 0) * light; b[i] = 238 * k * shade + n; b[i + 1] = 235 * k * shade + n; b[i + 2] = 226 * k * shade + n;
     } else { const g = 13 * Math.sin(y * 0.9 + 3 * Math.sin(x * 0.004) + 2 * Math.sin(y * 0.11)); b[i] = (150 + g) * shade + n; b[i + 1] = (112 + g) * shade + n; b[i + 2] = (78 + g * 0.8) * shade + n; }
   }
-  const { data, info } = await sharp(b, { raw: { width: W, height: H, channels: 3 } }).blur(0.7).resize(size).raw().toBuffer({ resolveWithObject: true }); if (!process.env.PLAIN) clearer(data, 3, Number(process.env.BY ?? 1.35));
+  const { data, info } = await sharp(b, { raw: { width: W, height: H, channels: 3 } }).blur(0.7).resize(size).raw().toBuffer({ resolveWithObject: true }); lamp?.(data, info.width, info.height); if (!process.env.PLAIN) ready(data);
   return sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).jpeg({ quality: 85 }).toBuffer();
 }

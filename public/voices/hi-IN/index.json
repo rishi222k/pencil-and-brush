@@ -27,9 +27,25 @@
   "said": "एक second, देखने दो।",
   "file": "2ba22565ddff.mp3"
  },
- "I didn't get a clear look. Ask me once more.": {
-  "said": "ठीक से दिखा नहीं। एक बार फिर पूछो।",
-  "file": "73025d6dfe99.mp3"
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "अभी ठीक से नहीं दिख रहा। बनाते रहो, दिखते ही बता दूँगी।",
+  "file": "f3428788dcd1.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "अभी भी साफ़ नहीं दिख रहा। Page थोड़ा टेढ़ा करो, या light एक side कर दो।",
+  "file": "0f05d3cefd14.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "Page पर light चमक रही है, इसलिए वो part नहीं दिख रहा। Page थोड़ा टेढ़ा करो।",
+  "file": "4a9473f27a1b.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "यहाँ थोड़ा अँधेरा है। एक side में lamp रख लो तो अच्छा दिखेगा।",
+  "file": "bfd39f993bdc.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "Sorry, वो छूट गया। फिर से पूछो।",
+  "file": "7d1515cdf953.mp3"
  },
  "Say next when you're ready.": {
   "said": "Ready हो तो next बोलो।",

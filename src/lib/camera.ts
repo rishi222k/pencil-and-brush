@@ -39,6 +39,8 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
 export const PHOTO = 960;
 /** The same, for a step with a part too small to see from there. */
 export const CLOSE = 1280;
+/** And when the connection is slow. A smaller photo that arrives beats a sharp one that does not. */
+export const SMALL = 640;
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
 export function capture(video: HTMLVideoElement, lies = 0, most = PHOTO) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
@@ -55,10 +57,28 @@ export function clearer(px: Uint8ClampedArray | Uint8Array, n = 4, by = 1.35) {
   const k = Math.min(2.6, by * (215 / paper)), to = Uint8ClampedArray.from({ length: 256 }, (_, v) => 255 - (paper - v) * k);
   for (let i = 0; i < px.length; i += n) { px[i] = to[px[i]]; px[i + 1] = to[px[i + 1]]; px[i + 2] = to[px[i + 2]]; } return px;
 }
+/**
+ * Poor light, as the camera sees it: a page in the dark, or a bright patch where a lamp shines back from the paper and nothing can be seen.
+ * The model doesn't notice such a patch. It takes it for paper that is still empty, and asks for something that is already drawn.
+ */
+export function lightOf(px: Uint8ClampedArray | Uint8Array, w: number, h: number, n = 4): "dark" | "glare" | null {
+  const A = 32, B = 24, tiles = new Uint8Array(A * B), BURNT = 1, PAPER = 2, count = new Uint32Array(256); let all = 0;
+  for (let b = 0; b < B; b++) for (let a = 0; a < A; a++) {
+    let burnt = 0, of = 0, light = 0, colour = 0;
+    for (let y = (b * h / B) | 0; y < ((b + 1) * h / B | 0); y += 4) for (let x = (a * w / A) | 0; x < ((a + 1) * w / A | 0); x += 4) {
+      const i = (y * w + x) * n, r = px[i], g = px[i + 1], c = px[i + 2], v = (r * 3 + g * 6 + c) / 10, low = Math.min(r, g, c); count[v | 0]++; of++; light += v; colour += Math.max(r, g, c) - low; if (low >= 248) burnt++;
+    }
+    all += of; tiles[b * A + a] = burnt > of * 0.7 ? BURNT : light > 110 * of && light < 244 * of && colour < 45 * of ? PAPER : 0;
+  }
+  let top = 255; for (let seen = 0; top > 0 && (seen += count[top]) < all * 0.1; ) top--; if (top < 80) return "dark"; // even the brightest tenth of the picture is dim
+  // Only a patch with ordinary paper around it counts. Paper that is bright all over still shows its lines.
+  let patch = 0, paper = 0; for (let i = 0; i < tiles.length; i++) { if (tiles[i] === PAPER) paper++; if (tiles[i] !== BURNT) continue; const a = i % A, b = i / A | 0; let near = 0; for (let y = Math.max(0, b - 4); y <= Math.min(B - 1, b + 4); y++) for (let x = Math.max(0, a - 4); x <= Math.min(A - 1, a + 4); x++) if (tiles[y * A + x] === PAPER) near++; if (near > 8) patch++; }
+  return patch >= 8 && paper > patch ? "glare" : null;
+}
 /** `toCompare` is for the photo a model compares with the picture. Without it, the photo stays as the camera took it, like the one kept at the end. */
 export function photo(video: HTMLVideoElement, lies = 0, toCompare = false, most = PHOTO) {
-  const c = capture(video, lies, most); if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
-  return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
+  const c = capture(video, lies, most); let light: ReturnType<typeof lightOf> = null; if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); light = lightOf(all.data, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
+  return { image: c.toDataURL("image/jpeg", most > SMALL ? 0.85 : 0.7), w: c.width, h: c.height, light };
 }
 
 /**

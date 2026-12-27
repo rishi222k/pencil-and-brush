@@ -27,9 +27,25 @@
   "said": "One second, let me look.",
   "file": "5f70243dd8a7.mp3"
  },
- "I didn't get a clear look. Ask me once more.": {
-  "said": "I didn't get a clear look. Ask me once more.",
-  "file": "6b945cd5cd46.mp3"
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.",
+  "file": "2e8950595ad1.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "It's still not clear. Tilt the page a little, or move the light to one side.",
+  "file": "54329f3ab367.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "Light is bouncing off your page, so I can't see that part. Tilt it a little.",
+  "file": "4885aac58e37.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "It's a bit dark for me here. A lamp at one side would help.",
+  "file": "aa92ab70caca.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "Sorry, I lost that. Ask me again.",
+  "file": "1e31c07414e4.mp3"
  },
  "Say next when you're ready.": {
   "said": "Say next when you're ready.",

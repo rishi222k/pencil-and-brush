@@ -238,8 +238,4 @@ export function wav(chunks: Float32Array[], rate: number) {
   return btoa(bin);
 }
 
-/** True when what was heard is the app's own line coming back through the speaker. */
-export function isEcho(heard: string, line: string) {
-  const words = (t: string) => t.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean), said = new Set(words(line)), got = words(heard);
-  return got.length >= 3 && got.filter((w) => said.has(w)).length / got.length >= 0.7;
-}
+export { isEcho } from "../live/session";
