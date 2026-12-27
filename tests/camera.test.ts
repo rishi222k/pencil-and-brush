@@ -26,6 +26,18 @@ test("denying the microphone keeps the selected camera and explains the buttons"
   expect(getUserMedia.mock.calls[1][0]).toMatchObject({ video: { facingMode: "user" }, audio: false });
 });
 
+test("an iPhone on silent still plays the voice without the mic, and the mic is only opened in a mode that allows it", async () => {
+  const audioSession = { type: "auto" }, asked: string[] = [];
+  vi.stubGlobal("navigator", { audioSession, mediaDevices: { getUserMedia: async (o: { audio: unknown }) => { if (o.audio) { asked.push(audioSession.type); if (asked.length === 1) throw new Error("mic denied"); } return stream("user", !!o.audio); } } });
+  await openCamera("user", audio, here);
+  expect(audioSession.type).toBe("playback");
+  await openCamera("user", audio, here);
+  expect(audioSession.type).toBe("auto");
+  await openCamera("user", false, here);
+  expect(audioSession.type).toBe("playback");
+  expect(asked).toEqual(["auto", "auto"]);
+});
+
 test("when a phone falls back to a different camera, the actual one decides orientation", async () => {
   getUserMedia.mockResolvedValue(stream("environment"));
   expect(await openCamera("user", audio, here)).toMatchObject({ front: false, mic: true, note: expect.stringContaining("back camera") });
