@@ -55,10 +55,10 @@ export function otherwise(words: string, wants: string, whole: number): Wants {
 
 /** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
 export class Session {
-  mind: Mind; private parts: string[] = []; private from = 0; private forget = () => {}; private speaking = false; private live: number | null = null; private lastNote = ""; private finished = false;
+  mind: Mind; private parts: string[] = []; private from = 0; private forget = () => {}; private speaking = false; private live: number | null = null; private finished = false;
   private body: Body; private lesson: Drawing;
-  constructor(body: Body, lesson: Drawing, loose: number[], speakUp = false, sees = false, from = 0) {
-    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, speakUp, sees, from }); this.mind = m; this.act(acts, m);
+  constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0) {
+    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from }); this.mind = m; this.act(acts, m);
   }
   tell(f: Fact) {
     if (this.finished) return;
@@ -68,8 +68,6 @@ export class Session {
     }
     this.mind = m; this.act(acts, was);
   }
-  /** GPT-Live came or went. Only while it is there may its notes start a sentence. */
-  secondEyes(on: boolean) { this.mind = { ...this.mind, speakUp: on }; }
 
   private act(acts: Act[], was: Mind) {
     const { body, lesson } = this, about = { lesson: lesson.id };
@@ -108,11 +106,6 @@ export class Session {
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
       this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }
-  }
-  /** GPT-Live said something. A real note is one short sentence it has not made before. */
-  noticed(text: string) {
-    const note = text.replace(/[*_"“”()[\]]/g, "").replace(/\s+/g, " ").trim(), n = note.split(" ").length, key = note.toLowerCase().replace(/[^a-z ]/g, "");
-    if (n < 3 || n > 18 || key === this.lastNote || /^(silence|no note|nothing|i('m| am| can|'ll| will)\b)/i.test(note)) return false; this.lastNote = key; this.tell({ t: "noticed", note }); return true;
   }
   stop() { this.forget(); }
 }

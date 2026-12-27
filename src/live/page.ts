@@ -209,11 +209,6 @@ export class PageMemory {
     }
     for (let i = 0; i < paper.length; i++) paper[i] *= a + b * ((i % BW) / BW - 0.5) + c * (Math.floor(i / BW) / BH - 0.5); this.relight = false;
   }
-  /** The straightened page as it is now, hand and all, in grey, with faint lines made darker. For eyes that need a picture. */
-  view() {
-    const a = new Uint8ClampedArray(PW * PH * 4); if (this.paper) for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const i = y * PW + x, o = i * 4; a[o] = a[o + 1] = a[o + 2] = 255 - (1 - this.L[i] / this.paper[Math.floor(y / B) * BW + ((x / B) | 0)]) * 1100; a[o + 3] = 255; }
-    return a;
-  }
   /** The darkness that counts as a line, judged from how noisy this page is. */
   cut() {
     const s: number[] = []; for (let i = 0; i < this.ink.length; i += 37) if (this.views[i] > 2) s.push(this.ink[i]);

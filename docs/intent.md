@@ -26,13 +26,11 @@ Someone drawing beside you would look, listen and talk all at once. That is what
 - **It listens** the whole time, so you can ask in the middle of its sentence.
 - **It speaks** your language, briefly, and otherwise leaves you to draw.
 
-## Two ways to get there
+## How we get there
 
-**With Sarvam alone.** Saaras, Prism, Sarvam 105B, Translate and Bulbul handle the conversation, and a vision model on Token Factory looks at the paper each time your hand pauses. You can already talk over it. Still to do: quicker replies, using Sarvam's live speech recognition and streaming speech, and looking more often.
+**With Sarvam alone.** Saaras hears you live, Prism works out what you want, Sarvam 105B answers, Translate and Bulbul put it in your language and say it, and a vision model on Sarvam's Token Factory looks at the paper each time your hand pauses. You can talk over it at any moment.
 
-**With GPT-Live as well.** GPT-Live watches the video without a break and decides when to say something. Sarvam still takes the careful look, translates and speaks.
-
-We are trying Sarvam alone first. If it feels live enough, that is the version we will ship.
+Watching without a break happens on your own device, which notices when your hand moves and when it rests. That is what makes a few well-timed looks feel like someone sitting beside you. Early on we also tried a second model that watched the video the whole time. Sarvam alone did the job, so we took the other one out.
 
 ## How it grows
 

@@ -1,5 +1,5 @@
 // Turns the book's own dark areas in the Fish's shading step into pencil strokes, for a pretend drawing that is truly finished. Run: node --no-warnings lab/shade.ts    Writes lab/shade.json
-// The traced lines in lab/book/fish.json only follow edges, so a drawing made from them has no dark fins and no scales. GPT-Live rightly said so, over and over.
+// The traced lines in lab/book/fish.json only follow edges, so a drawing made from them has no dark fins and no scales.
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import type { Path } from "./sim.ts";

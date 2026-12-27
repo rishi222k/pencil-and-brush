@@ -68,12 +68,12 @@ test("leaving during a prompt stops late tracks and never asks again", async () 
 
 test("a phone across the paper turns its picture upright, and a phone above it does not", async () => {
   vi.stubGlobal("AudioContext", class { resume() { return Promise.resolve(); } close() { return Promise.resolve(); } });
-  const room = new Room({ sarvam: false, openai: false });
+  const room = new Room({ sarvam: false });
   getUserMedia.mockResolvedValueOnce(stream("user", false)).mockResolvedValueOnce(stream("environment", false));
-  await room.start(DRAWINGS[0], "sarvam", "en-IN", "user");
+  await room.start(DRAWINGS[0], "en-IN", "user");
   expect(room.get()).toMatchObject({ screen: "lesson", half: true, facing: false });
   expect(getUserMedia.mock.calls[0][0]).toMatchObject({ video: { facingMode: "user" }, audio: false });
-  await room.start(DRAWINGS[0], "sarvam", "en-IN", "environment");
+  await room.start(DRAWINGS[0], "en-IN", "environment");
   expect(room.get()).toMatchObject({ screen: "lesson", half: false });
   expect(getUserMedia.mock.calls[1][0].video.facingMode).toBe("environment");
   room.stop();

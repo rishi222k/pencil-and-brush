@@ -25,7 +25,7 @@ The report is opt-in for live lessons and stays in memory until you save it. A n
 | `interruptions`, `drops`, `connectionFailures` | Speech detected over the app, an established voice connection lost, or an attempt that closed before it became ready. A bad network may cause several attempts. |
 | `estimatedSarvamInr` | A rough estimate through Finish using [project rates](../src/lib/prices.ts). It counts checks, submitted audio, intent and answer requests, reply characters and new synthesis requests. Fetching a recording is free of synthesis charges. |
 
-The estimate can count failed or interrupted requests and a generated reply for a prepared Hindi hint. Retries, partial speech and provider pricing can also change the actual amount. Verify spending in the provider dashboard. GPT-Live is excluded. None of the four drawings enables a second watcher, so zero watch time provides no comparison with GPT-Live.
+The estimate can count failed or interrupted requests and a generated reply for a prepared Hindi hint. Retries, partial speech and provider pricing can also change the actual amount. Verify spending in the provider dashboard.
 
 The JSON excludes photos, audio, words, credentials and device identifiers. Keep it separate from any consented recording. The local development flag `?record` captures media and is unnecessary for timing.
 

@@ -4,8 +4,8 @@ export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
-const send = (name: string, data: object, pass = "", keepalive = false) =>
-  fetch(`/api/${name}`, { method: "POST", keepalive, headers: { "content-type": "application/json", ...(pass && { "x-pass": pass }) }, body: JSON.stringify(data) });
+const send = (name: string, data: object, pass = "") =>
+  fetch(`/api/${name}`, { method: "POST", headers: { "content-type": "application/json", ...(pass && { "x-pass": pass }) }, body: JSON.stringify(data) });
 
 /** This visit's pass, kept only in memory. The server asks for it before it spends any credits. */
 let pass: Promise<string> | null = null, known = "", renewing = false;
@@ -18,10 +18,8 @@ export function getPass() {
   return pass;
 }
 
-/** The pass as it is right now, for what can't wait: an open connection, or a last word. It starts with the time it ends, and gets renewed ten minutes before that. */
+/** The pass as it is right now, for an open connection, which can't wait. It starts with the time it ends, and gets renewed ten minutes before that. */
 export function passNow() { if (known && !renewing && parseInt(known, 36) - Date.now() < 600_000) { renewing = true; pass = null; void getPass(); } return known; }
-/** Tells our server one last thing. It still arrives if the page is closing. */
-export const lastWord = (name: string, data: object) => void send(name, data, passNow(), true).catch(() => {});
 
 /** Calls one of our own routes. A pass lasts an hour, so when it runs out we get another and ask again. */
 export async function call(name: string, data: object): Promise<Response> {

@@ -16,5 +16,4 @@ export class Look {
     const a = eyes.turn === null ? null : eyes.inCamera([240, 240]), b = a && eyes.inCamera([300, 240]), lies = a && b && (((Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) / (Math.PI / 2)) + 4) % 4) as Turn);
     return { seen, moves: eyes.moves, turn: eyes.turn, lies, whole: eyes.whole };
   }
-  view() { return this.eyes.mem?.view() ?? null; }
 }

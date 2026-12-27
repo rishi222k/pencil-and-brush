@@ -1,4 +1,4 @@
-// Can Sarvam, or the device, do GPT-Live's one job: notice what is missing in a shading step? An experiment on pretend drawings, not real pencil. Nothing in the app uses it.
+// Can Sarvam, or the device, notice what is missing in a shading step? An experiment on pretend drawings, not real pencil. Nothing in the app uses it.
 // Run: node lab/trace.mjs, then node --no-warnings lab/parts.ts pages 36 72     draws them, measures them on the device, and saves what a model would be shown
 //      node --no-warnings lab/parts.ts ask            asks Clef and Gemma on Sarvam about each one, spaced out
 //      node --no-warnings lab/parts.ts score
@@ -8,7 +8,7 @@ import { Eyes, onPage } from "../src/live/eyes.ts";
 import { fit, lay } from "../src/live/follow.ts";
 import { PH, PW, type PageMemory, type Pt } from "../src/live/page.ts";
 import { Shade, type Part } from "./shading.ts";
-import { drawing } from "./second-drawings.ts";
+import { drawing } from "./pretend-drawings.ts";
 import { Sim } from "./sim.ts";
 
 const DIR = "lab/out/parts"; mkdirSync(DIR, { recursive: true });

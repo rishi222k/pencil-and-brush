@@ -35,11 +35,11 @@ There is no score. When you finish, you see your drawing next to the picture you
 
 ## What Sarvam does
 
-The four live lessons use six Sarvam products.
+Everything the app sees, hears, understands and says goes through Sarvam. There is no other AI service in it, and one key runs it all. The four live lessons use six Sarvam products.
 
 | Product | What it does |
 | --- | --- |
-| **Token Factory** (Gemma 4) | Looks at your paper next to the picture of the current step, and finds the one thing worth another look |
+| **Token Factory** (Gemma 4, an open model that Sarvam hosts) | Looks at your paper next to the picture of the current step, and finds the one thing worth another look |
 | **Saaras** | Hears you, also while the app is speaking |
 | **Prism** | Works out what you want: next, again, a look, an answer, or nothing because you were talking to someone else |
 | **Sarvam 105B** | Answers your questions about the drawing in one or two short sentences |
@@ -67,7 +67,7 @@ flowchart TD
 
 [Room](src/lib/room.ts) selects the live lesson when a talk server is available. [Beside](src/live/beside.ts) connects the camera, sound and network to [Session](src/live/session.ts). [The decision rules](src/live/decide.ts) choose when to wait and when to help. Only the person moves the lesson on. A camera reply can affect only the active request on the current step. If the voice connection drops, the app retries and keeps the step and buttons available.
 
-The server holds the API keys. [HTTP routes](src/server/http.ts) and the [talk relay](src/server/talk.ts) apply limits. The in-memory limits on a deployed instance do not provide a shared budget across instances.
+The server holds the API key. [HTTP routes](src/server/http.ts) and the [talk relay](src/server/talk.ts) apply limits. The in-memory limits on a deployed instance do not provide a shared budget across instances.
 
 ## What makes it work
 
@@ -90,8 +90,6 @@ Evidence as of 27 December 2026. The results below come from different kinds of 
 | [Earlier voice trials](docs/lesson-trials.md) | Computer voices in 11 languages, on an earlier drawing. An answer was ready to play about 0.7 seconds after the question ended. |
 | Still to check | The Feather, the Shell and the Eye on real paper, different light, people fluent in each language, and a beginner finishing without help. |
 
-GPT-Live can watch as a second pair of eyes, but none of the four drawings uses it.
-
 ## Run it yourself
 
 Use Node.js 24 as in CI. To try the live conversation, get a [Sarvam API key](https://dashboard.sarvam.ai). Live requests use credits.
@@ -107,7 +105,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 - **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
 - **Follow the pictures without a key** — run `npm run dev`. With no talk relay the app shows the steps, and can't look or talk.
 - **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
-- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the four whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 43 deliberate mistakes in our own code that the tests must notice.
+- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the four whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
 
 ## Find your way around
 
@@ -125,11 +123,9 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 | `src/lib/path.ts` | Where each drawing sits on the path, and what is said about it at the end |
 | `src/lib/progress.ts` | What you have drawn, and on which days |
 | `src/server/sarvam.ts` | Page comparison, translation and speech requests over HTTP |
-| `src/lib/live.ts` | The optional GPT-Live call |
 | `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
 | `src/live/eyes.ts` | Following lines on paper, on the device, for drawings whose lines are traced. The four on the path are watched through photos instead |
 | `src/server/talk.ts` | The live line to Sarvam |
-| `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit, in total and in one day |
 | `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
 | `public/voices/` | Prepared instructions fetched as audio files without a new synthesis call |
 | `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
@@ -154,4 +150,4 @@ The separate local development option `?record` saves media and session notes to
 
 **2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
 
-Prithvi built the pass and the spending limits that keep our credits safe, the voice that starts before the whole sentence is ready, and the way GPT-Live watches and decides in the step-by-step lessons. The limits on live talking extend that work.
+Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw all four lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself.

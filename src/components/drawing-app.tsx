@@ -8,11 +8,9 @@ import type { PhoneCamera } from "@/lib/camera";
 import { instruction } from "@/lib/lesson-text";
 import { afterwards } from "@/lib/path";
 import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
-import { Lesson, type LessonState } from "@/lib/lesson";
+import { Lesson, type LessonState, type Services } from "@/lib/lesson";
 import { Room } from "@/lib/room";
 import type { Drawing } from "@/lib/lessons";
-import { MODES, canRun, type Mode, type Services } from "@/lib/modes";
-import { LIVE } from "@/live/books";
 import { fresh, store, type Progress } from "@/lib/progress";
 import { Home, Welcome } from "./home";
 import { LessonScreen } from "./lesson-screen";
@@ -68,7 +66,7 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
             </div>
             <p>Estimated Sarvam cost ₹{s.trial.estimatedSarvamInr.toFixed(2)}. Actual charges may differ.</p>
           </div>
-          <a className="underline" download={`${s.trial.lesson}-${s.trial.lang}-${s.trial.requested}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(s.trial, null, 2))}`}>Save timings without recordings</a>
+          <a className="underline" download={`${s.trial.lesson}-${s.trial.lang}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(s.trial, null, 2))}`}>Save timings without recordings</a>
         </details>}
       </div>
       <div className="space-y-2">
@@ -86,17 +84,14 @@ export function DrawingApp({ services }: { services: Services }) {
   const [lang, setLang] = useState<Lang>("en-IN");
   const [own, setOwn] = useState(false);
   const [camera, setCamera] = useState<PhoneCamera>("environment");
-  // GPT-Live is only offered as a second pair of eyes while some drawing has steps for it to watch.
-  const modes = (Object.keys(MODES) as Mode[]).filter((m) => canRun(m, services) && (m !== "pair" || Object.values(LIVE).some((d) => d.second?.length)));
-  const [mode, setMode] = useState<Mode>(modes[0] ?? "pair");
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
   const across = camera === "user";
-  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, mode, lang, camera); };
+  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera); };
   const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
 
-  useEffect(() => { if (services.sarvam || services.openai) void getPass(); }, [services]);
-  // Leaving the page must end the camera, the microphone and any paid call.
+  useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
+  // Leaving the page must end the camera, the microphone and the open connection.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
   if (s.screen === "start" && setup) return (
@@ -113,17 +108,16 @@ export function DrawingApp({ services }: { services: Services }) {
         <div className="hidden pointer-coarse:block">
           <Choice id="camera" label="Camera for drawings" value={camera} options={{ environment: "Back camera", user: "Front camera" }} onChange={setCamera} />
         </div>
-        {modes.length > 1 && <Choice id="mode" label="Who looks and speaks" value={mode} options={Object.fromEntries(modes.map((m) => [m, MODES[m].name]))} onChange={setMode} />}
       </div>
       <div className="space-y-4">
         <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
-        <p className="text-sm text-muted-foreground">{modes.length ? `While you draw, your camera and voice go to ${mode === "sarvam" ? "Sarvam" : "Sarvam and OpenAI"} so it can see and hear you. This app does not save them.` : "Live help is not connected yet. You can still follow every step on screen."}</p>
+        <p className="text-sm text-muted-foreground">{services.sarvam ? "While you draw, your camera and voice go to Sarvam so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
       </div>
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, mode, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

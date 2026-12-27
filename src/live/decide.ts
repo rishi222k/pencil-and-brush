@@ -17,8 +17,6 @@ export type Fact =
   | { t: "meant"; wants: Wants; words: string; tapped?: true }
   /** What the page shows now. `sure` means it was judged and nothing stood out. `done` is how much of this step is there, `hidden` how much of it the hand covers. */
   | { t: "page"; done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean }
-  /** What the second pair of eyes says it sees. It may be wrong, so the decider treats it as a hint. */
-  | { t: "noticed"; note: string }
   /** A vision model compared a photo of the paper with the picture. `there`: every part of this step is drawn. `done`: how many of them, from 0 to 1. `off`: a part that is drawn, but in another place or shape. `need`: what the note asks for, such as "add 1", when a part is not finished. */
   | { t: "looked"; id: number; view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need?: string | null; note: string }
   /** That look did not work out. */
@@ -44,8 +42,8 @@ export type Act =
 type Saying = { id: number; clip: Clip | "answer" | "tell"; slip?: Slip; line?: string; since: number; sounds?: true };
 /** Said by a model over the connection, so it cannot be picked up again and is lost with the connection. */
 const live = (s: Saying | null | undefined) => s?.clip === "answer" || s?.clip === "tell";
-/** `loose` steps are shading and small marks, where lines cannot be compared. `speakUp` lets the second eyes start a sentence there. */
-export type Lesson = { loose?: number[]; speakUp?: boolean; sees?: boolean; /** The step to begin at, when they come back to a drawing. */ from?: number };
+/** `loose` steps are shading and small marks, where lines cannot be compared. */
+export type Lesson = { loose?: number[]; sees?: boolean; /** The step to begin at, when they come back to a drawing. */ from?: number };
 type Glance = { id: number; at: number; view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need: string | null; note: string };
 export type Mind = {
   steps: number; step: number; now: number; id: number; up: boolean; talking: boolean;
@@ -56,7 +54,7 @@ export type Mind = {
   heardAt: number; spokeAt: number; restAt: number | null;
   page: { done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean };
   slipAt: number | null; told: string[]; warned: boolean; last: string;
-  loose: number[]; speakUp: boolean; note: { text: string; at: number } | null; notes: number;
+  loose: number[];
   /** A vision model leads. It copes with any angle, any table and a page that is cut off, so what the device measured is left aside. */
   sees: boolean;
   /** The look we are waiting for, the last one that came back, and the one that was asked for aloud. */
@@ -71,35 +69,34 @@ export type Mind = {
   hold: number; begunAt: number;
 };
 /** Milliseconds, chosen by us and easy to change. */
-export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, rest: 2000, done: 0.9, hidden: 0.3, giveUp: 8000, longest: 30000, /* a note is worth saying for this long, and worth knowing for this long */ news: 10000, recent: 20000, between: 6000, notes: 2,
+export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, rest: 2000, done: 0.9, hidden: 0.3, giveUp: 8000, longest: 30000, /* what a look saw is worth knowing for this long */ recent: 20000,
   /* looks: this long after the last one, sooner to make sure, now and then while the hand never stops, and rarely when nothing seems to move */ look: 4000, again: 2500, busy: 9000, idle: 20000, still: 600, late: 6000, /* and with a look: long enough after our last sentence, a hand that will not stop, the moment they asked for, and how fresh a look must be to say we can see */ nudge: 12000, patient: 10000, hold: 20000, fresh: 6000 };
 const FRESH = { looking: null, glance: null, asked: null, agree: 0, same: 0, stirred: true, kind: false, offer: "none" as const, readyAt: 0, again: false, hold: 0 };
-export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, begunAt: now, loose: lesson.loose ?? [], speakUp: !!lesson.speakUp, note: null, notes: 0, steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "" }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
+export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, begunAt: now, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "" }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
 
 function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip, line?: string): [Mind, Act[]] {
   const id = m.id + 1; return [{ ...m, id, saying: { id, clip, slip, line, since: m.now }, cut: null, last: slip ? `help: ${slip.line}` : clip, told: slip ? [...m.told, slip.line] : m.told }, [...first, { do: "play", id, clip, step: m.step, ...(slip && { slip }), ...(line && { line }) }]];
 }
 function onward(m: Mind): [Mind, Act[]] {
   const stop: Act[] = m.saying ? [{ do: "hush" }] : []; if (m.step + 1 >= m.steps) return m.last === "end" ? [m, []] : say(m, "end", stop);
-  const next: Mind = { ...m, step: m.step + 1, page: { ...m.page, done: 0, slip: null, sure: false }, slipAt: null, restAt: null, told: [], note: null, notes: 0, ...FRESH, lookedAt: m.now, begunAt: m.now }; return say(next, "step", [...stop, { do: "show", step: next.step }]);
+  const next: Mind = { ...m, step: m.step + 1, page: { ...m.page, done: 0, slip: null, sure: false }, slipAt: null, restAt: null, told: [], ...FRESH, lookedAt: m.now, begunAt: m.now }; return say(next, "step", [...stop, { do: "show", step: next.step }]);
 }
 /** Back to the step before. They have been told what is nice about it already, unless something there is still to be done. */
 function backward(m: Mind): [Mind, Act[]] {
   const stop: Act[] = m.saying ? [{ do: "hush" }] : []; if (m.step === 0) return say({ ...m, saying: null }, "step", stop);
-  const prev: Mind = { ...m, step: m.step - 1, page: { ...m.page, done: 0, slip: null, sure: false }, slipAt: null, restAt: null, told: [], note: null, notes: 0, ...FRESH, kind: true, offer: "made", again: true, lookedAt: m.now, begunAt: m.now }; return say(prev, "back", [...stop, { do: "show", step: prev.step }]);
+  const prev: Mind = { ...m, step: m.step - 1, page: { ...m.page, done: 0, slip: null, sure: false }, slipAt: null, restAt: null, told: [], ...FRESH, kind: true, offer: "made", again: true, lookedAt: m.now, begunAt: m.now }; return say(prev, "back", [...stop, { do: "show", step: prev.step }]);
 }
 /** In shading, how dark is dark enough is theirs to say, and a photo cannot judge it. So once one suggestion was made there, we take their word. */
-const suggested = (m: Mind) => m.loose.includes(m.step) && (m.notes > 0 || m.told.length > 0);
+const suggested = (m: Mind) => m.loose.includes(m.step) && m.told.length > 0;
 /** "Is this right?" The page has been watched all along, so the answer is already known. If a hand hides it, or we cannot tell yet, we say so and never guess. */
 function check(m: Mind): [Mind, Act[]] {
-  if (m.sees && !(m.loose.includes(m.step) && !suggested(m) && m.note && m.now - m.note.at < RULES.recent)) { const [n, a] = say(m, "looking"), [l, b] = glanceAt(n); return [{ ...l, asked: l.looking }, [...a, ...b]]; }
-  const { slip, hidden, done, sure } = m.page; if (m.loose.includes(m.step)) return hidden > RULES.hidden ? say(m, "hand") : m.note && m.now - m.note.at < RULES.recent ? pass(m) : say(m, done < 0.05 ? "nothing-yet" : "marks"); if (slip) return say(m, "help", [], slip); if (hidden > RULES.hidden) return say(m, "hand"); return say(m, done < 0.05 ? "nothing-yet" : sure ? "fine" : "not-sure");
+  if (m.sees) { const [n, a] = say(m, "looking"), [l, b] = glanceAt(n); return [{ ...l, asked: l.looking }, [...a, ...b]]; }
+  const { slip, hidden, done, sure } = m.page; if (m.loose.includes(m.step)) return hidden > RULES.hidden ? say(m, "hand") : say(m, done < 0.05 ? "nothing-yet" : "marks"); if (slip) return say(m, "help", [], slip); if (hidden > RULES.hidden) return say(m, "hand"); return say(m, done < 0.05 ? "nothing-yet" : sure ? "fine" : "not-sure");
 }
 
-/** Passes on what the second eyes noticed. Sarvam finds the words. */
-function pass(m: Mind): [Mind, Act[]] { const [n, a] = tell(m, m.note!.text, false); return [{ ...n, note: null, notes: m.notes + 1 }, a]; }
-function tell(m: Mind, note: string, plain = true): [Mind, Act[]] {
-  const id = m.id + 1; return [{ ...m, id, saying: { id, clip: "tell", since: m.now }, cut: null, last: "tell" }, [{ do: "tell", id, note, step: m.step, plain }]];
+/** Says what a look saw. */
+function tell(m: Mind, note: string): [Mind, Act[]] {
+  const id = m.id + 1; return [{ ...m, id, saying: { id, clip: "tell", since: m.now }, cut: null, last: "tell" }, [{ do: "tell", id, note, step: m.step, plain: true }]];
 }
 /** Takes a photo for the vision model. A newer look replaces an older one. */
 function glanceAt(m: Mind): [Mind, Act[]] { const id = m.id + 1; return [{ ...m, id, looking: { id, at: m.now }, lookedAt: m.now, stirred: m.moving }, [{ do: "look", id, step: m.step }]]; }
@@ -128,7 +125,6 @@ function led(m: Mind): [Mind, Act[]] {
   if (quiet && g?.off && m.same >= 2 && still && m.up && !m.loose.includes(m.step) && !m.told.includes(g.off) && since >= RULES.breath) return tell({ ...m, told: [...m.told, g.off] }, g.note);
   // Some of the step is there, and the same thing is still to do. "add" can be said while they draw, in a short rest. "more" is about the part they are on, so it waits until they have stopped.
   if (quiet && g?.need && !g.off && g.done > 0 && m.same >= 2 && m.up && !m.told.includes(g.need) && since >= RULES.nudge && m.now - m.begunAt >= RULES.idle && (g.need.startsWith("add") ? still : rest)) return tell({ ...m, told: [...m.told, g.need] }, g.note);
-  if (quiet && m.speakUp && m.up && m.loose.includes(m.step) && m.note && m.now - m.note.at < RULES.news && m.notes < RULES.notes && since >= RULES.between) return pass(m);
   return m.talking || !due(m) ? [m, []] : glanceAt(m);
 }
 /** Nobody is talking, nothing is being said, and nobody waits for an answer. */
@@ -141,7 +137,6 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     m = { ...m, talking: false, heardAt: now }; return m.up || m.warned || m.saying ? [m, []] : say({ ...m, warned: true }, "offline");
   }
   if (f.t === "wire") return [{ ...m, up: f.up, warned: f.up ? false : m.warned, saying: !f.up && live(m.saying) ? null : m.saying }, []];
-  if (f.t === "noticed") return [{ ...m, note: { text: f.note, at: now } }, []];
   if (f.t === "hand") return [{ ...m, moving: f.moving, stirred: m.stirred || f.moving, stillAt: f.moving ? m.stillAt : now }, []];
   const before = m.glance?.there;
   if (f.t === "looked" || f.t === "unseen") {
@@ -168,8 +163,8 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     }
     if (f.wants === "repeat") { const [n, a] = say(calm, "step"); return [n, [...stop, ...a]]; }
     if (f.wants === "check") { const [n, a] = check(calm); return [n, [...stop, ...a]]; }
-    if (m.sees) { const g = m.glance && now - m.glance.at < RULES.recent ? m.glance : null, second = m.note && now - m.note.at < RULES.recent ? m.note.text : null, id = m.id + 1; return [{ ...calm, id, saying: { id, clip: "answer", since: now }, cut: null, last: "answer" }, [...stop, { do: "answer", id, words: f.words, step: m.step, done: g?.view === "clear" ? g.done : null, slip: null, sure: false, before: m.cut?.clip ?? m.last, noticed: second ?? (g?.view === "clear" && g.note ? g.note : null), ...(g && { view: g.view }) }]]; }
-    const id = m.id + 1; return [{ ...calm, id, saying: { id, clip: "answer", since: now }, cut: null, last: "answer" }, [...stop, { do: "answer", id, words: f.words, step: m.step, done: m.page.done, slip: m.page.slip, sure: m.page.sure, before: m.cut?.clip ?? m.last, noticed: m.note && now - m.note.at < RULES.recent ? m.note.text : null }]];
+    if (m.sees) { const g = m.glance && now - m.glance.at < RULES.recent ? m.glance : null, id = m.id + 1; return [{ ...calm, id, saying: { id, clip: "answer", since: now }, cut: null, last: "answer" }, [...stop, { do: "answer", id, words: f.words, step: m.step, done: g?.view === "clear" ? g.done : null, slip: null, sure: false, before: m.cut?.clip ?? m.last, noticed: g?.view === "clear" && g.note ? g.note : null, ...(g && { view: g.view }) }]]; }
+    const id = m.id + 1; return [{ ...calm, id, saying: { id, clip: "answer", since: now }, cut: null, last: "answer" }, [...stop, { do: "answer", id, words: f.words, step: m.step, done: m.page.done, slip: m.page.slip, sure: m.page.sure, before: m.cut?.clip ?? m.last, noticed: null }]];
   }
   if (f.t === "page") {
     const same = f.slip && m.page.slip?.line === f.slip.line; m = { ...m, page: { done: f.done, slip: f.slip, sure: f.sure, hidden: f.hidden, drawing: f.drawing }, slipAt: f.slip ? (same ? m.slipAt : now) : null, restAt: f.drawing ? null : (m.restAt ?? now) };
@@ -183,7 +178,6 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   if (m.talking || m.saying || now - m.heardAt < RULES.afterThem || now - m.spokeAt < RULES.wait) return [m, []];
   const { slip, hidden, done } = m.page;
   if (slip && m.slipAt !== null && now - m.slipAt >= RULES.sure && hidden <= RULES.hidden && !m.told.includes(slip.line) && (!m.told.length || now - m.spokeAt >= RULES.breath)) return say(m, "help", [], slip);
-  if (m.speakUp && m.up && m.loose.includes(m.step) && m.note && now - m.note.at < RULES.news && m.notes < RULES.notes && hidden <= RULES.hidden && now - m.spokeAt >= RULES.between) return pass(m);
   if (!slip && done >= RULES.done && hidden <= RULES.hidden && m.restAt !== null && now - m.restAt >= RULES.rest && m.last !== "end") return onward(m);
   return [m, []];
 }

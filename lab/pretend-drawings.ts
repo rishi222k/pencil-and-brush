@@ -1,4 +1,4 @@
-// The drawings for GPT-Live's watching test. 56 outlines: the ones every other watcher was tried on. 24 of the Fish's shading step, which is its real job.
+// Pretend drawings for lab/parts.ts: 56 outlines, and 24 of the Fish's shading step.
 import { existsSync, readFileSync } from "node:fs";
 import type { Path } from "./sim.ts";
 import { pose, redraw, rng } from "./sim.ts";
@@ -23,7 +23,7 @@ export function drawing(name: string) {
     const press = all.map((_, k) => { if (k < before.length) return soft; const p = use[k - before.length].part; return (p === "fin" && what === "pale fin") || (p === "mouth" && what === "pale mouth") ? 0.2 : p === "scale" ? soft + 0.15 : hard; });
     return { name, lesson: "fish", step: 3, bad: what !== "good", what, paths: redraw(all, { size: 360 + r() * 70, angle: (r() - 0.5) * 0.16, at: [240, 330 + r() * 30], wobble: 0.003 + r() * 0.004 }, r), scene: { quad: pose(r), dark: 0.3 + r() * 0.2, noise: 4, light: r() * 0.35, seed: 900 + i, speed: 500, rest: 0.15, press }, first, old: before, add: fish.add, slipEnd: null };
   }
-  // Every second one has the top fin barely pressed. The rest press it hard, as the step asks. From 12 on, the mouth is pressed hard too: before that, GPT-Live rightly said it was too light.
+  // Every second one has the top fin barely pressed. The rest press it hard, as the step asks. From 12 on, the mouth is pressed hard too: before that it was too light.
   const r = rng(5000 + i), what = ["good", "faint fin", "good", "faint fin"][i % 4], all = [...before, ...fish.add], pts = all.flat(), x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
   const press = all.map((p, k) => { if (k < before.length) return i >= 12 ? 0.6 : 0.8; const u = (p.reduce((s, q) => s + q[0], 0) / p.length - x0) / (x1 - x0), v = (p.reduce((s, q) => s + q[1], 0) / p.length - y0) / (y1 - y0), fin = v < 0.3 && u > 0.45, mouth = u > 0.86 && v > 0.35; if (i >= 12) return fin ? (what === "good" ? 1 : 0.25) : mouth ? 1 : 0.5; return fin ? (what === "good" ? 1 : 0.3) : 0.8; });
   return { name, lesson: "fish", step: 3, bad: what !== "good", what, paths: redraw(all, { size: 400, angle: (r() - 0.5) * 0.12, at: [240, 340], wobble: 0.008 }, r), scene: { quad: pose(r), dark: 0.35 + r() * 0.1, noise: 4, light: r() * 0.3, seed: 600 + i, speed: 500, rest: 0.3, press }, first: before.length, old: before, add: fish.add, slipEnd: null };

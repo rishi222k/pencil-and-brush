@@ -2,9 +2,8 @@ import { Beside } from "../live/beside.ts";
 import { LIVE } from "../live/books.ts";
 import type { PhoneCamera } from "./camera";
 import type { Lang } from "./languages";
-import { Lesson } from "./lesson";
+import { Lesson, type Services } from "./lesson";
 import type { Drawing } from "./lessons";
-import type { Mode, Services } from "./modes";
 
 /** Gives each drawing the lesson it is ready for: live from first line to last if its lines are traced, or the step-by-step one. */
 export class Room {
@@ -13,10 +12,10 @@ export class Room {
   private video: HTMLVideoElement | null = null;
   subscribe = (f: () => void) => { const a = this.one.subscribe(f), b = this.live.subscribe(f); return () => { a(); b(); }; };
   get = () => this.now.get();
-  start(d: Drawing, mode: Mode, lang: Lang, camera: PhoneCamera, from = 0) {
-    const to = this.services.talk && d.id in LIVE && mode !== "live" ? this.live : this.one;
+  start(d: Drawing, lang: Lang, camera: PhoneCamera, from = 0) {
+    const to = this.services.talk && d.id in LIVE ? this.live : this.one;
     if (to !== this.now) { const was = this.now; was.attach(null); this.now = to; was.stop(); to.attach(this.video); }
-    return to.start(d, mode, lang, camera, from);
+    return to.start(d, lang, camera, from);
   }
   attach = (v: HTMLVideoElement | null) => { this.video = v; this.now.attach(v); };
   stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; back = () => { this.now.back(); }; repeat = () => { this.now.repeat(); };
