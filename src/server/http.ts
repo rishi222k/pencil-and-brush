@@ -21,6 +21,7 @@ const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   hear: () => PRICE.clip,
   check: (b) => PRICE.look * (b.live === true ? looks(b.lesson, b.step) : 1),
   ask: () => PRICE.answer,
+  after: () => PRICE.look,
 };
 /** The most rupees an hour. A long, very talkative lesson counts as about 45. */
 const SPEND: Most = { visitor: 100, network: 200, all: 300 };
@@ -88,6 +89,11 @@ function fromOurPage(req: Request) {
 export function text(v: unknown, max: number, name: string) {
   if (typeof v !== "string" || !v.trim() || v.length > max) throw new HttpError(400, `Check "${name}"`);
   return v.trim();
+}
+export function image(v: unknown, name: string) {
+  const s = text(v, 1_800_000, name);
+  if (!/^data:image\/(png|jpeg);base64,/.test(s)) throw new HttpError(400, `Check "${name}"`);
+  return s;
 }
 
 /** Turns away other sites, and turns what goes wrong into something the browser can show. */

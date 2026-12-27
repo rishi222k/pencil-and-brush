@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, Pencil as PencilIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPass } from "@/lib/api";
@@ -15,6 +15,7 @@ import { fresh, store, type Progress } from "@/lib/progress";
 import { Home, Welcome } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
+import { Pencils } from "./pencils";
 import { SetupPicture } from "./sketch";
 import { Step } from "./step";
 
@@ -37,8 +38,27 @@ function latency(average: number | null, slowest: number | null) {
   return average === null ? "No timings yet" : `Average ${average} ms · Slowest ${slowest} ms`;
 }
 
+/** What works in their drawing, and one thing to try. The words are never about them, only about what is on the page. */
+function LookingBack({ s }: { s: LessonState }) {
+  const { t, read, code } = useLetters(s.lang), { after } = s; if (!after) return null;
+  if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none">{t.lookingBack}</p>;
+  const row = "flex gap-3 text-lg leading-snug text-pretty";
+  return (
+    <section className="space-y-5 rounded-3xl bg-card p-5" aria-live="polite">
+      <div className="space-y-2.5">
+        <h2 className="text-muted-foreground">{t.working}</h2>
+        <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
+      </div>
+      <div className="space-y-2.5">
+        <h2 className="text-muted-foreground">{t.nextTime}</h2>
+        <p className={row} lang={code}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-peach text-peach-foreground"><PencilIcon className="size-3.5" /></span>{read(after.said.next)}</p>
+      </div>
+    </section>
+  );
+}
+
 function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void }) {
-  const after = afterwards(s.drawing, progress, s.lang), { t, read, code } = useLetters(s.lang);
+  const next = afterwards(progress, s.lang), { t, read, code } = useLetters(s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 md:max-w-2xl">
       <div className="space-y-8">
@@ -47,7 +67,8 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
           {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl object-cover ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
         <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
-        {after && <p className="text-lg text-muted-foreground" lang={code}>{read(after)}</p>}
+        <LookingBack s={s} />
+        {next && <p className="text-lg text-muted-foreground" lang={code}>{read(next)}</p>}
         {s.trial && <details className="rounded-2xl bg-card p-4">
           <summary className="cursor-pointer font-medium">Live test results</summary>
           <div className="my-3 space-y-3 text-sm">
@@ -105,6 +126,7 @@ export function DrawingApp({ services }: { services: Services }) {
         </div>
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
+        <Pencils have={progress?.pencils ?? []} onChange={(pencils) => store.set({ ...(progress ?? fresh()), pencils })} />
         <div className="hidden pointer-coarse:block">
           <Choice id="camera" label="Camera for drawings" value={camera} options={{ environment: "Back camera", user: "Front camera" }} onChange={setCamera} />
         </div>
@@ -115,9 +137,9 @@ export function DrawingApp({ services }: { services: Services }) {
       </div>
     </main>
   );
-  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
+  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onDifficulty={(difficulty) => store.set({ ...progress, difficulty })} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
   const letters = { own, setOwn };
   if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
 
-  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
+  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

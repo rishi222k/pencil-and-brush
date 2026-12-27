@@ -2,9 +2,8 @@
 import { Check, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
-import { drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
-import { levelOf } from "@/lib/path";
-import { dayOf, fresh, pick, store, streak, type Progress } from "@/lib/progress";
+import { drawing, DRAWINGS, type Drawing, type Kind } from "@/lib/lessons";
+import { dayOf, DIFFICULTIES, fresh, pick, store, streak, type Difficulty, type Progress } from "@/lib/progress";
 import { Growing, Step } from "./step";
 
 export function Welcome() {
@@ -41,21 +40,39 @@ function Week({ days }: { days: string[] }) {
   );
 }
 
-const TINT = ["bg-peach text-peach-foreground", "bg-sky text-sky-foreground", "bg-plum text-plum-foreground", "bg-forest text-forest-foreground"];
-/** Every drawing, in the order it is best learnt. Nothing is locked, and a tick only means it has been drawn. */
-function Path({ progress, onPick }: { progress: Progress; onPick: (d: Drawing) => void }) {
+const TINT: Record<Kind, string> = { basics: "bg-peach text-peach-foreground", easy: "bg-sky text-sky-foreground", medium: "bg-plum text-plum-foreground", hard: "bg-forest text-forest-foreground" };
+const NAME: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
+const ABOUT: Record<Difficulty, string> = {
+  easy: "New to drawing, or it's been a while. Warm up first, then one simple sketch.",
+  medium: "You've shaded a shape before. More steps, and lines that need a loose hand.",
+  hard: "Small details and very soft shading. It takes the longest.",
+};
+
+/** They choose how hard it is, and nothing is ever locked. */
+function Difficulties({ value, onChange }: { value: Difficulty; onChange: (d: Difficulty) => void }) {
   return (
-    <section className="space-y-4" aria-labelledby="path">
-      <div><h2 id="path" className="font-heading text-2xl font-medium tracking-tight">Your path</h2><p className="text-muted-foreground">Each level adds one new thing. Start anywhere you like.</p></div>
-      <ol className="grid gap-3 md:grid-cols-4">
-        {DRAWINGS.map((d) => { const drawn = !!progress.done[d.id]; return (
+    <div className="space-y-3">
+      <div role="group" aria-label="How hard" className="grid max-w-md grid-cols-3 rounded-full bg-secondary p-1">
+        {DIFFICULTIES.map((d) => <button key={d} type="button" aria-pressed={d === value} onClick={() => onChange(d)} className={`h-11 rounded-full font-medium outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring ${d === value ? "bg-card text-foreground" : "text-muted-foreground"}`}>{NAME[d]}</button>)}
+      </div>
+      <p className="text-muted-foreground text-pretty">{ABOUT[value]}</p>
+    </div>
+  );
+}
+
+/** A row of drawings to pick from. A tick only means it has been drawn. */
+function Row({ id, title, about, items, progress, onPick }: { id: string; title: string; about: string; items: Drawing[]; progress: Progress; onPick: (d: Drawing) => void }) {
+  return (
+    <section className="space-y-4" aria-labelledby={id}>
+      <div><h2 id={id} className="font-heading text-2xl font-medium tracking-tight">{title}</h2><p className="text-muted-foreground">{about}</p></div>
+      <ol className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {items.map((d, i) => { const drawn = !!progress.done[d.id]; return (
           <li key={d.id}>
-            <button type="button" onClick={() => onPick(d)} className="group flex size-full items-center gap-4 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring md:flex-col md:items-stretch">
-              <Step drawing={d} step={d.stages.length - 1} label="" className="size-24 shrink-0 rounded-2xl transition-transform duration-150 ease-out group-active:scale-98 motion-reduce:transition-none md:size-auto md:w-full" />
-              <span className="min-w-0 flex-1 space-y-1.5 md:px-1 md:pb-1">
-                <span className="flex items-center gap-2 text-sm text-muted-foreground"><span aria-hidden className={`flex size-6 items-center justify-center rounded-full font-semibold tabular-nums ${TINT[d.level]}`}>{drawn ? <Check className="size-3.5" strokeWidth={3} /> : levelOf(d).number}</span>{`Level ${levelOf(d).number}`}{drawn && <span className="sr-only">, drawn</span>}</span>
-                <span className="block font-heading text-2xl leading-none font-medium tracking-tight">{d.title}</span>
-                <span className="block text-sm text-muted-foreground">{levelOf(d).name}</span>
+            <button type="button" onClick={() => onPick(d)} className="group flex size-full flex-col gap-3 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
+              <Step drawing={d} step={d.stages.length - 1} label="" className="w-full rounded-2xl transition-transform duration-150 ease-out group-active:scale-98 motion-reduce:transition-none" />
+              <span className="flex w-full items-start justify-between gap-2 px-1 pb-1">
+                <span className="min-w-0 space-y-1"><span className="block font-heading text-2xl leading-none font-medium tracking-tight">{d.title}</span><span className="block text-sm text-muted-foreground">{d.skill}</span></span>
+                {(drawn || d.kind === "basics") && <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${TINT[d.kind]}`}>{drawn ? <><Check className="size-3.5" strokeWidth={3} aria-hidden /><span className="sr-only">Drawn</span></> : <span aria-hidden>{i + 1}</span>}</span>}
               </span>
             </button>
           </li>
@@ -65,8 +82,12 @@ function Path({ progress, onPick }: { progress: Progress; onPick: (d: Drawing) =
   );
 }
 
-export function Home({ progress, lang, own, onPick, onSetup }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing) => void; onSetup: () => void }) {
-  const next = pick(progress);
+const BASICS = DRAWINGS.filter((d) => d.kind === "basics");
+export function Home({ progress, lang, own, onPick, onDifficulty, onSetup }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing) => void; onDifficulty: (d: Difficulty) => void; onSetup: () => void }) {
+  const next = pick(progress), chosen = progress.difficulty ?? "easy", sketches = DRAWINGS.filter((d) => d.kind === chosen);
+  const basics = <Row key="basics" id="basics" title="Shading 101" about="Four short warm-ups. Every sketch is built from these." items={BASICS} progress={progress} onPick={onPick} />;
+  // One sketch that is already the big card above would only be there twice.
+  const rest = (sketches.length > 1 || sketches[0].id !== next.id) && <Row key="sketches" id="sketches" title={chosen === "easy" ? "Then a first sketch" : "Sketches"} about={chosen === "easy" ? "The same light and shadow, on something real." : "Start with any of them."} items={sketches} progress={progress} onPick={onPick} />;
   return (
     <main className="mx-auto w-full max-w-md space-y-8 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
@@ -76,16 +97,17 @@ export function Home({ progress, lang, own, onPick, onSetup }: { progress: Progr
 
       <div className="space-y-5">
         <h1 className="font-heading text-4xl leading-tight font-medium tracking-tight text-balance md:text-5xl">What do you want to draw today?</h1>
+        <Difficulties value={chosen} onChange={onDifficulty} />
         <button type="button" onClick={() => onPick(next)} className="group flex w-full items-center gap-4 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
           <Growing key={next.id} drawing={next} className="size-32 shrink-0 rounded-2xl md:size-40" />
           <span className="min-w-0 flex-1 space-y-3">
-            <span className="block leading-tight"><span className="block text-muted-foreground">{progress.done[next.id] ? "Draw it again" : "Next for you"}</span><span className="block font-heading text-3xl font-medium tracking-tight">{next.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{levelOf(next).learn}</span></span>
+            <span className="block leading-tight"><span className="block text-muted-foreground">{progress.done[next.id] ? "Draw it again" : "Next for you"}</span><span className="block font-heading text-3xl font-medium tracking-tight">{next.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{next.learn}</span></span>
             <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">Start</span>
           </span>
         </button>
       </div>
 
-      <Path progress={progress} onPick={onPick} />
+      {chosen === "easy" ? [basics, rest] : [rest, basics]}
       <Week days={progress.days} />
     </main>
   );

@@ -59,6 +59,10 @@ def inside(pts):
     from PIL import ImageDraw
     k = 3; im = Image.new("L", (N * k, N * k)); ImageDraw.Draw(im).polygon([tuple(q) for q in (np.asarray(pts) * k)], fill=255); return np.asarray(im.resize((N, N), Image.BOX), np.float32) / 255
 
+def beside(old, new):
+    """The first light lines, rubbed out where a new line runs right along them. Two lines side by side look like a mistake on the screen."""
+    d = nd.distance_transform_edt(~(new > .2)); return old * np.clip((d - 8) / 18, 0, 1)
+
 def show(ink, tooth):
     i = np.clip(G(ink, .45), 0, 1)[..., None]; paper = .985 - .012 * tooth; return (255 * (paper[..., None] * (1 - i) + np.array([.17, .17, .18]) * i)).clip(0, 255).astype(np.uint8)
 

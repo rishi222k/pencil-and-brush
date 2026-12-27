@@ -3,7 +3,7 @@ import type { Lang } from "../lib/languages.ts";
 export type Up =
   | { t: "start" } | { t: "pause" } | { t: "hush" }
   | { t: "judge"; id: string; lesson: string; step: number; /** They asked for this language, so only asking again changes it. */ keep?: boolean }
-  | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number | null; sure: boolean; off?: { at: number; way: string }; noticed?: string; /** The last thing they heard from us. */ said?: string; view?: "clear" | "covered" | "nothing_yet" }
+  | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number | null; sure: boolean; off?: { at: number; way: string }; noticed?: string; /** The last thing they heard from us. */ said?: string; /** The pencils they have, by their names in src/lib/pencils.ts. */ have?: string[]; view?: "clear" | "covered" | "nothing_yet" }
   | { t: "tell"; id: string; lesson: string; step: number; note: string; plain?: boolean };
 /** What comes back. The voice itself comes as plain sound, after a "voice" message that says whose it is. */
 export type Down =

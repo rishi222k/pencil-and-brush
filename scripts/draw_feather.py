@@ -10,7 +10,7 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
-from pencil import G, N, Pencil, away, dense, nd, save, show, smooth, xx, yy
+from pencil import G, N, Pencil, away, beside, dense, nd, save, show, smooth, xx, yy
 np.seterr(all="ignore")
 
 P = Pencil(31); rng = np.random.default_rng(3); line, lay, flick, wavy = P.line, P.lay, P.flick, P.wavy
@@ -59,9 +59,9 @@ quill = np.interp((np.arange(len(SHAFT)) - PAD) / LEN, [-.001, 0, .03, .24, .6, 
 def leaf(k, j):
     side_ = lambda sd: [barb(t, sd, float(width(t, sd)) * k + j)[-1] for t in np.linspace(START - .02, .97, 9)]
     return smooth(np.vstack([SHAFT[spot(START - .05)], side_(1), CURVE[-1] + T[-1] * 16, side_(-1)[::-1]]), 700, True)
-dS = away(CURVE); i1 = np.maximum.reduce([line(wavy(dS, 1.5), 1.6, .44), line(wavy(away(leaf(1.0, 0)), 1.6), 1.4, .32), line(wavy(away(leaf(1.02, 4)), 1.8), 1.2, .17)])
+dS = away(CURVE); i1 = np.maximum.reduce([line(wavy(dS, 1.5), 1.6, .44), line(wavy(away(leaf(1.0, 0)), 1.6), 1.6, .40)])
 hem = nd.distance_transform_edt(~(vane ^ nd.binary_erosion(vane))); hem = np.where(root > START - .02, hem, 99); shaft = line(wavy(rim, .5), 1.2, .60)
-i2 = np.maximum.reduce([i1 * .30 * ~body, line(wavy(hem, .8), 1.3, .50), shaft])
+rims = np.maximum(line(wavy(hem, .8), 1.3, .50), shaft); i2 = np.maximum(beside(i1 * .30, rims) * ~body, rims)
 r3 = rows(78, (.82, 1.0), 1.3, .50, 1); inside = np.where(vane & ~body, 1, 0); i3 = np.maximum.reduce([i2 * np.where(vane, .75, .95), r3 * (1 - body), lay(first * inside, .5, .95, sA) * .6])
 r4 = rows(92, (.30, .72), 1.5, .62, 2); i4 = np.maximum.reduce([i3 * .92, r4 * (1 - body), lay(second * inside, .72, .80, sB)])
 r5 = rows(120, (.86, 1.05), 1.0, .62, 4); bars = np.clip(bar + tip, 0, 1); i5 = np.maximum.reduce([i4 * .9, lay(dark * inside, .97, .52, .5 * sB + .5 * sC), r5 * bars * (1 - body) * 1.35, down * (1 - body)])

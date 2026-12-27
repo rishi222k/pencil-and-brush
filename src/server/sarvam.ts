@@ -4,6 +4,7 @@ import { VOICE } from "./voice";
 import { PHOTO } from "@/lib/camera";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
+import { AFTER } from "@/live/after";
 import { says, subject } from "@/live/says";
 import type { Near } from "@/live/books";
 import { ours } from "./lines";
@@ -150,6 +151,24 @@ Return JSON:
 }
 
 export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string };
+const SAW = ["yes", "partly", "no"];
+/**
+ * A look at the finished page. The model only answers a few plain questions about it, and never words anything itself.
+ * What is said comes from sentences a person wrote, in src/live/after.ts. If the page isn't in view, nothing is said about it.
+ */
+export async function lookBack(drawing: Drawing, paper: string): Promise<{ view: Look["view"]; found: string[] }> {
+  const points = AFTER[drawing.id].points, keys = points.map((_, i) => `point${i + 1}`), one = { type: "string", enum: SAW };
+  try {
+    const o = await glance<Record<string, string>>(`This is a photo of a page where someone has sketched ${drawing.subject}, in pencil, freehand. The camera may be at any angle, on any table. Look only at the pencil on the paper. Ignore the table and its shadows.
+First, view: "covered" if something hides the drawing or the page is not in the photo, "nothing_yet" if the page is empty, otherwise "clear".
+Then, for each of these, say how far it is true of the drawing on the page:
+${points.map((p, i) => `- point${i + 1}: ${p.ask}`).join("\n")}
+Say "yes" if anyone would see it straight away, "partly" if it is there but weak, or only true of some of the drawing, and "no" if it isn't there. This is a beginner's sketch, so wobbly lines and an uneven size are fine. Answer only from what you can see, never from what such a drawing usually has.`, paper, { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, one])) }, 8000);
+    const found = keys.map((k) => o[k]); if (!LOOK.properties.view.enum.includes(o.view) || found.some((f) => !SAW.includes(f))) throw new Error("shape");
+    return { view: o.view as Look["view"], found };
+  } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "The answer could not be read"); }
+}
+
 /** Asks Gemma one small thing about one photo. */
 async function glance<T>(text: string, image: string, properties: Record<string, object>, ms: number) {
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {

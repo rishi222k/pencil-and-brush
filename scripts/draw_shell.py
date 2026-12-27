@@ -94,11 +94,11 @@ end=T[m].max(); O=fit(inner,2.02); body=fit(m&~inner&(T>end-2.6*np.pi),1.93); ti
 def tangents(E,px,py):
     a=np.linspace(0,2*np.pi,720); ex=E[0]+E[2]*np.cos(a)*np.cos(E[4])-E[3]*np.sin(a)*np.sin(E[4]); ey=E[1]+E[2]*np.cos(a)*np.sin(E[4])+E[3]*np.sin(a)*np.cos(E[4]); q=np.unwrap(np.arctan2(ey-py,ex-px)); i,j=q.argmin(),q.argmax(); return (ex[i],ey[i]),(ex[j],ey[j])
 A,B=tangents(body,tx,ty); first=np.zeros((N,N),np.float32)
-for D,w,dk in [(oval(*body),1.5,.34),(oval(body[0]+5,body[1]-3,body[2]*1.012,body[3]*.985,body[4]+.03),1.3,.2),(oval(*O),1.5,.34),(oval(O[0]-3,O[1]+4,O[2]*.985,O[3]*1.015,O[4]-.03),1.3,.2),(seg(tx-4,ty-10,*A),1.4,.32),(seg(tx+4,ty-10,*B),1.4,.32),(seg(tx-30*(body[0]-tx)/np.hypot(body[0]-tx,body[1]-ty),ty-30*(body[1]-ty)/np.hypot(body[0]-tx,body[1]-ty),tx+1.45*(body[0]-tx),ty+1.45*(body[1]-ty)),1.2,.2)]: first=np.maximum(first,line(wavy(D,1.6),w,dk))
+for D,w,dk in [(oval(*body),1.7,.42),(oval(*O),1.7,.42),(seg(tx-4,ty-10,*A),1.4,.32),(seg(tx+4,ty-10,*B),1.4,.32),(seg(tx-30*(body[0]-tx)/np.hypot(body[0]-tx,body[1]-ty),ty-30*(body[1]-ty)/np.hypot(body[0]-tx,body[1]-ty),tx+1.45*(body[0]-tx),ty+1.45*(body[1]-ty)),1.2,.2)]: first=np.maximum(first,line(wavy(D,1.6),w,dk))
 out=line(Dc,1.45,.60); rib=line(ribs,1.5,.36)*ribfade
 rim=np.minimum.reduce([xx,yy,N-1-xx,N-1-yy]); ground=ground*np.clip((rim-14)/110,0,1); tot=np.where(m,dark,ground); sh=np.where(inner,G(((dark>.44)&m).astype(float),2.2),G((G(np.where(m,dark,.45),11)>.45).astype(float),1.8)); gs=G((G(ground,8)>.13).astype(float),4)
 t4=np.where(m,.34*sh,.30*gs); t5=np.where(m,np.maximum(.30*sh,np.clip(tot-.05,0,.64)),np.clip(tot,0,.50)); t6=np.clip(tot*1.10-.035,0,.96)
-i1=first; i2=np.maximum(first*.30,out); i3=np.maximum(i2*np.where(first*.3>out,.4,1),rib)
+far_=np.clip((nd.distance_transform_edt(~(out>.2))-8)/18,0,1); i1=first; i2=np.maximum(first*.30*far_,out); i3=np.maximum(i2*np.where(first*.3>out,.4,1),rib)
 i4=np.maximum(i3*.95,lay(t4,.60,1.05,sA)); i5=np.maximum(np.maximum(i3*.62,lay(t4*.8,.6,1.,sA)),lay(t5,.82,.80,sB)); 
 lost=np.clip(.30+1.15*G(tot,3),.2,1); hi=np.clip((lam-.80)/.2,0,1)*m
 i6=np.maximum(np.maximum(out*1.35*lost,rib*.45*(1-hi)),lay(t6,.985,.52,.55*sC+.45*sB)); i6=i6*(1-.55*hi)
