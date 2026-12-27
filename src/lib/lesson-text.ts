@@ -1,6 +1,6 @@
 import type { Lang } from "./languages";
 import type { Drawing } from "./lessons";
-import { pencilTip, type Pencil } from "./pencils";
+import { pencilTip, type Pencil, type Tips } from "./pencils";
 import { HINDI } from "../live/says";
 
 /** Buttons say the same few English words in every language. People here know them from every other app, and a translated button sounds like a form. Sentences are in the language they chose. */
@@ -117,9 +117,11 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
     { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर सबसे ज़्यादा चमक वाली जगह eraser से हल्का कर लो।" },
   ] },
 };
-export function howTo(d: Drawing, step: number, lang: Lang, have: Pencil[] = []) {
-  const usual = d.stages[step].how, how = HOW[lang]?.[d.id]?.[step] ?? usual; if (!how) return how;
-  return { pencil: pencilTip(how, usual, have, lang), hand: how.hand };
+/** The tip for a step. Without `tips` for their language it is in English, which is still readable. */
+export function howTo(d: Drawing, step: number, lang: Lang, have: Pencil[] = [], tips: Tips = {}) {
+  const usual = d.stages[step].how; if (!usual) return usual;
+  const how = HOW[lang]?.[d.id]?.[step] ?? { pencil: tips[usual.pencil] ?? usual.pencil, hand: tips[usual.hand] ?? usual.hand };
+  return { pencil: pencilTip(how, usual, have, lang, tips), hand: how.hand };
 }
 export function lessonText(lang: Lang) { return { ...words[lang], ...BUTTONS }; }
 export function instruction(d: Drawing, step: number, lang: Lang, spoken: string) {

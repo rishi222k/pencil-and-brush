@@ -19,6 +19,7 @@ import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
 import { Tilting } from "./sketch";
 import { Step } from "./step";
+import { loadTips } from "./tips";
 
 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
 const Photo = ({ src, alt, className }: { src: string; alt: string; className: string }) => <img src={src} alt={alt} className={className} />;
@@ -119,6 +120,7 @@ export function DrawingApp({ services }: { services: Services }) {
   const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
+  useEffect(() => { void loadTips(lang); }, [lang]); // before a lesson starts, so its first tip is already in their language
   // Leaving the page must end the camera, the microphone and the open connection.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 

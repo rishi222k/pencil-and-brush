@@ -131,6 +131,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 | `src/lib/pencils.ts` | The pencils someone can have, and which one a step's tip should name |
 | `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi, the way friends talk |
 | `src/server/lines/` | The same sentences in nine more languages, written by Sarvam 105B in that tone (`lab/lines.ts`) and read again by a second model (`lab/lines-check.ts`) |
+| `src/lib/tips/` | The pencil tips in those nine languages, written and read the same way. A page loads only the file for its own language |
 | `src/live/wire.ts`, `src/live/ears.ts` | Live speech connection, reconnection and local voice detection |
 | `src/lib/path.ts` | What comes next, said at the end of a drawing |
 | `src/lib/progress.ts` | What you have drawn and when, what to offer next, and your pencils |

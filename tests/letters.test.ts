@@ -4,6 +4,7 @@ import { howTo, instruction, lessonText } from "../src/lib/lesson-text";
 import { DRAWINGS } from "../src/lib/lessons";
 import { inEnglish } from "../src/lib/letters";
 import { HINDI } from "../src/live/says";
+import { TIPS_IN } from "../src/server/tips";
 
 const OWN = /[\u0900-\u0d7f]/;
 describe("words in English letters", () => {
@@ -15,6 +16,7 @@ describe("words in English letters", () => {
     ["ta-IN", "இரண்டு வட்டங்களையும் சுற்றி ஒரு கோடு வரையவும்.", "Irandu vattangalaiyum sutri oru kodu varaiyavum."],
     ["bn-IN", "একটু অপেক্ষা করুন। আমারটা দেখুন।", "Ektu opekkha korun. Amarta dekhun."],
     ["pa-IN", "ਹਰ ਕਦਮ ਮਗਰੋਂ ਅੱਗੇ ਦਬਾਓ।", "Har kadam magron agge dabao."],
+    ["pa-IN", "ਬਾਅਦ ਵਿੱਚ ਦੇਖੋ।", "Baad vicch dekho."],
     ["gu-IN", "દરેક પગલા પછી આગળ દબાવો.", "Darek pagla pachhi aagal dabavo."],
     ["mr-IN", "पुन्हा पाहा.", "Punha paha."],
     ["te-IN", "అన్ని చిత్రాలు", "Anni chitralu"],
@@ -32,7 +34,7 @@ describe("words in English letters", () => {
   });
   test("nothing on screen is left in another script, in any language", () => {
     for (const lang of Object.keys(LANGUAGES) as Lang[]) {
-      const all = [...Object.values(lessonText(lang)), ...DRAWINGS.flatMap((d) => d.stages.flatMap((_, i) => { const how = howTo(d, i, lang); return [instruction(d, i, lang, ""), how?.pencil ?? "", how?.hand ?? ""]; })), ...(lang === "hi-IN" ? Object.values(HINDI) : [])];
+      const all = [...Object.values(lessonText(lang)), ...DRAWINGS.flatMap((d) => d.stages.flatMap((_, i) => { const how = howTo(d, i, lang, [], TIPS_IN[lang]); return [instruction(d, i, lang, ""), how?.pencil ?? "", how?.hand ?? ""]; })), ...(lang === "hi-IN" ? Object.values(HINDI) : []), ...Object.values(TIPS_IN[lang] ?? {})];
       for (const t of all) { const out = inEnglish(t, lang); expect(out).not.toMatch(OWN); expect(out).not.toMatch(/undefined|[A-Z]{3,}|(.)\1\1/); expect(out.split(/\s+/).length).toBe(t.normalize("NFC").split(/\s+/).length); }
     }
   });

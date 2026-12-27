@@ -134,7 +134,7 @@ In the order we would add them. "Camera" is our guess at how well the app could 
 
 1. Write a `scripts/draw_<name>.py` with `scripts/pencil.py`. It makes the step pictures and the close-ups.
 2. Add the steps to `src/lib/lessons.ts`, with its category, how hard it is, what it is for, the pencil and the hand. Give every shaded step its greys, from 1 to 4.
-3. Add where things are and what each step adds to `src/live/books.ts`, what can be said at the end to `src/live/after.ts`, and the sentences, in English and Hindi, to `src/live/says.ts`. Write the Hindi the way friends talk: "tum", short, with the English words people really use. Then run `lab/lines.ts` and `lab/lines-check.ts` for the other nine languages. The tests say what is missing.
+3. Add where things are and what each step adds to `src/live/books.ts`, what can be said at the end to `src/live/after.ts`, and the sentences, in English and Hindi, to `src/live/says.ts`. Write the Hindi the way friends talk: "tum", short, with the English words people really use. Then run `lab/lines.ts` and `lab/lines-check.ts` for the other nine languages. The pencil tips work the same way: write the Hindi ones in `src/lib/lesson-text.ts`, then run both scripts again with `TIPS=1` in front. The tests say what is missing.
 4. Add its lines and shading, part by part, to `scripts/guides.py` and run it, so that each part can draw itself on the screen.
 5. Run `npm run voices` to record the steps.
 6. Run `lab/path.ts` and `lab/after.ts` on it. Reword or drop any part that finished pages keep failing.

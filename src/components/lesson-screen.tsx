@@ -10,6 +10,7 @@ import { Guide } from "./guide";
 import { Notch, Wave, isOpen, panel } from "./notch";
 import { HowDark } from "./pencils";
 import { Step } from "./step";
+import { useTips } from "./tips";
 
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
 
@@ -32,7 +33,7 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
 
 /** Which pencil and how to move it, beside a close look at the texture it gives. */
 function How({ s, have }: { s: LessonState; have: Pencil[] }) {
-  const how = howTo(s.drawing, s.step, s.lang, have), n = s.drawing.stages.length, { read } = useLetters(s.lang); if (!how) return null;
+  const how = howTo(s.drawing, s.step, s.lang, have, useTips(s.lang)), n = s.drawing.stages.length, { read } = useLetters(s.lang); if (!how) return null;
   return (
     <div className="flex min-h-17 items-center gap-4 short:min-h-14 short:gap-3 short:text-sm">
       <span aria-hidden className="size-16 shrink-0 rounded-full bg-paper ring-1 ring-foreground/10 short:size-12 md:size-18" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />
