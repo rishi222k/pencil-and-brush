@@ -243,10 +243,11 @@ export class Lesson {
         if (id) return this.live?.think(r.view === "covered" ? "The paper was hidden. If a hand covers it, ask them to lift it for a second." : "Nothing is drawn yet.", id);
         return this.announce(r.view === "covered" ? "I can't see the drawing. Lift your hand for a second." : "I don't see any lines yet. Take your time.");
       }
-      if (auto && r.matches && this.lastNote) { this.lastNote = ""; this.set({ ready: true }); return this.announce("That's it. Say next when you're ready.", "right"); }
+      this.set({ view: "clear", ...(r.matches && { ready: true }) });
+      if (auto && r.matches && this.lastNote) { this.lastNote = ""; return this.announce("That's it. Say next when you're ready.", "right"); }
       if (auto && (r.matches || r.note === this.lastNote)) return;
-      if (r.matches) { this.lastNote = ""; this.set({ ready: true, view: "clear" }); return this.announce(`${r.note} Say next when you're ready.`, "right", id); } // only they move the lesson on
-      this.lastNote = r.note; this.set({ view: "clear" }); this.strokes();
+      if (r.matches) { this.lastNote = ""; return this.announce(`${r.note} Say next when you're ready.`, "right", id); } // only they move the lesson on
+      this.lastNote = r.note; this.strokes();
       this.announce(r.note, "fix", id);
     } catch {
       if (id) this.live?.think("The careful look failed for technical reasons. Do not judge the drawing.", id);
@@ -287,6 +288,7 @@ export class Lesson {
     if (run !== this.run || step !== this.state.step) return;
     if (wants === "next") return this.next(id);
     if (wants === "repeat") return this.repeat(id);
+    if (wants === "back") { this.back(); return this.live?.think("They are back on the step before.", id); }
     await this.check("", id);
   }
 

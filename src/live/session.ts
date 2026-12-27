@@ -20,6 +20,8 @@ export type Body = {
   look?: (id: number, step: number) => void;
   cancelLook?: (timedOut: boolean) => void;
   heard?: (text: string) => void;
+  /** We heard them, but could not find out what they meant. */
+  missed?: () => void;
   over: (ended: Ended) => void;
 };
 export type Drawing = { id: string; stages: { say: string }[]; done: string };
@@ -35,18 +37,20 @@ export const enough = (wants: string, sure: number, whole: number) => whole > 0.
 export const certain = (wants: string, p: Record<string, number>, whole: number) => whole > 0.7 && (wants === "next" || wants === "question") && (p.check ?? 0) < 0.1 ? (p.next ?? 0) + (p.question ?? 0) : p[wants];
 
 /** Asking to go back, in the words people use. In an English lesson, Hindi is written down in English letters. Prism sometimes takes "previous step" for "next step", and that is the wrong way. */
-const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\b(?:previous|earlier) step\b|\bstep before\b|\b(?:pi(?:ch|chh)l[aei]|pe?i?e?chh?e|[wv]aa?pa?s)\b|पिछल[ाेी]|पीछे|वापस/i, LAST = /\blast step\b/i;
+const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\bstep before\b|\b(?:pi(?:ch|chh)l[aei]|pe?i?e?chh?e|[wv]aa?pa?s)\b|पिछल[ाेी]|पीछे|वापस/i, OLDER = /\b(?:previous|earlier) step\b/i, LAST = /\blast step\b/i;
+/** "Done with the last step, what's next?" names a step, and wants to go on from it. */
+const THROUGH = /(?<!\bnot |n't )\b(?:done|finished|completed|next)\b/i;
 /** Calling us, and nothing more. */
 const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
   if (CALL.test(words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim())) return { wants: "there", sure: 1 };
-  const sure = certain(wants, p, whole), back = BACK.test(words) || (!last && LAST.test(words));
+  const sure = certain(wants, p, whole), back = BACK.test(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
   return back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5)) ? { wants: "back", sure: 0.95 } : { wants, sure };
 }
 /** Still not sure, and they clearly said something whole to us. Saying nothing would leave them waiting. A look or an answer is always safe, and only being sure moves the lesson. */
 export function otherwise(words: string, wants: string, whole: number): Wants {
-  if (wants === "nothing" || whole <= 0.35) return "nothing"; if (wants === "next" || wants === "check") return "check"; return words.trim().split(/\s+/).length > 2 ? "question" : "nothing";
+  if (wants === "nothing" || whole <= 0.35) return "nothing"; if (wants === "next" || wants === "check") return "check"; if (wants === "repeat") return wants; return words.trim().split(/\s+/).length > 2 || (wants === "question" && /[?？]\s*$/.test(words)) ? "question" : "nothing";
 }
 
 /** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
@@ -91,12 +95,14 @@ export class Session {
   get settled() { const m = this.mind, since = this.body.now() - m.heardAt; return !m.talking && !m.saying && !m.asked && since > 3000 && (!this.parts.length || since > 10_000); }
   /** Someone began or stopped speaking. The app stops talking first and finds out what they meant later. */
   voice(on: boolean) { if (this.finished) return; this.speaking = on; if (on) { this.forget(); if (!this.parts.length) this.from = this.mind.step; } this.tell({ t: "voice", on }); this.body.send({ t: on ? "start" : "pause" }); }
+  /** The first sound of an answer has arrived. */
+  sounds(id: number) { this.tell({ t: "sounds", id }); }
   /** The last sound of a line has left the speaker. */
   said(id: number) { if (this.live === id) this.live = null; this.tell({ t: "said", id }); }
   wire(up: boolean) { if (!up) { this.parts = []; this.forget(); this.live = null; } this.tell({ t: "wire", up }); }
   down(m: Down) {
     if (m.t === "heard") { this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
-    if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; }
+    if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.body.missed?.(); }
     if (m.t === "judged") {
       if (this.speaking || m.id !== this.parts[0]) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id }); }; // they pressed the button as well, so they have what they asked for
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);

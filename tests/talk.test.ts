@@ -8,7 +8,7 @@ import { FACTS_HINDI, HINDI, SAYS } from "@/live/says";
 import { drawing } from "@/lib/lessons";
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
-let mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
+let mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
   const rooms = new WebSocketServer({ noServer: true });
@@ -17,6 +17,7 @@ beforeAll(async () => {
       asked.push({ path: q.url!, key: q.headers["api-subscription-key"], body: JSON.parse(b) });
       if (q.url === "/v2/systemone") await wait(think);
       if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
+      if (fail-- > 0) { await wait(60); r.statusCode = 500; return r.end("{}"); }
       for (const w of says) { r.write(`data: ${JSON.stringify({ choices: [{ delta: { content: w } }] })}\n\n`); await wait(slow); } r.end("data: [DONE]\n\n");
     });
   }).on("upgrade", (q: IncomingMessage, s, h) => rooms.handleUpgrade(q, s, h, (w) => {
@@ -27,7 +28,7 @@ beforeAll(async () => {
   ours = new WebSocketServer({ port: 0, host: "127.0.0.1" }); ours.on("connection", (w, q) => talk(w, q.url === "/en" ? "en-IN" : "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; })); await new Promise((ok) => ours.once("listening", ok));
 });
 afterAll(() => { ours.clients.forEach((c) => c.terminate()); ours.close(); sarvam.closeAllConnections(); sarvam.close(); });
-beforeEach(() => { asked = []; voiced = []; asks = []; says = ["On the right, ", "just under ", "the nose."]; heard = []; slow = 0; left = Infinity; bill = []; });
+beforeEach(() => { asked = []; voiced = []; asks = []; says = ["On the right, ", "just under ", "the nose."]; heard = []; slow = 0; fail = 0; left = Infinity; bill = []; });
 async function call(way = "/") {
   const w = new WebSocket(`ws://127.0.0.1:${port(ours)}${way}`), got: Down[] = [], sound: number[] = [], raw: string[] = [], order: string[] = []; w.on("message", (d, bin) => { order.push(bin ? "sound" : JSON.parse(String(d)).t); if (bin) sound.push((d as Buffer).length); else { raw.push(String(d)); got.push(JSON.parse(String(d))); } });
   const until = async (t: Down["t"]) => { for (let i = 0; i < 200; i++) { const m = got.find((x) => x.t === t); if (m) return m; await wait(5); } throw new Error(`no ${t}: ${raw.join(" ")}`); };
@@ -38,6 +39,10 @@ const answer: Up = { t: "answer", id: "7", lesson: "shell", step: 1, words: "Whe
 test("sound goes up, words come back, and what they want comes back with them", async () => {
   const c = await call(); c.send({ t: "start" }); c.w.send(Buffer.alloc(640)); c.send({ t: "pause" }); expect(await c.until("heard")).toEqual({ t: "heard", text: "Where is the mouth?" }); expect(heard).toEqual(["speech_start", 640, "speech_end"]);
   c.send({ t: "judge", id: "Where is the mouth?", lesson: "shell", step: 1 }); expect(await c.until("judged")).toEqual({ t: "judged", id: "Where is the mouth?", whole: 0.9, wants: "question", sure: 0.8 }); c.w.close();
+});
+test("an answer they talked over may fail without taking the next one with it", async () => {
+  fail = 1; const c = await call(); c.send(answer); await wait(20); c.send({ t: "hush" }); c.send({ ...answer, id: "8" }); await c.until("spoken"); await wait(60);
+  expect(c.got.filter((m) => m.t === "trouble")).toEqual([]); expect(c.got.find((m) => m.t === "words")).toMatchObject({ id: "8" }); c.w.close();
 });
 test("an answer is worded from our own lesson, in their language, and says whose voice it is before the voice", async () => {
   const c = await call(); c.send(answer); expect(await c.until("words")).toMatchObject({ id: "7", text: "On the right, just under the nose." }); await c.until("spoken");

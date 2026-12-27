@@ -27,6 +27,17 @@ const ask = (at: number, words = "is this right?"): [number, Fact][] => [[at - 9
 const fooled: Fact = { t: "page", done: 0.1, sure: false, hidden: 0.7, drawing: false, slip: { line: "1 down", at: [10, 10] } };
 
 describe("a vision model leads", () => {
+  it("a hand left over the page does not set off a run of looks", () => {
+    const r = play((t) => (t < 6000 ? { there: true } : { view: "covered" }), [], 126_000); expect(r.looks.length).toBeLessThan(12); expect(r.tells).toHaveLength(0);
+  });
+  it("a long answer can be talked over until its last word, and nothing else starts meanwhile", () => {
+    let [m] = begin(3, 0, { sees: true }); const on = (f: Fact, t: number) => { const [n, a] = decide(m, f, t); m = n; return a; }; on({ t: "said", id: m.saying!.id }, 1000);
+    on({ t: "voice", on: true }, 2000); on({ t: "voice", on: false }, 3000); on({ t: "meant", wants: "question", words: "how dark?" }, 3300); const id = m.saying!.id; on({ t: "sounds", id }, 5000);
+    for (let t = 5050; t < 16_000; t += 50) expect(on({ t: "tick" }, t).filter((a) => a.do !== "look")).toEqual([]);
+    expect(on({ t: "voice", on: true }, 16_000)).toEqual([{ do: "hush" }]);
+    // One whose sound never comes still gives up, so it cannot block the lesson.
+    on({ t: "voice", on: false }, 16_500); on({ t: "meant", wants: "question", words: "how dark?" }, 17_000); on({ t: "tick" }, 17_000 + RULES.giveUp + 50); expect(m.saying).toBeNull();
+  });
   it("a good drawing: something kind, then how to go on, once, and then it waits for them, whatever the device measured", () => {
     const r = play(() => ({ there: true }), Array.from({ length: 600 }, (_, i) => [i * 200, fooled] as [number, Fact]), 120_000);
     expect(r.m.step).toBe(0); expect(r.shows).toHaveLength(1); expect(r.tells).toHaveLength(1); expect(r.tells[0].act).toMatchObject({ note: "note 0", step: 0 }); expect(r.tells[0].at).toBeLessThan(10_000);

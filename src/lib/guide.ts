@@ -1,4 +1,5 @@
 import type { Drawing } from "./lessons";
+import { stripOf } from "./picture";
 
 /** One part of a step, the way a hand would draw it. Made by scripts/guides.py. `w` is how wide a strip of the drawing each line uncovers. Everything is from 0 to 1000 across the picture. */
 export type Part = { w: number; shade?: true; lines: number[][] };
@@ -10,6 +11,10 @@ function once<T>(src: string, load: () => Promise<T>) { let p = kept.get(src) as
 export const strokesOf = (d: Drawing) => once(`/guides/${d.id}.json`, async () => { const r = await fetch(`/guides/${d.id}.json`); if (!r.ok) throw new Error("no strokes"); return (await r.json()) as Part[][]; });
 /** The whole drawing after a step, large enough to look at closely. */
 export const largeOf = (d: Drawing, step: number) => { const src = `/lessons/large/${d.id}-${step + 1}.webp`; return once(src, async () => { const im = new Image(); im.src = src; await im.decode(); return im; }); };
+/** If the large picture will not load, its small copy still shows the right step. */
+export const pictureOf = (d: Drawing, step: number): Promise<CanvasImageSource> => largeOf(d, step).catch(() => largeOf(d, step)).catch(() => once(`${stripOf(d)}#${step}`, async () => {
+  const im = new Image(); im.src = stripOf(d); await im.decode(); const c = document.createElement("canvas"), w = im.width / d.stages.length; c.width = c.height = w; c.getContext("2d")!.drawImage(im, w * step, 0, w, w, 0, 0, w, w); return c;
+}));
 
 /** One line of a part, and how far along the whole part it begins. */
 type Run = { from: number; long: number; pts: [number, number][]; at: number[] };

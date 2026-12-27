@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, EyeOff, Flashlight, Mic, MicOff, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
-import { howTo, instruction, lessonText, permissionNote } from "@/lib/lesson-text";
+import { howTo, instruction, permissionNote } from "@/lib/lesson-text";
+import { LettersSwitch, useLetters } from "./letters";
 import { Guide } from "./guide";
 import { Notch, Wave, isOpen, panel } from "./notch";
 import { Step } from "./step";
@@ -15,7 +16,7 @@ const room = (open: boolean) => `transition-[opacity,visibility] duration-200 ${
 
 /** The finished drawing, small in the corner. A tap makes it big, and another tap goes back to the step. */
 function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => void }) {
-  const end = s.drawing.stages.length - 1, t = lessonText(s.lang); if (s.step === end) return null;
+  const end = s.drawing.stages.length - 1, { t } = useLetters(s.lang); if (s.step === end) return null;
   return (
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
       className={`${room(isOpen(s))} absolute top-0 ${s.drawing.left ? "left-0" : "right-0"} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
@@ -27,25 +28,25 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
 
 /** Which pencil and how to move it, beside a close look at the texture it gives. */
 function How({ s }: { s: LessonState }) {
-  const how = howTo(s.drawing, s.step, s.lang), n = s.drawing.stages.length; if (!how) return null;
+  const how = howTo(s.drawing, s.step, s.lang), n = s.drawing.stages.length, { read } = useLetters(s.lang); if (!how) return null;
   return (
     <div className="flex min-h-17 items-center gap-4 short:min-h-14 short:gap-3 short:text-sm">
       <span aria-hidden className="size-16 shrink-0 rounded-full bg-paper ring-1 ring-foreground/10 short:size-12 md:size-18" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />
-      <p className="leading-snug"><span className="block font-medium">{how.pencil}</span><span className="block text-muted-foreground">{how.hand}</span></p>
+      <p className="leading-snug"><span className="block font-medium">{read(how.pencil)}</span><span className="block text-muted-foreground">{read(how.hand)}</span></p>
     </div>
   );
 }
 
 /** Both sides of the talk, newest at the bottom. What they say shows at once, so they know it was heard. */
 function Talk({ s }: { s: LessonState }) {
-  const box = useRef<HTMLDivElement>(null), t = lessonText(s.lang), last = s.talk.findLastIndex((x) => x.who === "app");
+  const box = useRef<HTMLDivElement>(null), { t, read } = useLetters(s.lang), last = s.talk.findLastIndex((x) => x.who === "app");
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [s.talk]);
   return (
     <div ref={box} role="log" aria-label="What was said" tabIndex={0} className="hidden min-h-0 flex-1 flex-col overflow-y-auto rounded-3xl bg-card p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:flex">
       {s.talk.length ? <ol className="mt-auto space-y-3">
         {s.talk.map((x, i) => <li key={i}>
           {x.step !== s.talk[i - 1]?.step && <p className="pb-2 text-sm text-muted-foreground">{t.step} {x.step + 1}</p>}
-          <p className={x.who === "you" ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 text-pretty" : `max-w-[92%] text-lg leading-snug text-pretty ${i === last ? "" : "text-muted-foreground"}`}>{x.text}</p>
+          <p className={x.who === "you" ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 text-pretty" : `max-w-[92%] text-lg leading-snug text-pretty ${i === last ? "" : "text-muted-foreground"}`}>{read(x.text)}</p>
         </li>)}
       </ol> : t.hint && <p className="mt-auto text-muted-foreground text-pretty">{t.hint}</p>}
     </div>
@@ -54,13 +55,13 @@ function Talk({ s }: { s: LessonState }) {
 
 /** On a phone there is room for the last thing said. It takes the place of the pencil tip while it matters. */
 function Latest({ s }: { s: LessonState }) {
-  const x = s.talk.at(-1)!;
-  return <p className={`line-clamp-3 min-h-17 content-center text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${x.text}”` : x.text}</p>;
+  const x = s.talk.at(-1)!, text = useLetters(s.lang).read(x.text);
+  return <p className={`line-clamp-3 min-h-17 content-center text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${text}”` : text}</p>;
 }
 
 /** What the camera makes of the page, in a few words, and the switches that belong to it. */
 function Seeing({ s, act }: { s: LessonState; act: LessonActions }) {
-  const t = lessonText(s.lang), lost = s.view === "covered", looking = s.eye === "looking";
+  const { t } = useLetters(s.lang), lost = s.view === "covered", looking = s.eye === "looking";
   return (
     <div className="flex h-full flex-col justify-between py-0.5">
       <p role="status" className="flex items-center gap-2.5 leading-snug">{lost && !looking && !s.talking ? <EyeOff className="size-5 shrink-0 text-light" aria-hidden /> : <Wave on={s.talking || looking} />}<span className="text-pretty">{looking ? t.looking : lost ? t.covered : s.view ? t.sees : ""}</span></p>
@@ -80,13 +81,14 @@ export type LessonActions = {
 
 /** The drawing they follow is the main thing. Beside it: what to do, and the talk. The camera is small, because it is there for the app. */
 export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boolean; act: LessonActions }) {
-  const t = lessonText(s.lang), english = s.lang === "en-IN", [ahead, setAhead] = useState<number | null>(null);
+  const { t, read, code, english } = useLetters(s.lang), [ahead, setAhead] = useState<number | null>(null);
+  if (ahead !== null && ahead !== s.step) setAhead(null); // a new step always shows itself
   const { drawing } = s, steps = drawing.stages.length, last = s.step === steps - 1, end = ahead === s.step;
   const waiting = s.status === "connecting", camera = !!s.stream || waiting, open = isOpen(s), look = !!s.seen && !!s.stream && canLook;
   const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || (s.eye !== "small" && s.eye !== "glance"));
   const height = { height: open ? "var(--open-h)" : "var(--small-h)" };
   return (
-    <main lang={s.lang} data-camera={camera} className="lesson relative flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[minmax(0,1fr)_var(--side)] md:gap-6 md:p-4 md:pr-6">
+    <main lang={code} data-camera={camera} className="lesson relative flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[minmax(0,1fr)_var(--side)] md:gap-6 md:p-4 md:pr-6">
       <p role="status" className="sr-only">{STATUS[s.status]}</p>
       {camera && <Notch s={s} act={act} />}
       <section className="relative flex min-h-0 flex-1 flex-col gap-3 px-4 md:px-0" aria-label="The drawing">
@@ -110,15 +112,16 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
         {camera && <div className={`hidden shrink-0 transition-[height] md:block ${panel(open)}`} style={height}>{!open && <div className="h-full pl-[calc(var(--small-w)+1rem)]"><Seeing s={s} act={act} /></div>}</div>}
         <div className="shrink-0 space-y-1">
           <div className="flex items-center justify-between">
-            <p className="font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${english ? "of" : "/"} ${steps}`}</p>
+            <p className="font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
+            {!waiting && <LettersSwitch lang={s.lang} />}
             {!camera && <Button variant="secondary" size="icon" className="hidden size-11 md:inline-flex" onClick={act.stop} aria-label={t.stop}><X /></Button>}
           </div>
-          <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[1.75rem]" : "text-xl leading-snug md:text-2xl"}`} aria-live="polite">{(!waiting && instruction(drawing, s.step, s.lang, s.task)) || t.wait}</p>
+          <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[1.75rem]" : "text-xl leading-snug md:text-2xl"}`} aria-live="polite">{(!waiting && read(instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
         </div>
         {!waiting && <div className={`shrink-0 ${fresh ? "hidden md:block" : ""}`}><How s={s} /></div>}
         {fresh && <div className="md:hidden"><Latest s={s} /></div>}
         <Talk s={s} />
-        {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{permissionNote(s.note, s.lang)}</p>}
+        {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{read(permissionNote(s.note, s.lang))}</p>}
         <div className="flex shrink-0 gap-2">
           <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back ?? "Back"}><ArrowLeft /></Button>
           {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.eye === "fix" ? t.recheck : t.check}</Button>}

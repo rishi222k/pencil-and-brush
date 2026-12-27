@@ -1,4 +1,4 @@
-# Breaks the decider and the eyes in forty-one ways, each in its own throwaway copy, and checks that the tests notice every one.
+# Breaks the decider and the eyes in forty-three ways, each in its own throwaway copy, and checks that the tests notice every one.
 set -u; root=$PWD; work=$(mktemp -d) || exit 1 # the system clears these copies by itself
 try() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/src"; cp -R src/live "$d/src/live"; cp tests/moments.test.ts "$d/tests/"; cp vitest.config.mts "$d/"; ln -s "$root/node_modules" "$d/node_modules"
   node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(!s.includes(a)){process.exit(1)}fs.writeFileSync(f,s.replace(a,()=>b))' "$d/src/live/decide.ts" "$1" "$2" || { echo "NOT FOUND: $3"; return; }
@@ -63,6 +63,8 @@ sees decide.ts 'g.need.startsWith("add") ? still : rest' 'still' "tells them to 
 sees decide.ts 'f.view === "covered" ? m.agree :' '' "starts over when a hand covers the page" &
 sees decide.ts 'm.up || m.warned || m.saying ?' 'm.up || m.warned ?' "says it is offline over its own sentence" &
 wait
+sees decide.ts 'm.glance?.view === "clear" && since >= RULES.again' 'since >= RULES.again' "looks again and again at a covered page" &
+sees decide.ts '(m.saying.sounds ? RULES.longest : RULES.giveUp)' 'RULES.giveUp' "forgets that it is still talking" &
 sees eyes.ts 'this.whole = this.quad!.every(' 'this.whole = !!this.quad || [].every(' "measures a page that is cut off" &
 wait; }
-all | tee "$work/said"; bad=$(grep -cv "^noticed" "$work/said"); echo "$(grep -c "^noticed" "$work/said") of 41 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$bad" = 1 ]
+all | tee "$work/said"; bad=$(grep -cv "^noticed" "$work/said"); echo "$(grep -c "^noticed" "$work/said") of 43 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$bad" = 1 ]

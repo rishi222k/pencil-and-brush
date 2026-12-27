@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { Drawing } from "@/lib/lessons";
-import { SIZE, drawn, largeOf, runsOf, strokesOf, timeFor } from "@/lib/guide";
+import { SIZE, drawn, largeOf, pictureOf, runsOf, strokesOf, timeFor } from "@/lib/guide";
 
 const canvas = () => { const c = Object.assign(document.createElement("canvas"), { width: SIZE, height: SIZE }); return { c, x: c.getContext("2d")! }; };
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
@@ -13,12 +13,12 @@ const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 export function Guide({ drawing, step, show, still = false, className = "" }: { drawing: Drawing; step: number; show: { part: number | null; n: number }; still?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null), played = useRef(-1), { part, n } = show;
   useEffect(() => {
-    let on = true, frame = 0; const out = ref.current!.getContext("2d")!;
+    let on = true, frame = 0; const out = ref.current!.getContext("2d")!, made: HTMLCanvasElement[] = [];
     const tick = () => new Promise<number>((ok) => { frame = requestAnimationFrame(ok); });
     void (async () => {
-      const [after, before, guide] = await Promise.all([largeOf(drawing, step), step ? largeOf(drawing, step - 1) : null, strokesOf(drawing).catch(() => null)]); if (!on) return;
+      const [after, before, guide] = await Promise.all([pictureOf(drawing, step), step ? pictureOf(drawing, step - 1).catch(() => null) : null, strokesOf(drawing).catch(() => null)]); if (!on) return;
       void largeOf(drawing, Math.min(step + 1, drawing.stages.length - 1)).catch(() => {});
-      const parts = guide?.[step] ?? [], one = part !== null && part < parts.length ? part : null, coats = (one === null ? parts : [parts[one]]).every((p) => !p.shade) ? 4 : 1, mask = canvas(), ink = canvas(), under = canvas();
+      const parts = guide?.[step] ?? [], one = part !== null && part < parts.length ? part : null, coats = (one === null ? parts : [parts[one]]).every((p) => !p.shade) ? 4 : 1, mask = canvas(), ink = canvas(), under = canvas(); made.push(mask.c, ink.c, under.c);
       ink.x.fillStyle = "#ef6a3a"; ink.x.fillStyle = getComputedStyle(ref.current!).getPropertyValue("--light"); const colour = ink.x.fillStyle;
       mask.x.lineCap = mask.x.lineJoin = "round"; mask.x.scale(SIZE / 1000, SIZE / 1000);
       const rub = (lines: [number, number][][], w: number) => { mask.x.lineWidth = w; for (const l of lines) { mask.x.beginPath(); l.forEach(([a, b]) => mask.x.lineTo(a, b)); mask.x.stroke(); } };
@@ -51,8 +51,8 @@ export function Guide({ drawing, step, show, still = false, className = "" }: { 
       if (one !== null) return rest();
       // The new lines settle into pencil.
       for (let began = 0; ; ) { const now = await tick(); if (!on) return; began ||= now; const k = Math.min(1, (now - began) / 700); clear(); put(base, 1 - k); out.globalAlpha = k; out.drawImage(after, 0, 0, SIZE, SIZE); out.globalAlpha = 1; if (k === 1) return rest(); }
-    })().catch(() => {});
-    return () => { on = false; cancelAnimationFrame(frame); };
+    })().catch(() => { if (on) out.clearRect(0, 0, SIZE, SIZE); }); // an empty page is better than the wrong step
+    return () => { on = false; cancelAnimationFrame(frame); for (const c of made) c.width = c.height = 0; }; // phones keep little memory for canvases
   }, [drawing, step, part, n, still]);
   return <canvas ref={ref} width={SIZE} height={SIZE} role="img" aria-label={`${drawing.title}, step ${step + 1} of ${drawing.stages.length}`} data-guide={part ?? "all"} className={className} />;
 }

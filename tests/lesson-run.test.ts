@@ -254,3 +254,19 @@ test("going back by voice and by button, and asking how, shows the lines again w
   expect(room.get()).toMatchObject({ step: 0, show: { part: null, n: n + 1 } });
   expect(room.get().talk.slice(-2).map((x) => x.who)).toEqual(["you", "app"]);
 });
+
+test("when we can't find out what they meant, it says so, and hearing them again clears it", async () => {
+  await start();
+  socket().receive({ t: "heard", text: "How dark?" }); socket().receive({ t: "trouble", at: "judge" } as Down);
+  expect(room.get().note).toMatch(/ask me again/i);
+  socket().receive({ t: "heard", text: "How dark should it be?" });
+  expect(room.get().note).toBe("");
+});
+
+test("the talk keeps every line: the same words twice, and the step when they ask to hear it again", async () => {
+  await start();
+  say("Next", "next"); await wait(); say("Next", "next"); await wait();
+  expect(room.get().talk.filter((x) => x.who === "you")).toEqual([{ who: "you", text: "Next", step: 0 }, { who: "you", text: "Next", step: 1 }]);
+  say("Say that again?", "repeat"); await wait();
+  expect(room.get().talk.at(-1)).toEqual({ who: "app", text: DRAWINGS[0].stages[2].say, step: 2 });
+});

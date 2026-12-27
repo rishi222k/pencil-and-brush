@@ -94,7 +94,11 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   };
   /** `ready` is a sentence that needs no wording, so it is spoken at once. An answer stops after two sentences: a third was always advice nobody asked for. */
   const speak = async (id: string, system: string, user: string, ready = "") => {
-    const mine = ++turn; speaking = id; pending = 0; complete = false; await warm;
+    const mine = ++turn; speaking = id; pending = 0; complete = false;
+    try { await word(mine, id, system, user, ready); } catch (e) { if (mine === turn) trouble("speak", e); } // one they have already talked over may fail in peace
+  };
+  const word = async (mine: number, id: string, system: string, user: string, ready: string) => {
+    await warm;
     if (mine !== turn) return; if (ready) { send(ready); say({ t: "words", id, text: ready }); complete = true; return settle(); }
     const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.2, max_tokens: 120, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer);
     let buf = "", held = "", all = "", said = 0; const dec = new TextDecoder(), english = lang === "en-IN", tidy = (s: string) => (english ? untagged(s) : s);
@@ -131,14 +135,14 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
       const note = words(m.note, 200), own = lang === "hi-IN" && Object.hasOwn(HINDI, note) ? HINDI[note] : ""; // our own sentence needs no model to word it
-      return void speak(id, telling(about), note, own || (m.plain === true && lang === "en-IN" ? untagged(note) : "")).catch((e) => trouble("speak", e));
+      return void speak(id, telling(about), note, own || (m.plain === true && lang === "en-IN" ? untagged(note) : ""));
     }
     if (m.t === "answer") {
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang), told = words(m.said, 200), mine = (s = "") => (lang === "hi-IN" ? HINDI[s] ?? s : s);
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject, step: HINDI[step.say] ?? step.say }), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: (facts ?? live).know, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 200) || undefined, said: told || undefined, simply }), words(m.words, 400)).catch((e) => trouble("speak", e));
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject, step: HINDI[step.say] ?? step.say }), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: (facts ?? live).know, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 200) || undefined, said: told || undefined, simply }), words(m.words, 400));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });

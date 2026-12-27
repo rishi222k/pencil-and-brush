@@ -73,6 +73,7 @@ test("the live look asks about each part of the step, and our code decides wheth
   const text = JSON.parse(seen[0].body).messages[0].content[0].text as string; for (const p of LIVE.shell.parts[0]) expect(text).toContain(p); expect(text).toContain("any table");
   say({ part3: "not_there" }); expect((await send(check, shell)).json).toMatchObject({ there: false, done: expect.closeTo(2 / 3), off: null, need: "add 2", part: 2, note: SAYS.shell[0].parts[2].add }); // the model said "enough", and the missing opening still counts
   say({ part3: "different", enough: false }); expect((await send(check, shell)).json).toMatchObject({ there: false, off: LIVE.shell.parts[0][2], part: 2, note: SAYS.shell[0].parts[2].fix });
+  say({ part2: "different" }); expect((await send(check, shell)).json).toMatchObject({ there: true, off: null }); // good enough to go on, so nothing is left to bring up
   say({ part2: "started" }); expect((await send(check, shell)).json).toMatchObject({ there: false, done: expect.closeTo(2.5 / 3), off: null, need: "more 1", part: 1, note: SAYS.shell[0].parts[1].more }); // half a line is not a line, whatever the model makes of the whole
   say({ enough: false }); expect((await send(check, shell)).json).toMatchObject({ there: true, note: expect.toBeOneOf(SAYS.shell[0].good) }); // every line is there, so a step of lines is done
   say({ enough: false, part2: "different" }); expect((await send(check, shell)).json).toMatchObject({ there: false });

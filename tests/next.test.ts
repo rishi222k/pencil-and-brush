@@ -45,6 +45,13 @@ test("the words for going back win over a guess, and a story that has them does 
   expect(meaning("Where does the back of it go?", "question", { question: 0.9 }, 0.9).wants).toBe("question"); expect(meaning("I will come back at six.", "nothing", { nothing: 0.6 }, 0.9).wants).toBe("nothing");
   expect(meaning("Is this the last step?", "question", { question: 0.4 }, 0.9, true).wants).toBe("question"); // on the last step it is not the one before
 });
+test("a step they are through with is not a step to go back to", () => {
+  for (const words of ["Okay, done with the last step, what's next?", "I finished the previous step, next one please."]) expect(meaning(words, "next", { next: 0.95 }, 0.9).wants, words).toBe("next");
+  for (const words of ["I'm not done with the last step", "Can we see the last step", "the previous step"]) expect(meaning(words, "next", { next: 0.6 }, 0.9).wants, words).toBe("back");
+});
+test("a short question is still a question, and asking to hear it again is never dropped", () => {
+  expect(otherwise("कैसे बनाऊँ?", "question", 0.9)).toBe("question"); expect(otherwise("How dark?", "question", 0.8)).toBe("question"); expect(otherwise("Say again", "repeat", 0.8)).toBe("repeat");
+});
 test("calling out to it is always answered", () => {
   for (const words of ["Hey.", "Hello?", "Can you see now? Hey. Hey.", "Are you there?", "हेलो"]) expect(meaning(words, "nothing", { nothing: 0.5 }, 0.3), words).toEqual({ wants: "there", sure: 1 });
   expect(meaning("Hey, which side is it on?", "question", { question: 0.8 }, 0.9).wants).toBe("question");

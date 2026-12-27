@@ -9,3 +9,6 @@ export const ENGLISH_NAME: Record<Lang, string> = {
   "en-IN": "Indian English", "hi-IN": "Hindi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "kn-IN": "Kannada", "ml-IN": "Malayalam",
   "mr-IN": "Marathi", "od-IN": "Odia", "pa-IN": "Punjabi", "ta-IN": "Tamil", "te-IN": "Telugu",
 };
+export const nameOf = (lang: Lang) => (lang === "en-IN" ? "English" : ENGLISH_NAME[lang]);
+/** For choosing a language: both ways of writing it, because someone may read only one of them. */
+export const BOTH_NAMES = Object.fromEntries(Object.entries(LANGUAGES).map(([l, own]) => [l, l === "en-IN" ? own : `${ENGLISH_NAME[l as Lang]} · ${own}`])) as Record<Lang, string>;

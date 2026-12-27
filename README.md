@@ -107,12 +107,13 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 - **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
 - **Follow the pictures without a key** — run `npm run dev`. With no talk relay the app shows the steps, and can't look or talk.
 - **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
-- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the four whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 41 deliberate mistakes in our own code that the tests must notice.
+- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the four whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 43 deliberate mistakes in our own code that the tests must notice.
 
 ## Find your way around
 
 | Path | What's there |
 | --- | --- |
+| `src/lib/letters.ts` | Writes any of the ten Indian languages in English letters, on the device. That is how the words appear at first, and one tap brings back the language's own script |
 | `src/lib/lesson.ts` | The step-by-step lesson, for when live talking isn't available |
 | `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, what to do, and what was said |
 | `src/components/guide.tsx` | The drawing you follow, with the lines that draw themselves |

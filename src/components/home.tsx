@@ -1,7 +1,7 @@
 "use client";
 import { Check, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LANGUAGES, type Lang } from "@/lib/languages";
+import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
 import { drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
 import { levelOf } from "@/lib/path";
 import { dayOf, fresh, pick, store, streak, type Progress } from "@/lib/progress";
@@ -65,13 +65,13 @@ function Path({ progress, onPick }: { progress: Progress; onPick: (d: Drawing) =
   );
 }
 
-export function Home({ progress, lang, onPick, onSetup }: { progress: Progress; lang: Lang; onPick: (d: Drawing) => void; onSetup: () => void }) {
+export function Home({ progress, lang, own, onPick, onSetup }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing) => void; onSetup: () => void }) {
   const next = pick(progress);
   return (
     <main className="mx-auto w-full max-w-md space-y-8 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
         <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
-        <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={onSetup} aria-label={`Language and settings: ${LANGUAGES[lang]}`}>{LANGUAGES[lang]}</Button>
+        <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
       </header>
 
       <div className="space-y-5">
