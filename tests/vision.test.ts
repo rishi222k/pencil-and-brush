@@ -226,6 +226,17 @@ describe("someone beside you: speaks up by itself about your page, and rarely", 
     expect(r.looks.filter((l) => l.at > r.tells[0].at).some((l) => (l.act as { notice?: true }).notice)).toBe(false);
     const all = play(() => ({ remark: none }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 60_000).looks; expect(all.filter((l) => (l.act as { notice?: true }).notice).length).toBeLessThanOrEqual(60_000 / RULES.notice + 1);
   });
+  it("only pays for the closer questions whose answer it could use", () => {
+    type L = { at: number; act: Act }; const more = (l: L) => l.act as { notice?: true; sure?: true; open?: string }, closer = (r: ReturnType<typeof play>) => r.looks.filter((l) => more(l).notice);
+    expect(closer(play(() => ({ done: 0, remark: none }), [], 60_000))).toHaveLength(0); // nothing is drawn yet
+    let first = true; const r = play((t) => { const remark = first ? undefined : t < 60_000 ? size : none; first = false; return { remark, fixed: null }; }, [], 90_000), told = r.tells[0].at; expect(notes(r)).toEqual([size.tip]);
+    expect(more(closer(r)[0]).sure).toBeUndefined(); expect(more(closer(r)[1]).sure).toBe(true); expect(closer(r)[1].at).toBeLessThan(told); // the first only says what stands out, and nothing is said before the second has made sure
+    expect(closer(r).filter((l) => l.at > told && l.at < told + RULES.space - RULES.notice)).toHaveLength(0); // no second correction could be said yet
+    const open = r.looks.filter((l) => more(l).open).map((l) => l.at); expect(open.length).toBeGreaterThan(1); open.slice(1).forEach((at, i) => expect(at - open[i]).toBeGreaterThanOrEqual(RULES.notice));
+    const done = play(() => ({ there: true, remark: good }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 120_000), after = done.looks.filter((l) => l.at > done.tells[0].at + 2000).map((l) => l.at);
+    after.slice(1).forEach((at, i) => expect(at - after[i]).toBeGreaterThanOrEqual(RULES.after)); // the step is done and they know it
+    expect(more(play(() => ({ there: true, remark: good }), ask(60_000), 70_000).looks.find((l) => l.at === 60_000)!)).toMatchObject({ notice: true, sure: true }); // asked, it always looks properly
+  });
   it("a look without a remark changes nothing: the written sentences carry on", () => {
     expect(notes(play(() => ({ there: true, remark: null })))).toEqual(["note 0"]);
   });

@@ -8,7 +8,7 @@ import { stepPicture } from "../lib/picture.ts";
 import { lookBack } from "../lib/look-back.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
 import { begin, finished, spoke } from "../lib/speed.ts";
-import { extra, LIVE, looks, type Lines } from "./books.ts";
+import { asking, LIVE, looks, type Lines } from "./books.ts";
 import { RULES, slow, type Clip, type Remark, type Slip } from "./decide.ts";
 import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
@@ -122,13 +122,13 @@ export class Beside {
   /** The photo on its way. When we stop waiting for it, it stops too, or it would hold up the next one. */
   private photo: AbortController | null = null;
   /** One photo of everything the camera sees, compared with this step's picture. */
-  private async compare(id: number, step: number, run: number, more: { notice?: true; open?: string }) {
+  private async compare(id: number, step: number, run: number, more: { notice?: true; sure?: true; open?: string }) {
     const v = this.video, seen = this.pages[step]?.image, lies = this.lies, t = performance.now();
     const gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson" || this.session?.mind.looking?.id !== id;
     try {
       if (!v || !seen || !this.state.drawing) throw new Error("nothing to compare");
       const asks = looks(this.state.drawing.id, step), weak = slow(this.session!.mind), { image: paper, light } = photo(v, lies, true, weak ? SMALL : asks > 1 ? CLOSE : PHOTO); // a small part needs all the detail the camera has
-      this.trial?.checking(id, asks + extra(!!more.notice, !!more.open));
+      const cost = asking(this.state.drawing.id, step, more); this.trial?.checking(id, cost.calls, cost.rupees);
       const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper, live: true, ...more }, (this.photo = new AbortController()).signal);
       if (gone()) return;
       if (!["clear", "covered", "nothing_yet"].includes(r.view) || typeof r.there !== "boolean" || typeof r.note !== "string"

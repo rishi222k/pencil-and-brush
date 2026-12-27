@@ -1,11 +1,13 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import { asksFor, talk } from "@/server/talk";
 import type { Down, Up } from "@/live/wire";
 import { untagged } from "@/live/words";
 import { FACTS_HINDI, HINDI, SAYS } from "@/live/says";
 import { drawing } from "@/lib/lessons";
+// The limits are checked with round prices of their own, so a new price list from Sarvam does not change what is tested.
+vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 }, PRICE: { letter: 0.003, translatedLetter: 0.005, clip: 0.25, secondHeard: 30 / 3600, meaning: 0.01, look: 0.15, answer: 0.02 } }));
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
 let mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;

@@ -66,7 +66,10 @@ for (const c of cases) for (let k = 0; k < +times; k++) {
   const d = DRAWINGS.find((x) => x.id === c.id)!, seen = await reference(c.id, c.step), paper = await asSent(c.sees[0] === "?" ? await c.art() : await photo(await c.art(), [1.7, 1.2, 2.3][k % 3], [-4, 7, -11][k % 3]));
   if (!k) writeFileSync(`${DIR}/${c.name.replace(/\W+/g, "-")}.jpg`, paper);
   const url = (b: Buffer, t = "jpeg") => `data:image/${t};base64,${b.toString("base64")}`, t = performance.now();
-  const r = await notice({ drawing: d, stage: d.stages[c.step], seen: url(await sharp(seen).jpeg({ quality: 85 }).toBuffer()), paper: url(paper) }).catch((e) => ({ about: "failed", tip: "", good: String(e), claim: "" }));
+  const b = { drawing: d, stage: d.stages[c.step], seen: url(await sharp(seen).jpeg({ quality: 85 }).toBuffer()), paper: url(paper) }, failed = (e: unknown) => ({ about: "failed" as const, tip: "", good: String(e), claim: "" });
+  // The way the app does it: a quick look first, and only if something stands out, a second photo that makes sure. Both have to name the same kind of thing.
+  const first = await notice({ ...b, quick: true }).catch(failed), gap = () => new Promise((o) => setTimeout(o, Number(process.env.GAP ?? 1200))); await gap();
+  const second = first.tip ? await notice(b).catch(failed) : null, r = second && second.about === first.about ? second : { ...(second ?? first), tip: "" }; if (second) await gap();
   ms.push(performance.now() - t); const ok = !c.sees.length ? !r.tip : c.sees[0] === "?" ? true : !!r.tip && c.sees.includes(r.about);
   if (c.sees[0] !== "?") { if (c.sees.length) { bad++; caught += +ok; } else { fine++; quiet += +ok; } }
   const line = `${ok ? "ok  " : "MISS"} ${c.name.padEnd(34)} ${r.tip ? "SAYS " : "quiet"} ${r.about.padEnd(9)} ${r.tip || "-"}   (good: ${r.good || "-"})`; rows.push(line); console.log(line); await new Promise((o) => setTimeout(o, 400));

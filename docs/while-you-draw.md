@@ -65,9 +65,34 @@ Real Sarvam calls, 27 December, three photos of each page, one look each. The pa
 
 ## What it costs
 
-At our guess of ₹0.15 a look, ten minutes of drawing goes from about ₹13–15 to ₹31–47. That is a simulation, not an invoice. Most pages need fewer calls than we count.
+Counted on 27 December from the tokens Sarvam reports and [its price for Gemma 4](https://docs.sarvam.ai) (₹35 per million in, ₹10 for input it has just seen, ₹90 out). [`lab/cost.ts`](../lab/cost.ts) measures it, over 28 calls on six pages.
 
-The limits are unchanged: ₹100 an hour for one person and ₹500 a day for the whole app. When ₹50 or less is left of a limit, these remarks stop and the normal lesson carries on. So the daily limit now covers fewer lessons with them. **Someone should look at a real invoice and decide whether to raise it.**
+| Question to the vision model | Measured | What our limits count |
+| --- | ---: | ---: |
+| Is this step there? | ₹0.020 | ₹0.030 |
+| What stands out on this page? | ₹0.037 | ₹0.060 |
+| Is that really so? | ₹0.017 | ₹0.025 |
+
+We used to count ₹0.15 for each. That was a guess, and five to nine times too much.
+
+[`lab/minutes.ts`](../lab/minutes.ts) runs the app's own decisions through ten minutes of pretend drawing, five steps with one thing to mention in each:
+
+| | Questions | Measured price | As our limits count it |
+| --- | ---: | ---: | ---: |
+| Without remarks | 82 | ₹1.70 | ₹2.50 |
+| With remarks, as first built | 233 | ₹5.20 | ₹7.90 |
+| **With remarks now** | **169** | **₹4.00** | **₹6.00** |
+
+This is a simulation of the looking alone, not an invoice. Voice and listening come on top. The remarks are the same, at the same moments. What went is only what nobody could have heard:
+
+- No closer look at an empty page, or while a new correction couldn't be said yet anyway.
+- The first closer look only says what stands out. Making sure of it waits for the second, just before it is said.
+- "Is it better now?" is asked every 8 seconds, not with every photo.
+- Once a step is done and praised, one photo every 15 seconds is enough, unless they ask.
+
+The limits are unchanged: ₹100 an hour for one person and ₹500 a day for the whole app. They now stop people far later, because each question counts for what it costs. When ₹50 or less is left of a limit, the remarks stop and the normal lesson carries on.
+
+**The tighter limit is speed.** Sarvam's published limit for this model on the pay-as-you-go plan is 50 questions a minute, for everyone using our key together. One lesson can ask 26 in its busiest minute. So past 35 in a minute the remarks wait, and the lesson itself carries on. This is counted on each server, so with several servers running it is only a rough guard.
 
 ## Still unproven
 

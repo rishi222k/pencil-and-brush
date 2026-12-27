@@ -9,6 +9,8 @@ import { POST as say } from "@/app/api/say/route";
 import { GET as talk } from "@/app/api/talk/route";
 import { seat } from "@/server/http";
 import { newPass, visitorOf } from "@/server/pass";
+// The limits are checked with round prices of their own, so a new price list from Sarvam does not change what is tested.
+vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 }, PRICE: { letter: 0.003, translatedLetter: 0.005, clip: 0.25, secondHeard: 30 / 3600, meaning: 0.01, look: 0.15, answer: 0.02 } }));
 
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
@@ -108,17 +110,22 @@ test("the look at a finished drawing costs what a look costs, and nobody gets mo
   expect(await tries(visitor("1.0.2.3"))).toBe(6); const spent = visitor("1.0.2.4"); await spend(spent, 40); wait(MINUTE); for (let i = 0; i < 6; i++) await spent(after, end); wait(MINUTE); expect(await tries(spent)).toBe(0); // it had one rupee left
 });
 test("noticing more is counted too, and it stops before it can use up what the lesson needs", async () => {
-  const image = "data:image/jpeg;base64,AAAA", at = { lesson: "eye", step: 5, seen: image, paper: image, live: true }, more = { notice: true, open: "x" };
+  const image = "data:image/jpeg;base64,AAAA", at = { lesson: "eye", step: 5, seen: image, paper: image, live: true }, more = { notice: true, sure: true, open: "x" };
   const v = visitor("1.0.2.5"); await spend(v, 15); wait(MINUTE); await v(say, { text: "a".repeat(400), lang: "hi-IN" }); // 47 of 100 rupees, so 3 above what is kept
   const asks: number[] = []; for (let i = 0; i < 8; i++) { const n = calls.length; await v(check, { ...at, ...more }); asks.push(calls.length - n); } // 75 paise each
   expect(asks).toEqual([2, 2, 2, 2, 1, 1, 1, 1]); wait(MINUTE); expect(await spend(v, 20)).toBe(16); // 47 + 3 + 0.6, and the rest is still there for the lesson
   let ok = 0; const w = visitor("1.0.2.6"); await spend(w, 40); wait(MINUTE); while (ok < 15 && (await w(check, { ...at, ...more })).status !== 429) ok++; expect(ok).toBe(6); // with one rupee left it still looks, as often as without
 });
+test("when many people draw at once, noticing more waits and the lesson carries on", async () => {
+  const image = "data:image/jpeg;base64,AAAA", at = { lesson: "pear", step: 0, seen: image, paper: image, live: true }, asks: number[] = [], codes = new Set<number>();
+  const look = async (i: number) => { const n = calls.length; codes.add((await visitor(`1.0.3.${i}`)(check, { ...at, notice: true, sure: true })).status); asks.push(calls.length - n); };
+  for (let i = 0; i < 14; i++) await look(i); expect(asks.slice(0, 8).every((n) => n > 1)).toBe(true); expect(asks.slice(9)).toEqual([1, 1, 1, 1, 1]); wait(MINUTE); await look(20); expect(asks.at(-1)).toBeGreaterThan(1); expect(codes.has(429)).toBe(false);
+});
 test("a home with the longer kind of address counts as one", async () => {
   let ok = 0; for (let i = 1; i <= 90; i++) ok += await spend(visitor(`2405:201:aaaa:bbbb:${i.toString(16)}:2:3:4`), 1);
   expect(ok).toBe(66);
 });
-test.each([[2, {}], [1, { live: true, notice: true, open: "x" }]])("%i long, talkative lessons in a row are never refused, with %o", async (lessons, more) => {
+test.each([[2, {}], [1, { live: true, notice: true, sure: true, open: "x" }]])("%i long, talkative lessons in a row are never refused, with %o", async (lessons, more) => {
   const learner = visitor("1.0.0.6"), said: number[] = [], line = (n: number) => ({ text: "a".repeat(n), lang: "ta-IN" }), at = { lesson: "shell", step: 0 }, image = "data:image/jpeg;base64,AAAA";
   for (let lesson = 0; lesson < lessons; lesson++) {
     for (let step = 0; step < 8; step++) { // 10 minutes: a look every 8 seconds, two notes, a question, and six things heard in each step

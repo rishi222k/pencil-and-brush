@@ -6,6 +6,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { readTrial, summarize } from "../lab/report.ts";
 import { looks } from "@/live/books";
 import { Trial } from "@/live/trial";
+// The limits are checked with round prices of their own, so a new price list from Sarvam does not change what is tested.
+vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 }, PRICE: { letter: 0.003, translatedLetter: 0.005, clip: 0.25, secondHeard: 30 / 3600, meaning: 0.01, look: 0.15, answer: 0.02 } }));
 
 afterEach(() => vi.useRealTimers());
 

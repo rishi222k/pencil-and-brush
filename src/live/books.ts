@@ -1,3 +1,4 @@
+import { CALL } from "../lib/prices.ts";
 import type { Pt } from "./page.ts";
 /** What a drawing needs before it can run live. Add one here, and record its sentences with `npm run voices`. */
 /** `find` is what the model points to in the photo. `area` is what we cut out around it: left, top, right and bottom, where 0 to 1 is the thing itself. */
@@ -147,5 +148,8 @@ export const LIVE: Record<string, Live> = {
 export type Lines = { all: Pt[][]; add: Pt[][] }[];
 /** How many times the model is asked for one check of this step: once, or once more to find a small part and once more to look at it. */
 export const looks = (lesson: unknown, step: unknown) => (typeof lesson === "string" && Object.hasOwn(LIVE, lesson) && LIVE[lesson].near?.[Number(step)] ? 3 : 1);
-/** What someone beside them would notice takes three more: one to see it, one to doubt it, and one to see whether the picture they follow has the same. Whether something has changed takes one. */
-export const extra = (notice: boolean, open: boolean) => (notice ? 3 : 0) + (open ? 1 : 0);
+/** How many questions one photo asks the vision model, and what they cost. Noticing something takes one more. Making sure of it takes two: is it so on their page, and is it so in the picture they follow. Whether something has changed takes one. */
+export const asking = (lesson: unknown, step: unknown, more: { notice?: unknown; sure?: unknown; open?: unknown } = {}) => {
+  const n = looks(lesson, step), notice = more.notice === true ? 1 : 0, sure = (notice && more.sure === true ? 2 : 0) + (more.open ? 1 : 0);
+  return { calls: n + notice + sure, extra: notice + sure, rupees: n * CALL.step + notice * CALL.notice + sure * CALL.sure };
+};

@@ -44,8 +44,8 @@ export type Act =
   /** `plain`: already written as words for the person, so it can be spoken as it is in English. */
   | { do: "tell"; id: number; note: string; step: number; plain: boolean }
   | { do: "hush" }
-  /** Take a photo and ask the vision model. It makes no sound. `notice`: also ask what someone beside them would notice. `open`: also ask whether this has changed. */
-  | { do: "look"; id: number; step: number; notice?: true; open?: string }
+  /** Take a photo and ask the vision model. It makes no sound. `notice`: also ask what someone beside them would notice. `sure`: and check that it is really so, because we are about to say it. `open`: also ask whether this has changed. */
+  | { do: "look"; id: number; step: number; notice?: true; sure?: true; open?: string }
   | { do: "show"; step: number };
 type Saying = { id: number; clip: Clip | "answer" | "tell"; slip?: Slip; line?: string; since: number; sounds?: true; /** What a "tell" is about, so it can still be said if the live voice fails. */ note?: string; /** Picked up once already. A noise that cuts us off every time must not make us start for ever. */ again?: true };
 /** Said by a model over the connection, so it cannot be picked up again and is lost with the connection. */
@@ -96,7 +96,7 @@ export type Mind = {
 };
 /** Milliseconds, chosen by us and easy to change. */
 export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, rest: 2000, done: 0.9, hidden: 0.3, giveUp: 6000, longest: 30000, /* what a look saw is worth knowing for this long */ recent: 20000,
-  /* looks: this long after the last one, sooner to make sure, now and then while the hand never stops, and rarely when nothing seems to move */ look: 4000, again: 2500, busy: 9000, idle: 20000, still: 600, late: 6000, /* after one that was too slow, the next gets longer */ later: 15000, /* no sound by now means the live voice is gone */ mute: 4000, /* a look we still owe them is told for this long */ owe: 90000, /* and with a look: long enough after our last sentence, a hand that will not stop, the moment they asked for, and how fresh a look must be to say we can see */ nudge: 12000, patient: 10000, hold: 20000, fresh: 6000,
+  /* looks: this long after the last one, sooner to make sure, now and then while the hand never stops, and rarely when nothing seems to move */ look: 4000, again: 2500, busy: 9000, idle: 20000, /* once the step is done and praised */ after: 15000, still: 600, late: 6000, /* after one that was too slow, the next gets longer */ later: 15000, /* no sound by now means the live voice is gone */ mute: 4000, /* a look we still owe them is told for this long */ owe: 90000, /* and with a look: long enough after our last sentence, a hand that will not stop, the moment they asked for, and how fresh a look must be to say we can see */ nudge: 12000, patient: 10000, hold: 20000, fresh: 6000,
   /* and for what someone beside them would notice: time to begin first, between two corrections, how many in a step, how long before it speaks up although the hand goes on, between two closer looks, and how long a change is still worth mentioning */ settle: 8000, space: 25000, most: 2, over: 6000, notice: 8000, open: 60000 };
 const FRESH = { looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, stirred: true, kind: false, offer: "none" as const, readyAt: 0, again: false, hold: 0, refining: false, hint: null, good: null, open: null, nudges: 0, noticedAt: -1e9 };
 export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, begunAt: now, misses: 0, took: 0, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
@@ -135,8 +135,9 @@ function unsaid(m: Mind, was: Saying): [Mind, Act[]] {
 }
 /** Takes a photo for the vision model. A newer look replaces an older one. */
 function glanceAt(m: Mind, asked = false): [Mind, Act[]] {
-  const id = m.id + 1, notice = !slow(m) && (asked || m.owed !== null || !m.kind && !m.light && m.nudges < RULES.most && (pending(m) || /* about to be praised */ m.agree === 1 || m.now - m.noticedAt >= RULES.notice)), open = m.open && m.now - m.open.at < RULES.open ? m.open.claim : null;
-  return [{ ...m, id, looking: { id, at: m.now }, lookedAt: m.now, stirred: m.moving, ...(notice && { noticedAt: m.now }) }, [{ do: "look", id, step: m.step, ...(notice && { notice }), ...(open && { open }) }]];
+  const id = m.id + 1, notice = !slow(m) && (asked || m.owed !== null || !m.kind && !m.light && !!m.glance?.done && m.nudges < RULES.most && (pending(m) || /* about to be praised */ m.agree === 1 || /* nothing new may be said for a while after a correction, so there is no use in asking */ m.now - m.nudgedAt >= RULES.space - RULES.notice && m.now - m.noticedAt >= RULES.notice)),
+    sure = notice && (asked || m.owed !== null || m.agree === 1 || !!m.hint), open = m.open && m.now - m.open.at < RULES.open && (asked || mending(m) || m.now - m.open.seen >= RULES.notice) ? m.open.claim : null;
+  return [{ ...m, id, looking: { id, at: m.now }, lookedAt: m.now, stirred: m.moving, ...(notice && { noticedAt: m.now }) }, [{ do: "look", id, step: m.step, ...(notice && { notice }), ...(sure && { sure }), ...(open && { open }) }]];
 }
 /** One look saw something new to bring up. The next will tell whether it was right. */
 const pending = (m: Mind) => m.hint?.n === 1 && m.hint.quick && m.now - m.hint.at < RULES.late && !m.told.includes(`tip ${m.hint.about}`);
@@ -159,6 +160,7 @@ export const slow = (m: Mind) => m.misses > 0 || m.took > RULES.late * 0.6;
 /** Whether it is time for another look. Nothing is said, so this may happen at any moment. */
 function due(m: Mind) {
   if (m.looking) return false; const since = m.now - m.lookedAt, still = !m.moving && m.now - m.stillAt >= RULES.still;
+  if (m.kind && !m.again && !m.refining && !m.open && !m.asked && m.owed === null) return since >= RULES.after; // the step is done and they know it. Nothing new is said until they ask or move on
   return (pending(m) || mending(m)) && since >= RULES.again || m.owed !== null && since >= (m.stirred || m.misses ? RULES.again : RULES.busy) || m.agree === 1 && m.glance?.view === "clear" && since >= RULES.again || still && m.same === 1 && since >= RULES.again || still && m.stirred && since >= RULES.look || m.moving && since >= RULES.busy || since >= RULES.idle;
 }
 /** The step is there. Says what that does for the drawing, and next how to go on. */

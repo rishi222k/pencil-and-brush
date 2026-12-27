@@ -23,7 +23,7 @@ export type Body = {
   hush: () => void;
   send: (m: Up) => void;
   /** Take a photo and compare it. Then call `looked`. Only needed when a vision model leads. */
-  look?: (id: number, step: number, more: { notice?: true; open?: string }) => void;
+  look?: (id: number, step: number, more: { notice?: true; sure?: true; open?: string }) => void;
   cancelLook?: (timedOut: boolean) => void;
   heard?: (text: string) => void;
   /** The words we were saying last, as they were spoken. */
@@ -90,7 +90,7 @@ export class Session {
   private act(acts: Act[], was: Mind) {
     const { body, lesson } = this, about = { lesson: lesson.id };
     for (const a of acts) {
-      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.notice && { notice: a.notice }), ...(a.open && { open: a.open }) });
+      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.notice && { notice: a.notice }), ...(a.sure && { sure: a.sure }), ...(a.open && { open: a.open }) });
       if (a.do === "hush") { body.hush(); if (this.live !== null) body.send({ t: "hush" }); this.live = null; }
       if (a.do === "show") body.show(a.step, a.step > was.step ? this.ended(was) : null);
       if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, a.line ? [a.line] : this.sentences(a.clip, a.step, a.slip), a.slip); }

@@ -93,7 +93,7 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
   expect(vi.mocked(post).mock.calls).toEqual([
-    ...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, notice: true }, expect.any(AbortSignal)])),
+    ...drawing.stages.flatMap((_, step) => [{}, { notice: true, sure: true }].map((more) => ["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, ...more }, expect.any(AbortSignal)])),
     ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }, expect.any(AbortSignal)], // one more look, at the finished page
   ]);
   expect(track.stop).toHaveBeenCalled();

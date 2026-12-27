@@ -43,14 +43,14 @@ For example, with the current assumptions, a five-minute lesson might use the fo
 
 | Activity | Estimated INR |
 | --- | ---: |
-| 30 camera comparisons at ₹0.15 | 4.50 |
+| 30 camera comparisons at ₹0.03 | 0.90 |
 | 60 seconds of submitted speech at ₹30 per hour | 0.50 |
 | 8 intent requests at ₹0.01 | 0.08 |
 | 4 generated answers at ₹0.02 | 0.08 |
-| 200 generated speech characters at ₹0.003 | 0.60 |
-| **Total** | **5.76** |
+| 200 generated speech characters at ₹0.002 | 0.40 |
+| **Total** | **1.96** |
 
-At that usage, three rehearsals would cost about ₹17.28. Recorded clips need no new synthesis. Missing translations, failed requests, partial replies and provider rates can change the actual charge. The camera price is an assumption. Check the provider dashboard before and after an isolated live trial before budgeting more runs. Server limits can apply separately on each instance.
+At that usage, three rehearsals would cost about ₹5.90. Recorded clips need no new synthesis. Missing translations, failed requests, partial replies and provider rates can change the actual charge. The camera price is measured and rounded up ([how](while-you-draw.md#what-it-costs)), and remarks about the page add to it. Check the provider dashboard before and after an isolated live trial before budgeting more runs. Server limits can apply separately on each instance.
 
 ## Check all 11 languages with fluent speakers
 
