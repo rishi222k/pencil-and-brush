@@ -9,12 +9,20 @@ export type Stage = {
   how?: { pencil: string; hand: string; /** How dark, from 1, barely grey, to 4, nearly black. See public/tones.webp. */ tone?: Tone };
 };
 export type Tone = [from: number, to: number];
-/** The warm-ups that come before a first sketch, and then how hard a sketch is. People choose this themselves. Nothing is locked, and it is never worked out from how they draw. */
-export type Kind = "basics" | "easy" | "medium" | "hard";
+/** What a drawing helps with. Everything is on one page under these, and a new category only needs a line here. */
+export const CATEGORIES = [
+  { id: "shading", title: "Shading 101", about: "Short warm-ups. Everything else is built from these." },
+  { id: "figures", title: "Figures", about: "Real things, drawn with the same light and shadow." },
+] as const;
+export type Category = (typeof CATEGORIES)[number]["id"];
+/** A mark on the drawing, so people know what they are picking. Nobody has to choose one first, and nothing is locked. */
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
 export type Drawing = {
   id: string;
   title: string;
-  kind: Kind;
+  category: Category;
+  difficulty: Difficulty;
   /** The one new thing it is for, and what that means. Why this order: docs/path.md. */
   skill: string;
   learn: string;
@@ -26,57 +34,57 @@ export type Drawing = {
   corner?: "left" | "low";
 };
 
-const sketch = (kind: Kind, id: string, title: string, skill: string, learn: string, subject: string, stages: [say: string, compare: string, tidy?: true, how?: Stage["how"]][], done = `And that's your ${title.toLowerCase()}. Hold it up and look at it from a little further away.`): Drawing => ({
-  id, title, kind, skill, learn, subject, done,
+const sketch = (category: Category, difficulty: Difficulty, id: string, title: string, skill: string, learn: string, subject: string, stages: [say: string, compare: string, tidy?: true, how?: Stage["how"]][], done = `And that's your ${title.toLowerCase()}. Hold it up and look at it from a little further away.`): Drawing => ({
+  id, title, category, difficulty, skill, learn, subject, done,
   stages: stages.map(([say, compare, tidy, how]) => ({ say, compare, ...(tidy && { tidy }), ...(how && { how }) })),
 });
 
 /**
- * Every drawing in the app, in the order they are best learnt: Shading 101 first, then the sketches from easy to hard. The steps are fixed, so everyone learns the same drawing the same way. Models only
+ * Every drawing in the app, in the order they are best learnt: Shading 101 first, then the figures, each from easy to hard. The steps are fixed, so everyone learns the same drawing the same way. Models only
  * watch, compare and speak. The pictures are our own, made by scripts/draw_*.py. The order of the steps is the one drawing lessons share,
  * such as Guptill's "Sketching and Rendering in Pencil" (1922): light shapes, outline, one even grey for the shadow side, soft layers,
  * darkest darks. Shading 101 is what comes before any of that: lines, shades, a shape with flat sides, and a round one.
  */
 export const DRAWINGS: Drawing[] = [
-  { ...sketch("basics", "lines", "Lines", "Loose lines", "Slants, curves, circles and ovals. They loosen up your hand.", "a warm-up page of pencil lines in four rows: slanted lines, S curves, circles and ovals", [
+  { ...sketch("shading", "easy", "lines", "Lines", "Loose lines", "Slants, curves, circles and ovals. They loosen up your hand.", "a warm-up page of pencil lines in four rows: slanted lines, S curves, circles and ovals", [
     ["Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.", "a row of slanted lines across the top of the page", undefined, { pencil: "HB, light", hand: "Move from the elbow, not the fingers. Quick works better than careful." }],
     ["Under that, a row of S curves. Press a little at the start, and lift off at the end.", "a row of S-shaped curves under the slanted lines", undefined, { pencil: "HB, light", hand: "One smooth stroke for each. Look at where it ends, not at the tip." }],
     ["Now a row of circles. Draw each one in one go, all about the same size.", "a row of circles under the curves", undefined, { pencil: "HB, light", hand: "Circle in the air first, then let the pencil down while you're still moving." }],
     ["Last row, ovals. Lean them all the same way.", "a row of tilted ovals at the bottom", undefined, { pencil: "HB, light", hand: "The same round movement, only flatter. Wobbly ones are fine." }],
   ], "That's your hand warmed up. Every sketch you make is built from these four."), corner: "low" },
-  { ...sketch("basics", "shades", "Shades", "Light to dark", "Four greys and a slow change. All shading is made of these.", "four small boxes in a row that go from white to very dark, with a long shaded strip under them", [
+  { ...sketch("shading", "easy", "shades", "Shades", "Light to dark", "Four greys and a slow change. All shading is made of these.", "four small boxes in a row that go from white to very dark, with a long shaded strip under them", [
     ["Draw a long box across the page, and split it into four with three lines.", "a long box, split into four", undefined, { pencil: "HB, light", hand: "No ruler needed. A little crooked is fine." }],
     ["Fill the last box, on the right, as dark as your pencil goes. The first one stays white.", "the box on the right filled in very dark", true, { pencil: "4B, firm. Or press harder", hand: "Short strokes, close together, in two or three layers. One hard layer looks scratchy.", tone: [4, 4] }],
     ["Now the two in between. A light grey, then a darker one.", "a light grey in the second box and a darker grey in the third", true, { pencil: "2B. Or your HB on its side", hand: "Same pencil, same speed. Only how hard you press changes.", tone: [2, 3] }],
     ["Last step. Under the boxes, shade one long strip that slowly goes from white to dark.", "a long strip under the boxes that goes slowly from white to dark", true, { pencil: "2B, light to firm", hand: "Start with almost no weight on the pencil, and press a tiny bit more as you go.", tone: [1, 4] }],
   ], "Those are all the shades you need. Shading is only putting them in the right places."), corner: "low" },
-  sketch("basics", "box", "Box", "Three clear shades", "White, grey and dark, and a flat shape turns solid.", "a box standing on a table, seen from a corner and a little from above, with its shadow falling to the right", [
+  sketch("shading", "easy", "box", "Box", "Three clear shades", "White, grey and dark, and a flat shape turns solid.", "a box standing on a table, seen from a corner and a little from above, with its shadow falling to the right", [
     ["Draw a flat diamond for the top. Then three lines straight down, and join them at the bottom.", "a flat diamond on top, and two sides under it", undefined, { pencil: "HB, light", hand: "Draw the top first. The three lines down are about the same length." }],
     ["The light comes from the upper left, so the top stays white. Put a light grey on the left side.", "a light, even grey on the left side, and a white top", true, { pencil: "2B, light. Or your HB on its side", hand: "All your strokes go the same way. One even grey, no blending.", tone: [1, 2] }],
     ["Now the right side, much darker. Keep the edge between the two sides sharp.", "a much darker right side, with a sharp edge between the two sides", true, { pencil: "2B, a little firmer", hand: "Go over it two or three times. It's better than pressing hard once.", tone: [3, 3] }],
     ["Last step, the shadow on the table. It falls to the right, and it's darkest where it touches the box.", "a shadow on the table to the right of the box, darkest where it touches", true, { pencil: "2B, then 4B at the edge", hand: "Flat strokes, along the table. Let it fade as it moves away.", tone: [2, 4] }],
   ], "And that's your box. Three shades, and it looks like you could pick it up."),
-  sketch("basics", "ball", "Ball", "Making it round", "The same light, on something round. Every sketch after this uses it.", "a ball on a table, with light from the upper left and its shadow falling to the right", [
+  sketch("shading", "medium", "ball", "Ball", "Making it round", "The same light, on something round. Every sketch after this uses it.", "a ball on a table, with light from the upper left and its shadow falling to the right", [
     ["Draw one big circle, lightly. Leave some room on the right for a shadow.", "one big circle", undefined, { pencil: "HB, barely touching", hand: "Loose, from the whole arm. It doesn't have to be exact." }],
     ["The light comes from the upper left. Put one even grey on the lower right, shaped like a thick moon.", "one flat grey along the lower right of the ball, shaped like a moon", true, { pencil: "2B, light. Or your HB on its side", hand: "Let your strokes bend with the ball. Keep it all the same grey.", tone: [2, 2] }],
     ["Now make it round. Go across in soft layers, lighter and lighter, and leave one spot white.", "shading that goes softly from dark at the lower right to light at the upper left, with one small white spot", true, { pencil: "2B, very light", hand: "Many light layers. Each one starts at the dark side and reaches a little further.", tone: [1, 3] }],
     ["Last step. Put a shadow on the table, to the right, and go darkest right under the ball.", "a shadow on the table to the right, very dark right under the ball", true, { pencil: "4B, firm. Or press harder", hand: "Flat strokes for the table. Keep the darkest line thin.", tone: [2, 4] }],
   ]),
-  sketch("easy", "pear", "Pear", "Light and shadow", "One light, one dark side, and a flat shape turns solid.", "a pear standing on a table, with a short stem on top and its shadow falling to the right", [
+  sketch("figures", "medium", "pear", "Pear", "Light and shadow", "One light, one dark side, and a flat shape turns solid.", "a pear standing on a table, with a short stem on top and its shadow falling to the right", [
     ["Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.", "a big circle, and a smaller circle above it that overlaps it", undefined, { pencil: "HB, barely touching", hand: "Loose strokes from the whole arm. Go round twice if it helps." }],
     ["Now draw one outline around both circles. Let it curve in at the neck, and give it a short stem.", "one smooth outline around both circles, narrow at the top and wide at the bottom, and a short stem", undefined, { pencil: "HB, light", hand: "One slow line. Rub out the circles as you go." }],
     ["Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.", "one flat grey down the right side of the pear, and a grey shadow on the table to the right", true, { pencil: "2B, light. Or your HB on its side", hand: "Tilt the pencil and use the side of the lead. Keep it all the same grey.", tone: [2, 2] }],
     ["Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.", "shading that goes softly from dark on the right to light on the left, with one small white spot", true, { pencil: "2B, very light", hand: "Many light layers. Each one starts at the dark side and reaches a little further.", tone: [1, 3] }],
     ["Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.", "a very dark shadow where the pear touches the table, a darker lower right side, and a dark stem", true, { pencil: "4B, firm. Or press harder", hand: "Short strokes, close together. Then dab the bright spot clean with an eraser.", tone: [4, 4] }],
   ]),
-  { ...sketch("medium", "feather", "Feather", "Quick strokes", "A stroke that presses, sweeps and lifts off.", "a single feather, with its bare stem at the lower left and its tip at the upper right", [
+  { ...sketch("figures", "medium", "feather", "Feather", "Quick strokes", "A stroke that presses, sweeps and lifts off.", "a single feather, with its bare stem at the lower left and its tip at the upper right", [
     ["Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.", "one long curved line rising to the upper right, and a long leaf shape around its upper part", undefined, { pencil: "HB, barely touching", hand: "One sweep from the shoulder. Try it in the air first." }],
     ["Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.", "the edge of the feather with a few thin gaps cut into it, and the middle line now a thin stem", undefined, { pencil: "HB, light", hand: "Each gap slants back down towards the middle line." }],
     ["Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.", "many thin strokes from the middle line out to the edge, on both sides", true, { pencil: "HB, sharp", hand: "Press at the start and lift at the end. Quick works better than careful.", tone: [2, 2] }],
     ["Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.", "a second layer of shorter strokes, darker close to the middle line", true, { pencil: "2B, light", hand: "The same quick strokes, about half as long.", tone: [3, 3] }],
     ["Last step. Add a few dark bands across it, darken the tip, and put some loose fluff at the bottom.", "dark bands across the feather, a dark tip, and loose wispy lines at the bottom", true, { pencil: "4B. Or press harder", hand: "Build each band from the same quick strokes. The fluff can curl any way it likes.", tone: [4, 4] }],
   ]), corner: "left" },
-  sketch("medium", "shell", "Shell", "Round forms", "Lines that bend around a shape, and soft layers.", "a spiral sea shell lying on a table, with its tip at the upper left and its opening at the lower right", [
+  sketch("figures", "hard", "shell", "Shell", "Round forms", "Lines that bend around a shape, and soft layers.", "a spiral sea shell lying on a table, with its tip at the upper left and its opening at the lower right", [
     ["Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.", "the big oval, the cone up to the tip, and the smaller oval at the lower right", undefined, { pencil: "HB, barely touching", hand: "Loose strokes from the whole arm. These lines will disappear later." }],
     ["Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.", "the outline with its pointed tip, the slanted lines between the rings, and the opening with its thin rim", undefined, { pencil: "HB, light", hand: "One slow line. Rub out the ovals as you go." }],
     ["Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.", "curved ribs that run down the round body", undefined, { pencil: "HB, light", hand: "Bend each line with the shell. Leave more room in the middle." }],
@@ -84,7 +92,7 @@ export const DRAWINGS: Drawing[] = [
     ["Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.", "shading that goes softly from light at the upper left to dark at the lower right", true, { pencil: "2B, a little firmer each time", hand: "Many light layers, following the ribs. Never one hard one.", tone: [1, 3] }],
     ["Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.", "a very dark opening, dark seams, and a dark shadow where the shell touches the table", true, { pencil: "4B, firm. Or press harder", hand: "Short strokes, close together. Then lift out the brightest spots with an eraser.", tone: [4, 4] }],
   ]),
-  sketch("hard", "eye", "Eye", "All of it together", "Soft skin, sharp light and the darkest darks.", "a close-up of one open eye, with the inner corner on the left", [
+  sketch("figures", "hard", "eye", "Eye", "All of it together", "Soft skin, sharp light and the darkest darks.", "a close-up of one open eye, with the inner corner on the left", [
     ["Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.", "a light line across, a light line down the middle, and a wide lemon shape with a point at each side", undefined, { pencil: "HB, barely touching", hand: "The top curves up more than the bottom. The two lines will disappear later." }],
     ["Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.", "a big circle in the middle of the eye, a small circle in its centre, and a tiny window shape at the upper left", undefined, { pencil: "HB, light", hand: "Turn the page as you go. A curve is easier to pull than to push." }],
     ["Now the lids. Draw a long fold above the eye, and a thin rim just below the eye. Then rub out the two straight lines.", "a long curved fold above the eye, and a thin second line just under the lower lid", undefined, { pencil: "HB, light", hand: "One slow line each. Both follow the shape of the eye." }],

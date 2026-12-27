@@ -8,7 +8,7 @@ The agent is designed to be full duplex: seeing, listening and speaking at the s
 
 **Try it: https://pencil-and-brush.vercel.app** · [How it works](#how-the-live-lesson-works)
 
-![Three screens: the home page with the path of four drawings, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. On both steps the app has named a part, and that part has drawn itself again in orange](docs/screens.png)
+![Three screens: the home page with every drawing by category, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. On both steps the app has named a part, and that part has drawn itself again in orange](docs/screens.png)
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 
@@ -24,7 +24,7 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 ## How it goes
 
-1. Choose easy, medium or hard, then a drawing. **Shading 101** is four short warm-ups: lines, shades, a box and a ball. After those come the sketches: Pear, Feather, Shell and Eye. You can start anywhere. [Why this order](docs/path.md).
+1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is four short warm-ups: lines, shades, a box and a ball. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow fills the screen. When a step begins, its new lines draw themselves, so you can see how they go. Tap **Replay** to watch that once more. Your paper stays live in a small picture, which you can tap to make bigger.
@@ -86,7 +86,7 @@ Evidence as of 27 December 2026. The results below come from different kinds of 
 | --- | --- |
 | [One Pear with a real pencil](docs/path.md#what-the-camera-can-and-cant-see) | Twenty minutes on paper, with a phone as the camera. It heard everything, but moved on too early twice and left some questions unanswered. Both are changed since, and not drawn again yet. |
 | [Whole lessons in our tests](tests/lesson-run.test.ts) | All 39 steps of the eight drawings can be finished with stand-ins for the camera, the voice and Sarvam. Lost connections, refused permissions, repeated commands, changing between English and Hindi and starting again are covered too. |
-| [The real vision model on pretend pages](docs/path.md#what-the-camera-can-and-cant-see) | At two tilts of the page it accepted 45 of 46 finished steps, noticed 44 of 46 steps that weren't drawn yet, and 17 of 22 parts we left out. Thin lines and the last layer of shading can fool it. |
+| [The real vision model on pretend pages](docs/path.md#what-the-camera-can-and-cant-see) | At two tilts of the page it accepted all 46 finished steps of the four figures, noticed 44 of 46 steps that weren't drawn yet, and 19 of 22 parts we left out. Thin lines and the last layer of shading can fool it. |
 | [The look at a finished drawing](docs/path.md#after-a-drawing) | On our own pictures at two tilts, it saw 161 of 164 things that were there, and held back praise for 93 of 100 that weren't yet. Not tried on a real page yet. |
 | [Earlier voice trials](docs/lesson-trials.md) | Computer voices in 11 languages, on an earlier drawing. An answer was ready to play about 0.7 seconds after the question ended. |
 | Still to check | Shading 101, the Feather, the Shell and the Eye on real paper, different light, people fluent in each language, and a beginner finishing without help. |
@@ -124,7 +124,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 | `src/server/lines/` | The same sentences in nine more languages, written by Sarvam 105B in that tone (`lab/lines.ts`) and read again by a second model (`lab/lines-check.ts`) |
 | `src/live/wire.ts`, `src/live/ears.ts` | Live speech connection, reconnection and local voice detection |
 | `src/lib/path.ts` | What comes next, said at the end of a drawing |
-| `src/lib/progress.ts` | What you have drawn and when, your difficulty and your pencils |
+| `src/lib/progress.ts` | What you have drawn and when, what to offer next, and your pencils |
 | `src/server/sarvam.ts` | Page comparison, translation and speech requests over HTTP |
 | `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
 | `src/live/eyes.ts` | Following lines on paper, on the device, for drawings whose lines are traced. The ones in the app are watched through photos instead |
@@ -133,7 +133,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 | `public/voices/` | Prepared instructions fetched as audio files without a new synthesis call |
 | `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
 | `public/guides/` | How the lines of each step run, for the drawing that draws itself. Made by `scripts/guides.py` |
-| `docs/path.md` | The warm-ups and sketches, why they come in this order, and how to add a drawing |
+| `docs/path.md` | The catalog, why the drawings come in this order, and how to add a drawing |
 
 Next.js, React, Tailwind and shadcn/ui, on Vercel.
 
@@ -145,7 +145,7 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 ## Privacy
 
-During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. The app shows the final photo in memory. It saves completed drawing IDs and dates, your difficulty and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
+During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
 
 The separate local development option `?record` saves media and session notes to `lab/out/trial`. Use it only with permission from everyone involved. Keep recordings out of Git.
 
