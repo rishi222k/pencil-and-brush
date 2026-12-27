@@ -92,6 +92,18 @@ describe("a vision model leads", () => {
     const talks = play((_, step) => ({ there: !step }), [[9000, { t: "voice", on: true }], [20_000, { t: "voice", on: false }]], 40_000); expect(talks.shows[1].at).toBeGreaterThan(20_000);
     const asks = play((_, step) => ({ there: !step }), says(9500, "question"), 60_000); expect(asks.log.some((l) => l.act.do === "answer")).toBe(true); expect(asks.shows[1].at).toBeGreaterThanOrEqual(9500 + RULES.answered);
   });
+  it("something moves in the picture all along, such as a phone in the hand: a finished step still goes on in good time", () => {
+    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], r = play((_, step) => ({ there: !step }), busy, 60_000); expect(r.shows[1].at - r.tells[0].at).toBeLessThan(8000); expect(r.shows[1].at).toBeLessThan(25_000);
+    const tip = play((_, step) => (step ? {} : { there: true, technique: "adjust", note: "Soften the edge." }), busy, 60_000); expect(notes(tip)).toEqual(["Soften the edge."]); expect(tip.shows[1].at - tip.tells[0].at).toBeLessThan(RULES.plenty + 4000);
+  });
+  it("a model that is unsure of every other photo doesn't hold back a finished step, and one that is mostly unsure doesn't let it pass", () => {
+    const every = (n: number) => { let i = 0; return play((_, step) => ({ there: !step && i++ % n === 0, need: "add 1" }), [], 90_000); };
+    expect(every(2).shows[1].at).toBeLessThan(40_000); expect(every(3).m.step).toBe(0); expect(every(4).tells.length + every(4).m.step).toBeLessThanOrEqual(1);
+  });
+  it("once it has said that the step is there, one photo that shows it less well doesn't take that back, and two in a row do", () => {
+    const seen = (bad: number) => { let at = 0, i = 0; return play((t, step) => { if (step) return {}; if (i++ < 2) { at = t; return { there: true }; } return t > at && i <= 2 + bad ? { need: "add 1" } : { there: true }; }, [[8000, { t: "hand", moving: true }], [12_000, { t: "hand", moving: false }], [13_000, { t: "hand", moving: true }], [16_000, { t: "hand", moving: false }]], 60_000); };
+    expect(seen(1).shows[1].at).toBeLessThanOrEqual(seen(9).shows[1]?.at ?? 60_000); expect(seen(60).m.step).toBe(0);
+  });
   it("something to try on a step that is there: they get time for it, and are never held back by it", () => {
     const r = play((_, step) => (step ? {} : { there: true, technique: "adjust", note: "Soften the edge." }), [], 60_000), told = r.tells[0].at; expect(notes(r)).toEqual(["Soften the edge."]);
     expect(r.shows[1].at - told).toBeGreaterThanOrEqual(RULES.attempt); expect(r.shows[1].at - told).toBeLessThan(RULES.attempt + 6000); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]);
@@ -169,7 +181,7 @@ describe("a vision model leads", () => {
   });
   it("on shading it never brings up a difference by itself", () => { expect(play(() => ({ off: "the scales" }), [], 60_000, [0]).tells).toHaveLength(0); });
   it("in shading: one suggestion, then it is theirs to judge, and it never asks for more a second time", () => {
-    const lighter = (_: number, step: number): Sees => step ? {} : ({ there: false, done: 0.33, note: "Press harder on the top fin." }), twice = play(lighter, [...ask(8000, "like this?"), ...ask(20_000, "like this?")], 26_000, [0]);
+    const lighter = (_: number, step: number): Sees => step ? {} : ({ there: false, done: 0.33, note: "Press harder on the top fin." }), twice = play(lighter, [...ask(8000, "like this?"), ...ask(16_000, "like this?")], 22_000, [0]);
     expect(twice.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Press harder on the top fin."]); expect(twice.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]); expect(twice.m.step).toBe(1);
   });
   it("with nothing drawn yet, and with half of the lines, asking twice gets the same honest answer twice", () => {
@@ -261,8 +273,9 @@ describe("someone beside you: speaks up by itself about your page, and rarely", 
     expect(notes(play((_, step) => ({ there: !step, remark: good }), [], 60_000))).toEqual(["note 0"]);
     const both = play((_, step) => step ? {} : ({ there: true, remark: { ...size, good: good.good } }), [], 120_000); expect(notes(both)).toEqual([`${good.good} ${size.tip}`]); expect(both.clips.map((c) => c.what)).toEqual(["step", "step"]);
   });
-  it("does not praise a page while what it just mentioned is still so, and not for ever either", () => {
-    const r = play((t, step) => step ? {} : ({ there: t > 14_000, remark: t < 14_000 ? size : good, fixed: null }), [], 120_000); expect(notes(r)).toEqual([size.tip, "note 0"]); expect(r.tells[1].at - r.tells[0].at).toBeGreaterThanOrEqual(RULES.open);
+  it("does not praise a page while what it just mentioned is still so, but doesn't hold them back for it either", () => {
+    const r = play((t, step) => step ? {} : ({ there: t > 14_000, remark: t < 14_000 ? size : good, fixed: null }), [], 120_000); expect(notes(r)).toEqual([size.tip]); expect(r.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]);
+    expect(r.clips[1].at - r.tells[0].at).toBeGreaterThanOrEqual(RULES.attempt); expect(r.shows[1].at - r.tells[0].at).toBeLessThan(25_000);
   });
   it("a step that is done gets no second correction right after a first one", () => {
     const r = play((t, step) => (step ? {} : t < 14_000 ? { remark: size } : { there: true, technique: "adjust", note: "Press lighter.", remark: none, fixed: "Better." }), [], 60_000); expect(notes(r)).toEqual([size.tip, "Better."]); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]);
