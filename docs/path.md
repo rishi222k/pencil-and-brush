@@ -33,19 +33,20 @@ Run on 27 December, on two different tilts of the page, with the step pictures e
 
 | | Right |
 | --- | --- |
-| A finished step is accepted | 44 of 46 |
-| A step that isn't drawn yet is noticed | 43 of 46 |
-| One part left out is noticed | 20 of 22 |
+| A finished step is accepted | 45 of 46 |
+| A step that isn't drawn yet is noticed | 44 of 46 |
+| One part left out is noticed | 17 of 22 |
 | Time for one look | about 0.4 seconds, 0.7 at most |
 
-- **Test what the app really sends.** Our first run used step pictures made outside the browser, and nearly everything passed. With the app's own pictures only 38 of 46 finished steps were accepted. The two looked the same to us, and thin pencil lines were the ones missed. Two changes brought it to 44: the photo is made a little clearer before it is sent, and a step that is only lines is done as soon as every line is found.
+- **Test what the app really sends.** Our first run used step pictures made outside the browser, and nearly everything passed. With the app's own pictures only 38 of 46 finished steps were accepted. The two looked the same to us, and thin pencil lines were the ones missed. Two changes brought it to 44, and the next point to 45: the photo is made a little clearer before it is sent, and a step that is only lines is done as soon as every line is found.
+- **Half a line is not a line.** On a real page the model said "it is there" about circles that were only half drawn, and the app moved on too early. It can now also answer "started". On 20 moments from that page, each asked twice, it went from 30 right answers out of 40 to 40, and never once called a step done too early. On the pretend pages it now misses a left-out part a little more often, 5 times in 22, where it was 2.
 - The last layer of shading is the hardest to judge. If someone asks before adding it, the app may already say it's there. That happened on the shell's last step and the feather's fourth.
 - Very thin parts are the weak spot. The rim under the eye was missed on finished pages, so the app asks for it and never judges it.
 - "The fold of the lid" was often not found. "An arched line over the whole eye, like a low eyebrow" was found every time it was there. How a part is described matters as much as how it is drawn.
 - Whether you were gentle enough, and which way your strokes run, are not judged at all. [The measurements](lesson-trials.md) say why.
-- "Next" always moves on, whatever the app thinks.
+- Because a look can be mistaken, it never moves the lesson. It can say something kind too early, and that is all. Only "next" moves on, and "go back" always goes back.
 
-**Not tested yet:** any of the four with a real pencil, on real paper.
+**Tested with a real pencil:** the Pear, once, before the last two changes. **Not tested yet:** the other three.
 
 ## What we learnt from
 
@@ -77,6 +78,7 @@ In the order we would add them. "Camera" is our guess at how well the app could 
 1. Write a `scripts/draw_<name>.py` with `scripts/pencil.py`. It makes the step pictures and the close-ups.
 2. Add the steps to `src/lib/lessons.ts`, with the level, the pencil and the hand.
 3. Add where things are and what each step adds to `src/live/books.ts`, and the sentences, in English and Hindi, to `src/live/says.ts`. The tests say what is missing.
-4. Run `npm run voices` to record the steps.
-5. Run `lab/path.ts` on it. Reword or drop any part that finished pages keep failing.
-6. Draw it yourself, with a pencil.
+4. Add its lines and shading, part by part, to `scripts/guides.py` and run it, so that each part can draw itself on the screen.
+5. Run `npm run voices` to record the steps.
+6. Run `lab/path.ts` on it. Reword or drop any part that finished pages keep failing.
+7. Draw it yourself, with a pencil.

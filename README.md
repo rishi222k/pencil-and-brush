@@ -27,9 +27,9 @@ The longer version is in [docs/intent.md](docs/intent.md).
 1. Pick your language.
 2. Pick a drawing. There are four on the path: a pear, a feather, a spiral shell and an eye. Each adds one new thing, and you can start anywhere. [Why this order](docs/path.md).
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
-4. Draw what the step adds. While you draw outlines, new lines are orange and earlier ones are pale. Your paper stays live in a small window in the notch.
-5. When your hand pauses, it takes a look. If something is off, the window opens, rings the spot and says one thing about it. If all is well, it stays quiet.
-6. Say "next", "say that again", "is this right?", or ask anything.
+4. The drawing you follow fills the screen. When a step begins, its new lines draw themselves, so you can see how they go. Tap **Again** to watch that once more. Your paper stays live in a small picture, which you can tap to make bigger.
+5. When your hand rests, it takes a look. If something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange.
+6. Say "next", "go back", "say that again", "is this right?", or ask anything. The lesson only moves when you say so.
 
 There is no score. When you finish, you see your drawing next to the picture you followed, what it was for, and what comes next on the path.
 
@@ -52,10 +52,11 @@ Every call is in [`src/server/sarvam.ts`](src/server/sarvam.ts).
 
 ## What makes it work
 
-- **The steps never change.** They follow the order real drawing lessons use, so everyone gets the same ones. Models look, listen and speak. They never invent a step, and only the app moves on to the next.
+- **The steps never change.** They follow the order real drawing lessons use, so everyone gets the same ones. Models look, listen and speak. They never invent a step, and none of them can move you on to the next. Only you do that.
 - **You can talk over it.** The microphone stays on while it speaks. When you start talking, it stops. If you weren't talking to it, it picks up where it left off. If it hears its own voice, it ignores it.
 - **It knows when to be quiet.** Drawing needs quiet, so it looks only when your hand pauses or when you ask.
-- **It lives in the notch.** The step you are drawing has the screen. The camera stays small at the top, and opens only when there is something to see or say.
+- **The drawing comes first.** The step you are drawing has the screen, with what to do and what was said beside it. The camera is there for the app, so it stays small.
+- **It shows you, on the drawing.** When it talks about a part, that part draws itself again. It never draws on your paper.
 - **It never marks you.** It says what it sees on the page and where to look again.
 
 ## What works today
@@ -64,11 +65,12 @@ Every call is in [`src/server/sarvam.ts`](src/server/sarvam.ts).
 
 | | |
 | --- | --- |
-| Works on the live site | All six Sarvam products, four drawings on one path, and the camera window in the notch. It speaks all 11 languages, and moves between English and Hindi when you do |
+| Works on the live site | All six Sarvam products, four drawings on one path, and a live picture of your paper. It speaks all 11 languages, and moves between English and Hindi when you do |
 | Works, tested with recordings | Interrupting it in Hindi, with a question and with "next step" |
 | Works, tested with computer voices | Live talking in all 11 languages, on an earlier drawing: a question, cutting in, "is this right?" and "next". Answers start about 0.7 seconds after you stop speaking. [What we measured](docs/lesson-trials.md) |
-| Works, tested with pretend pages | Following all 23 steps of the four drawings: it accepted 44 of 46 finished steps and noticed 43 of 46 that weren't drawn yet. [How we checked](docs/path.md#what-the-camera-can-and-cant-see) |
-| Not tested yet | These four drawings with a real pencil and paper. We drew an earlier one that way, with a phone as the camera |
+| Works, tested with pretend pages | Following all 23 steps of the four drawings: it accepted 45 of 46 finished steps and noticed 44 of 46 that weren't drawn yet. [How we checked](docs/path.md#what-the-camera-can-and-cant-see) |
+| Works, tested with a real pencil | One whole Pear on paper, with a phone as the camera, 20 minutes. It heard everything, but moved on too early twice and left some questions unanswered. Both are changed since, and not drawn again yet |
+| Not tested yet | The feather, the shell and the eye with a real pencil and paper |
 | Built, not connected yet | GPT-Live as a second pair of eyes that watches without pausing |
 | Next | More drawings, brush lessons, drawing from your own picture |
 
@@ -92,14 +94,16 @@ Open http://localhost:3000 and allow the camera and microphone. A laptop works: 
 
 To time a live reply, open http://localhost:3000/?speed and ask a drawing question. The browser console shows when the app detected the pause, heard the question, understood it and queued the first audio. Check the actual speaker delay and echo on a phone too.
 
-`npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws a whole fish, from first line to last, with a slip, a question and a lost connection. The fish is an earlier drawing that we keep only for testing, in `lab/book`. `npm run lab` is a longer check: 144 pretend drawings, and thirty deliberate mistakes in our own code that the tests must notice.
+`npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws a whole fish, from first line to last, with a slip, a question and a lost connection. The fish is an earlier drawing that we keep only for testing, in `lab/book`. `npm run lab` is a longer check: 144 pretend drawings, and 41 deliberate mistakes in our own code that the tests must notice.
 
 ## Find your way around
 
 | Path | What's there |
 | --- | --- |
 | `src/lib/lesson.ts` | What happens when, from the first line to the last |
-| `src/components/notch.tsx` | The live camera window in the notch |
+| `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, what to do, and what was said |
+| `src/components/guide.tsx` | The drawing you follow, with the lines that draw themselves |
+| `src/components/notch.tsx` | The live picture of your paper |
 | `src/lib/lessons.ts` | Every drawing, and what is said at each step |
 | `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi |
 | `src/lib/voice.ts` | Speaking and listening at the same time |
@@ -114,6 +118,7 @@ To time a live reply, open http://localhost:3000/?speed and ask a drawing questi
 | `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
 | `public/voices/` | The steps and the general lines, recorded with Sarvam, so they need no connection. `npm run voices` records them again |
 | `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
+| `public/guides/` | How the lines of each step run, for the drawing that draws itself. Made by `scripts/guides.py` |
 | `docs/path.md` | The four levels, why they come in this order, and how to add a drawing |
 
 Next.js, React, Tailwind and shadcn/ui, on Vercel.
