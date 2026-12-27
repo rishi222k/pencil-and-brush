@@ -69,8 +69,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   const SECOND = 32_000, listened = () => { const s = sound / SECOND; sound = 0; if (s) spend(s * PRICE.secondHeard); };
   /** A fresh voice connection is opened early, so there is never a handshake between a thought and its sound. */
   const open = () => {
-    const m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=${voice.model}&send_completion_event=true`, head));
-    warm = new Promise((ok, no) => { m.on("open", () => { m.send(JSON.stringify({ type: "config", data: { language_code: lang, speaker: voice.speaker, output_audio_codec: "linear16", speech_sample_rate: 24000, min_buffer_size: 30, max_chunk_length: 100 } })); ok(); }); m.on("error", no); }); warm.catch(() => {});
+    const { model, ...sounds } = voice, m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=${model}&send_completion_event=true`, head));
+    warm = new Promise((ok, no) => { m.on("open", () => { m.send(JSON.stringify({ type: "config", data: { language_code: lang, ...sounds, output_audio_codec: "linear16", speech_sample_rate: 24000, min_buffer_size: 30, max_chunk_length: 100 } })); ok(); }); m.on("error", no); }); warm.catch(() => {});
     m.on("message", (d) => { const e = read(d); if (m !== mouth || !e) return; if (e.type === "audio" && typeof e.data?.audio === "string") { if (told !== speaking) { told = speaking; say({ t: "voice", id: speaking }); } if (me.readyState === 1) me.send(Buffer.from(e.data.audio, "base64")); } else if (e.type === "event" && pending > 0) { pending--; settle(); } else if (e.type === "error") trouble("mouth", e.data?.message); });
     m.on("close", () => { if (m === mouth && !over) me.close(1012); });
   };

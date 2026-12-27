@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { HELLO } from "../src/lib/hello.ts";
 import type { Lang } from "../src/lib/languages.ts";
 import { HINDI } from "../src/live/says.ts";
-import { VOICE } from "../src/server/voice.ts";
+import { VOICE, voiceMark } from "../src/server/voice.ts";
 import { wrong } from "./lines-rules.ts";
 import { write } from "./lines.ts";
 import { sarvam, wait } from "./voice/key.ts";
@@ -18,7 +18,7 @@ if (process.argv[2] === "write") {
   const dir = "public/voices/hello", file = `${dir}/index.json`; mkdirSync(dir, { recursive: true });
   const had: Record<string, string> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
   for (const lang of langs) {
-    const mark = createHash("sha1").update(VOICE[lang].speaker + HELLO[lang]).digest("hex").slice(0, 12); if (had[lang] === mark && existsSync(`${dir}/${lang}.mp3`)) continue;
+    const mark = createHash("sha1").update(voiceMark(lang) + HELLO[lang]).digest("hex").slice(0, 12); if (had[lang] === mark && existsSync(`${dir}/${lang}.mp3`)) continue;
     const r = (await (await sarvam("/text-to-speech", { text: HELLO[lang], language_code: lang, ...VOICE[lang], output_audio_codec: "mp3", speech_sample_rate: 24000 })).json()) as { audios: string[] };
     writeFileSync(`${dir}/${lang}.mp3`, Buffer.from(r.audios.join(""), "base64")); had[lang] = mark; writeFileSync(file, JSON.stringify(had, null, 1) + "\n"); console.log(lang, "recorded"); await wait(900);
   }

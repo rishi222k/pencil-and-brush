@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import { asksFor, talk } from "@/server/talk";
+import { VOICE } from "@/server/voice";
 import type { Down, Up } from "@/live/wire";
 import { untagged } from "@/live/words";
 import { FACTS_HINDI, HINDI, SAYS } from "@/live/says";
@@ -10,7 +11,7 @@ import { drawing } from "@/lib/lessons";
 vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 }, PRICE: { letter: 0.003, translatedLetter: 0.005, clip: 0.25, secondHeard: 30 / 3600, meaning: 0.01, look: 0.15, answer: 0.02 } }));
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
-let mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
+let setup: object = {}, mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
   const rooms = new WebSocketServer({ noServer: true });
@@ -25,7 +26,7 @@ beforeAll(async () => {
     });
   }).on("upgrade", (q: IncomingMessage, s, h) => rooms.handleUpgrade(q, s, h, (w) => {
     if (q.url!.startsWith("/speech-to-text")) { ears = w; asks.push(q.url!); w.send('{"event":"session.begin"}'); w.on("message", (d, bin) => { heard.push(bin ? (d as Buffer).length : JSON.parse(String(d)).event); if (!bin && String(d).includes("speech_end")) w.send('{"event":"transcript.final","text":"Where is the mouth?"}'); }); }
-    else { mouths++; open++; w.on("close", () => open--); w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); }); }
+    else { mouths++; open++; w.on("close", () => open--); w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "config") setup = m.data; if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); }); }
   }));
   await new Promise<void>((ok) => sarvam.listen(0, "127.0.0.1", ok)); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${port(sarvam)}`;
   ours = new WebSocketServer({ port: 0, host: "127.0.0.1" }); ours.on("connection", (w, q) => talk(w, q.url === "/en" ? "en-IN" : "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; })); await new Promise((ok) => ours.once("listening", ok));
@@ -39,6 +40,10 @@ async function call(way = "/") {
 }
 const answer: Up = { t: "answer", id: "7", lesson: "shell", step: 1, words: "Where is the mouth?", done: 0.4, sure: true };
 
+test("the live voice speaks the same calm way as the recorded sentences", async () => {
+  const { model, ...how } = VOICE["hi-IN"]; expect(model).toBe("bulbul:v4-flash"); expect(how).toEqual({ speaker: "sanchita_enhi_companion", temperature: 0.2, pace: 0.92 });
+  const c = await call(); expect(setup).toMatchObject({ language_code: "hi-IN", ...how }); c.w.close();
+});
 test("sound goes up, words come back, and what they want comes back with them", async () => {
   const c = await call(); c.send({ t: "start" }); c.w.send(Buffer.alloc(640)); c.send({ t: "pause" }); expect(await c.until("heard")).toEqual({ t: "heard", text: "Where is the mouth?" }); expect(heard).toEqual(["speech_start", 640, "speech_end"]);
   c.send({ t: "judge", id: "Where is the mouth?", lesson: "shell", step: 1 }); expect(await c.until("judged")).toEqual({ t: "judged", id: "Where is the mouth?", whole: 0.9, wants: "question", sure: 0.8 }); c.w.close();
