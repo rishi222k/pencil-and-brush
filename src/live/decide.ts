@@ -164,8 +164,10 @@ function due(m: Mind) {
 /** The step is there. Says what that does for the drawing, and next how to go on. */
 function praise(was: Mind, note: string, tip = worth(was)): [Mind, Act[]] {
   const better = was.open?.n ? was.open.fixed : "", adjust = was.glance?.technique === "adjust" && !tip, soon = adjust && was.nudges > 0 && !spaced(was), m = tip ? mention(was) : better ? { ...was, open: null } : was;
-  const line = tip ? join(works(was), was.hint!.tip) : adjust && !soon ? note : better || works(was) || (soon ? "" : note);
-  const n: Mind = { ...m, kind: true, refining: adjust && !soon, ...(adjust && !soon && { nudgedAt: m.now }), offer: m.offer === "none" ? "owed" : m.offer }; return line ? tell(n, line) : say(n, "fine"); // with no microphone or no connection it still says what it saw
+  /** The point of this step can be seen in theirs. That says more than anything else, but only once. */
+  const shown = was.glance?.technique === "working" && !was.told.includes(note) ? note : "";
+  const line = tip ? join(works(was), was.hint!.tip) : adjust && !soon ? note : better || shown || works(was) || (soon ? "" : note);
+  const n: Mind = { ...m, told: [...m.told, ...(line === shown && shown ? [shown] : [])], kind: true, refining: adjust && !soon, ...(adjust && !soon && { nudgedAt: m.now }), offer: m.offer === "none" ? "owed" : m.offer }; return line ? tell(n, line) : say(n, "fine"); // with no microphone or no connection it still says what it saw
 }
 /** They asked, and we cannot see it. Each time we say something new that may help, never the same thing again, and we tell them as soon as we can see. */
 function blocked(m: Mind): [Mind, Act[]] {
