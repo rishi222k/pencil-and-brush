@@ -21,7 +21,7 @@ const answers = (url: string, body: string) => {
   if (url.endsWith("/text-to-speech")) { spoken++; paid += JSON.parse(body).text.length * 0.003; return { audios: ["UklG"] }; }
   if (url.endsWith("/speech-to-text")) return { transcript: "next" };
   if (url.endsWith("/v2/systemone")) return { answers: { intent: { choice: "question", probabilities: { question: 0.9 } } } };
-  return { choices: [{ message: { content: JSON.stringify({ view: "clear", matches: false, note: "Look at the rim.", x: 1, y: 1 }) } }] };
+  return { choices: [{ message: { content: JSON.stringify({ view: "clear", matches: false, note: "Look at the rim.", x: 1, y: 1, part1: "there", part2: "there", part3: "there", part4: "there", enough: true, technique: "working" }) } }] };
 };
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] }); wait(27 * HOUR); spoken = paid = 0; // a new day, so nothing is left over from the test before
@@ -103,22 +103,29 @@ test("a check that looks closer is counted as the three looks it is", async () =
   const image = "data:image/jpeg;base64,AAAA", left = async (ip: string, step: number) => { const v = visitor(ip); await spend(v, 40); wait(MINUTE); let ok = 0; while (ok < 15 && (await v(check, { lesson: "eye", step, seen: image, paper: image, live: true })).status !== 429) ok++; return ok; };
   expect(await left("1.0.2.1", 6)).toBe(2); expect(await left("1.0.2.2", 5)).toBe(6); // both had one rupee left
 });
+test("noticing what a teacher would is counted too, and it stops before it can use up what the lesson needs", async () => {
+  const image = "data:image/jpeg;base64,AAAA", at = { lesson: "eye", step: 5, seen: image, paper: image, live: true }, more = { coach: true, open: "x" };
+  const v = visitor("1.0.2.3"); await spend(v, 15); wait(MINUTE); await v(say, { text: "a".repeat(400), lang: "hi-IN" }); // 47 of 100 rupees, so 3 above what is kept
+  const asks: number[] = []; for (let i = 0; i < 8; i++) { const n = calls.length; await v(check, { ...at, ...more }); asks.push(calls.length - n); } // 75 paise each
+  expect(asks).toEqual([2, 2, 2, 2, 1, 1, 1, 1]); wait(MINUTE); expect(await spend(v, 20)).toBe(16); // 47 + 3 + 0.6, and the rest is still there for the lesson
+  let ok = 0; const w = visitor("1.0.2.4"); await spend(w, 40); wait(MINUTE); while (ok < 15 && (await w(check, { ...at, ...more })).status !== 429) ok++; expect(ok).toBe(6); // with one rupee left it still looks, as often as without
+});
 test("a home with the longer kind of address counts as one", async () => {
   let ok = 0; for (let i = 1; i <= 90; i++) ok += await spend(visitor(`2405:201:aaaa:bbbb:${i.toString(16)}:2:3:4`), 1);
   expect(ok).toBe(66);
 });
-test("two long, talkative lessons in a row are never refused", async () => {
+test.each([[2, {}], [1, { live: true, coach: true, open: "x" }]])("%i long, talkative lessons in a row are never refused, with %o", async (lessons, more) => {
   const learner = visitor("1.0.0.6"), said: number[] = [], line = (n: number) => ({ text: "a".repeat(n), lang: "ta-IN" }), at = { lesson: "shell", step: 0 }, image = "data:image/jpeg;base64,AAAA";
-  for (let lesson = 0; lesson < 2; lesson++) {
+  for (let lesson = 0; lesson < lessons; lesson++) {
     for (let step = 0; step < 8; step++) { // 10 minutes: a look every 8 seconds, two notes, a question, and six things heard in each step
       said.push((await learner(say, line(115))).status);
-      for (let i = 0; i < 9; i++) { said.push((await learner(check, { ...at, seen: image, paper: image })).status); wait(8000); }
+      for (let i = 0; i < 9; i++) { said.push((await learner(check, { ...at, seen: image, paper: image, ...more })).status); wait(8000); }
       for (let i = 0; i < 6; i++) said.push((await learner(hear, { ...at, audio: "AAAA", lang: "ta-IN" })).status);
       for (const n of [100, 100, 220]) said.push((await learner(say, line(n))).status);
       said.push((await learner(ask, { ...at, question: "How round?" })).status);
     }
   }
-  expect(new Set(said)).toEqual(new Set([200])); expect(said.length).toBe(2 * 8 * 20);
+  expect(new Set(said)).toEqual(new Set([200])); expect(said.length).toBe(lessons * 8 * 20);
 });
 test("the page fetches one pass, uses it for everything, and renews it once when it runs out", async () => {
   vi.resetModules(); const { post, getPass, ApiError } = await import("@/lib/api"), log: string[] = []; let made = 0, good = "p1";

@@ -6,7 +6,8 @@ import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
 import { AFTER, FINDINGS } from "@/live/after";
 import { says, subject } from "@/live/says";
-import type { Near } from "@/live/books";
+import { LIVE, type Near } from "@/live/books";
+import { ABOUT, COACH_KEYS, coaching, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./coach";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
 import { ours } from "./lines";
 
@@ -153,6 +154,32 @@ Return JSON:
 
 export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string; technique?: "working" | "adjust" };
 
+/** What a teacher beside them would notice on this page. Whether and when it is said is decided on the device, never here. */
+export async function coach(b: { seen: string; paper: string; drawing: Drawing; stage: Stage }): Promise<Remark> {
+  const step = b.drawing.stages.indexOf(b.stage), text = coaching(b.drawing, b.stage, LIVE[b.drawing.id].where[step]);
+  const o = await glance<Seen>(text, [b.seen, b.paper], COACH_KEYS, 4000), both = [{ about: o.about, how: o.how, tip: o.tip, claim: o.claim }, { about: o.about2, how: o.how2, tip: o.tip2, claim: o.claim2 }];
+  if (typeof o.good !== "string" || both.some((x) => !ABOUT.includes(x.about) || typeof x.tip !== "string" || typeof x.claim !== "string")) throw new HttpError(502, "The answer could not be read");
+  const tips = both.filter((x) => matters(x.about, x.how, b.stage)).map((x) => ({ about: x.about, tip: x.tip.trim().slice(0, 200), claim: x.claim.trim().slice(0, 300) })).filter((x) => x.tip && x.claim), good = o.good.trim().slice(0, 120);
+  // All of it is checked in a new look before anyone hears it. False praise is as bad as a false correction, and what is just as true of the picture they follow is no mistake of theirs.
+  const claims = tips.map((x) => x.claim), ask = async (all: string[], image: string) => { const so = all.length ? await glance<Record<string, string>>(doubting(b.drawing, all), image, doubtKeys(all.length), 3000) : {}; return all.map((_, i) => so[`so${i + 1}`]); };
+  const [theirs, ours] = await Promise.all([ask([...claims, ...(good ? [good] : [])], b.paper), ask(claims, b.seen)]), one = tips.find((_, i) => theirs[i] === "yes" && ours[i] !== "yes");
+  return { ...(one ? { ...one, claim: seal(one.claim) } : { about: "nothing", tip: "", claim: "" }), good: theirs[tips.length] === "yes" ? good : "" };
+}
+/** What is better now, if what we last mentioned has changed. Null if it hasn't, or we can't tell. */
+export async function mended(drawing: Drawing, claim: string, paper: string) {
+  const o = await glance<{ so: string; now: string }>(mending(drawing, claim), paper, MEND_KEYS, 4000);
+  return o.so === "no" && typeof o.now === "string" && o.now.trim() ? o.now.trim().slice(0, 120) : null;
+}
+
+/** Longer than this and the look goes on without it. */
+const PATIENCE = 3500;
+/** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
+export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; coach: boolean; open: unknown }) {
+  const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("coach", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
+  const [remark, fixed] = await Promise.all([b.coach ? or(coach(b)) : undefined, claim ? or(mended(b.drawing, claim, b.paper)) : undefined]);
+  return { remark, fixed };
+}
+
 /** The actual final photo, including work done after the last step check. */
 export async function lookBack(drawing: Drawing, paper: string) {
   const points = AFTER[drawing.id].points, keys = points.map((_, i) => `point${i + 1}`);
@@ -171,11 +198,11 @@ ${points.map((p, i) => `- ${keys[i]}: ${p.ask}`).join("\n")}`, paper, { view: LO
   }
 }
 
-/** Asks Gemma one small thing about one photo. */
-async function glance<T>(text: string, image: string, properties: Record<string, object>, ms: number) {
+/** Asks Gemma one small thing about a photo, or about a picture and a photo. */
+async function glance<T>(text: string, images: string | string[], properties: Record<string, object>, ms: number) {
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
-    model: "gemma4", temperature: 0.1, max_tokens: 150, response_format: { type: "json_schema", json_schema: { name: "glance", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } },
-    messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url: image } }] }],
+    model: "gemma4", temperature: 0.1, max_tokens: 400, response_format: { type: "json_schema", json_schema: { name: "glance", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } },
+    messages: [{ role: "user", content: [{ type: "text", text }, ...[images].flat().map((url) => ({ type: "image_url", image_url: { url } }))] }],
   }, ms);
   return JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as T;
 }

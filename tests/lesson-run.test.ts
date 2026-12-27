@@ -93,7 +93,7 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
   expect(vi.mocked(post).mock.calls).toEqual(
-    [...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }])),
+    [...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, coach: true }])),
       ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }]]
   );
   expect(track.stop).toHaveBeenCalled();
@@ -101,6 +101,23 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
   expect(read(saved)?.done[drawing.id]).toBeDefined();
   expect(saved).not.toContain("private");
   expect(JSON.stringify(room.get().trial)).not.toContain("private");
+});
+
+test("it corrects what is on the page without being asked, once, and says when that has changed", async () => {
+  const tip = "Your two circles are the same size. Make the top one smaller.", better = "The top circle is smaller now.", calls = () => vi.mocked(post).mock.calls.filter(([n]) => n === "check").map(([, b]) => b as { coach?: true; open?: string });
+  const told = () => room.get().talk.filter(s => s.who === "app" && !s.cue).map(s => s.text);
+  let fixed = false;
+  vi.mocked(post).mockImplementation(async (_, b) => ({ ...clear, there: false, done: 0.5, need: "add 1", note: "Now the smaller circle.", ...((b as { coach?: true }).coach && { remark: fixed ? { about: "nothing", tip: "", good: "", claim: "" } : { about: "size", tip, good: "", claim: "sealed" } }), ...((b as { open?: string }).open && { fixed: fixed ? better : null }) }));
+  await room.start(DRAWINGS[0], "en-IN", "environment", 0, false); await wait();
+  await wait(16_000);
+  expect(told()).toEqual([tip]); expect(room.get().eye).not.toBe("fix"); // it says so, and never throws the picture open over their page
+  expect(calls().every(c => !c.open)).toBe(true);
+  fixed = true; await wait(45_000);
+  expect(calls().some(c => c.open === "sealed")).toBe(true);
+  expect(told().slice(0, 2)).toEqual([tip, better]); expect(told().filter(t => t === tip)).toHaveLength(1);
+  // An answer we cannot read is left out, and the look itself still counts.
+  room.next(); vi.mocked(post).mockResolvedValue({ ...clear, remark: { about: "size", tip: { bad: 1 } } }); await wait(12_000);
+  expect(room.get()).toMatchObject({ step: 1, ready: true });
 });
 
 test("a late microphone grant is released when the learner leaves, even if a new lesson is open", async () => {

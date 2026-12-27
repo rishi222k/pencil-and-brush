@@ -1,9 +1,12 @@
 import { image, route } from "@/server/http";
 import { stepOf } from "@/server/lesson";
 import { LIVE } from "@/live/books";
-import { look, lookAtParts } from "@/server/sarvam";
+import { beside, look, lookAtParts } from "@/server/sarvam";
 
-export const POST = route("check", 20, (b) => {
+export const POST = route("check", 20, async (b) => {
   const about = { ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper") }, step = about.drawing.stages.indexOf(about.stage), live = b.live === true ? LIVE[about.drawing.id] : undefined;
-  return live?.parts[step] ? lookAtParts({ ...about, parts: live.parts[step], near: live.near?.[step] }) : look(about);
+  if (!live?.parts[step]) return look(about);
+  const more = beside({ ...about, coach: b.coach === true, open: b.open }), r = await lookAtParts({ ...about, parts: live.parts[step], near: live.near?.[step] }), { remark, fixed } = await more;
+  // A page that is hidden or still empty has nothing on it to talk about.
+  return r.view === "clear" ? { ...r, ...(remark !== undefined && { remark: r.done > 0 ? remark : null }), ...(fixed !== undefined && { fixed }) } : r;
 });

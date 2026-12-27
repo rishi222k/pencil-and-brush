@@ -1,6 +1,6 @@
 # How quickly can Pencil and Brush give useful drawing feedback?
 
-27 December 2026 · [100 experiments in CSV](gpt-live-experiments.csv) · [Offline timing replay](../lab/responsiveness.mjs)
+27 December 2026 · [100 experiments in CSV](gpt-live-experiments.csv) · [Offline timing replay](../lab/responsiveness.mjs) · [What we built from it: a guide that corrects without nagging](live-coach.md)
 
 **First change to try** — Show that the camera is checking immediately. Give the actual observation as soon as it is safe to do so. Reserve a short spoken acknowledgement for a genuinely slow check. In the English and Hindi replay a 400 ms result currently waits another 1,350 ms before the app even requests speech. We can test removing that wait without changing models.
 
