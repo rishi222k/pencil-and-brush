@@ -128,8 +128,8 @@ export function DrawingApp({ services }: { services: Services }) {
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
         <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
-          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Eyes on your page</h1>
-          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and lean it down until the whole page is in the frame." : "Rest your phone above the paper, back camera down, until the whole page is in the frame."}</span><span className="hidden pointer-fine:inline">Lean your screen towards the paper until the whole page is in the frame. Even better on your phone.</span></p>
+          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Show me your page</h1>
+          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Rest your phone above your paper, back camera down, so I can see the whole page."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span></p>
         </div>
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
