@@ -127,7 +127,7 @@ test("the page fetches one pass, uses it for everything, and renews it once when
   good = "never"; await expect(post("say", {})).rejects.toBeInstanceOf(ApiError);
 });
 test("a request we turn away ourselves uses up nobody's money", async () => {
-  const one = visitor("1.0.1.9"); for (let i = 0; i < 20; i++) { expect((await one(say, { text: "a".repeat(9000), lang: "en-IN" })).status).toBe(400); wait(MINUTE); }
+  const one = visitor("1.0.1.9"); for (let i = 0; i < 40; i++) { expect((await one(say, { text: "a".repeat(9000), lang: "hi-IN" })).status).toBe(400); wait(MINUTE); } // 120 rupees, if they counted
   expect(paid).toBe(0); expect(await spend(one, 1)).toBe(1);
 });
 test("one visitor holds three live connections at most, and letting go makes room again", () => {
