@@ -3,10 +3,10 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 const LASTS = 60 * 60_000;
 
 /** The signing key comes from a key the server already has, so there is nothing new to set up. It never leaves the server. */
-const secret = () => { const k = process.env.SARVAM_API_KEY || process.env.OPENAI_API_KEY; return k ? createHmac("sha256", k).update("pencil-and-brush pass").digest() : null; };
+const secret = () => { const k = process.env.SARVAM_API_KEY; return k ? createHmac("sha256", k).update("pencil-and-brush pass").digest() : null; };
 const sign = (what: string, key: Buffer) => createHmac("sha256", key).update(what).digest("base64url");
 
-/** With no keys there is nothing to spend, so no pass is needed. */
+/** With no key there is nothing to spend, so no pass is needed. */
 export const needsPass = () => !!secret();
 
 /** A pass for one visitor, good for an hour. It says nothing about who they are. */

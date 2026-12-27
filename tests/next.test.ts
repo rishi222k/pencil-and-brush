@@ -33,7 +33,7 @@ test("asking for a look needs less certainty, because a look changes nothing", (
 });
 test("one next is one step, also when they press the button while we work out what they said", () => {
   let step = 0, now = 0, later = () => {}; const lines: number[] = [];
-  const s = new Session({ now: () => now, later: (_, f) => { later = f; return () => { later = () => {}; }; }, show: (n) => { step = n; }, play: (id) => { lines.push(id); }, live: (id) => { lines.push(id); }, hush: () => {}, send: () => {}, look: () => {}, over: () => {} }, DRAWINGS[0], [], false, true);
+  const s = new Session({ now: () => now, later: (_, f) => { later = f; return () => { later = () => {}; }; }, show: (n) => { step = n; }, play: (id) => { lines.push(id); }, live: (id) => { lines.push(id); }, hush: () => {}, send: () => {}, look: () => {}, over: () => {} }, DRAWINGS[0], [], true);
   s.wire(true); for (const [press, word, to] of [["next", "Next", 1], ["back", "Go back", 0], ["next", "Next", 1]] as const) {
     now += 5000; s.voice(true); s.voice(false); s.down({ t: "heard", text: word }); s.tell({ t: press }); expect(step).toBe(to); s.down({ t: "judged", id: word, wants: press, sure: 0.93, whole: 0.28 }); later(); s.down({ t: "judged", id: word, wants: press, sure: 0.93, whole: 0.9 }); expect(step).toBe(to);
   }

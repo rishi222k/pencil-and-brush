@@ -1,4 +1,4 @@
-# Breaks the decider and the eyes in forty-three ways, each in its own throwaway copy, and checks that the tests notice every one.
+# Breaks the decider and the eyes in thirty-six ways, each in its own throwaway copy, and checks that the tests notice every one.
 set -u; root=$PWD; work=$(mktemp -d) || exit 1 # the system clears these copies by itself
 try() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests" "$d/src"; cp -R src/live "$d/src/live"; cp tests/moments.test.ts "$d/tests/"; cp vitest.config.mts "$d/"; ln -s "$root/node_modules" "$d/node_modules"
   node -e 'const fs=require("fs");const [f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"utf8");if(!s.includes(a)){process.exit(1)}fs.writeFileSync(f,s.replace(a,()=>b))' "$d/src/live/decide.ts" "$1" "$2" || { echo "NOT FOUND: $3"; return; }
@@ -25,15 +25,6 @@ try 'if (m.talking) return [m, []];' '' "answers half a question" &
 try 'done >= RULES.done' 'done >= 0.4' "moves on too early" &
 try 'sure ? "fine" : "not-sure"' '"fine"' "says fine about something it has not judged" &
 wait
-note='if (m.speakUp && m.up && m.loose.includes(m.step) && m.note && now - m.note.at < RULES.news && m.notes < RULES.notes && hidden <= RULES.hidden && now - m.spokeAt >= RULES.between)'
-try "$note" "${note/ && m.loose.includes(m.step)/}" "speaks from a note where lines can be followed" &
-try "$note" "${note/m.speakUp && /}" "speaks from notes before anyone turned that on" &
-try "$note" "${note/ && m.notes < RULES.notes/}" "passes on every note" &
-try "$note" "${note/ && now - m.spokeAt >= RULES.between/}" "leaves no room between notes" &
-wait
-try "$note" "${note/ && hidden <= RULES.hidden/}" "speaks from a note while the hand hides the page" &
-try "$note" "${note/ && now - m.note.at < RULES.news/}" "says an old note" &
-try "$note" "${note/m.up && /}" "tries to pass a note on with no connection" &
 try 'say(m, done < 0.05 ? "nothing-yet" : "marks")' 'say(m, done < 0.05 ? "nothing-yet" : "fine")' "says fine about shading" &
 eyes 'if (this.last - fresh.length >= 8)' 'if (false)' "never looks again at a line that was rubbed out and redrawn" &
 wait
@@ -67,4 +58,4 @@ sees decide.ts 'm.glance?.view === "clear" && since >= RULES.again' 'since >= RU
 sees decide.ts '(m.saying.sounds ? RULES.longest : RULES.giveUp)' 'RULES.giveUp' "forgets that it is still talking" &
 sees eyes.ts 'this.whole = this.quad!.every(' 'this.whole = !!this.quad || [].every(' "measures a page that is cut off" &
 wait; }
-all | tee "$work/said"; bad=$(grep -cv "^noticed" "$work/said"); echo "$(grep -c "^noticed" "$work/said") of 43 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$bad" = 1 ]
+all | tee "$work/said"; bad=$(grep -cv "^noticed" "$work/said"); echo "$(grep -c "^noticed" "$work/said") of 36 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$bad" = 1 ]

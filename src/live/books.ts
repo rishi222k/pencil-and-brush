@@ -11,8 +11,6 @@ export type Live = {
   loose: number[];
   /** True once public/lines/<id>.json holds its lines, traced. Then the device can follow each line as it is drawn. */
   lines?: true;
-  /** Steps where GPT-Live may watch too, on our own computers. It is paid by the second, so only where it has earned it. */
-  second?: number[];
 };
 const PEAR = "The pear stands upright. Its wide round bottom is low on the page, and its narrow neck and the stem are at the top. The light comes from the upper left, so the right side is dark and the shadow falls on the table to the right.";
 const FEATHER = "The bare stem starts at the lower left. The feather curves up to its tip at the upper right. The middle line runs through it from end to end. One side of it is at the upper left, the other at the lower right.";

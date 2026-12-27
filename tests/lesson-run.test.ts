@@ -52,7 +52,7 @@ const media = vi.fn(async ({ audio }: { audio: unknown }) => ({
 const clear = { view: "clear", there: true, done: 1, off: null, need: null, part: null, note: "" };
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 async function start(d = DRAWINGS[0]) {
-  await room.start(d, "sarvam", "en-IN", "environment");
+  await room.start(d, "en-IN", "environment");
   await wait();
   if (room.get().mic) socket().receive({ t: "ready" });
 }
@@ -76,7 +76,7 @@ beforeEach(() => {
   vi.stubGlobal("document", { createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data }) }) }) });
   vi.mocked(post).mockReset().mockResolvedValue(clear);
   track.stop.mockClear(); media.mockClear();
-  room = new Room({ talk: "/api/talk", sarvam: true, openai: false });
+  room = new Room({ talk: "/api/talk", sarvam: true });
   room.attach({ videoWidth: 640, videoHeight: 480, play: async () => {} } as HTMLVideoElement);
 });
 afterEach(() => { room.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); });

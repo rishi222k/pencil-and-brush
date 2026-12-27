@@ -1,10 +1,8 @@
 import { getPass, passNow, post } from "../lib/api.ts";
-import { openCamera, photo, sideBySide, type PhoneCamera } from "../lib/camera.ts";
+import { openCamera, photo, type PhoneCamera } from "../lib/camera.ts";
 import type { Lang } from "../lib/languages.ts";
-import { Lesson, type LessonState, type Said } from "../lib/lesson.ts";
+import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
 import type { Drawing } from "../lib/lessons.ts";
-import { LiveCall } from "../lib/live.ts";
-import { canRun, type Mode, type Services } from "../lib/modes.ts";
 import { stepPicture } from "../lib/picture.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
 import { begin, finished, spoke } from "../lib/speed.ts";
@@ -14,7 +12,6 @@ import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
 import { Hands } from "./hands.ts";
 import type { FromEyes, ToEyes } from "./look-worker.ts";
-import { PH, PW } from "./page.ts";
 import type { Recorder } from "./record.ts";
 import { record, shareScreen } from "./record.ts";
 import { Session, type Ended } from "./session.ts";
@@ -30,20 +27,18 @@ const MISSED = "I couldn't answer just then. Ask me again.";
 /** They asked how or where, or they are stuck, so the drawing shows the lines again. */
 const HOW = /\b(?:where|how|show|draw|stuck|help|struggl\w+|confus\w+|not getting|don't (?:get|understand)|can't (?:get|do|draw))\b|\b(?:kahaa?n?|kidhar|kaise|dikha\w*|madad|mushkil|samajh na\w*)\b|कहाँ|कहां|कैसे|दिखा|किधर|मदद|मुश्किल|समझ न|नहीं बन|नहीं हो (?:रहा|पा)|अटक/i;
 type Looked = { view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need: string | null; part: number | null; note: string };
-/** Brings a straightened page the right way up on a canvas. */
-const UP: Record<Turn, [number, number, number, number, number, number]> = { 0: [1, 0, 0, 1, 0, 0], 1: [0, 1, -1, 0, PH, 0], 2: [-1, 0, 0, -1, PW, PH], 3: [0, -1, 1, 0, 0, PW] };
 
 /**
  * The live lesson: it watches all the time, listens while it talks, and stops the moment someone speaks.
  * The screens are the same as before. A vision model on Sarvam compares photos of the paper with the picture, at any angle and on any table.
- * The device notices when the hand pauses and which way up the page is. GPT-Live is a second pair of eyes when it is on,
+ * The device notices when the hand pauses and which way up the page is.
  * Sarvam hears, answers and speaks, and `decide.ts` alone chooses when to say something.
  */
 export class Beside {
   private state = Lesson.initial(); private listeners = new Set<() => void>(); private services: Services;
   private video: HTMLVideoElement | null = null; private run = 0; private undo: (() => void)[] = [];
-  private session: Session | null = null; private sound: Sound | null = null; private wire: Wire | null = null; private second: LiveCall | null = null; private opening = false; private film: Recorder | null = null;
-  private eyes: Worker | null = null; private lines: Lines = []; private pages: { canvas: HTMLCanvasElement; image: string }[] = []; private paper: HTMLCanvasElement | null = null;
+  private session: Session | null = null; private sound: Sound | null = null; private wire: Wire | null = null; private film: Recorder | null = null;
+  private eyes: Worker | null = null; private lines: Lines = []; private pages: { canvas: HTMLCanvasElement; image: string }[] = [];
   private saying: { id: number; live: boolean; more: boolean } | null = null; private folding: ReturnType<typeof setTimeout> | undefined;
 
   constructor(services: Services) { this.services = services; }
@@ -56,13 +51,12 @@ export class Beside {
   private strokes(part: number | null) { this.set({ show: { part, n: this.state.show.n + 1 } }); }
   attach = (v: HTMLVideoElement | null) => { this.video = v; if (v && this.state.stream) { v.srcObject = this.state.stream; void v.play().catch(() => {}); } };
 
-  async start(drawing: Drawing, wanted: Mode, lang: Lang, camera: PhoneCamera = "environment", from = 0) {
+  async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0) {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound()), sharing = shareScreen(this.services.talk);
-    const mode: Mode = canRun(wanted, this.services) && wanted === "pair" ? "pair" : "sarvam";
-    this.requested = mode; this.keep = false;
-    this.spot = this.telling = null; this.told = this.voice = ""; this.whole = false;
+    this.keep = false;
+    this.spot = this.telling = null; this.told = this.voice = "";
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
-    this.set({ ...Lesson.initial(), trial: undefined, drawing, step: from, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
+    this.set({ ...Lesson.initial(), trial: undefined, drawing, step: from, screen: "lesson", mode: "sarvam", lang, status: "connecting", note: "Allow the camera so I can see" });
     const voices = (this.voices = new Voices(lang, sound, this.trial?.prepared)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
     void voices.ready(say, () => !gone() && this.voices === voices && this.state.screen === "lesson");
     const loading = Promise.all([
@@ -77,7 +71,7 @@ export class Beside {
     this.set({ stream, torch, mic: hears, half: front, note }); this.attach(this.video);
     const [lines, pages] = await loading; if (gone()) return;
     this.lines = lines; this.pages = pages;
-    this.film = record(stream, this.services.talk, sound, screen); if (this.film) { const f = this.film; f.note("lesson", { id: drawing.id, lang, mode, camera: stream?.getVideoTracks()[0]?.label, lies: guess }); this.undo.push(() => f.stop()); }
+    this.film = record(stream, this.services.talk, sound, screen); if (this.film) { const f = this.film; f.note("lesson", { id: drawing.id, lang, camera: stream?.getVideoTracks()[0]?.label, lies: guess }); this.undo.push(() => f.stop()); }
     navigator.wakeLock?.request("screen").then((l) => { if (gone()) void l.release(); else this.undo.push(() => void l.release()); }, () => {});
 
     const books = LIVE[drawing.id], now = () => performance.now();
@@ -99,7 +93,7 @@ export class Beside {
       live: (id) => { this.telling = null; this.saying = { id, live: true, more: true }; this.sound?.begin(); },
       heard: (t) => { this.film?.note("heard", { t }); this.asked = t; this.put("you", t); if (this.state.note === MISSED) this.set({ note: "" }); }, missed: () => this.set({ note: MISSED }),
       over: () => this.over(),
-    }, drawing, books.loose, false, this.sees, from);
+    }, drawing, books.loose, this.sees, from);
     if (this.sees) this.watchHands();
     this.session.wire(false); // The buttons and prepared sentences work while live speech connects.
     this.set({ status: this.eyes || this.sees ? "watching" : "idle" });
@@ -112,7 +106,7 @@ export class Beside {
   }
   private trial?: Trial;
   /** A vision model leads this lesson. */
-  private sees = false; private whole = false; private spot: { note: string; there: boolean; part: number | null } | null = null; private asked = ""; private telling: Beside["spot"] = null;
+  private sees = false; private spot: { note: string; there: boolean; part: number | null } | null = null; private asked = ""; private telling: Beside["spot"] = null;
   /** One photo of everything the camera sees, compared with this step's picture. */
   private async compare(id: number, step: number, run: number) {
     const v = this.video, seen = this.pages[step]?.image, lies = this.lies, t = performance.now();
@@ -144,7 +138,6 @@ export class Beside {
     const t = setInterval(() => { if (!this.video?.videoWidth) return; x.drawImage(this.video, 0, 0, 48, 48); if (hands.feed(grey(), performance.now())) { this.film?.note("hand", { moving: hands.moving }); this.session?.tell({ t: "hand", moving: hands.moving }); } }, 100);
     this.undo.push(() => clearInterval(t));
   }
-  private requested: Mode = "sarvam";
   private voice = ""; private lies: Turn = 0;
 
   private voices: Voices | null = null; private keep = false;
@@ -214,44 +207,28 @@ export class Beside {
   private look(guess: Turn) {
     if (typeof createImageBitmap !== "function" || typeof OffscreenCanvas === "undefined") return this.cannotLook();
     const eyes = (this.eyes = new Worker(new URL("./look-worker.ts", import.meta.url), { type: "module" })), tell = (m: ToEyes, move: Transferable[] = []) => eyes.postMessage(m, move); tell({ t: "wake", guess });
-    let busy = false, lost = 0; const paper = (this.paper = Object.assign(document.createElement("canvas"), { width: PW, height: PH })), x = paper.getContext("2d")!, flat = Object.assign(document.createElement("canvas"), { width: PW, height: PH });
+    let busy = false, lost = 0;
     eyes.onmessage = ({ data: r }: MessageEvent<FromEyes>) => {
-      busy = false; if (!r.seen) { this.whole = false; if (++lost === 20 && !this.sees) this.set({ note: WHERE }); this.session?.tell({ t: "tick" }); return; }
+      busy = false; if (!r.seen) { if (++lost === 20 && !this.sees) this.set({ note: WHERE }); this.session?.tell({ t: "tick" }); return; }
       if (r.lies !== null && r.lies !== this.lies) { this.lies = r.lies; this.set({ half: r.lies === 2 }); }
-      this.whole = r.whole; if (lost) { lost = 0; if (this.state.note === WHERE) this.set({ note: "" }); }
-      if (r.view) { const t = r.turn ?? guess, side = t % 2 === 1; flat.getContext("2d")!.putImageData(new ImageData(r.view, PW, PH), 0, 0); paper.width = side ? PH : PW; paper.height = side ? PW : PH; x.setTransform(...UP[t]); x.drawImage(flat, 0, 0); }
+      if (lost) { lost = 0; if (this.state.note === WHERE) this.set({ note: "" }); }
       this.session?.tell({ t: "page", ...r.seen }); this.film?.note("page", { ...r.seen, lies: this.lies });
       if (!this.sees && this.state.eye === "fix" && !this.saying && r.seen.sure && !r.seen.slip) this.set({ eye: "small" }); // they changed it
     };
     eyes.onerror = () => { if (this.eyes === eyes) this.cannotLook(); };
     const t = setInterval(() => {
       const v = this.video, w = v?.videoWidth ?? 0, h = v?.videoHeight ?? 0; if (this.eyes !== eyes || !v || !w || busy) return; busy = true; const k = Math.min(1, 1280 / Math.max(w, h));
-      createImageBitmap(v, { resizeWidth: Math.round(w * k), resizeHeight: Math.round(h * k) }).then((picture) => tell({ t: "frame", picture, at: performance.now() / 1000, view: !!this.second }, [picture]), () => { busy = false; });
+      createImageBitmap(v, { resizeWidth: Math.round(w * k), resizeHeight: Math.round(h * k) }).then((picture) => tell({ t: "frame", picture, at: performance.now() / 1000 }, [picture]), () => { busy = false; });
     }, 200);
-    this.undo.push(() => { clearInterval(t); eyes.terminate(); this.eyes = null; this.paper = null; });
+    this.undo.push(() => { clearInterval(t); eyes.terminate(); this.eyes = null; });
   }
-
-  /** GPT-Live is paid by the second, and the device follows lines better. So it only opens for steps of shading and small marks. */
-  private wantsSecond() { const { drawing, step, mode, stream, screen } = this.state; return !!drawing && !!stream && mode === "pair" && screen === "lesson" && !!LIVE[drawing.id].second?.includes(step); }
-  private secondEyes() {
-    if (!this.wantsSecond()) { this.trial?.watch(false); const call = this.second; this.second = null; this.session?.secondEyes(false); call?.close(); return; }
-    if (this.second) this.current(this.state.step); else if (!this.opening) { this.opening = true; void this.addSecondEyes(this.state.drawing, this.state.lang, this.run).finally(() => { this.opening = false; }); }
-  }
-  /** GPT-Live watches silently. It never gets the microphone, its voice is never played, and the lesson goes on without it if it drops. */
-  private async addSecondEyes(drawing: Drawing, lang: Lang, run: number) {
-    if (!this.video) return; const both = sideBySide(this.video, () => this.pages[this.state.step]?.canvas ?? null, () => (this.whole ? this.paper : null), () => this.lies === 2);
-    const call = new LiveCall(new MediaStream(), both.track, true, { onHelp: () => {}, onSentence: (s) => { this.film?.note("gpt-live", { s, used: this.session?.noticed(s) }); }, onEnd: () => { both.stop(); if (this.second === call) { this.trial?.watch(false); this.second = null; this.session?.secondEyes(false); } } }, "watch");
-    try { await call.connect(drawing.id, "pair", lang); if (run !== this.run || !this.wantsSecond()) return call.close(); this.second = call; this.trial?.watch(true); this.film?.note("gpt-live opened"); this.undo.push(() => call.close()); this.session?.secondEyes(true); this.current(this.state.step); }
-    catch (e) { both.stop(); if (run === this.run) this.set({ mode: "sarvam", note: `${e instanceof Error ? e.message : "GPT-Live did not connect"}, so I'm watching on my own.` }); }
-  }
-  private current(step: number) { this.second?.instruct(`Step ${step + 1} is now current. Look only for differences in this step.`); }
 
   private show(step: number, ended: Ended | null) {
     this.film?.note("step", { step, ended });
     const { drawing, lang } = this.state, s = drawing.stages[step], page = this.pages[step];
     if (ended) this.sound?.chime();
     this.arrived = true; this.spot = null; this.set({ step, screen: "lesson", ready: false, show: { part: null, n: this.state.show.n + 1 }, note: ended ? "" : this.state.note, eye: ended && ended !== "moved" ? "right" : "small", line: "", task: lang === "en-IN" ? s.say : "", seen: page && (this.eyes || this.sees) ? page.image : null });
-    this.eyes?.postMessage({ t: "begin", old: this.lines[step - 1]?.all ?? [], add: this.lines[step]?.add ?? [], at: performance.now() / 1000 } satisfies ToEyes); this.secondEyes();
+    this.eyes?.postMessage({ t: "begin", old: this.lines[step - 1]?.all ?? [], add: this.lines[step]?.add ?? [], at: performance.now() / 1000 } satisfies ToEyes);
   }
   /** A step has just begun, so its strokes are already playing. */
   private arrived = false;
@@ -266,7 +243,7 @@ export class Beside {
     if (clip === "step" || clip === "back") this.arrived = false; if (clip !== "looking") this.told = sentences.at(-1)!; clearTimeout(this.folding); this.film?.note("say", { clip, sentences, slip });
     try { const all = await Promise.all(sentences.map((s) => voices.get(s))); if (gone()) return; if (clip === "back") put(all[1].said, all[0].said); else put(all.map((a) => a.said).join(" ")); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true }); }
     catch { if (gone()) return; if (clip === "back") put(sentences[1], sentences[0]); else put(sentences.join(" ")); this.set({ note: "I lost my voice for a moment. The words are still here." }); }
-    if (clip === "help") this.second?.think(`The app has just told them: "${sentences.join(" ")}" Do not note it again.`); me.more = false;
+    me.more = false;
   }
   private words(id: string, text: string) { this.told = text; this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.put("app", text); this.set({ line: text, eye: t && !t.there ? "fix" : t ? "right" : "say" }); if (t ? !t.there : HOW.test(this.asked)) this.strokes(t?.part ?? null); } }
   /** An answer that failed must not leave the app waiting for it. */
@@ -281,10 +258,9 @@ export class Beside {
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
     this.state.stream?.getTracks().forEach((t) => t.stop());
-    const trial = this.trial?.finish(drawing.id, this.state.lang, this.requested, this.state.mode, camera);
+    const trial = this.trial?.finish(drawing.id, this.state.lang, camera);
     this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, line: this.state.lang === "en-IN" ? drawing.done : "" });
     const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentence
-    this.second?.close();
   }
 
   check = () => this.session?.tell({ t: "meant", wants: "check", words: "", tapped: true });
@@ -295,7 +271,7 @@ export class Beside {
   toggleMic = () => { const on = !this.state.mic; this.state.stream?.getAudioTracks().forEach((t) => { t.enabled = on; }); this.set({ mic: on }); };
   toggleTorch = async () => { const on = !this.state.torch; try { await this.state.stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }); this.set({ torch: on }); } catch { this.set({ torch: null }); } };
   private release() {
-    clearTimeout(this.folding); this.undo.splice(0).forEach((f) => f()); this.session?.stop(); this.session = null; this.second = null; this.film = null; this.saying = null; this.wire?.close(); this.wire = null; this.sound?.close(); this.sound = null;
+    clearTimeout(this.folding); this.undo.splice(0).forEach((f) => f()); this.session?.stop(); this.session = null; this.film = null; this.saying = null; this.wire?.close(); this.wire = null; this.sound?.close(); this.sound = null;
     this.trial = undefined;
     this.state.stream?.getTracks().forEach((t) => t.stop()); this.set({ stream: null, talking: false });
   }

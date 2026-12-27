@@ -152,5 +152,4 @@ export const FISH_LIVE: Live = {
     ["small curved scale marks on the body", "pencil pressed harder on the top fin", "pencil pressed harder around the mouth"],
   ],
   loose: [3],
-  second: [3],
 };

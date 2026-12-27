@@ -103,9 +103,6 @@ describe("a vision model leads", () => {
   it("in shading: one suggestion, then it is theirs to judge, and it never asks for more a second time", () => {
     const lighter = (): Sees => ({ there: false, done: 0.33, note: "Press harder on the top fin." }), twice = play(lighter, [...ask(8000, "like this?"), ...ask(20_000, "like this?")], 26_000, [0]);
     expect(twice.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Press harder on the top fin."]); expect(twice.clips.at(-1)!.what).toBe("marks"); expect(twice.m.step).toBe(0);
-    // A suggestion from the second pair of eyes counts as well.
-    const heard = play(lighter, [[3000, { t: "noticed", note: "The top fin is light." }], ...ask(4000, "like this?"), [14_000, { t: "noticed", note: "The mouth is light." }], ...ask(15_000, "like this?")], 20_000, [0]);
-    expect(heard.tells.map((t) => (t.act as { note: string }).note)).toEqual(["The top fin is light."]); expect(heard.clips.at(-1)!.what).toBe("marks"); expect(heard.m.step).toBe(0);
   });
   it("in shading with nothing drawn yet, and on lines, asking twice gets the same honest answer twice", () => {
     for (const [done, loose] of [[0, [0]], [0.6, []]] as [number, number[]][]) { const r = play(() => ({ done, note: "Press harder." }), [...ask(8000), ...ask(20_000)], 30_000, loose); expect(notes(r)).toEqual(["Press harder.", "Press harder."]); expect(r.m.step).toBe(0); }
@@ -139,7 +136,7 @@ describe("a vision model leads", () => {
   it("20,000 random facts: one voice at a time, never over a person, and never a step they did not ask for", () => {
     let seed = 11; const r = () => ((seed = (seed * 48271) % 2147483647) / 2147483647), pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
     for (let run = 0; run < 40; run++) {
-      let [m] = begin(5, 0, { sees: true, loose: [3], speakUp: r() > 0.5 }), now = 0, talking = false, step = 0;
+      let [m] = begin(5, 0, { sees: true, loose: [3] }), now = 0, talking = false, step = 0;
       for (let i = 0; i < 500; i++) {
         now += Math.floor(r() * 900); const id = m.looking?.id ?? 0;
         const f = pick<() => Fact>([() => ({ t: "tick" }), () => ({ t: "voice", on: !talking }), () => ({ t: "hand", moving: r() > 0.5 }), () => ({ t: "meant", wants: pick(["check", "question", "next", "back", "wait", "there", "repeat", "nothing"]), words: "x" }), () => ({ t: "looked", id, view: pick(["clear", "clear", "covered", "nothing_yet"]), there: r() > 0.5, done: r(), off: pick([null, "a", "b"]), need: pick([null, "add 0", "more 1"]), note: "n" }), () => ({ t: "back" }), () => ({ t: "unseen", id }), () => ({ t: "said", id: m.saying?.id ?? 0 }), () => ({ t: "wire", up: r() > 0.3 })])();

@@ -1,5 +1,4 @@
 import type { Lang } from "../lib/languages";
-import type { Mode } from "../lib/modes";
 import { PRICE } from "../lib/prices.ts";
 import type { Up } from "./wire";
 
@@ -16,8 +15,6 @@ export class Trial {
   private current: Turn = {};
   private replies: Turn[] = [];
   private active: string | null = null;
-  private watchStart: number | null = null;
-  private watchSeconds = 0;
   interruptions = 0;
   pagesDuringSpeech = 0;
   pagesDuringListening = 0;
@@ -71,26 +68,18 @@ export class Trial {
     this.current.queuedMs = Math.round(performance.now() - this.pause);
     this.pause = null; this.active = null;
   }
-  watch(on: boolean) {
-    if (on && this.watchStart === null) this.watchStart = performance.now();
-    if (!on && this.watchStart !== null) {
-      this.watchSeconds += (performance.now() - this.watchStart) / 1000;
-      this.watchStart = null;
-    }
-  }
-  finish(lesson: string, lang: Lang, requested: Mode, finalMode: Mode | "steps", camera: string) {
-    this.watch(false);
+  finish(lesson: string, lang: Lang, camera: string) {
     this.cancelCheck(false);
     const times = this.replies.flatMap((r) => r.queuedMs === undefined ? [] : [r.queuedMs]).sort((a, b) => a - b);
     const n = times.length;
     const medianMs = n ? Math.round((times[(n - 1) >> 1] + times[n >> 1]) / 2) : null;
     return {
-      lesson, lang, requested, finalMode, camera: ["user", "environment", "none"].includes(camera) ? camera : "unknown",
+      lesson, lang, camera: ["user", "environment", "none"].includes(camera) ? camera : "unknown",
       durationSeconds: Math.round((performance.now() - this.start) / 1000),
       vision: { ...this.vision, ...timings(this.checks) }, estimatedSarvamInr: +this.rupees.toFixed(2),
       replies: this.replies, medianMs, ...timings(times), unanswered: this.replies.length - n,
       interruptions: this.interruptions, drops: this.drops, connectionFailures: this.connectionFailures, pagesDuringSpeech: this.pagesDuringSpeech,
-      pagesDuringListening: this.pagesDuringListening, watchSeconds: +this.watchSeconds.toFixed(2),
+      pagesDuringListening: this.pagesDuringListening,
     };
   }
 }

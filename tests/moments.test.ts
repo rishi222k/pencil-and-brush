@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { begin, decide, RULES, type Act, type Fact, type Lesson, type Mind, type Slip } from "@/live/decide";
+import { begin, decide, type Act, type Fact, type Lesson, type Mind, type Slip } from "@/live/decide";
 
 /** Plays a list of [milliseconds, fact] and writes down everything the app did, and when. Sentences last `long` unless cut off. */
 function play(facts: [number, Fact][], steps = 3, long = 2000, lesson: Lesson = {}) {
@@ -51,27 +51,11 @@ describe("the seven moments", () => {
   });
 });
 
-describe("the second pair of eyes", () => {
-  const shading: Lesson = { loose: [0], speakUp: true }, note = (t = "The top fin is lighter than in the picture."): Fact => ({ t: "noticed", note: t }), run = (facts: [number, Fact][], lesson = shading) => play(facts, 3, 2000, lesson);
-  it("on a shading step, passes a fresh note on, once, for Sarvam to say", () => {
-    const r = run([[3000, page()], [12000, note()], [30000, page()]]); expect(r.said.map((s) => s.what)).toEqual(["step", "tell"]); expect(r.said[1].at - 12000).toBeLessThanOrEqual(400); expect(r.log.find((l) => l.act.do === "tell")!.act).toMatchObject({ note: "The top fin is lighter than in the picture.", step: 0 });
+describe("shading, where there are no lines to follow", () => {
+  it("asked if it is right: says it is about marks, and never says fine", () => {
+    const ask: [number, Fact] = [15000, { t: "meant", wants: "check", words: "is this right?" }]; for (const sure of [true, false]) expect(play([[3000, page({ sure })], ask], 3, 2000, { loose: [0] }).said[1].what).toBe("marks");
   });
-  it("on a step with lines to follow, never speaks from a note, but knows it if asked", () => {
-    const line: Lesson = { loose: [2], speakUp: true }; expect(run([[3000, page()], [12000, note()], [30000, page()]], line).said).toHaveLength(1);
-    expect(run([[3000, page()], [12000, note()], [15000, { t: "meant", wants: "question", words: "which fin?" }]], line).log.at(-1)!.act).toMatchObject({ do: "answer", noticed: "The top fin is lighter than in the picture." });
-  });
-  it("stays quiet about notes until watching has been tested, when nobody has turned it on", () => { expect(run([[3000, page()], [12000, note()], [30000, page()]], { loose: [0] }).said).toHaveLength(1); });
-  it("says at most two in a step, and leaves room between them", () => {
-    const r = run([12000, 14000, 20000, 28000, 36000, 44000].map((t, i) => [t, note(`note ${i}`)] as [number, Fact])), told = r.said.filter((s) => s.what === "tell"); expect(told).toHaveLength(RULES.notes); expect(told[1].at - told[0].at).toBeGreaterThanOrEqual(RULES.between);
-  });
-  it("waits while a hand hides the page or somebody is talking, and lets an old note go", () => {
-    expect(run([[3000, page({ hidden: 0.6 })], [12000, note()], [15000, page()]]).said[1].at).toBeGreaterThanOrEqual(15000);
-    expect(run([[3000, page()], [11900, { t: "voice", on: true }], [12000, note()], [30000, { t: "voice", on: false }]]).said).toHaveLength(1);
-  });
-  it("asked if it is right on a shading step: passes on a recent note, or says it is about marks and never says fine", () => {
-    const ask: [number, Fact] = [15000, { t: "meant", wants: "check", words: "is this right?" }]; expect(run([[3000, page({ sure: false })], ask]).said[1].what).toBe("marks"); expect(run([[3000, page()], [14900, note()], ask]).said.map((s) => s.what)).toEqual(["step", "tell"]);
-  });
-  it("without a connection it holds its tongue, because Sarvam says these", () => { expect(run([[3000, page()], [5000, { t: "wire", up: false }], [12000, note()], [30000, page()]]).said).toHaveLength(1); });
+  it("never starts a sentence there by itself", () => { expect(play([[3000, page()], [30000, page()]], 3, 2000, { loose: [0] }).said).toHaveLength(1); });
 });
 
 describe("promises that must hold whatever happens", () => {

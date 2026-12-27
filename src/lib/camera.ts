@@ -59,22 +59,6 @@ export function photo(video: HTMLVideoElement, lies = 0, toCompare = false) {
   return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
 }
 
-/** Puts the lesson beside the live paper, so one video shows GPT-Live both. `paper` is a straightened view, when there is one. */
-export function sideBySide(video: HTMLVideoElement, lesson: () => CanvasImageSource | null, paper?: () => HTMLCanvasElement | null, upsideDown: boolean | (() => boolean) = false) {
-  const c = canvas(1280, 720), x = c.getContext("2d")!;
-  const draw = () => {
-    x.fillStyle = "#171717"; x.fillRect(0, 0, 1280, 720);
-    const l = lesson(), p = paper?.(), from = p ?? video, w = p?.width ?? video.videoWidth, h = p?.height ?? video.videoHeight; if (l) x.drawImage(l, 10, 50, 620, 620);
-    if (w) {
-      const k = Math.min(620 / w, 700 / h);
-      x.save(); x.translate(960, 360); if (!p && (typeof upsideDown === "function" ? upsideDown() : upsideDown)) x.rotate(Math.PI);
-      x.drawImage(from, -w * k / 2, -h * k / 2, w * k, h * k); x.restore();
-    }
-  };
-  draw(); const t = setInterval(draw, 125), track = c.captureStream(8).getVideoTracks()[0];
-  return { track, stop: () => { clearInterval(t); track.stop(); } };
-}
-
 /**
  * Notices, on the device and for free, that a hand was busy drawing and has now paused.
  * It does not compare the paper itself, because a pencil line is too faint for that.

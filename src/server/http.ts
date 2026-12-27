@@ -17,7 +17,7 @@ const NETWORK = 3;
 /** Roughly what one call costs in rupees. */
 const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   say: (b) => Math.min(600, typeof b.text === "string" ? b.text.length : 0) * (b.lang && b.lang !== "en-IN" ? PRICE.translatedLetter : PRICE.letter),
-  hear: (b) => (b.heard ? PRICE.meaning : PRICE.clip),
+  hear: () => PRICE.clip,
   check: () => PRICE.look,
   ask: () => PRICE.answer,
 };
@@ -25,8 +25,6 @@ const RUPEES: Partial<Record<string, (b: Body) => number>> = {
 const SPEND: Most = { visitor: 100, network: 200, all: 300 };
 /** The most rupees the whole app may spend in a day, so that one busy day can't use up everything. */
 export const RUPEES_A_DAY = 500;
-/** GPT-Live is paid by the minute. `spend.ts` holds the total in dollars, and these only share out the turns. After the last one, Sarvam carries on alone. */
-const CALLS: Most = { visitor: 6, network: 12, all: 20 }, GPT_LIVE = ["live", "watch"];
 
 type Count = { key: string; amount: number; most: number; ms: number };
 /** Each count is kept in twelve slices that drop off one by one. With a single total that starts again on the hour, someone could spend two hours' worth in two minutes. */
@@ -69,11 +67,8 @@ export function seat({ visitor, network }: Who) {
 }
 /** Counts what this call will cost before it is made. Returns a way to take that back. */
 function charge(name: string, body: Body, who: Who) {
-  const rupees = RUPEES[name], nothing = () => {};
-  if (rupees) { const cost = rupees(body), full = pay(cost, who); if (full) throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); return () => give(inRupees(cost, who)); }
-  if (!GPT_LIVE.includes(name) || body.end) return nothing; // saying that a call is over costs nothing
-  const turns = hourly("GPT-Live calls", 1, CALLS, who), full = take(turns); if (full?.endsWith(":all")) console.warn(`The whole app has reached its limit: ${full}`);
-  if (full) throw new HttpError(429, "GPT-Live is resting for a while"); return () => give(turns);
+  const cost = RUPEES[name]?.(body) ?? 0; if (!cost) return () => {};
+  const full = pay(cost, who); if (full) throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); return () => give(inRupees(cost, who));
 }
 
 const networkOf = (req: Request) => {
@@ -132,6 +127,6 @@ export function route(name: string, perMinute: number, fn: (body: Body) => Promi
     try { body = JSON.parse(raw); } catch { throw new HttpError(400, "Not valid JSON"); }
     if (!body || typeof body !== "object") throw new HttpError(400, "Not valid JSON");
     const undo = charge(name, body, who);
-    try { return await fn(body); } catch (e) { if (e instanceof HttpError && (e.status === 400 || GPT_LIVE.includes(name))) undo(); throw e; } // 400 is our own answer, given before Sarvam is asked
+    try { return await fn(body); } catch (e) { if (e instanceof HttpError && e.status === 400) undo(); throw e; } // 400 is our own answer, given before Sarvam is asked
   });
 }
