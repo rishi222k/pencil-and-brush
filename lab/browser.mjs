@@ -147,7 +147,7 @@ async function finish(page, steps) {
     await action.click();
   }
   await button(page, "All drawings").waitFor();
-  assert.ok(await page.evaluate(() => window.testTracks.every(t => t.readyState === "ended")));
+  await page.waitForFunction(() => window.testTracks.every(t => t.readyState === "ended"));
 }
 
 async function download(page) {
@@ -197,19 +197,20 @@ test("a tip survives losing the voice, and the look at the finished drawing show
   await look(page);
   await page.getByText(tip).filter({ visible: true }).waitFor();
   await button(page, "Look again").waitFor();
-  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: "Try a middle layer." };
+  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: ["Try a middle layer.", "The shading runs over the edges."], match: 60 };
   network.review = { back: review, said: review };
   await finish(page, 5);
   await page.getByText(review.good[0]).waitFor();
-  await page.getByText(review.next).waitFor();
+  for (const line of review.next) await page.getByText(line).waitFor();
+  await page.getByText("About 60% like the picture").waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await button(page, "Back to the last step").click();
   await atStep(page, 5);
-  assert.equal(await page.getByText(review.next).count(), 0);
+  assert.equal(await page.getByText(review.next[0]).count(), 0);
   network.review = null;
   await button(page, "Finish").click();
   await button(page, "All drawings").waitFor();
-  assert.equal(await page.getByText("One thing to try").count(), 0);
+  assert.equal(await page.getByText("What to work on").count(), 0);
 });
 
 test("a failed check is tried again, and moving on drops the photo still on its way", async t => {
@@ -248,7 +249,7 @@ test("without a server key the phone plays its recorded voice, tests the mic loc
   await button(page, "Test mic").click();
   await page.getByText(/Say a few words/).waitFor();
   await button(page, "Stop").click();
-  assert.ok(await page.evaluate(() => window.testTracks.every(t => t.readyState === "ended")));
+  await page.waitForFunction(() => window.testTracks.every(t => t.readyState === "ended"));
   await button(page, "Begin").click();
   await page.waitForFunction(() => window.clipCount === 2);
   assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");

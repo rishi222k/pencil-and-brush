@@ -15,6 +15,12 @@
 | 35 | The page is changed to one with a round circle. |
 | 49 | "Your big circle is much rounder now." Then it waits. |
 
+## When the drawing looks like something else
+
+A visible sketch can match none of the expected parts. The app now takes a closer look even in that case. It asks what the main drawing resembles, which features support that reading and how to adapt one existing mark. Two clear photos must agree on the subject. Before the learner hears a correction, the model also identifies the paper and reference separately without being told what to expect. Simple construction shapes, an obstructed page or conflicting identifications cannot confirm a different subject.
+
+To try it, open Pear and draw a house with a roof, windows and a door. Leave it visible and pause. Listen for one suggestion that relates what you drew to the pear. Then try a fresh lesson with just the construction circles. The app should leave those shapes unnamed. Tap the check button to see the visual status while the app looks. The live app no longer plays a waiting line.
+
 ## What we took from GPT-Live, and what we didn't
 
 GPT-Live watches the video and decides by itself when to talk. That is why it feels alive. In the study it is also its weak spot: 52.3% on the test for speaking up at the right moment, and people reported being cut off. So we copied the watching and kept the deciding.

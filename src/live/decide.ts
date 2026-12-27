@@ -11,7 +11,7 @@ export type Wants = "check" | "question" | "next" | "back" | "repeat" | "wait" |
 /** Sentences written ahead of time and kept on the device. "help" has one version for each place a step can go astray. */
 export type Clip = "step" | "help" | "fine" | "hand" | "nothing-yet" | "not-sure" | "marks" | "offline" | "end" | "looking" | "no-look" | "tilt" | "glare" | "dark" | "lost" | "back" | "wait" | "here" | "grid";
 /** What someone beside them would notice on this page, in its own words. `about` is the kind of thing, `tip` one thing to change, or empty, `good` something that works, or empty, and `claim` what the tip rests on, for the server to look at again. */
-export type Remark = { about: string; tip: string; good: string; claim: string };
+export type Remark = { about: string; tip: string; good: string; claim: string; other?: string };
 export type Fact =
   | { t: "tick" }
   /** They laid a grid over the picture. */
@@ -125,7 +125,7 @@ function heeded(m: Mind, g: Glance) {
 }
 /** "Is this right?" The page has been watched all along, so the answer is already known. If a hand hides it, or we cannot tell yet, we say so and never guess. */
 function check(m: Mind): [Mind, Act[]] {
-  if (m.sees) { const [n, a] = glanceAt({ ...m, owed: null }, true); return [{ ...n, asked: n.looking }, a]; } // without a word: the answer is there in a second or two
+  if (m.sees) { const [n, a] = glanceAt({ ...m, owed: null, cut: null }, true); return [{ ...n, asked: n.looking }, a]; } // without a word: the answer is there in a second or two
   const { slip, hidden, done, sure } = m.page; if (m.loose.includes(m.step)) return hidden > RULES.hidden ? say(m, "hand") : say(m, done < 0.05 ? "nothing-yet" : "marks"); if (slip) return say(m, "help", [], slip); if (hidden > RULES.hidden) return say(m, "hand"); return say(m, done < 0.05 ? "nothing-yet" : sure ? "fine" : "not-sure");
 }
 
@@ -143,7 +143,7 @@ function unsaid(m: Mind, was: Saying): [Mind, Act[]] {
 }
 /** Takes a photo for the vision model. A newer look replaces an older one. */
 function glanceAt(m: Mind, asked = false): [Mind, Act[]] {
-  const id = m.id + 1, notice = !slow(m) && (asked || m.owed !== null || !m.kind && !m.light && !!m.glance?.done && m.nudges < RULES.most && (pending(m) || /* about to be praised */ m.agree === 1 || /* nothing new may be said for a while after a correction, so there is no use in asking */ m.now - m.nudgedAt >= RULES.space - RULES.notice && m.now - m.noticedAt >= RULES.notice)),
+  const id = m.id + 1, notice = !slow(m) && (asked || m.owed !== null || !m.kind && !m.light && m.glance?.view === "clear" && m.nudges < RULES.most && (pending(m) || /* about to be praised */ m.agree === 1 || /* nothing new may be said for a while after a correction, so there is no use in asking */ m.now - m.nudgedAt >= RULES.space - RULES.notice && m.now - m.noticedAt >= RULES.notice)),
     sure = notice && (asked || m.owed !== null || m.agree === 1 || !!m.hint), open = m.open && m.now - m.open.at < RULES.open && (asked || mending(m) || m.now - m.open.seen >= RULES.notice) ? m.open.claim : null;
   return [{ ...m, id, looking: { id, at: m.now }, lookedAt: m.now, stirred: m.moving, ...(notice && { noticedAt: m.now }) }, [{ do: "look", id, step: m.step, ...(asked && { asked }), ...(notice && { notice }), ...(sure && { sure }), ...(open && { open }) }]];
 }
@@ -156,7 +156,7 @@ const SPOTS = ["tip place", "tip shape"];
 /** What we mentioned is still so. Praising the page now would sound as if nobody had looked. */
 const standing = (m: Mind) => !!m.open && !m.open.n && m.now - m.open.at < RULES.open;
 /** Two looks agree on something to bring up, and it is new, and the last correction was a while ago. Someone who comments on everything is not listened to. */
-const worth = (m: Mind) => !!m.hint && m.hint.n >= 2 && !m.told.includes(`tip ${m.hint.about}`) && m.nudges < RULES.most && spaced(m);
+const worth = (m: Mind) => !!m.hint && m.hint.n >= 2 && m.now - m.hint.at < RULES.recent && !m.told.includes(`tip ${m.hint.about}`) && m.nudges < RULES.most && spaced(m);
 const spaced = (m: Mind) => m.now - m.nudgedAt >= RULES.space;
 /** We bring this up now, so it is not brought up again, neither in these words nor in the ones written ahead. */
 const mention = (m: Mind): Mind => ({ ...m, told: [...m.told, `tip ${m.hint!.about}`, ...(m.glance?.off ? [m.glance.off] : [])], nudges: m.nudges + 1, nudgedAt: m.now, open: { claim: m.hint!.claim, at: m.now, fixed: "", n: 0, seen: m.now } });
@@ -169,6 +169,8 @@ export const slow = (m: Mind) => m.misses > 0 || m.took > RULES.late * 0.6;
 function due(m: Mind) {
   if (m.looking) return false; const since = m.now - m.lookedAt, still = !m.moving && m.now - m.stillAt >= RULES.still;
   if (m.kind && !m.again && !m.refining && !m.open && !m.asked && m.owed === null && !m.stirred) return since >= RULES.after; // the step is done and they know it
+  // There are marks, but none match the step. Find out what they drew even if the hand has stopped.
+  if (m.glance?.view === "clear" && !m.glance.done && !m.light && !slow(m) && !m.kind && m.noticedAt < m.begunAt && spaced(m)) return since >= RULES.again;
   return (pending(m) || mending(m)) && since >= RULES.again || m.owed !== null && since >= (m.stirred || m.misses ? RULES.again : RULES.busy) || m.agree === 1 && m.glance?.view === "clear" && since >= RULES.again || still && m.same === 1 && since >= RULES.again || still && m.stirred && since >= RULES.look || m.moving && since >= RULES.busy || since >= RULES.idle;
 }
 /** The step is there. Says so in a few plain words, or the one thing to change first. */
@@ -190,6 +192,7 @@ function reply(was: Mind): [Mind, Act[]] {
   if (m.light && !m.lit && !g.there) return say({ ...m, lit: true, owed: m.now }, m.lamp ? "tilt" : m.light); // say what is wrong with the light, and look again. If they ask once more, they get what we see
   if (g.view === "nothing_yet") return say(m, "nothing-yet");
   const tip = m.hint?.at === g.at; // from this very photo
+  if (tip && m.hint?.about === "subject") return m.hint.n >= 2 ? utter(mention(m), m.hint.tip) : say(m, "not-sure");
   if (g.there) return praise({ ...m, agree: Math.max(2, m.agree) }, g.note, tip);
   if (tip) return utter(mention(m), join(works(m), m.hint!.tip));
   if (heeded(m, g)) return say({ ...m, kind: true, taken: true }, "fine");
@@ -226,9 +229,13 @@ function led(m: Mind): [Mind, Act[]] {
 }
 /** Keeps what a closer look saw. Looks agree when they are about the same thing, because the words are new each time. */
 function noticed(m: Mind, f: Extract<Fact, { t: "looked" }>, now: number): Partial<Mind> {
-  const r = f.remark, same = m.hint?.about === r?.about;
+  const r = f.remark, previous = m.hint;
+  if (f.view !== "clear" || f.light) return previous?.about === "subject" ? { hint: null, good: null } : {};
+  // A name is a stronger claim than a proportion. Require the same name on
+  // consecutive clear photos and discard it immediately if the evidence changes.
+  const same = previous && previous.about === r?.about && (r.about !== "subject" || previous.other === r.other && now - previous.at < RULES.recent);
   return {
-    ...(r && { hint: r.tip ? { ...r, n: same ? m.hint!.n + 1 : 1, since: same ? m.hint!.since : now, at: now, quick: !m.hint } : null, good: r.good ? { line: r.good, at: now } : null }),
+    ...((r || previous?.about === "subject") && { hint: r?.tip ? { ...r, n: same ? previous.n + 1 : 1, since: same ? previous.since : now, at: now, quick: !previous } : null, good: r?.good && r.about !== "subject" ? { line: r.good, at: now } : null }),
     ...(m.open && f.fixed !== undefined && { open: { ...m.open, fixed: f.fixed ?? "", n: f.fixed ? m.open.n + 1 : 0, seen: now } }),
   };
 }
@@ -256,11 +263,11 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
       // Two photos can both show a finished step and disagree about how it looks. Then it is still finished, and we only leave out how it looks.
       const unlike = f.there && m.glance?.there && m.glance.note !== f.note, changed = unlike && m.kind, torn = unlike && !m.kind && !m.asked;
       const agree = f.view === "covered" ? m.agree : f.view === "clear" && f.there ? (changed ? 1 : m.agree + 1) : 0;
-      m = { ...m, light: f.light ?? null, ...(f.view !== "covered" && { blocked: 0 }), ...(m.owed !== null && f.view !== "covered" && (!f.light || f.there) && !m.asked && { owed: null, ...(now - m.owed < RULES.owe && { asked: { id: f.id, at: now } }) }), glance: { id: f.id, at: now, view: f.view, there: f.there, done: f.done, off: f.off, need: f.need ?? null, note: torn ? "" : f.note, technique: torn ? undefined : f.technique }, ...(f.view === "clear" && !f.light && noticed(m, f, now)), agree, readyAt: agree === 2 && m.agree < 2 ? now : m.readyAt, same: f.view !== "clear" || !need ? 0 : last === need ? m.same + 1 : 1, ...(m.again && f.view === "clear" && !f.there && { again: false, kind: false }) };
+      m = { ...m, light: f.light ?? null, ...(f.view !== "covered" && { blocked: 0 }), ...(m.owed !== null && f.view !== "covered" && (!f.light || f.there) && !m.asked && { owed: null, ...(now - m.owed < RULES.owe && { asked: { id: f.id, at: now } }) }), glance: { id: f.id, at: now, view: f.view, there: f.there, done: f.done, off: f.off, need: f.need ?? null, note: torn ? "" : f.note, technique: torn ? undefined : f.technique }, ...noticed(m, f, now), agree, readyAt: agree === 2 && m.agree < 2 ? now : m.readyAt, same: f.view !== "clear" || !need ? 0 : last === need ? m.same + 1 : 1, ...(m.again && f.view === "clear" && !f.there && { again: false, kind: false }) };
     }
   }
   // Asked, and about to say that something looks different: take a second photo first. One look can be mistaken.
-  if (f.t === "looked" && m.asked?.id === f.id && !m.asked.twice && !m.asked.seen && f.view === "clear" && !f.there && (f.off || before)) { const [n, a] = glanceAt(m, true); return [{ ...n, asked: { id: n.id, at: m.asked.at, twice: true } }, a]; }
+  if (f.t === "looked" && m.asked?.id === f.id && !m.asked.twice && !m.asked.seen && f.view === "clear" && !f.there && (f.off || before || !f.light && f.remark?.about === "subject" && m.hint?.n === 1)) { const [n, a] = glanceAt(m, true); return [{ ...n, asked: { id: n.id, at: m.asked.at, twice: true } }, a]; }
   if (f.t === "said") return m.saying?.id === f.id ? [{ ...m, saying: null, spokeAt: now }, []] : [m, []];
   if (f.t === "sounds") return m.saying?.id === f.id ? [{ ...m, saying: { ...m.saying, since: now, sounds: true } }, []] : [m, []];
   if (f.t === "next") return onward(m); if (f.t === "back") return backward(m);

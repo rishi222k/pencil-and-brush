@@ -8,7 +8,7 @@ import { AFTER } from "@/live/after";
 import { says, subject } from "@/live/says";
 import { LIVE, type Near } from "@/live/books";
 import { boxShape, CORNERS, SHAPE, type Corners } from "../live/shape";
-import { GRID, ABOUT, NOTICE_KEYS, noticing, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
+import { GRID, ABOUT, NOTICE_KEYS, noticing, identifying, IDENTIFY_KEYS, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
 import { friendly, ours, toTranslate } from "./lines";
 import { LINES } from "@/live/words";
@@ -186,7 +186,24 @@ export async function notice(b: { seen: string; paper: string; drawing: Drawing;
   const grid = b.grid ? GRID : "", step = b.drawing.stages.indexOf(b.stage), text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step]) + grid;
   const o = await glance<Seen>(text, [b.seen, b.paper], NOTICE_KEYS, 4000), both = [{ about: o.about, how: o.how, tip: o.tip, claim: o.claim }, { about: o.about2, how: o.how2, tip: o.tip2, claim: o.claim2 }];
   if (typeof o.good !== "string" || both.some((x) => !ABOUT.includes(x.about) || typeof x.tip !== "string" || typeof x.claim !== "string")) throw new HttpError(502, "The answer could not be read");
-  const tips = both.filter((x) => matters(x.about, x.how, b.stage)).map((x) => ({ about: x.about, tip: x.tip.trim().slice(0, 200), claim: x.claim.trim().slice(0, 300) })).filter((x) => x.tip && x.claim), good = o.good.trim().slice(0, 120);
+  // A different subject needs a stable identity across frames. Don't combine it
+  // with praise for a part the learner may never have drawn.
+  const subject = o.about === "subject", other = typeof o.other === "string" ? o.other.trim().toLowerCase() : "";
+  const none: Remark = { about: "nothing", tip: "", claim: "", good: "" };
+  if (subject) {
+    const goal = b.drawing.title.toLowerCase();
+    if (o.how !== "clear" || !/^[a-z]+(?: [a-z]+){0,2}$/.test(other) || other.length > 36 || other === goal ||
+        typeof o.see !== "string" || !o.see.trim() || o.see.length > 220 || !o.tip.toLowerCase().includes(other) ||
+        !o.tip.toLowerCase().includes(goal) || o.tip.length > 200) return none;
+    if (!b.quick) {
+      const identify = (image: string, extra = "") => glance<{ kind: string; name: string }>(identifying + extra, image, IDENTIFY_KEYS, 3000);
+      const [paper, reference] = await Promise.all([identify(b.paper, grid), identify(b.seen)]);
+      if (paper.kind !== "distinct" || paper.name.trim().toLowerCase() !== other) return none;
+      if (reference.kind !== "guides" && !(reference.kind === "distinct" && reference.name.trim() && reference.name.trim().toLowerCase() !== other)) return none;
+    }
+    return { about: "subject", other, tip: o.tip.trim(), good: "", claim: seal(`Main subject: ${other}. Visible features: ${o.see.trim()}`) };
+  }
+  const tips = both.filter((x) => x.about !== "subject" && matters(x.about, x.how, b.stage)).map((x) => ({ about: x.about, tip: x.tip.trim().slice(0, 200), claim: x.claim.trim().slice(0, 300) })).filter((x) => x.tip && x.claim), good = o.good.trim().slice(0, 120);
   if (b.quick) return { ...(tips[0] ? { ...tips[0], claim: seal(tips[0].claim) } : { about: "nothing", tip: "", claim: "" }), good: "" };
   // All of it is checked in a new look before anyone hears it. False praise is as bad as a false correction, and what is just as true of the picture they follow is no mistake of theirs.
   const claims = tips.map((x) => x.claim), ask = async (all: string[], image: string) => { const so = all.length ? await glance<Record<string, string>>(doubting(b.drawing, all) + grid, image, doubtKeys(all.length), 3000) : {}; return all.map((_, i) => so[`so${i + 1}`]); };
@@ -194,8 +211,9 @@ export async function notice(b: { seen: string; paper: string; drawing: Drawing;
   return { ...(one ? { ...one, claim: seal(one.claim) } : { about: "nothing", tip: "", claim: "" }), good: theirs[tips.length] === "yes" ? good : "" };
 }
 /** The same for the lines of the Box, from its corners. `part` is what it is about, because nobody should hear about sides they have not drawn yet. */
-async function noticedBox(paper: string): Promise<Remark & { part?: number }> {
-  const [first] = (await measured(paper)) ?? []; if (!first) return { about: "nothing", tip: "", claim: "", good: "" };
+async function noticedBox(b: Parameters<typeof notice>[0]): Promise<Remark & { part?: number }> {
+  const [found, other] = await Promise.all([measured(b.paper), notice(b).catch(() => null)]); if (other?.about === "subject") return other; // corners can be found in a house as well
+  const [first] = found ?? []; if (!first) return { about: "nothing", tip: "", claim: "", good: "" };
   const { part, tip, claim } = SHAPE[first]; return { about: "shape", tip, claim: seal(claim), good: "", part };
 }
 /** What is better now, if what we last mentioned has changed. Null if it hasn't, or we can't tell. */
@@ -211,7 +229,7 @@ const PATIENCE = 3500;
 /** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
 export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; open: unknown; grid?: boolean }) {
   const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
-  const [remark, fixed] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox(b.paper) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid)) : undefined]);
+  const [remark, fixed] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure }) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid)) : undefined]);
   return { remark, fixed };
 }
 

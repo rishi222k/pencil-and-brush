@@ -17,7 +17,7 @@ function clipDuration(lang) {
   return audio.length / 384 * 24;
 }
 
-function replay(clipMs, checkMs) {
+function replay(checkMs) {
   let [mind] = begin(5, 0, { sees: true });
   function send(fact, t) {
     const [next, actions] = decide(mind, fact, t);
@@ -27,11 +27,9 @@ function replay(clipMs, checkMs) {
   send({ t: "said", id: mind.saying.id }, 0);
   const actions = send({ t: "meant", wants: "check", words: "", tapped: true }, 0);
   const look = actions.find(a => a.do === "look");
-  const clip = actions.find(a => a.do === "play" && a.clip === "looking");
-  if (!look || !clip) throw new Error("Check flow changed. Update the replay.");
-  // Reproduce the 50 ms interval in Beside. A queued clip ends before that tick's decision.
+  if (!look || actions.some(a => a.do === "play")) throw new Error("A check should take a photo silently.");
+  // Reproduce the 50 ms interval in Beside.
   for (let t = 0; t <= 6000; t += 50) {
-    if (t === Math.ceil(clipMs / 50) * 50) send({ t: "said", id: clip.id }, t);
     if (t === checkMs) {
       const result = send({ t: "looked", id: look.id, view: "clear", there: true, done: 1,
         off: null, note: "Visible detail", technique: "working" }, t);
@@ -43,11 +41,12 @@ function replay(clipMs, checkMs) {
 }
 
 console.log("Simulated tap to request for spoken feedback, ms. No network, synthesis or speaker timing.");
-console.table(["en-IN", "hi-IN", "ta-IN", "instant clip (simulation)"].flatMap(lang => {
-  const clipMs = lang.endsWith("-IN") ? clipDuration(lang) : 0;
+console.table(["en-IN", "hi-IN", "ta-IN"].flatMap(lang => {
+  const previousClipMs = clipDuration(lang);
   return [400, 900, 2200].map(checkMs => {
-    const tellMs = replay(clipMs, checkMs);
-    return { lang, clipMs, checkMs, tellMs, waitingAfterResultMs: tellMs - checkMs };
+    const tellMs = replay(checkMs);
+    const previousWaitMs = Math.max(0, Math.ceil(previousClipMs / 50) * 50 - checkMs);
+    return { lang, previousClipMs, checkMs, previousWaitMs, tellMs, waitingAfterResultMs: tellMs - checkMs };
   });
 }));
 

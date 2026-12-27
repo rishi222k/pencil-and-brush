@@ -26,6 +26,42 @@ const ask = (at: number, words = "is this right?"): [number, Fact][] => [[at - 9
 /** The device was fooled by the table: it thinks a hand hides the page and a line is off. */
 const fooled: Fact = { t: "page", done: 0.1, sure: false, hidden: 0.7, drawing: false, slip: { line: "1 down", at: [10, 10] } };
 
+describe("what they are drawing", () => {
+  const dog = { about: "subject", other: "dog", tip: "Those long ears look like a dog's. For a cat, turn the tips upwards.", claim: "sealed", good: "" };
+  const photo = { done: 0, note: "", remark: dog };
+  it("checks visible marks even with zero matching parts, confirms on another photo and speaks once", () => {
+    let first = true;
+    const r = play(() => {
+      if (!first) return photo;
+      first = false;
+      return { done: 0 };
+    }, [], 90_000);
+    expect(r.looks[1].act).toMatchObject({ notice: true });
+    expect(r.looks[2].act).toMatchObject({ notice: true, sure: true });
+    expect(notes(r)).toEqual([dog.tip]);
+    expect(r.tells[0].at).toBeGreaterThanOrEqual(RULES.settle);
+    expect(r.tells[0].at).toBeLessThan(15_000);
+    expect(r.m.step).toBe(0);
+  });
+  it("a spoken or tapped check gives the correction without announcing either photo", () => {
+    for (const tapped of [true, undefined] as const) {
+      const r = play(() => photo, [[3000, { t: "meant", wants: "check", words: "", tapped }]], 10_000);
+      expect(r.looks).toHaveLength(2);
+      expect(r.looks.every(({ act }) => act.do === "look" && act.sure)).toBe(true);
+      expect(r.clips.map((c) => c.what)).toEqual(["step"]);
+      expect(notes(r)).toEqual([dog.tip]);
+    }
+  });
+  it("never names a subject after conflicting, uncertain, obscured or poorly lit evidence", () => {
+    for (const second of [{ remark: { ...dog, other: "fox" } }, { remark: null }, { view: "covered" }, { light: "glare" }] as const) {
+      let first = true;
+      const r = play(() => { if (!first) return { ...photo, ...second }; first = false; return photo; }, ask(3000), 6000);
+      expect(notes(r)).toEqual([]);
+      expect(r.m.hint?.other).not.toBe("dog");
+    }
+  });
+});
+
 describe("a vision model leads", () => {
   it("a hand left over the page does not set off a run of looks", () => {
     const r = play((t) => (t < 6000 ? { there: true } : { view: "covered" }), [], 126_000); expect(r.looks.length).toBeLessThan(12); expect(r.tells).toHaveLength(0);
@@ -122,9 +158,9 @@ describe("a vision model leads", () => {
   it("asked, and that photo fails: says so, and never answers from an older one", () => {
     const r = play((t) => (t < 9000 ? { note: "old" } : "fails"), ask(10_000), 16_000); expect(r.tells).toHaveLength(0); expect(r.clips.at(-1)!.what).toBe("no-look");
   });
-  it("talked over while it looks: stops, and a late answer never talks over them", () => {
+  it("speaking while it looks: there is no filler to stop and a late answer never talks over them", () => {
     const r = play(() => ({ there: false, note: "late" }), [...ask(10_000), [10_300, { t: "voice", on: true }], [14_000, { t: "voice", on: false }], [14_200, { t: "meant", wants: "question", words: "where is the tail?" }]], 24_000);
-    expect(r.tells).toHaveLength(0); expect(r.log.find((l) => l.act.do === "answer")!.act).toMatchObject({ words: "where is the tail?", view: "clear", noticed: "late" });
+    expect(r.log.some((l) => l.act.do === "hush" && l.at === 10_300)).toBe(false); expect(r.tells).toHaveLength(0); expect(r.log.find((l) => l.act.do === "answer")!.act).toMatchObject({ words: "where is the tail?", view: "clear", noticed: "late" });
   });
   it("a photo of the last step says nothing about this one", () => { let [m] = begin(3, 0, { sees: true }); [m] = decide(m, { t: "tick" }, 4100); const id = m.looking!.id; [m] = decide(m, { t: "next" }, 4200); [m] = decide(m, { t: "looked", id, view: "clear", there: true, done: 1, off: null, note: "x" }, 4300); expect(m).toMatchObject({ step: 1, agree: 0, glance: null }); });
   it("with no connection for its voice, a good look still gets an answer, and it goes on", () => { const r = play((_, step) => ({ there: !step }), [[100, { t: "wire", up: false }], ...ask(3500)], 9000); expect(r.clips.map((c) => c.what).slice(-2)).toEqual(["fine", "step"]); expect(r.m.step).toBe(1); });
@@ -245,7 +281,7 @@ describe("someone beside you: speaks up by itself about your page, and rarely", 
   });
   it("only pays for the closer questions whose answer it could use", () => {
     type L = { at: number; act: Act }; const more = (l: L) => l.act as { notice?: true; sure?: true; open?: string }, closer = (r: ReturnType<typeof play>) => r.looks.filter((l) => more(l).notice);
-    expect(closer(play(() => ({ done: 0, remark: none }), [], 60_000))).toHaveLength(0); // nothing is drawn yet
+    expect(closer(play(() => ({ view: "nothing_yet", done: 0, remark: none }), [], 60_000))).toHaveLength(0); // nothing is drawn yet
     let first = true; const r = play((t) => { const remark = first ? undefined : t < 60_000 ? size : none; first = false; return { remark, fixed: null }; }, [], 90_000), told = r.tells[0].at; expect(notes(r)).toEqual([size.tip]);
     expect(more(closer(r)[0]).sure).toBeUndefined(); expect(more(closer(r)[1]).sure).toBe(true); expect(closer(r)[1].at).toBeLessThan(told); // the first only says what stands out, and nothing is said before the second has made sure
     expect(closer(r).filter((l) => l.at > told && l.at < told + RULES.space - RULES.notice)).toHaveLength(0); // no second correction could be said yet

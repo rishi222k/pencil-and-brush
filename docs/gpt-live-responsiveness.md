@@ -2,7 +2,7 @@
 
 27 December 2026 · [100 experiments in CSV](gpt-live-experiments.csv) · [Offline timing replay](../lab/responsiveness.mjs) · [What we built from it: a guide that corrects without nagging](while-you-draw.md)
 
-**First change to try** — Show that the camera is checking immediately. Give the actual observation as soon as it is safe to do so. Reserve a short spoken acknowledgement for a genuinely slow check. In the English and Hindi replay a 400 ms result currently waits another 1,350 ms before the app even requests speech. We can test removing that wait without changing models.
+**First change built**: the live app shows that the camera is checking immediately. A spoken acknowledgement used to delay the observation. With the current English and Hindi recordings, a simulated 400 ms result would wait another 1,750 ms for that clip. The updated replay requests speech as soon as the result is ready. Phone playback still needs testing.
 
 **What we have** — The `drawing-feedback` branch starts at the exact head of [PR #22](https://github.com/rishi222k/pencil-and-brush/pull/22), `25b6b83`. Commit `357dcd3` adds checks for technique across all 23 steps, an immediate check on request, follow-up after a refinement and a review on the last photo. Progress stays under the learner's control. The performance ideas below are proposals. No live comparison, new paid API calls or real-device trial went into this report.
 
@@ -75,13 +75,14 @@ P90 and p95 use nearest rank. Three of 43 available replies exceeded one second.
 
 Run `node --experimental-strip-types lab/responsiveness.mjs` at the repo root. To include the optional private historical log, append `lab/out/languages-run2.txt` if available. The script reads the real checked-in MP3 frame lengths and feeds the actual [decision function](../src/live/decide.ts) a tap, a clear completed step, and 50 ms ticks. It assumes instant clip startup, tap aligned with the timer, no interruptions and no second photo. Encoded length includes padding. Device decoding, leading silence, networking and speaker delay can change the result.
 
-| Acknowledgement | Encoded ms | 400 ms camera result | 900 ms camera result | 2,200 ms camera result |
+| When the app requests speech | Encoded ms | 400 ms camera result | 900 ms camera result | 2,200 ms camera result |
 | --- | ---: | ---: | ---: | ---: |
-| English or Hindi | 1,728 | Request tip at 1,750 ms | 1,750 ms | 2,200 ms |
-| Tamil | 1,968 | 2,000 ms | 2,000 ms | 2,200 ms |
-| Simulated immediate clip completion | 0 | 400 ms | 900 ms | 2,200 ms |
+| Previous flow with English clip | 2,112 | 2,150 ms | 2,150 ms | 2,200 ms |
+| Previous flow with Hindi clip | 2,136 | 2,150 ms | 2,150 ms | 2,200 ms |
+| Previous flow with Tamil clip | 1,968 | 2,000 ms | 2,000 ms | 2,200 ms |
+| Current flow with visual status | 0 | 400 ms | 900 ms | 2,200 ms |
 
-The camera starts alongside the clip. [The lesson](../src/live/beside.ts) reports when playback finishes. Only then can [the decision function](../src/live/decide.ts) ask for speech. At 400 ms that leaves **1,350 ms** in English/Hindi or **1,600 ms** in Tamil on the table in this replay. At 2,200 ms the camera dominates and the same change buys no time. The simulation ends before the tip plays. A real phone test must determine how much of this delay we can actually remove.
+The replay estimates the old wait by rounding each clip up to the next 50 ms tick. It runs the current [decision function](../src/live/decide.ts) directly. At 2,200 ms the camera dominates and the change saves no time. The simulation ends before the tip plays. When the app suspects a different subject, it can still wait for another photo to confirm that observation.
 
 ### Where time goes in this branch
 
