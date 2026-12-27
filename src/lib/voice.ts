@@ -1,6 +1,7 @@
 import { ApiError, lines, post } from "./api";
 import type { Lang } from "./languages";
 import { begin, finished, rest, spoke, started, wholeClips } from "./speed";
+import { Voices } from "../live/voices";
 
 /** The words arrive first. `at` is when they did. */
 type Clip = { said: string; at: number; sound: Sound };
@@ -54,7 +55,12 @@ export class Voice {
   private pieces = !wholeClips();
   private closed = false;
 
-  constructor() { void this.ctx.resume(); }
+  private recordings?: Voices;
+  constructor(recordedLanguage?: Lang) {
+    this.unlock();
+    if (recordedLanguage) this.recordings = new Voices(recordedLanguage, { decode: b => this.ctx.decodeAudioData(b) }, undefined, false);
+  }
+  unlock() { void this.ctx.resume().catch(() => {}); }
 
   chime(up = true) {
     const c = this.ctx, t = c.currentTime;
@@ -74,7 +80,11 @@ export class Voice {
     let clip = this.clips.get(k);
     if (!clip) {
       const forget = () => this.clips.delete(k);
-      clip = this.pieces ? this.load(text, lang, forget) : this.loadWhole(text, lang);
+      clip = this.recordings ? this.recordings.get(text).then(line => {
+        const sound = new Sound();
+        sound.swap(line.sound);
+        return { said: line.said, sound, at: performance.now() };
+      }) : this.pieces ? this.load(text, lang, forget) : this.loadWhole(text, lang);
       clip.catch(forget); this.clips.set(k, clip);
     }
     return clip;
@@ -202,7 +212,11 @@ export class Voice {
     src.connect(node); node.connect(c.destination); this.node = node;
   }
 
-  close() { this.closed = true; this.stop(); this.node?.disconnect(); void this.ctx.close(); }
+  disconnectMic() {
+    if (this.node) { this.node.onaudioprocess = null; this.node.disconnect(); this.node = null; }
+    this.hearing = false;
+  }
+  close() { this.closed = true; this.stop(); this.disconnectMic(); void this.ctx.close(); }
 }
 
 const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));

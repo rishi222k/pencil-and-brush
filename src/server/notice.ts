@@ -1,0 +1,55 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import type { Drawing, Stage } from "@/lib/lessons";
+
+/** What a remark is about. The same thing is never brought up twice in a step, so it has to have a name. */
+export const ABOUT = ["size", "shape", "place", "joins", "pressure", "shading", "strokes", "unfinished", "nothing"] as const;
+export type About = (typeof ABOUT)[number];
+/**
+ * What a friend at the same table would notice, in words about this page and no other.
+ * `tip`: one thing to change, checked in a second look, or empty. `good`: something that works, checked too, or empty.
+ * `claim`: what the tip rests on, sealed, so that a later look can tell whether it is still so.
+ */
+export type Remark = { about: About; tip: string; good: string; claim: string };
+
+const TEXT = { type: "string" }, KIND = { type: "string", enum: ABOUT }, HOW = { type: "string", enum: ["none", "slight", "clear"] };
+/** It names two differences, because the first thing it thinks of is often not so, and then the second is still there. */
+export const NOTICE_KEYS = { see: TEXT, good: TEXT, claim: TEXT, about: KIND, how: HOW, tip: TEXT, claim2: TEXT, about2: KIND, how2: HOW, tip2: TEXT };
+export type Seen = { see: string; good: string; claim: string; about: About; how: string; tip: string; claim2: string; about2: About; how2: string; tip2: string };
+export const noticing = (d: Drawing, s: Stage, where: string) => `You are a friend who draws well, sitting beside a beginner who is sketching ${d.subject}, one step at a time. Image 1 is the picture they follow. Its dark lines belong to this step. Image 2 is a photo of their paper, taken at an angle. Look only at their pencil marks. Ignore the table, hands, pens, creases, the room's shadows, the size of the drawing on the page and the tilt of the photo.
+This step: "${s.say}"${s.how ? ` How to hold it: ${s.how.pencil}. ${s.how.hand}` : ""}
+In the picture: ${where}
+Compare what is drawn in image 2 with image 1. They are often still in the middle of it: never mention something that is not there yet, not closed yet or not finished.
+- see: in at most 30 words, how theirs is: how big the parts are next to each other, how round or flat, where they sit, where they touch, and how dark and thick the lines are.
+- good: one short sentence about something specific that works in THEIR drawing and that you can really see.
+- claim: the one difference from image 1 that changes the drawing most, written as a whole sentence about THEIR drawing that someone could check without seeing image 1. Such as "The big circle is clearly wider than it is tall", "The two circles do not touch", "The two circles are about the same size", "The top circle is less than a quarter as wide as the big one" or "The dark shading is on the left side of the pear". It has to be plainly true of theirs and plainly untrue of image 1, so say how much where it is about size. A part sitting a little more to one side is not a difference, and neither is a tiny detail such as a highlight or a single lash. If theirs is close enough for a first try, write "nothing".
+- about: what that claim is about. size: one part too big or small next to another. shape: a line or outline has another shape, such as flat where it should be round. place: a part is on the wrong side or in the wrong spot. joins: parts that should touch or overlap do not, or the other way round. pressure: lines far too dark and thick for this step. shading: the tone is on the wrong side, or has a hard edge or one flat grey where it should fade. strokes: strokes go in a clearly wrong direction. unfinished: something in image 1 is not on their paper yet, is only begun, is still open or is still bare. This always comes first: if the tip would be to add, close, fill or finish something, about is "unfinished". nothing: no real difference.
+- how: "clear" only if anyone would see it at once and fixing it helps the drawing. "slight" for wobble, small slips and anything you are not sure of. "none" if there is nothing. Beginners' lines are never perfect, and most pages need "none" or "slight".
+- tip: what you would say to them about that difference, the way a friend at the same table talks. First what you see in theirs, then one small thing to do now, naming the part and the side. Such as "Your big circle is a bit wide. Bring the left side in, so it's rounder." At most 20 words. No praise, no marks, and never "too", "image", "reference", "wrong", "missing" or "mistake". Empty if about is "nothing".
+- claim2, about2, how2, tip2: the same for the next biggest difference, about something else than the first. "nothing", "none" and empty if there is no second one.`;
+
+/** What is worth bringing up. Being in the middle of a step is not a mistake, and what comes next has its own sentences. A photo can't tell which way a stroke went, and in a shading step how dark is dark enough is theirs to say. */
+export const matters = (about: About, how: string, s: Stage) => how === "clear" && !["nothing", "strokes", "unfinished"].includes(about) && !(about === "pressure" && s.tidy);
+
+const SURE = { type: "string", enum: ["yes", "no", "unsure"] };
+const PLAIN = `Look only at the pencil marks. Small slips are fine.`, SO = `"yes" only if it is plainly so, "no" if it is not so, "unsure" otherwise.`;
+/** Asked in a new look at one picture, without the first answer's reasons. Someone who is told a thing that isn't true stops listening. With both pictures in one look, it mixed them up. */
+export const doubting = (d: Drawing, claims: string[]) => `This is a photo of a beginner's pencil drawing of ${d.subject}. ${PLAIN}
+For each sentence below, first say in a few words what you see at that spot. Then say whether the sentence is true of this drawing: ${SO}
+${claims.map((c, i) => `${i + 1}. "${c}"`).join("\n")}`;
+export const doubtKeys = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => i + 1).flatMap((i) => [[`see${i}`, TEXT], [`so${i}`, SURE]]));
+/** They were told something and drew on. Has it changed? */
+export const mending = (d: Drawing, claim: string) => `This is a photo of a beginner's pencil drawing of ${d.subject}. ${PLAIN}
+A moment ago this was true of it: "${claim}" They may have changed it since.
+- see: in a few words, what you see at that spot now.
+- so: whether that sentence is still true: ${SO}
+- now: if it is no longer true, one short warm sentence telling them what is better, such as "Your big circle is much rounder now." At most 12 words. Otherwise empty.`;
+export const MEND_KEYS = { see: TEXT, so: SURE, now: TEXT };
+
+/** The browser brings a claim back with the next photo. Only our own come through, so nobody can use it to send the model a different job. */
+const mark = (claim: string) => createHmac("sha256", process.env.SARVAM_API_KEY ?? "").update(`notice ${claim}`).digest("base64url").slice(0, 22);
+export const seal = (claim: string) => `${mark(claim)}.${claim}`;
+export function unseal(v: unknown) {
+  if (typeof v !== "string" || v.length > 400 || v[22] !== ".") return null;
+  const claim = v.slice(23), a = Buffer.from(mark(claim)), b = Buffer.from(v.slice(0, 22));
+  return a.length === b.length && timingSafeEqual(a, b) ? claim : null;
+}

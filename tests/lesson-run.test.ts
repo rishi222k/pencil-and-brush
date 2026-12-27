@@ -27,7 +27,7 @@ vi.mock("@/live/sound", async (original) => ({
   microphone: async (_: unknown, feed: typeof mic) => { mic = feed; return () => {}; },
   Sound: class {
     loud() { return 0; }
-    begin() {} add() {} addRaw() {} hush() {} chime() {} close() {}
+    begin() {} add() {} addRaw() {} hush() {} chime() {} close() {} unlock() {}
   },
 }));
 
@@ -93,14 +93,71 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
   expect(vi.mocked(post).mock.calls).toEqual([
-    ...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }, expect.any(AbortSignal)])),
-    ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }], // one more look, at the finished page
+    ...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, notice: true }, expect.any(AbortSignal)])),
+    ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }, expect.any(AbortSignal)], // one more look, at the finished page
   ]);
   expect(track.stop).toHaveBeenCalled();
   expect(socket().readyState).toBe(3);
   expect(read(saved)?.done[drawing.id]).toBeDefined();
   expect(saved).not.toContain("private");
   expect(JSON.stringify(room.get().trial)).not.toContain("private");
+});
+
+test("it corrects what is on the page without being asked, once, and says when that has changed", async () => {
+  const tip = "Your two circles are the same size. Make the top one smaller.", better = "The top circle is smaller now.", calls = () => vi.mocked(post).mock.calls.filter(([n]) => n === "check").map(([, b]) => b as { notice?: true; open?: string });
+  const told = () => room.get().talk.filter(s => s.who === "app" && !s.cue).map(s => s.text);
+  let fixed = false;
+  vi.mocked(post).mockImplementation(async (_, b) => ({ ...clear, there: false, done: 0.5, need: "add 1", note: "Now the smaller circle.", ...((b as { notice?: true }).notice && { remark: fixed ? { about: "nothing", tip: "", good: "", claim: "" } : { about: "size", tip, good: "", claim: "sealed" } }), ...((b as { open?: string }).open && { fixed: fixed ? better : null }) }));
+  await room.start(DRAWINGS[0], "en-IN", "environment", 0, false); await wait();
+  await wait(16_000);
+  expect(told()).toEqual([tip]); expect(room.get().eye).not.toBe("fix"); // it says so, and never throws the picture open over their page
+  expect(calls().every(c => !c.open)).toBe(true);
+  fixed = true; await wait(45_000);
+  expect(calls().some(c => c.open === "sealed")).toBe(true);
+  expect(told().slice(0, 2)).toEqual([tip, better]); expect(told().filter(t => t === tip)).toHaveLength(1);
+  // An answer we cannot read is left out, and the look itself still counts.
+  room.next(); vi.mocked(post).mockResolvedValue({ ...clear, remark: { about: "size", tip: { bad: 1 } } }); await wait(12_000);
+  expect(room.get()).toMatchObject({ step: 1, ready: true });
+});
+
+test("a late microphone grant is released when the learner leaves, even if a new lesson is open", async () => {
+  await room.start(DRAWINGS[0], "en-IN", "environment", 2, false);
+  expect(media).toHaveBeenCalledWith(expect.objectContaining({ audio: false }));
+  expect(sockets).toHaveLength(0);
+  const late = Promise.withResolvers<Awaited<ReturnType<typeof media>>>();
+  media.mockReturnValueOnce(late.promise);
+  const pending = room.toggleMic();
+  expect(room.get().micPending).toBe(true);
+  await room.toggleMic();
+  expect(media).toHaveBeenCalledTimes(2);
+  room.stop();
+  await room.start(DRAWINGS[1], "en-IN", "environment", 0, false);
+  const audio = { ...track, stop: vi.fn() };
+  late.resolve({ getVideoTracks: () => [], getAudioTracks: () => [audio], getTracks: () => [audio] });
+  await pending;
+  expect(audio.stop).toHaveBeenCalledOnce();
+  expect(room.get()).toMatchObject({ mic: null, micPending: false, step: 0 });
+  expect(sockets).toHaveLength(0);
+});
+
+test("an iPhone on silent still plays the voice, and the mic is only opened in a mode that allows it", async () => {
+  const audioSession = { type: "auto" }, asked: string[] = [];
+  vi.stubGlobal("navigator", { audioSession, mediaDevices: { getUserMedia: (o: { audio: unknown }) => { if (o.audio) asked.push(audioSession.type); return media(o); } } });
+  await room.start(DRAWINGS[0], "en-IN", "environment", 0, false);
+  expect(audioSession.type).toBe("playback");
+  media.mockRejectedValueOnce(new Error("mic denied"));
+  await room.toggleMic();
+  expect(audioSession.type).toBe("playback");
+  await room.toggleMic();
+  expect(audioSession.type).toBe("auto");
+  finish();
+  expect(audioSession.type).toBe("playback");
+  await room.start(DRAWINGS[0], "en-IN", "environment");
+  expect(audioSession.type).toBe("auto");
+  media.mockRejectedValueOnce(new Error("mic denied"));
+  await room.start(DRAWINGS[0], "en-IN", "environment");
+  expect(audioSession.type).toBe("playback");
+  expect(asked).toEqual(["auto", "auto", "auto", "auto"]);
 });
 
 test("a denied microphone leaves the camera working and denied video still permits a whole lesson", async () => {
@@ -114,7 +171,68 @@ test("a denied microphone leaves the camera working and denied video still permi
   await start(DRAWINGS[1]);
   expect(room.get()).toMatchObject({ stream: null, mic: null, status: "idle" });
   expect(finish()).toMatchObject({ camera: "none", vision: { started: 0 } });
+  expect(room.get()).toMatchObject({ shot: null, after: null });
+  expect(vi.mocked(post).mock.calls.filter(([name]) => name === "after")).toHaveLength(1);
   expect(Object.keys(store.get()!.done)).toEqual(DRAWINGS.slice(0, 2).map((d) => d.id));
+});
+
+const advice = { good: ["The shadow touches the pear."], next: "Keep the bright spot white." };
+test("finishing stops the devices immediately, and what it said about the drawing is not kept", async () => {
+  await start();
+  vi.mocked(post).mockResolvedValueOnce({ back: advice, said: advice });
+  finish();
+  expect(room.get()).toMatchObject({ after: "looking", screen: "done" });
+  expect(track.stop).toHaveBeenCalled();
+  await wait(200);
+  expect(room.get()).toMatchObject({ after: { said: advice } });
+  expect(JSON.stringify([room.get().trial, saved])).not.toMatch(/private photo|shadow touches|bright spot/);
+  const { drawing, lang } = room.get();
+  await room.start(drawing, lang, "environment", 3);
+  expect(room.get()).toMatchObject({ screen: "lesson", step: 3, after: null, shot: null });
+});
+
+test("an obscured drawing, a failed review and a late reply never block finishing or leak into another lesson", async () => {
+  for (const response of [{ back: null }, {}]) {
+    await start();
+    vi.mocked(post).mockResolvedValueOnce(response);
+    finish(); await wait();
+    expect(room.get()).toMatchObject({ screen: "done", after: null });
+  }
+  await start();
+  let release!: (r: unknown) => void;
+  vi.mocked(post).mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+  finish(); await wait(19_000); expect(room.get().after).toBe("looking");
+  await wait(1_100); expect(room.get().after).toBeNull();
+  await start();
+  vi.mocked(post).mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+  finish();
+  await start(DRAWINGS[1]);
+  release({ back: advice, said: advice }); await wait();
+  expect(room.get()).toMatchObject({ screen: "lesson", step: 0, after: null, shot: null });
+});
+
+test("a refinement points at the relevant strokes without keeping the learner on that step", async () => {
+  await start();
+  const note = "The circles are nearly the same size. Try a smaller circle on top.";
+  vi.mocked(post).mockResolvedValueOnce({ ...clear, part: 1, technique: "adjust", note });
+  room.check(); await wait(200);
+  const message = socket().sent.find(m => m.t === "tell");
+  if (message?.t !== "tell") throw Error("No feedback");
+  expect(message.note).toBe(note);
+  socket().receive({ t: "words", id: message.id, text: note });
+  socket().receive({ t: "spoken", id: message.id });
+  await wait(300);
+  expect(room.get()).toMatchObject({ eye: "fix", ready: true, step: 0, show: { part: 1 } });
+  const improved = "The smaller circle overlaps the big one.";
+  vi.mocked(post).mockResolvedValueOnce({ ...clear, technique: "working", note: improved });
+  room.check(); await wait(200);
+  const reply = socket().sent.at(-1);
+  if (reply?.t !== "tell") throw Error("No second look");
+  expect(reply.note).toBe(improved);
+  socket().receive({ t: "words", id: reply.id, text: improved });
+  expect(room.get()).toMatchObject({ eye: "right", show: { part: null }, line: improved, step: 0 });
+  room.next();
+  expect(room.get()).toMatchObject({ step: 1, show: { part: null } });
 });
 
 test("slow, lost and malformed checks leave the lesson usable and cannot replace a later answer", async () => {

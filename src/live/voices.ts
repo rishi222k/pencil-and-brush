@@ -3,12 +3,15 @@ import type { Lang } from "../lib/languages.ts";
 import type { Sound } from "./sound.ts";
 
 export type Line = { said: string; sound: AudioBuffer };
+export const hasRecordings = (lang: Lang) => ["en-IN", "hi-IN", "ta-IN"].includes(lang);
 /** The prepared sentences, loaded once at the start of a lesson. Anything not recorded yet is asked for as it is needed. */
 export class Voices {
   private kept = new Map<string, Promise<Line>>(); private index: Promise<Record<string, { said: string; file: string }>>;
-  private lang: Lang; private sound: Sound;
+  private lang: Lang; private sound: Pick<Sound, "decode">;
+  private synthesise: boolean;
   private requested?: (letters: number, lang: Lang) => void;
-  constructor(lang: Lang, sound: Sound, requested?: Voices["requested"]) {
+  constructor(lang: Lang, sound: Pick<Sound, "decode">, requested?: Voices["requested"], synthesise = true) {
+    this.synthesise = synthesise;
     this.requested = requested; this.lang = lang; this.sound = sound;
     this.index = fetch(`/voices/${lang}/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   }
@@ -18,6 +21,7 @@ export class Voices {
   private async load(text: string): Promise<Line> {
     const f = (await this.index)[text];
     if (f) { const r = await fetch(`/voices/${this.lang}/${f.file}`); if (r.ok) return { said: f.said, sound: await this.sound.decode(await r.arrayBuffer()) }; }
+    if (!this.synthesise) throw new Error("No recording for this line");
     this.requested?.(text.length, this.lang);
     const r = await post<{ said: string; audio: string }>("say", { text, lang: this.lang }); return { said: r.said, sound: await this.sound.decode(Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0)).buffer) };
   }

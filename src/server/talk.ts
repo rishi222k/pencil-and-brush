@@ -20,7 +20,7 @@ import type { Lang } from "../lib/languages.ts";
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
   wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: {
-    check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" or "how about now?" The words may be misheard, such as "Gmail like this"',
+    check: 'Asking for feedback on their work so far, including "How am I doing?", "How is my shading?", "What can I improve?", "कैसा बन रहा है?", "like this?" or "how about now?" The words may be misheard, such as "Gmail like this"',
     question: 'Asking how, where or what to draw, such as "how do I draw this?", or saying that something went wrong, such as "I pressed too hard"',
     next: "Asking to move on, saying next or next step, or saying they are finished or have already done it",
     back: 'Asking to return to the step before, or saying the helper moved on too early, such as "go back", "I wasn\'t done yet" or "पीछे चलिए"',
@@ -136,7 +136,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
-      const note = words(m.note, 200), own = ours(note, lang as Lang) ?? ""; // our own sentence needs no model to word it
+      const note = words(m.note, 330), own = ours(note, lang as Lang) ?? ""; // our own sentence needs no model to word it
       return void speak(id, telling(about), note, own || (m.plain === true && lang === "en-IN" ? untagged(note) : ""));
     }
     if (m.t === "answer") {
@@ -144,7 +144,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have)), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 200) || undefined, said: told || undefined, simply }), words(m.words, 400));
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), words(m.words, 400));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });

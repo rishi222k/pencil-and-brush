@@ -21,13 +21,13 @@ export class Trial {
   drops = 0;
   connectionFailures = 0;
   private pending: { id: number; at: number } | null = null;
-  private vision = { started: 0, successful: 0, failed: 0, timedOut: 0, abandoned: 0 };
+  private vision = { started: 0, looks: 0, successful: 0, failed: 0, timedOut: 0, abandoned: 0 };
   private checks: number[] = [];
   private rupees = 0;
 
   /** `looks` is how many times the model is asked for this one check. */
   checking(id: number, looks = 1) {
-    this.vision.started++;
+    this.vision.started++; this.vision.looks += looks;
     this.pending = { id, at: performance.now() };
     this.rupees += PRICE.look * looks;
   }

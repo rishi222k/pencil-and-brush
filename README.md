@@ -36,8 +36,10 @@ The first visit opens with three short screens: what it does, a hello out loud i
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow fills the screen. When a step begins, its new lines draw themselves, so you can see how they go. Tap **Replay** to watch that once more. Your paper stays live in a small picture, which you can tap to make bigger.
-5. When your hand rests, it takes a look. If something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange.
+5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange. It brings up at most two things a step by itself, and tells you when one got better.
 6. Say "next", "go back", "say that again", "is this right?", or ask anything. The lesson only moves when you say so.
+
+Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
 
 There is no score. When you finish, you see your drawing next to the picture you followed. It says up to three things that work in yours, one thing to try next time, and what could come next.
 
@@ -109,12 +111,16 @@ cd pencil-and-brush
 npm ci
 ```
 
-For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private.
+For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private. On Vercel, the same server-side variable must be available to the deployment you test. For a branch preview, check the Preview environment and branch scope, then redeploy. Never put this key in client code.
+
+On the setup screen, **Test voice** plays a sample. **Test mic** checks input locally and stops as soon as it detects sound or after five seconds of listening. To talk during a lesson, leave **Let it hear me while I draw** ticked, or tap **Enable mic** later. If access was blocked, allow the microphone in your browser's site settings and try again. **Replay** also resumes audio after a browser pause.
 
 - **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
-- **Follow the pictures without a key** — run `npm run dev`. With no talk relay the app shows the steps, and can't look or talk.
+- **Follow the pictures without a key** — run `npm run dev`. Recorded instructions play in English, Hindi and Tamil. The camera stays on the device, and live conversation and page feedback are unavailable.
 - **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
 - **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the eight whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
+
+For a release, see [browser tests, cost estimates and the language checklist](docs/release-checks.md).
 
 ## Find your way around
 
@@ -164,4 +170,4 @@ The separate local development option `?record` saves media and session notes to
 
 **2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
 
-Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw whole lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself.
+Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw whole lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself. The corrections it now gives while you draw, in words about your own page and never more than two a step, are Prithvi's as well ([how they work](docs/while-you-draw.md)), with the technique tips, the mic controls and the [release checks](docs/release-checks.md).

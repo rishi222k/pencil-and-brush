@@ -6,8 +6,11 @@ import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
 import { AFTER } from "@/live/after";
 import { says, subject } from "@/live/says";
-import type { Near } from "@/live/books";
+import { LIVE, type Near } from "@/live/books";
+import { ABOUT, NOTICE_KEYS, noticing, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
+import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
 import { ours } from "./lines";
+import { LINES } from "@/live/words";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
@@ -84,7 +87,7 @@ const INTENTS = {
   next: "They want the next step without a check",
   back: "They want to go back to the step before",
   repeat: "They want the instruction again, or slower",
-  check: "They finished this part, or want their drawing looked at",
+  check: 'They want feedback on their drawing or technique so far, such as "How am I doing?", "How is my shading?" or "Does this look better?"',
   question: "They are confused or asking something about the drawing",
   ignore: "Background talk, or said to someone else",
 };
@@ -150,7 +153,7 @@ Return JSON:
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }
 
-export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string };
+export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string; technique?: "working" | "adjust" };
 const SAW = ["yes", "partly", "no"];
 /**
  * A look at the finished page. The model only answers a few plain questions about it, and never words anything itself.
@@ -169,11 +172,38 @@ Say "yes" if anyone would see it straight away, "partly" if it is there but weak
   } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "The answer could not be read"); }
 }
 
-/** Asks Gemma one small thing about one photo. */
-async function glance<T>(text: string, image: string, properties: Record<string, object>, ms: number) {
+
+/** What someone beside them would notice on this page. Whether and when it is said is decided on the device, never here. */
+export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage }): Promise<Remark> {
+  const step = b.drawing.stages.indexOf(b.stage), text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step]);
+  const o = await glance<Seen>(text, [b.seen, b.paper], NOTICE_KEYS, 4000), both = [{ about: o.about, how: o.how, tip: o.tip, claim: o.claim }, { about: o.about2, how: o.how2, tip: o.tip2, claim: o.claim2 }];
+  if (typeof o.good !== "string" || both.some((x) => !ABOUT.includes(x.about) || typeof x.tip !== "string" || typeof x.claim !== "string")) throw new HttpError(502, "The answer could not be read");
+  const tips = both.filter((x) => matters(x.about, x.how, b.stage)).map((x) => ({ about: x.about, tip: x.tip.trim().slice(0, 200), claim: x.claim.trim().slice(0, 300) })).filter((x) => x.tip && x.claim), good = o.good.trim().slice(0, 120);
+  // All of it is checked in a new look before anyone hears it. False praise is as bad as a false correction, and what is just as true of the picture they follow is no mistake of theirs.
+  const claims = tips.map((x) => x.claim), ask = async (all: string[], image: string) => { const so = all.length ? await glance<Record<string, string>>(doubting(b.drawing, all), image, doubtKeys(all.length), 3000) : {}; return all.map((_, i) => so[`so${i + 1}`]); };
+  const [theirs, ours] = await Promise.all([ask([...claims, ...(good ? [good] : [])], b.paper), ask(claims, b.seen)]), one = tips.find((_, i) => theirs[i] === "yes" && ours[i] !== "yes");
+  return { ...(one ? { ...one, claim: seal(one.claim) } : { about: "nothing", tip: "", claim: "" }), good: theirs[tips.length] === "yes" ? good : "" };
+}
+/** What is better now, if what we last mentioned has changed. Null if it hasn't, or we can't tell. */
+export async function mended(drawing: Drawing, claim: string, paper: string) {
+  const o = await glance<{ so: string; now: string }>(mending(drawing, claim), paper, MEND_KEYS, 4000);
+  return o.so === "no" && typeof o.now === "string" && o.now.trim() ? o.now.trim().slice(0, 120) : null;
+}
+
+/** Longer than this and the look goes on without it. */
+const PATIENCE = 3500;
+/** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
+export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; open: unknown }) {
+  const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
+  const [remark, fixed] = await Promise.all([b.notice ? or(notice(b)) : undefined, claim ? or(mended(b.drawing, claim, b.paper)) : undefined]);
+  return { remark, fixed };
+}
+
+/** Asks Gemma one small thing about a photo, or about a picture and a photo. */
+async function glance<T>(text: string, images: string | string[], properties: Record<string, object>, ms: number) {
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
-    model: "gemma4", temperature: 0.1, max_tokens: 150, response_format: { type: "json_schema", json_schema: { name: "glance", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } },
-    messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url: image } }] }],
+    model: "gemma4", temperature: 0.1, max_tokens: 400, response_format: { type: "json_schema", json_schema: { name: "glance", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } },
+    messages: [{ role: "user", content: [{ type: "text", text }, ...[images].flat().map((url) => ({ type: "image_url", image_url: { url } }))] }],
   }, ms);
   return JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as T;
 }
@@ -195,13 +225,16 @@ async function closer(paper: string, near: Near, drawing: Drawing) {
 }
 /**
  * The look that leads the live lesson. It works from a plain photo at any angle, on any table, with the page cut off.
- * The model only says which parts it can find. Whether that is enough to go on is worked out here.
+ * The model picks observations. Code keeps a useful refinement separate from whether the step is done.
  * `near` is a part too small to see from there, so it gets a closer look. If that fails, the first answer stands.
  */
 export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[]; near?: Near }): Promise<Parts> {
   const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null));
   const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "started", "not_there", "different"];
-  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", "note"], properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])), enough: { type: "boolean" }, note: LOOK.properties.note } };
+  const step = b.drawing.stages.indexOf(b.stage), skill = TECHNIQUE[b.drawing.id]?.[step]; // not every lesson has these
+  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", ...(skill ? ["technique"] : [])],
+    properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])),
+      enough: { type: "boolean" }, ...(skill && { technique: { type: "string", enum: choices(skill) } }) } };
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "gemma4", temperature: 0.1, max_tokens: 250,
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema } },
@@ -213,17 +246,31 @@ Then look at the photo for each part of this step, one at a time:
 ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
 For each part say "there" if it is drawn all the way, "started" if only some of it is drawn so far, such as a line that does not go all the way round yet, or an area that is outlined or only partly filled with pencil and still has bare paper in it, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
 - enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${KIND} A part that is not there at all is not enough.
-- note: one plain sentence under 14 words, said aloud to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, say what works and what it does for the drawing, like "Those light ovals give you a good frame to build on." or "The roof sits well on the walls, so the house feels solid." Never only describe what is on the page. It is a calm statement, never a question. Talk about the drawing, not the person: "the fish's body", never "your body" or "your curves". Everyday words, not gushing: no "lovely", "beautiful" or "natural". No "please", no pet names, no question. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".` },
+${skill ? compareTechnique(skill) : ""}` },
       { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: near?.small ?? b.paper } },
     ] }],
   }, 8000);
   try {
-    const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => String(o[k]));
-    if (!LOOK.properties.view.enum.includes(String(o.view)) || typeof o.note !== "string" || found.some((f) => !states.includes(f))) throw new Error("shape");
+    const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => o[k]) as string[];
+    const quality = o.technique;
+    if (typeof o.view !== "string" || !LOOK.properties.view.enum.includes(o.view) || typeof o.enough !== "boolean"
+      || (skill && (typeof quality !== "string" || !choices(skill).includes(quality))) || found.some(f => typeof f !== "string" || !states.includes(f))) throw new Error("shape");
     const clear = o.view === "clear", sure = near && clear && found.every((f, i) => i === b.near!.part || f === "there") ? await near.look().catch(() => null) : null; if (sure) found[b.near!.part] = sure;
-    const empty = found.every((f) => f === "not_there"), off = found.indexOf("different"), all = found.every((f) => f === "there");
+    const off = found.indexOf("different"), all = found.every((f) => f === "there");
     const there = clear && !found.includes("not_there") && !found.includes("started") && (o.enough === true || sure === "there" || (!b.stage.tidy && all)); // a step that is only lines is done when every line is there. Shading can be there and still too light
-    const { kind, part } = subject(found, there), note = clear && says(b.drawing.id, b.drawing.stages.indexOf(b.stage), found, there);
-    return { view: o.view as Look["view"], there, done: found.reduce((n, f) => n + (f === "not_there" ? 0 : f === "started" ? 0.5 : 1), 0) / found.length, off: clear && !there && !empty && off >= 0 ? b.parts[off] : null, need: !clear || kind === "good" || kind === "fix" ? null : kind === "all" ? "more" : `${kind} ${part}`, part: clear ? part : null, note: note || o.note.trim().slice(0, 200) };
+    const done = found.reduce((n, f) => n + (f === "not_there" ? 0 : f === "started" ? 0.5 : 1), 0) / found.length;
+    const base = { view: o.view as Look["view"], there, done, off: null, need: null, part: null };
+    if (!clear) return { ...base, note: "" };
+    // A missing part (including a close-up finding) takes priority over polish.
+    if (skill && (all || there)) {
+      const tip = quality === "adjust" ? skill.adjust : quality === "alternate" ? skill.alternate : null;
+      if (tip) return { ...base, technique: "adjust", part: skill.part, note: tip, need: there ? null : "refine " + quality };
+      if (there && quality === "working" && all) return { ...base, technique: "working", note: skill.working };
+      if (there || quality === "unclear") return { ...base, note: there ? LINES.fine : UNCLEAR }; // it is there, and only the finer points are hard to make out
+    }
+    const { kind, part } = subject(found, there);
+    return { ...base, off: !there && off >= 0 ? b.parts[off] : null,
+      need: kind === "good" || kind === "fix" ? null : kind === "all" ? "more" : `${kind} ${part}`,
+      part, note: says(b.drawing.id, step, found, there) ?? UNCLEAR };
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }

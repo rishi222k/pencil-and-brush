@@ -1,6 +1,6 @@
 import { needsPass, visitorOf } from "./pass.ts";
 import { PRICE } from "../lib/prices.ts";
-import { looks } from "../live/books.ts";
+import { extra, looks } from "../live/books.ts";
 
 export class HttpError extends Error {
   status: number;
@@ -19,7 +19,7 @@ const NETWORK = 3;
 const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   say: (b) => Math.min(600, typeof b.text === "string" ? b.text.length : 0) * (b.lang && b.lang !== "en-IN" ? PRICE.translatedLetter : PRICE.letter),
   hear: () => PRICE.clip,
-  check: (b) => PRICE.look * (b.live === true ? looks(b.lesson, b.step) : 1),
+  check: (b) => PRICE.look * (b.live === true ? looks(b.lesson, b.step) + extra(b.notice === true, !!b.open) : 1),
   ask: () => PRICE.answer,
   after: () => PRICE.look,
 };
@@ -67,8 +67,15 @@ export function seat({ visitor, network }: Who) {
   for (const [k] of mine) here.set(k, count(k) + 1);
   let left = false; return () => { if (left) return; left = true; for (const [k] of mine) if (count(k) > 1) here.set(k, count(k) - 1); else here.delete(k); };
 }
+/** Below this many rupees left, noticing more than the step asks stops. The lesson itself needs what is left. */
+const KEEP = 50;
 /** Counts what this call will cost before it is made. Returns a way to take that back. */
 function charge(name: string, body: Body, who: Who) {
+  if (name === "check" && (body.notice || body.open)) {
+    const all = RUPEES.check!(body), spare = inRupees(KEEP, who);
+    if (!take(inRupees(all + KEEP, who))) { give(spare); return () => give(inRupees(all, who)); }
+    delete body.notice; delete body.open;
+  }
   const cost = RUPEES[name]?.(body) ?? 0; if (!cost) return () => {};
   const full = pay(cost, who); if (full) throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); return () => give(inRupees(cost, who));
 }

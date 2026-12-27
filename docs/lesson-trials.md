@@ -17,6 +17,7 @@ The report is opt-in for live lessons and stays in memory until you save it. A n
 | JSON fields | Meaning |
 | --- | --- |
 | `vision.started` | Camera comparisons requested. Each ends in exactly one of the four groups below. |
+| `vision.looks` | Times the vision model was asked. One for most checks, and three on the Eye's last step, which looks closer at the lower lashes. |
 | `vision.successful`, `failed`, `timedOut`, `abandoned` | Valid reply, network or invalid response, expired by the lesson after about six seconds, or replaced by another check, Next or Finish. A covered page is a valid reply. Success says nothing about whether the judgement was correct. |
 | `vision.averageMs`, `vision.slowestMs` | Time from request to valid reply, including the network. Empty samples give `null`. |
 | `pagesDuringSpeech`, `pagesDuringListening` | Valid replies arriving while the app is speaking or the learner is speaking, respectively. These count checks, not video frames. |
