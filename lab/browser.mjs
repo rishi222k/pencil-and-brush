@@ -160,9 +160,9 @@ async function download(page) {
   return readTrial(JSON.parse(json));
 }
 
-const LESSONS = [["Lines", 4], ["Shades", 4], ["Box", 4], ["Ball", 4], ["Pear", 5], ["Feather", 5], ["Shell", 6], ["Eye", 7]];
+const LESSONS = [["Lines", 4], ["Shapes", 4], ["Perspective", 4], ["Shades", 4], ["Box", 4], ["Ball", 4], ["Pear", 5], ["Feather", 5], ["Shell", 6], ["Eye", 7]];
 for (const view of [phone, laptop]) {
-  test(`all 39 steps, navigation, guide, report and reload at ${view.width}×${view.height}`, async t => {
+  test(`all 47 steps, navigation, guide, report and reload at ${view.width}×${view.height}`, async t => {
     const { page } = await visit(t, view);
     for (const [name, steps] of LESSONS) {
       await open(page, name, name === LESSONS[0][0]);
@@ -185,7 +185,7 @@ for (const view of [phone, laptop]) {
     }
     await page.reload();
     await page.locator("li button").first().waitFor();
-    assert.equal(await page.getByText("4 of 4 drawn").count(), 2);
+    for (const all of ["6 of 6 drawn", "4 of 4 drawn"]) assert.equal(await page.getByText(all).count(), 1);
   });
 }
 

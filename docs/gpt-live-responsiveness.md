@@ -111,7 +111,7 @@ These are **proposed engineering targets** for a warm phone on a good connection
 
 Use **first useful phrase onset** for the beginning of the first clause that actually identifies something visible, answers the question or gives the requested instruction. Also mark when a learner has heard *enough* to act. “One second”, a chime, the learner's name, a vague compliment or repeating the question cannot satisfy the metric. A truthful “move your hand” counts only in an occluded-view trial. Record silence as a success on a no-speech trial.
 
-For a pilot, aim for ≥95% of deliberate interruptions yielding the floor, ≤2% false stops per controlled non-interruption, ≤5% cut-ins during a planned pause, ≥90% tutor-supported suggestions on answerable pages and zero unsolicited step changes. Pair correction precision with recall and abstention so silence cannot win. Track wrong praise, repeated tips, completion without help and time to improve. These are provisional product thresholds. Rare errors require many more trials than a pilot.
+For a pilot, aim for ≥95% of deliberate interruptions yielding the floor, ≤2% false stops per controlled non-interruption, ≤5% cut-ins during a planned pause, ≥90% suggestions the page supports on answerable pages and zero unsolicited step changes. Pair correction precision with recall and abstention so silence cannot win. Track wrong praise, repeated tips, completion without help and time to improve. These are provisional product thresholds. Rare errors require many more trials than a pilot.
 
 ### Same-phone test plan
 
@@ -257,7 +257,7 @@ A record for each turn should contain an anonymous session ID, turn and look IDs
 | 76 | P1 | Require a clear view for praise and corrections. Offer one concrete camera adjustment for glare, blur or cropping. | Lower invented feedback and time until a usable view returns. |
 | 77 | P1 | Recheck conflicting judgements with a capped retry and backoff. Avoid treating two nearly identical frames as independent evidence. | Fewer oscillating tips, repeated spend and false positives. |
 | 78 | P1 | Validate that the orange guide highlight identifies the feature the words describe. Test both camera orientations. | Fewer wrong-side corrections and less time locating the requested change. |
-| 79 | P1 | Offer quiet, on-request and proactive teaching preferences. Tune idle prompts, cooldowns and the grace period by preference. | Measure perceived pressure, interruptions per minute and completion. |
+| 79 | P1 | Offer quiet, on-request and speak-up preferences. Tune idle prompts, cooldowns and the grace period by preference. | Measure perceived pressure, interruptions per minute and completion. |
 | 80 | P2 | Compare the final review against people who draw well. Let learners retake a bad final image and retry the suggested step from the review. | Better final-photo coverage and measurable improvement on the chosen skill. |
 
 ### Transport, startup and resilience
