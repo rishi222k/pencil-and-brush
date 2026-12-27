@@ -4,8 +4,8 @@ export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 
-const send = (name: string, data: object, pass = "") =>
-  fetch(`/api/${name}`, { method: "POST", headers: { "content-type": "application/json", ...(pass && { "x-pass": pass }) }, body: JSON.stringify(data) });
+const send = (name: string, data: object, pass = "", signal?: AbortSignal) =>
+  fetch(`/api/${name}`, { method: "POST", signal, headers: { "content-type": "application/json", ...(pass && { "x-pass": pass }) }, body: JSON.stringify(data) });
 
 /** This visit's pass, kept only in memory. The server asks for it before it spends any credits. */
 let pass: Promise<string> | null = null, known = "", renewing = false;
@@ -22,15 +22,15 @@ export function getPass() {
 export function passNow() { if (known && !renewing && parseInt(known, 36) - Date.now() < 600_000) { renewing = true; pass = null; void getPass(); } return known; }
 
 /** Calls one of our own routes. A pass lasts an hour, so when it runs out we get another and ask again. */
-export async function call(name: string, data: object): Promise<Response> {
-  const mine = getPass(); let r = await send(name, data, await mine);
-  if (r.status === 401) { if (pass === mine) pass = null; r = await send(name, data, await getPass()); }
+export async function call(name: string, data: object, signal?: AbortSignal): Promise<Response> {
+  const mine = getPass(); let r = await send(name, data, await mine, signal);
+  if (r.status === 401) { if (pass === mine) pass = null; r = await send(name, data, await getPass(), signal); }
   if (!r.ok) throw new ApiError((await r.json().catch(() => ({}))).error || "No connection", r.status);
   return r;
 }
-export async function post<T>(name: string, data: object): Promise<T> {
+export async function post<T>(name: string, data: object, signal?: AbortSignal): Promise<T> {
   const timed = name !== "say"; if (timed) started(`${name} asked`); // the voice times itself
-  const j = await (await call(name, data)).json().catch(() => ({})); if (timed) finished(`${name} answered`);
+  const j = await (await call(name, data, signal)).json().catch(() => ({})); if (timed) finished(`${name} answered`);
   return j as T;
 }
 /** Like post, for an answer that arrives in pieces: one JSON object to a line. */

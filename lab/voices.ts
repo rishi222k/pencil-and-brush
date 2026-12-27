@@ -9,7 +9,7 @@ import { LIVE } from "../src/live/books.ts";
 import { always } from "../src/live/words.ts";
 import { ours } from "../src/server/lines.ts";
 import type { Lang } from "../src/lib/languages.ts";
-import { VOICE } from "../src/server/voice.ts";
+import { VOICE, voiceMark } from "../src/server/voice.ts";
 import { sarvam, wait } from "./voice/key.ts";
 const LANGS = process.argv[2]?.split(",") ?? ["en-IN", "hi-IN", "ta-IN"];
 const all = [...always(Object.values(LIVE).some((l) => l.lines)), ...DRAWINGS.filter((b) => b.id in LIVE).flatMap((b) => [...b.stages.map((s) => s.say), b.done]), ...AFTER_LINES]; let calls = 0;
@@ -18,7 +18,7 @@ await Promise.all(LANGS.map(async (lang, n) => {
   const had: Record<string, { said: string; file: string }> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, now: typeof had = {};
   for (const text of all) {
     const said = ours(text, lang as Lang) || had[text]?.said || (lang === "en-IN" ? text : (calls++, await wait(700), ((await (await sarvam("/translate", { input: text, source_language_code: "en-IN", target_language_code: lang, model: "mayura:v1", mode: "modern-colloquial" })).json()) as { translated_text: string }).translated_text.trim()));
-    const name = createHash("sha1").update(VOICE[lang as Lang].speaker + said).digest("hex").slice(0, 12) + ".mp3"; now[text] = { said, file: name };
+    const name = createHash("sha1").update(voiceMark(lang as Lang) + said).digest("hex").slice(0, 12) + ".mp3"; now[text] = { said, file: name };
     if (!existsSync(`${dir}/${name}`)) { calls++; await wait(900); const r = (await (await sarvam("/text-to-speech", { text: said, language_code: lang, ...VOICE[lang as Lang], output_audio_codec: "mp3", speech_sample_rate: 24000 })).json()) as { audios: string[] }; writeFileSync(`${dir}/${name}`, Buffer.from(r.audios.join(""), "base64")); }
     writeFileSync(file, JSON.stringify({ ...had, ...now }, null, 1));
   }

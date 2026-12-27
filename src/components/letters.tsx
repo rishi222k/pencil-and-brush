@@ -25,7 +25,7 @@ export function LettersSwitch({ lang }: { lang: Lang }) {
   const side = (on: boolean) => `rounded-full px-3 py-0.5 transition-colors duration-150 ${on ? "bg-card text-foreground" : "text-muted-foreground"}`;
   return (
     <button type="button" aria-pressed={own} aria-label={`${LANGUAGES[lang]} letters`} onClick={() => setOwn(!own)}
-      className="relative -mt-2 flex rounded-full bg-secondary p-1 text-sm leading-5 font-medium outline-none after:absolute after:-inset-1.5 focus-visible:ring-3 focus-visible:ring-ring">
+      className="relative flex rounded-full bg-secondary p-1 text-sm leading-5 font-medium outline-none after:absolute after:-inset-1.5 focus-visible:ring-3 focus-visible:ring-ring">
       <span className={side(!own)}>Abc</span><span className={side(own)}>{LANGUAGES[lang]}</span>
     </button>
   );

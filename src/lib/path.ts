@@ -3,6 +3,8 @@ import { pick, type Progress } from "./progress";
 
 const HINDI: Record<string, [title: string, learn: string]> = {
   lines: ["Lines", "तिरछी lines, curves, circles और ovals. इनसे हाथ खुल जाता है।"],
+  shapes: ["Shapes", "Box, cylinder, cone और pyramid. लगभग हर drawing इन्हीं से शुरू होती है।"],
+  perspective: ["Perspective", "एक line, एक dot, और flat squares boxes बन जाते हैं।"],
   shades: ["Shades", "चार shades, और एक strip जो धीरे-धीरे dark होती है। सारी shading इसी से बनती है।"],
   box: ["Box", "White, grey और dark. इतने से ही flat shape ठोस लगने लगती है।"],
   ball: ["Ball", "वही light, इस बार गोल चीज़ पर। आगे हर sketch में यही काम आता है।"],

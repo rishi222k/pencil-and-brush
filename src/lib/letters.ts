@@ -148,5 +148,5 @@ const OWN = /[\u0900-\u0963\u0966-\u0d7f\u200c\u200d]+/g;
 export function inEnglish(text: string, lang: Lang): string {
   const plain = text.normalize("NFC"), found = plain.match(OWN); if (!found) return text;
   const mixed = found.filter((w) => ENGLISH.has(w)).length > 1;
-  return plain.replace(/[।॥]/g, ".").replace(OWN, (w) => (mixed && MAYBE.get(w)) || spell(w, lang)).replace(/(^|[.!?]\s+)(["“'‘]?)([a-z])/g, (_, a: string, q: string, c: string) => a + q + c.toUpperCase()).replace(/\bi\b(?= am\b)/g, "I");
+  return plain.replace(/[।॥]/g, ".").replace(OWN, (w) => (mixed && MAYBE.get(w)) || spell(w, lang).replace(/([a-z])\1{2,}/g, "$1$1")).replace(/(^|[.!?]\s+)(["“'‘]?)([a-z])/g, (_, a: string, q: string, c: string) => a + q + c.toUpperCase()).replace(/\bi\b(?= am\b)/g, "I");
 }
