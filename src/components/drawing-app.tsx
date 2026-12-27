@@ -17,7 +17,7 @@ import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
-import { SetupPicture } from "./sketch";
+import { Tilting } from "./sketch";
 import { Step } from "./step";
 
 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
@@ -126,10 +126,10 @@ export function DrawingApp({ services }: { services: Services }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-8">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
-        <SetupPicture across={across} className="mx-auto h-32" />
+        <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
-          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">{across ? "Phone across, hands free" : "Phone above, hands free"}</h1>
-          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, screen facing you. Tilt it down until all four corners are in view." : "Rest your phone above the paper with the back camera looking down. Keep all four corners in view."}</span><span className="hidden pointer-fine:inline">Tilt your laptop screen down until it sees your paper, or hold the drawing up to the camera. Phones work best.</span></p>
+          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Eyes on your page</h1>
+          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and lean it down until the whole page is in the frame." : "Rest your phone above the paper, back camera down, until the whole page is in the frame."}</span><span className="hidden pointer-fine:inline">Lean your screen towards the paper until the whole page is in the frame. Even better on your phone.</span></p>
         </div>
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}

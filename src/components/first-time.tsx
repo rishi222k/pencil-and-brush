@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { ArrowLeft, Check, Volume2 } from "lucide-react";
+import { ArrowLeft, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HELLO } from "@/lib/hello";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
 import { drawing } from "@/lib/lessons";
 import { inEnglish } from "@/lib/letters";
 import { Wave } from "./notch";
-import { LaptopPicture, SetupPicture } from "./sketch";
-import { Growing, Step } from "./step";
+import { Tilting } from "./sketch";
+import { Growing } from "./step";
 
 const SHELL = drawing("shell")!;
 /** What the voice would say while the shell is drawn, one for each step. */
@@ -39,18 +39,13 @@ function Drawn() {
   );
 }
 
-/** How to set it up. A wide screen has room to show what the camera sees too: the whole page, with its four corners. */
+/** The idea itself: the screen leans over, the page comes into view, and it says so. */
 function Spot() {
+  const says = "relative mt-4 flex h-13 animate-in items-center gap-3 rounded-full bg-island px-5 font-medium whitespace-nowrap text-island-foreground delay-1700 duration-500 fill-mode-both fade-in slide-in-from-bottom-2 motion-reduce:animate-none md:mt-6 short:mt-1";
   return (
-    <div className="flex w-full flex-col items-center gap-8 px-6">
-      <div className="hidden flex-col items-center md:flex">
-        <div className="relative aspect-4/3 w-68 rounded-3xl bg-island" aria-hidden>
-          <div className="absolute inset-6 flex justify-center"><Step drawing={SHELL} step={2} label="" className="h-full rotate-3 rounded-sm" /></div>
-          {["top-3 left-3 rounded-tl-xl border-t-3 border-l-3", "top-3 right-3 rounded-tr-xl border-t-3 border-r-3", "bottom-3 left-3 rounded-bl-xl border-b-3 border-l-3", "right-3 bottom-3 rounded-br-xl border-r-3 border-b-3"].map((c) => <i key={c} className={`absolute size-6 animate-pulse border-light motion-reduce:animate-none ${c}`} />)}
-        </div>
-        <p className="mt-2 font-medium">I can see your page</p>
-      </div>
-      <SetupPicture className="w-full max-w-88 pointer-fine:hidden" /><LaptopPicture className="hidden w-full max-w-80 pointer-fine:block" />
+    <div className="flex w-full flex-col items-center px-4">
+      <Tilting place="phone" className="w-full max-w-md pointer-fine:hidden short:max-w-72" /><Tilting place="laptop" className="hidden w-full max-w-xl pointer-fine:block" />
+      <p className={says} aria-hidden><Wave on />I can see your page.</p>
     </div>
   );
 }
@@ -82,10 +77,8 @@ function Languages({ lang, onPick }: { lang: Lang; onPick: (l: Lang) => void }) 
   );
 }
 
-const Need = ({ children }: { children: React.ReactNode }) => <li className="flex gap-3 text-lg leading-snug text-pretty"><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} /></span><span>{children}</span></li>;
-
 /**
- * The first visit, in three short moments: what this is, hear it talk, set your spot. Then straight into the first drawing.
+ * The first visit, in three short moments: what this is, hear it talk, and let it see the page. Then straight into the first drawing.
  * It fills a phone, and sits in the middle of the catalog on a wide screen. It can be skipped at any point and opened again from the catalog.
  */
 export function FirstTime({ open, lang, live, onLang, onClose, onStart }: { open: boolean; lang: Lang; live: boolean; onLang: (l: Lang) => void; onClose: () => void; onStart: () => void }) {
@@ -110,22 +103,17 @@ export function FirstTime({ open, lang, live, onLang, onClose, onStart }: { open
             <div key={at} className="animate-in space-y-4 duration-300 fade-in slide-in-from-right-3 motion-reduce:animate-none">
               {at === 0 && <>
                 <Dialog.Title ref={title} tabIndex={-1} className={heading}>Anyone can begin</Dialog.Title>
-                <Dialog.Description className={words}>You draw on real paper. Pencil and Brush looks at your page and talks you through it, one small step at a time.</Dialog.Description>
+                <Dialog.Description className={words}>Pick up a pencil and draw on real paper. It sees the page, hears you, and talks you through it while you draw.</Dialog.Description>
               </>}
               {at === 1 && <>
-                <Dialog.Title ref={title} tabIndex={-1} className={heading}>Hear it say hello</Dialog.Title>
-                <Dialog.Description className={words}>Pick the language you want to draw in. You can switch any time, just ask.</Dialog.Description>
+                <Dialog.Title ref={title} tabIndex={-1} className={heading}>It speaks your language</Dialog.Title>
+                <Dialog.Description className={words}>Eleven of them, out loud. Tap one to hear it.</Dialog.Description>
                 <Languages lang={lang} onPick={(l) => { onLang(l); hello.say(l); }} />
               </>}
               {at === 2 && <>
-                <Dialog.Title ref={title} tabIndex={-1} className={heading}><span className="pointer-fine:hidden">Phone above, hands free</span><span className="hidden pointer-fine:inline">Tilt your screen down</span></Dialog.Title>
-                <Dialog.Description className="sr-only">What you need before you start</Dialog.Description>
-                <ul className="space-y-3">
-                  <Need>Any paper and any pencil.</Need>
-                  <Need><span className="pointer-fine:hidden">Rest your phone above the page, on some books or a stand, with the back camera looking down.</span><span className="hidden pointer-fine:inline">Tilt your screen until the camera sees the whole page.</span></Need>
-                  <Need>Keep all four corners in view.</Need>
-                </ul>
-                <div className="hidden items-center gap-4 rounded-2xl bg-background p-3 pointer-fine:flex"><Code className="size-22 shrink-0 rounded-lg bg-paper p-1" /><p className="leading-snug text-pretty"><span className="font-medium">It&apos;s best on a phone.</span> <span className="text-muted-foreground">Scan this to open it on yours.</span></p></div>
+                <Dialog.Title ref={title} tabIndex={-1} className={heading}>Eyes on your page</Dialog.Title>
+                <Dialog.Description className={words}><span className="pointer-fine:hidden">Rest your phone above the paper, on a few books or a stand. It follows along, and your hands stay free to draw.</span><span className="hidden pointer-fine:inline">Lean your screen towards the paper until the whole page is in the frame. It follows along, and your hands stay free to draw.</span></Dialog.Description>
+                <div className="hidden items-center gap-4 rounded-2xl bg-background p-3 pointer-fine:flex"><Code className="size-22 shrink-0 rounded-lg bg-paper p-1" /><p className="leading-snug text-pretty"><span className="font-medium">Even better on your phone.</span> <span className="text-muted-foreground">Scan to carry on there.</span></p></div>
               </>}
             </div>
             <div className="sticky bottom-0 -mx-3 space-y-4 bg-background px-3 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:p-0">

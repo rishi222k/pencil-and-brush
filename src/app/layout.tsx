@@ -8,7 +8,10 @@ const title = Newsreader({ variable: "--font-title", subsets: ["latin"], axes: [
 
 export const metadata: Metadata = {
   title: "Pencil and Brush: anyone can begin",
-  description: "Progressively learn the techniques of sketching through real practice, with live guidance in your own language.",
+  metadataBase: new URL("https://pencil-and-brush.vercel.app"),
+  description: "A multimodal, full-duplex agent that sees your page, hears you and talks you through a drawing, in 11 languages. Built entirely on Sarvam.",
+  openGraph: { title: "Pencil and Brush: anyone can begin", description: "Draw on real paper. It sees your page, hears you and talks you through it.", url: "/", siteName: "Pencil and Brush", type: "website" },
+  twitter: { card: "summary_large_image" },
   // From the home screen, the page runs under the notch, so the live window can grow out of it.
   appleWebApp: { capable: true, title: "Pencil and Brush", statusBarStyle: "black-translucent" },
 };
