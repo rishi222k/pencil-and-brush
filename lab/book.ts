@@ -1,0 +1,156 @@
+import type { Drawing, Stage } from "../src/lib/lessons.ts";
+import type { Live } from "../src/live/books.ts";
+
+/**
+ * The app's first drawings, from E. G. Lutz, "What to Draw and How to Draw It" (1913), which is in the public domain. The words are ours.
+ * They are no longer in the app. They stay here because the tests draw them, line by line, to check the code that follows lines on paper.
+ * Their pictures are in lab/book, cut by scripts/cut_lessons.py. lab/book/fish.json holds the Fish's lines, traced by lab/trace.mjs.
+ */
+const book = (id: string, title: string, subject: string, stages: [say: string, compare: string, tidy?: true][]): Drawing => ({
+  id, title, level: 0, subject, done: `And that's your ${title.toLowerCase()}. Hold it up and look at it from a little further away.`,
+  stages: stages.map(([say, compare, tidy]): Stage => ({ say, compare, ...(tidy && { tidy }) })),
+});
+export const BOOK: Drawing[] = [
+  book("fish", "Fish", "a fish seen from the side", [
+    ["Two long curves that cross near the tail. Leave the front open, and put the eye up near the nose.", "how the two curves cross near the tail, how fat the body is, and where the eye sits"],
+    ["Close the tail and the mouth. Then draw one curve behind the eye for the gill.", "the closed tail, the mouth, and the gill curve behind the eye"],
+    ["Now the fins. A spiky row on top, small ones below, and one on its side.", "where the fins sit on the body"],
+    ["Small curved marks for scales. Press harder on the top fin and around the mouth.", "the scales, and the darker top fin and mouth"],
+  ]),
+  book("mouse", "Mouse", "a mouse with its tail curled under it", [
+    ["One line, like a long hairpin. Straight on top, round at the end, then wavy on the way back.", "the straight top, the round turn at the right, and the wavy return"],
+    ["Put a big round hill on top. Let it come down to a point on the left, and add the eye.", "the height of the hill, the pointed nose on the left, and where the eye sits"],
+    ["Two ears near the nose, and tiny feet under the body.", "the place and size of the ears and feet"],
+    ["Whiskers from the nose. Then make the tail thicker and shade the ears a little.", "the whiskers and the thicker tail"],
+  ]),
+  book("chick", "Chick", "a small chick standing", [
+    ["One circle, about the size of a coin. That is the head.", "how round the circle is"],
+    ["A short curve from the lower left of the circle. It will become the back.", "where the short curve leaves the circle, and its direction"],
+    ["Carry that curve down and around to make the body, like a deep bowl. Add the eye.", "the size of the body against the head, and where the eye sits"],
+    ["A small open beak, a curved wing, and two slanted legs.", "the place of the beak, the wing and the two legs"],
+    ["Give it toes. Then add dark marks on the wing and the tail.", "the feet, and the dark marks on the wing and tail"],
+  ]),
+  book("cat", "Cat", "a cat sitting up, seen from the side", [
+    ["Very lightly, draw a square and cut it into four. You will rub this out later.", "whether the shape is square and cut into four equal parts"],
+    ["A smaller square on top, hanging a little past the left side. That is the head.", "the size of the small square against the big one, and how far it hangs past the left"],
+    ["Now the cat. Ears in the top corners, down the chest, then one long curve for the back.", "the ears, the line of the chest, and the long curve of the back"],
+    ["Rub out the squares. Check that the outline still looks like a cat.", "whether the outline is clear and closed without the squares", true],
+    ["Eyes, nose and whiskers. Then the curve of the back leg, and a few stripes.", "the face inside the head, and the curve of the back leg"],
+  ]),
+  book("frog", "Frog", "a frog facing you", [
+    ["Two big round eyes joined by a small line, and a wide frown under them.", "whether the eyes are level and the same size, and how wide the frown is"],
+    ["Draw the body around them. Narrow at the top, wide and heavy at the bottom.", "how much wider the bottom of the body is than the top"],
+    ["A curve down each side for the legs, and feet with spread toes.", "whether the two legs match, and where the feet sit"],
+    ["Two bent lines inside the belly for the front legs. Then two dots for the nose.", "the bend of the front legs inside the belly"],
+    ["Shade under the belly and along its sides. Keep the middle light.", "where the shading is, and whether the middle stays light"],
+  ]),
+  book("rabbit", "Rabbit", "a rabbit sitting, seen from the side", [
+    ["Two long ears, like narrow leaves that almost touch at the bottom.", "the length and lean of the two ears"],
+    ["From the ears, one curve for the head. Stop at the chin.", "the size of the head against the ears"],
+    ["A long back that rises and falls, and ends in a round tail.", "the arch of the back, and where the tail sits"],
+    ["Close the chest, then one flat line under the body for the ground.", "the chest and the flat line under the body"],
+    ["The eye and the nose. Then the curve of the back leg, and a small front paw.", "where the eye sits, and the curve of the back leg"],
+    ["Whiskers, dark ears, and a few short strokes of fur.", "the whiskers and the darker ears"],
+  ]),
+  book("road", "The road home", "a house among trees with a winding road", [
+    ["Two slopes meet. One falls to the right, the other climbs.", "the direction of the two slopes, and where they meet"],
+    ["A light dotted line up to the top right corner. The trees will follow it.", "where the dotted line starts and ends"],
+    ["A small house where the slopes meet, with its roof under the dotted line. One tall line beside it.", "the size and place of the house, and the tall line beside it"],
+    ["Two winding lines for the road. It gets wider as it comes toward you. Then flat hills far behind.", "whether the road widens toward the bottom, and how it bends"],
+    ["Follow the dotted line with a bumpy edge of trees. Add the tall tree by the house.", "the bumpy edge of the trees, and the tall tree"],
+    ["Fill the trees in dark, and leave the house white. That is what makes it stand out.", "the dark trees against the white house"],
+  ]),
+  book("hen", "Hen", "a hen standing, seen from the side", [
+    ["A small round head with an eye, and one line sweeping back for the neck.", "the size of the head, and the sweep of the neck"],
+    ["One big bowl for the belly. Start under the head and swing up on the right.", "how deep and wide the belly is against the head"],
+    ["Join the neck to the tail with a dip for the back. Then round off the tail.", "the dip of the back and the height of the tail"],
+    ["The comb, the beak, a curve for the wing, and the start of two legs.", "where the legs begin under the body, and the wing curve"],
+    ["Toes, tail feathers, and a few feathers on the wing.", "the feet, and the direction of the tail feathers"],
+    ["Short strokes on the neck, the wing and under the tail. Leave the belly white.", "where the short strokes are, and whether the belly stays white"],
+  ]),
+  book("owl", "Owl", "an owl on a branch, facing you", [
+    ["A dotted line straight down. Across the top, a wide V, with a small diamond where it crosses. That is the beak.", "whether the two sides of the V match around the dotted line, and where the diamond sits"],
+    ["One curve down each side. They meet at the bottom, like the tip of a leaf.", "whether the two sides match, and how wide the body is against its height"],
+    ["A shallow curve closes the top of the head. Then two lines across for the branch.", "the top of the head, and how low the branch is"],
+    ["Rub out the dotted line. Two big loops beside the beak for the face, and a short tail under the branch.", "whether the two loops match, and the tail under the branch"],
+    ["The eyes, big and round, with a dark middle. Then the feet on the branch.", "whether the eyes are level and the same size"],
+    ["Strokes that spread out from the eyes, dark ear tufts, and small curved marks down the chest.", "the strokes around the eyes, and the marks on the chest"],
+  ]),
+  book("squirrel", "Squirrel", "a squirrel sitting up with a nut", [
+    ["A small curl, almost a circle. That is the head.", "how round the curl is, and where it is open"],
+    ["From the curl, the back swings down and around into a bigger curl. That is the leg.", "the swing of the back, and the size of the big curl against the small one"],
+    ["One long wave on the left for the tail. It runs down, then along the ground.", "the height of the tail against the body, and its wave"],
+    ["Ears, eye and nose. Then two small arms reaching forward.", "where the ears, the eye and the arms sit"],
+    ["A nut in its paws, the line of the belly, and a back foot. Then short curved hairs on the tail.", "the nut at the mouth, the belly, and the hairs on the tail"],
+    ["Whiskers, and darker fur on the tail and the belly.", "the whiskers and the darker fur"],
+  ]),
+  book("swan", "Swan", "a swan swimming", [
+    ["One line like a question mark, with a small hook at the bottom.", "the curl at the top, and the long sweep down to the hook"],
+    ["A second line beside it makes the neck. Add the eye, and a short slanted line for the beak.", "whether the neck stays an even width, and the slant of the beak"],
+    ["A long arch for the wing, and an almost flat line under the body.", "the arch of the wing, and the length of the body"],
+    ["Feathers step down the end of the wing. Then a small pointed tail.", "the steps of the wing feathers, and the pointed tail"],
+    ["Build the beak around its line. One foot trails behind, below the body.", "the shape of the beak, and where the foot trails"],
+    ["A dark beak, rows of feathers, and ripples in the water.", "the dark beak, the rows of feathers, and the ripples"],
+  ]),
+  book("crane", "Crested crane", "a tall crane standing, seen from the side", [
+    ["One line, almost an S. A small curl for the head, a long neck, then a sweep out to the right.", "the curl of the head, and how the long line bends"],
+    ["An arched line from the neck to the tail. The body is a leaf that leans.", "the lean of the body and how narrow it is"],
+    ["A long straight beak, the edge of the wing, and two straight legs.", "the length of the beak against the head, and where the legs stand"],
+    ["A second line gives the neck its width. Join the legs to the body, and start the feet.", "whether the neck stays thin and even, and how the legs join the body"],
+    ["Spread the toes. Then three straight lines on the head for the crest.", "the toes, and the direction of the three crest lines"],
+    ["Short feathers where the neck meets the chest.", "where the short feathers sit on the chest"],
+    ["A fan of fine lines for the crown, a dark patch on the head, and dark tail feathers.", "the fan of the crown, and the dark tail"],
+  ]),
+  book("elephant", "Elephant", "an elephant standing, seen from the side", [
+    ["One long line. It makes the ear, goes over the head, and runs down the trunk to a small curl.", "the size of the ear, and the long curve of the trunk"],
+    ["A big egg behind the ear for the body. It is wider than you expect.", "the size of the body against the head"],
+    ["Four legs, each made of two straight lines.", "where the legs stand under the body, and their length"],
+    ["A pointed tusk, and a curved foot under each leg.", "the direction of the tusk, and the feet"],
+    ["The eye, the inside edge of the trunk, the belly, and a thin tail.", "where the eye sits, and the width of the trunk"],
+    ["Wrinkles on the trunk, a dark edge on the ear, and shadows on the legs.", "where the shadows fall"],
+  ]),
+  book("pelican", "Pelican", "a pelican made of straight lines", [
+    ["Lightly, a box that leans to the right. Add a flat line near the top, one near the bottom, and one upright.", "how far the box leans, and where the inside lines cross it"],
+    ["Inside it, a square head, a straight back, and a foot under the upright line.", "the square head at the top, and the slant of the back"],
+    ["A long beak that breaks out of the box, and a pointed tail.", "the length of the beak, and the points of the tail"],
+    ["Rub out the box. Draw the folded wing and two flat feet.", "the straight edges of the folded wing, and the feet"],
+    ["Dark strokes along the wing, a pouch under the beak, and a tuft behind the head.", "the direction of the wing strokes, and the pouch"],
+  ]),
+  book("horse", "Horse", "the head of a horse", [
+    ["Lightly, a triangle with three equal sides.", "whether the three sides are equal"],
+    ["Make both long sides firm. One slanted line inside for the jaw. Then light lines at the top for the neck and ear.", "the slant of the jaw line, and where it meets the left side"],
+    ["Two pointed ears at the top. Then cut off the bottom right corner for the nose.", "the height and lean of the ears, and the cut corner"],
+    ["Round the forehead and place the eye. Then shape the mouth and the top of the mane.", "where the eye sits between the ears and the nose, and the shape of the mouth"],
+    ["Rub out the triangle. Draw the nostril, the eyelid, and a dark shadow behind the jaw.", "the nostril, and the dark shadow behind the jaw"],
+    ["Long strokes for the mane, and soft shading down the cheek.", "the direction of the mane, and the soft shading"],
+  ]),
+  book("bulldog", "Bulldog", "the face of a bulldog", [
+    ["A dotted line down the middle. Two round eyes the same distance from it, and a small nose lower down.", "whether the eyes are level and evenly spaced from the middle line"],
+    ["A big arch over the nose, like a horseshoe.", "whether the arch is even on both sides"],
+    ["Heavy brows over the eyes. They dip in the middle.", "whether the two brows match"],
+    ["Two hanging cheeks that meet under the nose.", "whether the cheeks hang to the same height"],
+    ["Now the head around it. Flat on top, wide at the sides.", "the flat top, and whether both sides are equally wide"],
+    ["A folded ear on each corner, and a small chin.", "whether the ears match in size and height"],
+    ["Folds on the forehead and beside the mouth. Add two small teeth.", "the folds beside the mouth, and whether they match"],
+    ["Shade the folds and the ears. Finish with dots on the cheeks.", "where the darkest folds are"],
+  ]),
+];
+
+const FISH = "The two curves cross left of the middle. The tail is left of that crossing. The nose is on the right. The eye goes at the upper right, just behind the nose.";
+/** What the Fish needed to run live. */
+export const FISH_LIVE: Live = {
+  where: [
+    FISH,
+    `${FISH} The line that closes the tail goes at the far left. The mouth is on the right, just under the nose. The gill curve is on the right, just left of the eye.`,
+    `${FISH} There are five fins. The biggest is the spiky one, on top, a little right of the middle. Three are small: one on top near the tail, one below near the tail, and one below a little right of the middle. The last is the side fin, on the body, just left of the gill curve.`,
+    `${FISH} The scales go on the upper half of the body, between the tail and the gill curve. The dark top fin is a little right of the middle. The mouth is on the right, under the eye.`,
+  ],
+  parts: [
+    ["the long upper curve of the body", "the long lower curve of the body", "the two curves crossing near the tail", "the eye, up near the nose"],
+    ["a line that closes the tail", "a mouth at the front of the face", "a curved gill line behind the eye"],
+    ["the big spiky fin on top of the back", "the small fin on top near the tail", "the small fin underneath near the tail", "the small fin under the belly", "the side fin on the body"],
+    ["small curved scale marks on the body", "pencil pressed harder on the top fin", "pencil pressed harder around the mouth"],
+  ],
+  loose: [3],
+  second: [3],
+};

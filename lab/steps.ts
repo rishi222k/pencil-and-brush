@@ -3,13 +3,14 @@
 // Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/steps.ts [ask|score] [fish,frog-5]     (SEED=1 turns the pages another way, STEPS=name keeps the results apart)     All of it is about 200 looks, or ₹30.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { BOOK, PRACTICE, type Drawing } from "../src/lib/lessons.ts";
+import type { Drawing } from "../src/lib/lessons.ts";
+import { BOOK } from "./book.ts";
 import { look } from "../src/server/sarvam.ts";
 import { rng } from "./sim.ts";
 import { key, wait } from "./voice/key.ts";
 process.env.SARVAM_API_KEY = key; const DIR = `lab/out/${process.env.STEPS ?? "steps"}`; mkdirSync(DIR, { recursive: true });
 const W = 565, H = 800, SIZE = 470; type Box = [number, number, number, number];
-const cell = async (id: string, step: number, row: number, px: number) => { const f = `public/lessons/${id}.webp`, c = (await sharp(f).metadata()).height! / 2; return sharp(f).extract({ left: step * c, top: row * c, width: c, height: c }).flatten({ background: "#fff" }).resize(px).greyscale().raw().toBuffer(); };
+const cell = async (id: string, step: number, row: number, px: number) => { const f = `lab/book/${id}.webp`, c = (await sharp(f).metadata()).height! / 2; return sharp(f).extract({ left: step * c, top: row * c, width: c, height: c }).flatten({ background: "#fff" }).resize(px).greyscale().raw().toBuffer(); };
 /** What the app shows the model: earlier lines faint, this step's lines dark. */
 async function seen(d: Drawing, step: number) {
   const all = await cell(d.id, step, 0, 640), now = await cell(d.id, step, 1, 640), plain = step === 0 || d.stages[step].tidy, out = Buffer.from(all.map((v, i) => (plain ? v : Math.min(255 - (255 - v) * 0.3, now[i]))));
@@ -26,7 +27,7 @@ async function paper(d: Drawing, step: number, next: number, seed: number) {
   return { image: "data:image/jpeg;base64," + (await sharp(b, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 85 }).toBuffer()).toString("base64"), box };
 }
 type Row = { id: string; step: number; done: boolean; view: string; matches: boolean; note: string; near: boolean };
-const pick = process.argv[3]?.split(","), jobs = [...BOOK, ...PRACTICE].flatMap((d) => d.stages.flatMap((_, step) => (!pick || pick.includes(d.id) || pick.includes(`${d.id}-${step + 1}`) ? [true, false].map((done) => ({ d, step, done })) : []))), file = (j: (typeof jobs)[number]) => `${DIR}/${j.d.id}-${j.step + 1}-${j.done ? "with" : "without"}.json`;
+const pick = process.argv[3]?.split(","), jobs = BOOK.flatMap((d) => d.stages.flatMap((_, step) => (!pick || pick.includes(d.id) || pick.includes(`${d.id}-${step + 1}`) ? [true, false].map((done) => ({ d, step, done })) : []))), file = (j: (typeof jobs)[number]) => `${DIR}/${j.d.id}-${j.step + 1}-${j.done ? "with" : "without"}.json`;
 if (process.argv[2] !== "score") { const todo = jobs.filter((j) => !existsSync(file(j))); await Promise.all([0, 1].map(async () => { for (let j; (j = todo.shift()); ) { const { d, step, done } = j, p = await paper(d, done ? step : step - 1, step, Number(process.env.SEED ?? 0) * 1009 + step * 31 + d.id.length * 7 + d.id.charCodeAt(0)); if (process.argv[2] === "show") { writeFileSync(file(j).replace("json", "jpg"), Buffer.from(p.image.split(",")[1], "base64")); continue; }
   for (let n = 0; ; n++) try { const r = await look({ drawing: d, stage: d.stages[step], seen: await seen(d, step), paper: p.image }), [a, b, c, e] = p.box; writeFileSync(file(j), JSON.stringify({ id: d.id, step: step + 1, done, view: r.view, matches: r.matches, note: r.note, near: r.x > a - 0.06 && r.x < c + 0.06 && r.y > b - 0.06 && r.y < e + 0.06 } satisfies Row)); break; } catch (e) { if (n > 4) throw e; await wait(4000 * (n + 1)); } } })); }
 if (process.argv[2] !== "show") {

@@ -1,7 +1,7 @@
 // Is a small model a good second opinion, and which picture should it be shown? About 85 small requests, spaced out.
 // Run: node lab/clef.ts            Results: lab/out/clef/answers.json
 import { readFileSync, writeFileSync } from "node:fs";
-import { BOOK } from "../src/lib/lessons.ts";
+import { BOOK } from "./book.ts";
 import { sarvam, wait } from "./voice/key.ts";
 type Page = { id: number; lesson: string; step: number; bad: boolean; kind: string | null; spot: [number, number] | null };
 const pages: Page[] = JSON.parse(readFileSync("lab/out/clef/" + (process.argv[2] ?? "pages") + ".json", "utf8")), pic = (n: string) => "data:image/jpeg;base64," + readFileSync(`lab/out/clef/${n}.jpg`).toString("base64");

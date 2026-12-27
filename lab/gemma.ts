@@ -1,6 +1,6 @@
 // How the app looks at the page today: Gemma, the raw camera picture, today's own prompt. For comparison only. 20 requests.
 import { readFileSync, writeFileSync } from "node:fs";
-import { BOOK } from "../src/lib/lessons.ts";
+import { BOOK } from "./book.ts";
 import { key, wait } from "./voice/key.ts";
 process.env.SARVAM_API_KEY = key; const { look } = await import("../src/server/sarvam.ts");
 type Page = { id: number; lesson: string; step: number; bad: boolean; kind: string | null };

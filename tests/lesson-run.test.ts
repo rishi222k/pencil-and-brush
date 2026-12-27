@@ -1,0 +1,272 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { post } from "@/lib/api";
+import { DRAWINGS, type Drawing } from "@/lib/lessons";
+import { read, store } from "@/lib/progress";
+import { Room } from "@/lib/room";
+import { RULES } from "@/live/decide";
+import { HINDI } from "@/live/says";
+import type { Down, Up } from "@/live/wire";
+
+// Exercise Room, Beside, Session, the voice detector and reconnect logic together.
+// Only the browser devices, pictures, recorded sentences and remote services are stand-ins.
+vi.mock("@/lib/api", () => ({ post: vi.fn(), getPass: async () => "pass", passNow: () => "pass" }));
+vi.mock("@/lib/camera", async (original) => ({
+  ...await original<typeof import("@/lib/camera")>(), photo: () => ({ image: "private photo" }),
+}));
+vi.mock("@/lib/picture", () => ({ stepPicture: async (_: Drawing, step: number) => ({ image: "step " + step }) }));
+vi.mock("@/live/voices", () => ({
+  Voices: class {
+    constructor(private lang: string) {}
+    async ready() {}
+    async get(s: string) { return { said: this.lang === "hi-IN" ? HINDI[s] : s }; }
+  },
+}));
+let mic: (frame: Float32Array) => void;
+vi.mock("@/live/sound", async (original) => ({
+  ...await original<typeof import("@/live/sound")>(),
+  microphone: async (_: unknown, feed: typeof mic) => { mic = feed; return () => {}; },
+  Sound: class {
+    loud() { return 0; }
+    begin() {} add() {} addRaw() {} hush() {} chime() {} close() {}
+  },
+}));
+
+const sockets: Socket[] = [];
+const socket = () => sockets.at(-1)!;
+class Socket {
+  readyState = 1;
+  onmessage?: (e: { data: string | ArrayBuffer }) => void;
+  onclose?: () => void;
+  sent: Up[] = [];
+  constructor() { sockets.push(this); }
+  send(data: string | ArrayBuffer) { if (typeof data === "string") this.sent.push(JSON.parse(data)); }
+  receive(m: Down | ArrayBuffer) { this.onmessage?.({ data: m instanceof ArrayBuffer ? m : JSON.stringify(m) }); }
+  close() { this.readyState = 3; this.onclose?.(); }
+}
+
+let room: Room, saved: string | null;
+const track = { stop: vi.fn(), getSettings: () => ({ facingMode: "environment" }) };
+const media = vi.fn(async ({ audio }: { audio: unknown }) => ({
+  getVideoTracks: () => [track], getAudioTracks: () => audio ? [track] : [], getTracks: () => [track],
+}));
+const clear = { view: "clear", there: true, done: 1, off: null, need: null, part: null, note: "" };
+const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+async function start(d = DRAWINGS[0]) {
+  await room.start(d, "sarvam", "en-IN", "environment");
+  await wait();
+  if (room.get().mic) socket().receive({ t: "ready" });
+}
+function finish() {
+  const left = room.get().drawing.stages.length - room.get().step;
+  for (let i = 0; i < left; i++) room.next();
+  expect(room.get().screen).toBe("done");
+  return room.get().trial;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  saved = null;
+  sockets.length = 0;
+  vi.stubGlobal("localStorage", { getItem: () => saved, setItem: (_: string, s: string) => { saved = s; } });
+  vi.stubGlobal("WebSocket", Socket);
+  vi.stubGlobal("location", new URL("https://local.test/?speed"));
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: media } });
+  const data = new Uint8Array(48 * 48 * 4);
+  vi.stubGlobal("document", { createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data }) }) }) });
+  vi.mocked(post).mockReset().mockResolvedValue(clear);
+  track.stop.mockClear(); media.mockClear();
+  room = new Room({ talk: "/api/talk", sarvam: true, openai: false });
+  room.attach({ videoWidth: 640, videoHeight: 480, play: async () => {} } as HTMLVideoElement);
+});
+afterEach(() => { room.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+test.each(DRAWINGS)("$title goes from the first picture to saved progress on two agreeing looks per step", async (drawing) => {
+  await start(drawing);
+  const steps = drawing.stages.length;
+  for (let step = 0; step < steps; step++) {
+    await wait(12_000);
+    expect(room.get()).toMatchObject({ screen: "lesson", step, ready: true }); // it says how to go on, and waits
+    room.next();
+  }
+  expect(room.get()).toMatchObject({ screen: "done", step: steps, trial: {
+    camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
+  } });
+  expect(vi.mocked(post).mock.calls).toEqual(
+    drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }]))
+  );
+  expect(track.stop).toHaveBeenCalled();
+  expect(socket().readyState).toBe(3);
+  expect(read(saved)?.done[drawing.id]).toBeDefined();
+  expect(saved).not.toContain("private");
+  expect(JSON.stringify(room.get().trial)).not.toContain("private");
+});
+
+test("a denied microphone leaves the camera working and denied video still permits a whole lesson", async () => {
+  media.mockRejectedValueOnce(new Error("mic denied"));
+  await start();
+  expect(room.get()).toMatchObject({ mic: null, status: "watching" });
+  room.check(); await wait();
+  expect(finish()?.vision.successful).toBe(1);
+  room.stop();
+  media.mockRejectedValueOnce(new Error("denied")).mockRejectedValueOnce(new Error("denied"));
+  await start(DRAWINGS[1]);
+  expect(room.get()).toMatchObject({ stream: null, mic: null, status: "idle" });
+  expect(finish()).toMatchObject({ camera: "none", vision: { started: 0 } });
+  expect(Object.keys(store.get()!.done)).toEqual(["pear", "feather"]);
+});
+
+test("slow, lost and malformed checks leave the lesson usable and cannot replace a later answer", async () => {
+  let release!: (result: unknown) => void;
+  vi.mocked(post).mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }))
+    .mockRejectedValueOnce(new Error("disconnected")).mockResolvedValueOnce({});
+  await start();
+  room.check(); await wait(RULES.late + 100);
+  room.check(); await wait();
+  room.check(); await wait();
+  room.check(); await wait();
+  release({ ...clear, note: "obsolete", there: false }); await wait();
+  expect(room.get().line).not.toContain("obsolete");
+  expect(finish()?.vision).toMatchObject({ started: 4, successful: 1, failed: 2, timedOut: 1, abandoned: 0 });
+});
+
+test("Stop discards the pending photo and the old socket even when the next run reuses their IDs", async () => {
+  let release!: (result: unknown) => void;
+  vi.mocked(post).mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }));
+  await start(); const old = socket();
+  room.check(); room.stop();
+  expect(track.stop).toHaveBeenCalled();
+  expect(store.get()).toBeNull();
+  await start();
+  room.check();
+  old.receive({ t: "heard", text: "old voice" });
+  release({ ...clear, note: "obsolete" }); await wait();
+  expect(JSON.stringify(room.get().talk)).not.toContain("old voice");
+  expect(finish()?.vision).toMatchObject({ started: 1, successful: 1 });
+  room.stop();
+  vi.stubGlobal("location", new URL("https://local.test/"));
+  await start();
+  expect(finish()).toBeUndefined();
+});
+
+// Feed a voiced burst into the real detector before sending the transcript and intent.
+function interrupt() {
+  const tone = Float32Array.from({ length: 320 }, (_, i) => 0.2 * Math.sin(i * Math.PI / 40));
+  for (let i = 0; i < 8; i++) mic(tone);
+}
+
+function say(words: string, wants: string, lang?: "hi-IN" | "en-IN") {
+  interrupt();
+  for (let i = 0; i < 12; i++) mic(new Float32Array(320));
+  expect(socket().sent.at(-1)).toEqual({ t: "pause" });
+  socket().receive({ t: "heard", text: words });
+  expect(socket().sent.at(-1)).toMatchObject({ t: "judge", id: words });
+  const judged = { t: "judged" as const, id: words, wants, whole: 1, sure: 1, ...(lang && { lang, asked: true }) };
+  socket().receive(judged);
+  return judged;
+}
+
+test("interruption, Hindi and English, repeats and duplicate next replies keep the right picture", async () => {
+  await start();
+  const [first, second] = DRAWINGS[0].stages;
+  say("Speak Hindi", "repeat", "hi-IN"); await wait();
+  expect(room.get()).toMatchObject({ lang: "hi-IN", step: 0, task: HINDI[first.say] });
+  say("दोहराओ", "repeat"); await wait();
+  expect(room.get().task).toBe(HINDI[first.say]);
+  const next = say("अगला", "next");
+  socket().receive(next); await wait();
+  expect(room.get()).toMatchObject({ lang: "hi-IN", step: 1, task: HINDI[second.say] });
+  say("English please", "repeat", "en-IN"); await wait();
+  expect(room.get()).toMatchObject({ lang: "en-IN", step: 1, task: second.say });
+  say("next", "next"); await wait();
+  expect(room.get().step).toBe(2);
+  expect(finish()!.interruptions).toBeGreaterThan(0);
+});
+
+test("a lost answer and a successful one after reconnect are timed separately", async () => {
+  await start();
+  say("private question", "question");
+  expect(socket().sent.at(-1)?.t).toBe("answer");
+  const old = socket(); old.close();
+  await wait(400);
+  expect(socket()).not.toBe(old);
+  socket().receive({ t: "ready" });
+  say("private question", "question");
+  const answer = socket().sent.at(-1);
+  if (answer?.t !== "answer") throw new Error("Expected a second answer");
+  const { id } = answer;
+  await wait(700);
+  socket().receive({ t: "voice", id });
+  socket().receive(new ArrayBuffer(64));
+  socket().receive({ t: "words", id, text: "private answer" });
+  socket().receive({ t: "spoken", id });
+  const report = finish();
+  expect(report).toMatchObject({ drops: 1, connectionFailures: 0, unanswered: 1, medianMs: 900, slowestMs: 900 });
+  expect(JSON.stringify(report)).not.toContain("private");
+});
+
+test("a superseded check and a check left behind on Next never count as completed", async () => {
+  await start();
+  room.check(); room.check(); room.next(); await wait();
+  expect(room.get()).toMatchObject({ step: 1, view: null });
+  expect(finish()?.vision).toMatchObject({ started: 2, successful: 0, abandoned: 2 });
+});
+
+test("the report counts checks that return over prepared speech and a learner interruption", async () => {
+  const delayed = () => new Promise((resolve) => setTimeout(() => resolve(clear), 10));
+  vi.mocked(post).mockImplementationOnce(delayed).mockImplementationOnce(delayed);
+  await start();
+  room.check(); await wait(15);
+  room.check(); interrupt(); await wait(15);
+  expect(finish()).toMatchObject({ pagesDuringSpeech: 1, pagesDuringListening: 1, vision: { successful: 2, averageMs: 10 } });
+});
+
+const missing = { ...clear, there: false, done: 0.5, need: "add 1", part: 1, note: "Now the smaller circle." };
+test("a part that is still missing is named without being asked, and that part draws itself again", async () => {
+  vi.mocked(post).mockResolvedValue(missing);
+  await start();
+  const before = room.get().show.n;
+  await wait(RULES.idle + 12_000);
+  expect(socket().sent.filter((m) => m.t === "tell")).toMatchObject([{ note: missing.note }]);
+  const { id } = socket().sent.find((m) => m.t === "tell") as { id: string };
+  socket().receive({ t: "words", id, text: missing.note });
+  expect(room.get()).toMatchObject({ step: 0, eye: "fix", show: { part: 1, n: before + 1 } });
+  expect(room.get().talk.at(-1)).toEqual({ who: "app", text: missing.note, step: 0 });
+  socket().receive({ t: "spoken", id });
+  vi.mocked(post).mockResolvedValue(clear);
+  await wait(RULES.idle + 5000);
+  expect(room.get().show.part).toBeNull(); // drawn now, so it stops pointing
+});
+
+test("going back by voice and by button, and asking how, shows the lines again without moving on", async () => {
+  await start();
+  room.next(); room.next(); await wait();
+  expect(room.get().step).toBe(2);
+  say("Go back", "back"); await wait();
+  expect(room.get()).toMatchObject({ step: 1, ready: false, task: DRAWINGS[0].stages[1].say });
+  expect(room.get().talk.at(-1)).toMatchObject({ who: "app", text: expect.stringMatching(/go back/) });
+  room.back(); await wait();
+  expect(room.get().step).toBe(0);
+  const { n } = room.get().show;
+  say("How do I draw the circle?", "question"); await wait();
+  const { id } = socket().sent.at(-1) as { id: string };
+  socket().receive({ t: "words", id, text: "Go round twice." });
+  expect(room.get()).toMatchObject({ step: 0, show: { part: null, n: n + 1 } });
+  expect(room.get().talk.slice(-2).map((x) => x.who)).toEqual(["you", "app"]);
+});
+
+test("when we can't find out what they meant, it says so, and hearing them again clears it", async () => {
+  await start();
+  socket().receive({ t: "heard", text: "How dark?" }); socket().receive({ t: "trouble", at: "judge" } as Down);
+  expect(room.get().note).toMatch(/ask me again/i);
+  socket().receive({ t: "heard", text: "How dark should it be?" });
+  expect(room.get().note).toBe("");
+});
+
+test("the talk keeps every line: the same words twice, and the step when they ask to hear it again", async () => {
+  await start();
+  say("Next", "next"); await wait(); say("Next", "next"); await wait();
+  expect(room.get().talk.filter((x) => x.who === "you")).toEqual([{ who: "you", text: "Next", step: 0 }, { who: "you", text: "Next", step: 1 }]);
+  say("Say that again?", "repeat"); await wait();
+  expect(room.get().talk.at(-1)).toEqual({ who: "app", text: DRAWINGS[0].stages[2].say, step: 2 });
+});

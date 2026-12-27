@@ -10,7 +10,7 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "live": "node --no-warnings --experimental-transform-types lab/live.ts",
+    "live": "node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/live.ts",
     "voices": "node --no-warnings lab/voices.ts",
     "try": "node lab/trace.mjs && node --no-warnings lab/try.ts",
     "lab": "node lab/trace.mjs && node --no-warnings lab/watch.ts last && bash lab/mutate.sh && node --no-warnings lab/limits.ts",

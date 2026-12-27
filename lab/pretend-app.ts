@@ -1,3 +1,4 @@
+// It needs the app as it was while the Fish was in it, up to commit 0552ddf.
 // Stands in for the camera and the microphone in the real app. It draws whatever step the app shows, slips once, redraws when told, and asks a question.
 import { Person } from "./person.ts";
 declare const window: { pretend?: unknown } & typeof globalThis;

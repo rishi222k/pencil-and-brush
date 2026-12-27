@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { marker, straighten } from "@/lib/paper";
+import { straighten } from "@/lib/paper";
 import { findPage } from "@/live/page";
 
 // A square tilted towards a pinhole camera. Generate the picture independently of the app's mapping.
@@ -18,19 +18,14 @@ function tilted(angle: number, light = 1, covered = false) {
   return { data, width, height, spot: [(320 - 80 / z) / width, (240 + 64 * c / z) / height] };
 }
 
-test.each([-0.7, 0, 0.44, 0.72])("rectifies a tilted square and returns the ring to its original spot at %f radians", (angle) => {
+test.each([-0.7, 0, 0.44, 0.72])("rectifies a tilted square and finds the way back to the original spot at %f radians", (angle) => {
   for (const light of [0.55, 1]) {
     const frame = tilted(angle, light), p = straighten(frame)!;
     expect(p).toBeTruthy();
     expect(p.width).toBe(p.height);
     expect(p.data[(Math.round(p.height * 0.7) * p.width + p.width / 4) * 4]).toBeLessThan(50);
     expect(p.data[(p.height / 2 * p.width + p.width / 2) * 4]).toBeGreaterThan(110);
-    for (const half of [false, true]) {
-      const result = marker(p, 0.25, 0.7, half);
-      for (const [i, v] of [result.x, result.y].entries()) {
-        expect(Math.abs((half ? 1 - v : v) - frame.spot[i])).toBeLessThan(0.012);
-      }
-    }
+    const back = p.point(0.25, 0.7); for (const [i, v] of [back.x, back.y].entries()) expect(Math.abs(v - frame.spot[i])).toBeLessThan(0.012);
   }
 });
 
@@ -41,7 +36,6 @@ test("a covered corner, a cropped page or an empty desk can fall back to the unc
     f.data.fill(v);
     expect(!!straighten(f)).toBe(false);
   }
-  expect(marker(null, 0.25, 0.75, true)).toEqual({ x: 0.75, y: 0.25 });
 });
 
 // A sheet on a wooden desk, in the light of a lamp. `bare` leaves the sheet out.

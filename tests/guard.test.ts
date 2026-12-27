@@ -54,8 +54,8 @@ test("claiming to be our page is not enough without a pass", async () => {
   expect(calls).toEqual([]);
 });
 test("a script without a pass can't use up its neighbours' turns", async () => {
-  for (let i = 0; i < 200; i++) await send(live, { sdp: "v=0", lesson: "mug" }, { origin: SITE, "x-forwarded-for": "1.0.0.8" });
-  expect((await visitor("1.0.0.8")(live, { sdp: "v=0", lesson: "mug" })).status).toBe(200);
+  for (let i = 0; i < 200; i++) await send(live, { sdp: "v=0", lesson: "shell" }, { origin: SITE, "x-forwarded-for": "1.0.0.8" });
+  expect((await visitor("1.0.0.8")(live, { sdp: "v=0", lesson: "shell" })).status).toBe(200);
 });
 test("a pass can't be made up, changed or kept", async () => {
   const mine = newPass(), [until, id, mark] = mine.split("."); expect(visitorOf(mine)).toBe(id);
@@ -95,12 +95,12 @@ test("the whole app stops at 500 rupees a day, and starts again the next day", a
 });
 test("a GPT-Live call that OpenAI refused does not use up a turn", async () => {
   const one = visitor("1.0.1.3"), right = globalThis.fetch; vi.stubGlobal("fetch", async () => Response.json({ error: { message: "no" } }, { status: 500 }));
-  for (let i = 0; i < 8; i++) { expect((await one(live, { sdp: "v=0", lesson: "mug" })).status).toBe(502); wait(MINUTE); }
-  vi.stubGlobal("fetch", right); expect((await one(live, { sdp: "v=0", lesson: "mug" })).status).toBe(200);
+  for (let i = 0; i < 8; i++) { expect((await one(live, { sdp: "v=0", lesson: "shell" })).status).toBe(502); wait(MINUTE); }
+  vi.stubGlobal("fetch", right); expect((await one(live, { sdp: "v=0", lesson: "shell" })).status).toBe(200);
 });
 test("the two ways of using GPT-Live share the same turns, and ending a call takes none", async () => {
   const one = visitor("1.0.1.4"), all: number[] = [];
-  for (let i = 0; i < 7; i++) { const r = await one(i % 2 ? live : watch, { sdp: "v=0", lesson: "fish" }), { id } = await r.json(); all.push(r.status); if (id) expect((await one(watch, { end: id, seconds: 20 })).status).toBe(200); wait(MINUTE); }
+  for (let i = 0; i < 7; i++) { const r = await one(i % 2 ? live : watch, { sdp: "v=0", lesson: "shell" }), { id } = await r.json(); all.push(r.status); if (id) expect((await one(watch, { end: id, seconds: 20 })).status).toBe(200); wait(MINUTE); }
   expect(all).toEqual([200, 200, 200, 200, 200, 200, 429]);
 });
 test("live talking waits for a real request outside the error handler", async () => {
@@ -120,13 +120,13 @@ test("a home with the longer kind of address counts as one", async () => {
 });
 test("GPT-Live calls are counted, and the message fits the one the lesson shows", async () => {
   const one = visitor("1.0.0.5"), all: number[] = []; let last: Response | null = null;
-  for (let i = 0; i < 7; i++) { last = await one(live, { sdp: "v=0", lesson: "mug" }); all.push(last.status); wait(MINUTE); }
+  for (let i = 0; i < 7; i++) { last = await one(live, { sdp: "v=0", lesson: "shell" }); all.push(last.status); wait(MINUTE); }
   expect(all).toEqual([200, 200, 200, 200, 200, 200, 429]); expect((await last!.json()).error).toBe("GPT-Live is resting for a while");
 });
 test("two long, talkative lessons in a row are never refused", async () => {
-  const learner = visitor("1.0.0.6"), said: number[] = [], line = (n: number) => ({ text: "a".repeat(n), lang: "ta-IN" }), at = { lesson: "mug", step: 0 }, image = "data:image/jpeg;base64,AAAA";
+  const learner = visitor("1.0.0.6"), said: number[] = [], line = (n: number) => ({ text: "a".repeat(n), lang: "ta-IN" }), at = { lesson: "shell", step: 0 }, image = "data:image/jpeg;base64,AAAA";
   for (let lesson = 0; lesson < 2; lesson++) {
-    said.push((await learner(live, { sdp: "v=0", lesson: "mug" })).status);
+    said.push((await learner(live, { sdp: "v=0", lesson: "shell" })).status);
     for (let step = 0; step < 8; step++) { // 10 minutes: a look every 8 seconds, two notes, a question, and six things heard in each step
       said.push((await learner(say, line(115))).status);
       for (let i = 0; i < 9; i++) { said.push((await learner(check, { ...at, seen: image, paper: image })).status); wait(8000); }
@@ -140,7 +140,7 @@ test("two long, talkative lessons in a row are never refused", async () => {
 test("the browser can add nothing to a GPT-Live call but what the app itself sends", async () => {
   let sent = ""; vi.stubGlobal("fetch", async (_: string, init: RequestInit) => { sent = `${init.body}`; return Response.json(answers("/live/sessions", "")); });
   for (const h of [live, watch]) {
-    sent = ""; await visitor("1.0.0.7")(h, { sdp: "v=0", lesson: "fish" });
+    sent = ""; await visitor("1.0.0.7")(h, { sdp: "v=0", lesson: "shell" });
     expect(JSON.parse(sent).session.client?.data_channel.allowed_client_events).toEqual(["session.thinking.append", "session.commentary.append", "session.instructions.append", "session.close"]);
   }
 });

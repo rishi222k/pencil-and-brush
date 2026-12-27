@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { looksDown, openCamera } from "@/lib/camera";
-import { BOOK, MUG } from "@/lib/lessons";
+import { clearer, looksDown, openCamera } from "@/lib/camera";
+import { DRAWINGS } from "@/lib/lessons";
 import { Room } from "@/lib/room";
 
 const getUserMedia = vi.fn(), audio = { echoCancellation: true }, here = () => false;
@@ -66,15 +66,20 @@ test("leaving during a prompt stops late tracks and never asks again", async () 
   expect(getUserMedia).toHaveBeenCalledTimes(2);
 });
 
-test("a phone across the paper turns book drawings upright and keeps the mug's eye-level view", async () => {
+test("a phone across the paper turns its picture upright, and a phone above it does not", async () => {
   vi.stubGlobal("AudioContext", class { resume() { return Promise.resolve(); } close() { return Promise.resolve(); } });
   const room = new Room({ sarvam: false, openai: false });
   getUserMedia.mockResolvedValueOnce(stream("user", false)).mockResolvedValueOnce(stream("environment", false));
-  await room.start(BOOK[0], "sarvam", "en-IN", "user");
+  await room.start(DRAWINGS[0], "sarvam", "en-IN", "user");
   expect(room.get()).toMatchObject({ screen: "lesson", half: true, facing: false });
   expect(getUserMedia.mock.calls[0][0]).toMatchObject({ video: { facingMode: "user" }, audio: false });
-  await room.start(MUG, "sarvam", "en-IN", "user");
-  expect(room.get()).toMatchObject({ screen: "see", half: false });
+  await room.start(DRAWINGS[0], "sarvam", "en-IN", "environment");
+  expect(room.get()).toMatchObject({ screen: "lesson", half: false });
   expect(getUserMedia.mock.calls[1][0].video.facingMode).toBe("environment");
   room.stop();
 });
+test("faint pencil stands out more in the photo we compare, in a bright room and a dim one", () => {
+  for (const paper of [240, 200, 130]) { const line = paper - 24, px = new Uint8ClampedArray(4 * 7000); for (let i = 0; i < px.length; i += 4) px.set(i % 200 ? [paper, paper, paper, 255] : [line, line, line, 255], i);
+    clearer(px); const at = px[4], drawn = px[0]; expect(at, `paper ${paper}`).toBeGreaterThan(245); expect(at - drawn, `paper ${paper}`).toBeGreaterThan(28); expect(drawn).toBeGreaterThan(150); expect(px[3]).toBe(255); }
+});
+test("a covered lens stays dark, and never turns into an empty page", () => { for (const v of [0, 12, 40]) { const px = new Uint8ClampedArray(4 * 700).fill(v); clearer(px); expect(Math.max(...px)).toBe(v); } });

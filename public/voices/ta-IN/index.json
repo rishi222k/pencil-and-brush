@@ -1,110 +1,162 @@
 {
- "It's following the picture nicely. Carry on whenever you like.": {
-  "said": "அவள் படத்தை நன்றாகப் பின்பற்றுகிறாள். நீங்கள் எப்போது வேண்டுமானாலும் தொடரலாம்.",
-  "file": "4f07d2e104b8.mp3"
+ "This is coming along well. Keep going.": {
+  "said": "ரொம்ப நல்லா வருது. அப்படியே தொடர்ந்து வரைங்க.",
+  "file": "aac1605f7329.mp3"
  },
- "I can't quite see it from here. Could you show me the whole drawing for a moment?": {
-  "said": "என்னால் இங்கிருந்து அதை சரியாகப் பார்க்க முடியவில்லை. தயவுசெய்து அந்த ஓவியத்தை ஒரு நிமிடம் முழுமையாகக் காட்ட முடியுமா?",
-  "file": "c8df8e0a803e.mp3"
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "இப்போ முழு drawing-உம் தெரியல. ஒரு second உங்க கைய கொஞ்சம் தள்ளி வைங்க.",
+  "file": "69afc2b76660.mp3"
  },
- "I'm not sure yet. Draw a little more, and we can look again together.": {
-  "said": "எனக்கு இன்னும் உறுதியாகத் தெரியவில்லை. இன்னும் கொஞ்சம் வரையுங்கள், பிறகு நாம் மீண்டும் ஒன்றாகப் பார்க்கலாம்.",
-  "file": "333f90d7ac63.mp3"
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "இன்னும் சரியா தெரியல. இன்னும் கொஞ்சம் வரைங்க, அப்புறம் நான் மறுபடியும் பாக்குறேன்.",
+  "file": "6db5ed3cb522.mp3"
  },
- "The page is still open for this part. Take all the time you like.": {
-  "said": "இந்தப் பகுதிக்கு பக்கம் இன்னும் திறந்தே இருக்கிறது. உங்களுக்கு எவ்வளவு நேரம் வேண்டுமானாலும் எடுத்துக் கொள்ளுங்கள்.",
-  "file": "1354b621bacf.mp3"
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "இந்த step-க்கு page-ல இன்னும் எதுவும் இல்ல. அவசரமே இல்ல, பொறுமையா பண்ணுங்க.",
+  "file": "de58f90af6f1.mp3"
  },
- "I can't hear you for the moment, but I can still see your page. Please carry on.": {
-  "said": "தற்சமயம் உங்களை என்னால் கேட்க முடியவில்லை, ஆனால் உங்கள் பக்கத்தை என்னால் பார்க்க முடிகிறது. தயவுசெய்து தொடருங்கள்.",
-  "file": "24045c1e3375.mp3"
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "இப்போ உங்க குரல் எனக்கு கேக்கல, ஆனா உங்க page எனக்கு தெரியுது. தொடர்ந்து வரைங்க.",
+  "file": "b3c8f531e1d8.mp3"
  },
- "I can see your marks going in. Add as many as you like, then just say next.": {
-  "said": "உன் அடையாளங்கள் உள்ளே போவதை நான் பார்க்க முடிகிறது. நீ எவ்வளவு வேண்டுமானாலும் சேர்ப்பிடு, பிறகு அடுத்தது என்று சொல்.",
-  "file": "d95714dc8eb4.mp3"
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "உங்க marks எனக்கு தெரியுது. உங்களுக்கு பிடிச்ச அளவுக்கு சேர்த்துட்டு, next சொல்லுங்க.",
+  "file": "ee36143a9f61.mp3"
  },
- "Let me have a look.": {
-  "said": "நான் பார்க்கிறேன்.",
-  "file": "dfd7dd9f1c9f.mp3"
+ "One second, let me look.": {
+  "said": "ஒரு second, நான் பாக்குறேன்.",
+  "file": "2325f8b0d04e.mp3"
  },
- "I couldn't get a clear look just then. Could you ask me once more?": {
-  "said": "என்னால் அப்போது தெளிவாகப் பார்க்க முடியவில்லை. தயவுசெய்து என்னை இன்னொரு முறை கேட்க முடியுமா?",
-  "file": "6c2b6217e4fd.mp3"
+ "I didn't get a clear look. Ask me once more.": {
+  "said": "எனக்கு சரியா தெரியல. மறுபடியும் கேளுங்க.",
+  "file": "7d9418cbbb79.mp3"
  },
- "Look near the top left of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் மேலே இடது பக்கம் பாருங்கள்.",
-  "file": "e89553255ae3.mp3"
+ "Say next when you're ready.": {
+  "said": "ரெடியா இருந்தா next சொல்லுங்க.",
+  "file": "f5ddd1110fd2.mp3"
  },
- "Look at the top of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் மேல் பக்கம் பாருங்கள்.",
-  "file": "149bede37bd4.mp3"
+ "That was the last step. Say next when you want to finish.": {
+  "said": "அதுதான் last step. முடிச்சிடணும்னா next சொல்லுங்க.",
+  "file": "ff97cb93b403.mp3"
  },
- "Look near the top right of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் மேலே வலது பக்கம் பாருங்கள்.",
-  "file": "86d7882d11f1.mp3"
+ "Sure, let's go back.": {
+  "said": "சரி, பின்னாடி போவோம்.",
+  "file": "c174409555a3.mp3"
  },
- "Look on the left of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் இடது பக்கம் பாருங்கள்.",
-  "file": "b6de96b98bd7.mp3"
+ "Take your time.": {
+  "said": "ரிலாக்ஸா பண்ணுங்க.",
+  "file": "87a4e7435ab1.mp3"
  },
- "Look in the middle of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் நடுவில் பாருங்கள்.",
-  "file": "2e2a40698aff.mp3"
+ "I'm here, and I can see your page.": {
+  "said": "நான் இங்கதான் இருக்கேன், உங்க page தெரியுது.",
+  "file": "5ff109bf6739.mp3"
  },
- "Look on the right of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் வலது பக்கம் பாருங்கள்.",
-  "file": "97ca4b1cf320.mp3"
+ "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": {
+  "said": "ரொம்ப light-ஆ ஆரம்பிங்க. கீழே ஒரு big circle வரைங்க, அப்புறம் top-ல ஒன்னு சின்னதா வரைஞ்சு அது மேல overlap ஆகுற மாதிரி பண்ணுங்க.",
+  "file": "0152d07db3be.mp3"
  },
- "Look near the bottom left of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் கீழே இடது பக்கம் பாருங்கள்.",
-  "file": "b4c4d4248d00.mp3"
+ "Now draw one outline around both circles. Let it curve in at the neck, and give it a short stem.": {
+  "said": "இப்போ ரெண்டு circles-ஐ சுத்தி ஒரு outline வரைங்க. neck-ல அது கொஞ்சம் உள்ள வளைஞ்சு வரட்டும், அப்புறம் ஒரு சின்ன stem குடுங்க.",
+  "file": "e036ac6dd64c.mp3"
  },
- "Look at the bottom of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் கீழ்ப் பக்கம் பாருங்கள்.",
-  "file": "218d00a3a861.mp3"
+ "Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.": {
+  "said": "இப்போ shade பண்ணலாம். Light upper left-ல இருக்கு, அதனால right side-லையும் table-லயும் ஒரு even grey-ஆ போடுங்க.",
+  "file": "8ec2390acaba.mp3"
  },
- "Look near the bottom right of your drawing.": {
-  "said": "உங்கள் ஓவியத்தில் கீழே வலது பக்கம் பாருங்கள்.",
-  "file": "38403e73ee44.mp3"
+ "Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.": {
+  "said": "இப்போ அத round ஆக்குங்க. அந்த grey-அ soft layers-ஆ left-ல கொண்டு போயிட்டு, கொஞ்சம் கொஞ்சமா light ஆக்கி, ஒரு spot-அ மட்டும் white-ஆ விடுங்க.",
+  "file": "11a47edd403e.mp3"
  },
- "In the picture, that line sits a little higher.": {
-  "said": "படத்தில் அந்தக் கோடு சற்று மேலே இருக்கிறது.",
-  "file": "7c14b6647a4d.mp3"
+ "Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.": {
+  "said": "Last step, dark part-லாம். Pear-க்கு கீழ right side-ல கொஞ்சம் அழுத்தி, stem-லையும் நல்லா அழுத்துங்க.",
+  "file": "df9ae2c0aec7.mp3"
  },
- "In the picture, that line sits a little lower.": {
-  "said": "படத்தில் அந்தக் கோடு சற்று கீழே இருக்கிறது.",
-  "file": "b04b6e88f405.mp3"
+ "And that's your pear. Hold it up and look at it from a little further away.": {
+  "said": "அவ்ளோ தான், உங்க pear. இத கொஞ்சம் மேல தூக்கி வச்சு, கொஞ்சம் தள்ளி இருந்து பாருங்க.",
+  "file": "9d79e35f4db6.mp3"
  },
- "In the picture, that line sits a little further left.": {
-  "said": "படத்தில் அந்தக் கோடு இன்னும் சற்று இடது பக்கம் இருக்கிறது.",
-  "file": "8f2659983c56.mp3"
+ "Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.": {
+  "said": "ரொம்ப light-ஆ ஆரம்பிங்க. right பக்கம் ஒரு நீளமான curve வரைங்க, அப்புறம் அது சுத்தி ஒரு நீளமான leaf shape வரைங்க.",
+  "file": "3a9d2063c8c0.mp3"
  },
- "In the picture, that line sits a little further right.": {
-  "said": "படத்தில் அந்தக் கோடு இன்னும் சற்று வலது பக்கம் இருக்கிறது.",
-  "file": "304ebdc1f219.mp3"
+ "Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.": {
+  "said": "இப்போதான் உண்மையான edge. அந்த leaf shape-அ follow பண்ணி, feather split ஆகிய இடத்துல கொஞ்சம் thin gaps cut பண்ணுங்க.",
+  "file": "940b41470a64.mp3"
  },
- "In the picture, that line runs a little differently.": {
-  "said": "படத்தில் அந்தக் கோடு சற்று வேறு மாதிரி இருக்கிறது.",
-  "file": "64427ea5d222.mp3"
+ "Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.": {
+  "said": "அதை quick strokes-ல fill பண்ணுங்க. ஒவ்வொரு stroke-உம் நடுவுல இருக்குற line-ல start பண்ணி, edge வரைக்கும் sweep பண்ணிட்டு, lift off பண்ணுங்க.",
+  "file": "0838be1b1e7d.mp3"
  },
- "Two long curves that cross near the tail. Leave the front open, and put the eye up near the nose.": {
-  "said": "வாலுக்கு அருகில் ஒன்றையொன்று வெட்டும் இரண்டு நீண்ட வளைகோடுகளை வரையுங்கள். முன்பக்கத்தைத் திறந்தே விடுங்கள். கண்ணை மேலே, மூக்கின் அருகில் வரையுங்கள்.",
-  "file": "ab5b88d85490.mp3"
+ "Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.": {
+  "said": "இப்போ ஒரு second layer போடுங்க. இந்த தடவ சின்ன strokes, நடு line பக்கத்துல போடுங்க, அப்போ அங்க dark-ஆ வரும்.",
+  "file": "91d2d1f58db4.mp3"
  },
- "Close the tail and the mouth. Then draw one curve behind the eye for the gill.": {
-  "said": "வாலையும் வாயையும் மூடுங்கள். பிறகு கண்ணுக்குப் பின்னால், செவுளுக்கு ஒரு வளைகோடு வரையுங்கள்.",
-  "file": "46844ec4050a.mp3"
+ "Last step. Add a few dark bands across it, darken the tip, and put some loose fluff at the bottom.": {
+  "said": "கடைசி step. இதுல கொஞ்சம் dark bands போடுங்க, tip-அ dark ஆக்குங்க, அப்புறம் கீழ கொஞ்சம் loose fluff வைங்க.",
+  "file": "1e49f1f6b1d0.mp3"
  },
- "Now the fins. A spiky row on top, small ones below, and one on its side.": {
-  "said": "இப்போது துடுப்புகள். மேலே கூரான துடுப்பு வரிசை, கீழே சிறிய துடுப்புகள், உடலின் பக்கவாட்டில் ஒன்று.",
-  "file": "1d842f1cb1a6.mp3"
+ "And that's your feather. Hold it up and look at it from a little further away.": {
+  "said": "அவ்ளோதான் உங்க feather. இத கொஞ்சம் தூக்கி வெச்சுட்டு கொஞ்சம் தள்ளி இருந்து பாருங்க.",
+  "file": "9b40e3c2eb95.mp3"
  },
- "Small curved marks for scales. Press harder on the top fin and around the mouth.": {
-  "said": "செதில்களுக்குச் சிறிய வளைந்த கோடுகளைப் போடுங்கள். மேல் துடுப்பிலும் வாயைச் சுற்றியும் கொஞ்சம் அழுத்தி வரையுங்கள்.",
-  "file": "1c477f632432.mp3"
+ "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": {
+  "said": "ரொம்ப light-ஆ ஆரம்பிங்க. body-க்கு ஒரு பெரிய oval, tip வரைக்கும் போற ஒரு cone, அப்புறம் opening-க்கு ஒரு சின்ன oval வரைங்க.",
+  "file": "a010a6b4a7b5.mp3"
  },
- "That's your fish. Hold it up and look at it from far away.": {
-  "said": "இதோ உங்கள் மீன். அதைத் தூக்கிப் பிடித்து, தூரத்திலிருந்து பாருங்கள்.",
-  "file": "fa6c062cd76f.mp3"
+ "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.": {
+  "said": "இப்போ அந்த shape-க்கு மேல real outline வரைங்க. அப்புறம் top-ல ring-களுக்காக சில slanted line-கள் குறுக்கா வரைங்க.",
+  "file": "b9a5f40b2ad2.mp3"
+ },
+ "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.": {
+  "said": "அடுத்து, ribs. shell-ல இருந்து கீழ வளைஞ்ச line-கள் வரைங்க, அது அந்த shape-க்கு ஏத்த மாதிரி வளைஞ்சு இருக்கட்டும்.",
+  "file": "b5c598c92c4a.mp3"
+ },
+ "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.": {
+  "said": "shade பண்ண நேரம் வந்துருச்சு. body-யோட கீழ right side-ல, opening-க்கு உள்ள, அப்புறம் table மேல ஒரே மாதிரி grey shade வரைங்க.",
+  "file": "aba259a14a5e.mp3"
+ },
+ "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.": {
+  "said": "இப்போ இத round-ஆ காட்டுவோம். கீழ right side-ல soft layer-ஆ dark பண்ணுங்க, மேல left side-அ bright-ஆ அப்படியே விடுங்க.",
+  "file": "248f45b7ae05.mp3"
+ },
+ "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.": {
+  "said": "கடைசி step, ரொம்ப dark ஆன parts. opening-க்கு உள்ள ஆழமா, ring-களுக்கு நடுவுல, அப்புறம் shell-க்கு கீழ அப்படியே dark பண்ணுங்க.",
+  "file": "1da49ddd317c.mp3"
+ },
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "அவ்வளவுதான் உங்க shell. இத கொஞ்சம் தூக்கிப் பிடிச்சு கொஞ்சம் தள்ளி இருந்து பாருங்க.",
+  "file": "af0ee52b92a9.mp3"
+ },
+ "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.": {
+  "said": "ரொம்ப light-ஆ ஆரம்பிங்க. நடுவுல ஒரு line, அதுக்கு மேல ஒரு line, அப்புறம் அதுக்கு மேல ஒரு அகலமான lemon shape வரைங்க.",
+  "file": "9ccc3c8ed4e5.mp3"
+ },
+ "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.": {
+  "said": "நடுவுல ஒரு பெரிய circle வரைங்க, அதோட top lid-க்கு அடியில இருக்கணும். அப்புறம் உள்ள ஒரு சின்ன circle, அப்புறம் light-க்காக ஒரு சின்ன window வரைங்க.",
+  "file": "069cf9e53f06.mp3"
+ },
+ "Now the lids. Draw a long fold above the eye, and a thin rim just below the eye. Then rub out the two straight lines.": {
+  "said": "இப்போ lids. கண்ணுக்கு மேல ஒரு long fold வரைங்க, கண்ணுக்கு கீழ ஒரு thin rim. அப்புறம் அந்த ரெண்டு straight lines-யும் அழிச்சிடுங்க.",
+  "file": "925852f26bb8.mp3"
+ },
+ "The white of the eye isn't really white. Shade both corners lightly, then a soft shadow under the top lid.": {
+  "said": "கண்ணோட white நிஜமாவே white இல்ல. ரெண்டு corners-லயும் கொஞ்சம் light-ஆ shade பண்ணுங்க, அப்புறம் மேல lid-க்கு கீழ ஒரு soft shadow.",
+  "file": "820d72a2cd21.mp3"
+ },
+ "Fill the small circle dark, but not the window. Then draw thin lines from the dark circle to the big one, and darken its edge.": {
+  "said": "சின்ன circle-அ dark-ஆ fill பண்ணுங்க, ஆனா window-வ விட்டுடுங்க. அப்புறம் அந்த dark circle-ல இருந்து பெரிய circle வரைக்கும் thin lines வரைங்க, அதோட edge-அ dark பண்ணுங்க.",
+  "file": "66d10a607f80.mp3"
+ },
+ "Shade the skin. Go darker along the fold and near the inner corner, and let the rest fade into the paper.": {
+  "said": "Skin-ல shade பண்ணுங்க. Fold பக்கத்துலயும் inner corner பக்கத்துலயும் கொஞ்சம் dark பண்ணுங்க, மத்தத அப்படியே paper-ல fade ஆக விடுங்க.",
+  "file": "c84050e2782c.mp3"
+ },
+ "Last step, the lashes. Start each one at the lid, curve it up and out, and lift off. Then short ones below.": {
+  "said": "கடைசி step, lashes. கண்ணோட lid-ல இருந்து ஆரம்பிச்சு, மேலயும் வெளியயும் வளைச்சு தூக்குங்க, அப்புறம் கீழ சின்னதா வரைங்க.",
+  "file": "c04717d3635c.mp3"
+ },
+ "And the eye is done. Hold it up and look at it from a little further away.": {
+  "said": "கண்ணு முடிஞ்சது. இத கொஞ்சம் மேல தூக்கி வச்சு, கொஞ்சம் தள்ளி இருந்து பாருங்க.",
+  "file": "29fdc5dc4189.mp3"
  }
 }

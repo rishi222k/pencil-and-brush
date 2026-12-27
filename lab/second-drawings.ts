@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import type { Path } from "./sim.ts";
 import { pose, redraw, rng } from "./sim.ts";
 import { session } from "./watch.ts";
-const fish = JSON.parse(readFileSync("public/lines/fish.json", "utf8"))[3] as { all: Path[]; add: Path[] }, before = JSON.parse(readFileSync("public/lines/fish.json", "utf8"))[2].all as Path[];
+const fish = JSON.parse(readFileSync("lab/book/fish.json", "utf8"))[3] as { all: Path[]; add: Path[] }, before = JSON.parse(readFileSync("lab/book/fish.json", "utf8"))[2].all as Path[];
 const shade = JSON.parse(readFileSync("lab/shade.json", "utf8")) as { part: string; path: Path[number][] }[];
 export function drawing(name: string) {
   const [kind, n] = name.split("-"), i = Number(n);

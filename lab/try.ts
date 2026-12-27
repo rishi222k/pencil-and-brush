@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { stripTypeScriptTypes } from "node:module";
 import { createHash } from "node:crypto";
-import { BOOK } from "../src/lib/lessons.ts";
+import { BOOK } from "./book.ts";
 import { sarvam } from "./voice/key.ts";
 import { relay } from "./voice/relay.ts";
 const PORT = Number(process.env.PORT ?? 8790), js = (f: string) => stripTypeScriptTypes(readFileSync(f, "utf8")).replace(/from "(\.\/[\w/-]+)\.ts"/g, 'from "$1.js"'); mkdirSync("lab/out/try/voice", { recursive: true });
@@ -23,7 +23,7 @@ const server = createServer(async (q, r) => {
     if (/^\/voice\/[\w-]+\.wav$/.test(u.pathname)) return send("audio/wav", readFileSync("lab/out" + u.pathname));
     if (/^\/live\/[\w-]+\.js$/.test(u.pathname)) return send("text/javascript", js("src" + u.pathname.replace(/js$/, "ts")));
     if (u.pathname === "/try.js") return send("text/javascript", js("lab/try/try.ts"));
-    if (/^\/lessons\/[\w-]+\.webp$/.test(u.pathname)) return send("image/webp", readFileSync("public" + u.pathname));
+    if (/^\/lessons\/[\w-]+\.webp$/.test(u.pathname)) return send("image/webp", readFileSync(u.pathname.replace("/lessons", "lab/book")));
     if (u.pathname === "/lines.json") return send("application/json", readFileSync("lab/out/lines.json"));
     if (u.pathname === "/book.json") return send("application/json", JSON.stringify(BOOK));
     if (u.pathname === "/clip" && q.method === "POST") { let b = ""; for await (const c of q) b += c; const { text, lang } = JSON.parse(b); if (typeof text !== "string" || text.length > 300 || !/^[a-z]{2}-IN$/.test(lang)) return send("text/plain", "no", 400); return send("application/json", await clip(text, lang)); }

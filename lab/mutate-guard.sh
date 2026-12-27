@@ -6,7 +6,7 @@ try() { d=$(mktemp -d "$work/XXXXXX"); mkdir -p "$d/tests"; cp -R src "$d/src"; 
 all() {
 try server/http.ts 'const MINUTE' 'const MINUTE' "control, nothing broken" &
 try server/http.ts 'filter((p) => now - p.at < c.ms)' 'filter((p, _, a) => now - a[0].at < c.ms)' "starts every hour afresh, so two hours can be spent at once" &
-try server/http.ts 'if (e instanceof HttpError) undo();' '' "a refused GPT-Live call uses up a turn" &
+try server/http.ts 'if (e instanceof HttpError && (e.status === 400 || GPT_LIVE.includes(name))) undo();' '' "a refused GPT-Live call uses up a turn" &
 try server/http.ts ', { key: "day:rupees:all", amount: rupees, most: RUPEES_A_DAY, ms: DAY }' '' "no daily limit in rupees" &
 wait
 try server/http.ts ' || body.end' '' "saying that a call is over uses up a turn" &

@@ -1,26 +1,39 @@
 # Trying the lessons
 
-The default demo is still Fish. These exercises and measurements let us test changes without changing the book order. Report simulated, replayed and physical sessions separately.
+Use a build that shows **Pear, Feather, Shell and Eye** and has a working Sarvam talk relay. A preview without a key is useful for the screens only. The [vision results for these four drawings](path.md#what-the-camera-can-and-cant-see) use simulated pages. Historical Fish and lettering trials below cover earlier experiments.
 
 ## One drawing, three stands
 
-1. On the HTTPS preview, append `?speed`. Choose Fish and Sarvam only. Try the rear camera overhead, the rear camera from one side, then the front camera across the table. Keep the same light, phone and speaker volume.
-2. Put a dot off centre. Check the ring against it, tilt the sheet, then cover a corner and move the paper. In a standard lesson a confident page detection now straightens the still before comparison. A poor edge falls back to the full picture. Live Fish uses its existing continuous tracker.
-3. Draw, wait, then ask where the mouth goes while the instructions play. Say “next” once. Check for a single advance, speaker echo, long silences and whether it watches during the reply. Ask three different questions.
-4. Finish and open **Live test results**. Save the JSON locally. The times are cumulative milliseconds from the end of your speech to recognition, intent and first queued audio. The median excludes unanswered turns. The report contains no pictures, voice or transcripts. Check actual speaker delay separately.
-5. Repeat on a laptop. Record the browser, camera placement, report filename, echo, misplaced hints, any early advance and whether the learner needed help. Pick the position that works twice in a row.
+1. Open the live-enabled HTTPS site on a phone with `?speed` at the end of the URL. Choose Pear and allow the camera and microphone. Check that a spoken question gets an answer before starting the trial. Use a clean sheet with all four corners in view.
+2. Keep the phone, lighting and speaker volume the same. Try the rear camera between you and the sheet, the front camera across the table facing you and the rear camera angled in from one side. Check that the paper appears upright, and that the part it talks about is the part that draws itself again on the screen. The live path sends a contrast-adjusted picture of the camera view.
+3. Draw one circle and ask “Is this right?” Add the overlapping circle and ask again. Ask where the shadow goes, interrupt the reply, then say “next” once and “go back” once. The step should change only when you ask. Log any step that moves by itself, missed corrections, silence after a question, echo and any time you need the buttons.
+4. Finish, expand **Live test results** and save the JSON locally before going home. Repeat the best position to make sure it works twice. Run the same lesson on a laptop. With `npm run live` on a laptop, open [the local test page](http://localhost:3000/?speed). Its loopback relay is not reachable from a separate phone.
+5. Use the chosen setup for an unaided beginner run. Keep a private log of the build, device, browser, position, lighting, file name, observed speaker delay, echo, wrong hints and any help given. Open an issue for a reproducible failure with steps and expected behaviour. Leave out private media and credentials.
 
-For a local comparison, use `npm run live` with the team's private settings. Compare Sarvam alone and the paired mode on the same Fish. Finish the last step so the second watcher can open. Check the requested and final modes, watch duration and failures. A fallback or zero watch time cannot establish paired performance. Use the difference in the local spending ledger before and after the settled run for the GPT cost and check Sarvam usage separately. Keep GPT-Live off Vercel, as in #15.
+## Reading the report
 
-## Practice lessons
+The report is opt-in for live lessons and stays in memory until you save it. A normal visit has no download. Stopping early discards the run. Finish before leaving the page.
 
-Append `?practice` to the preview and finish onboarding. Choose a tile under **Practice techniques**. The exercises use the standard lesson camera, step comparison and speech path. Only Fish has continuous line tracking. Practice completions are saved, but the four new drawings do not unlock book levels.
+| JSON fields | Meaning |
+| --- | --- |
+| `vision.started` | Camera comparisons requested. Each ends in exactly one of the four groups below. |
+| `vision.successful`, `failed`, `timedOut`, `abandoned` | Valid reply, network or invalid response, expired by the lesson after about six seconds, or replaced by another check, Next or Finish. A covered page is a valid reply. Success says nothing about whether the judgement was correct. |
+| `vision.averageMs`, `vision.slowestMs` | Time from request to valid reply, including the network. Empty samples give `null`. |
+| `pagesDuringSpeech`, `pagesDuringListening` | Valid replies arriving while the app is speaking or the learner is speaking, respectively. These count checks, not video frames. |
+| `replies` | For each live question sent for an answer, cumulative milliseconds from the learner's pause to speech recognition, intent and first queued audio. Do not add these times together. |
+| `averageMs`, `medianMs`, `slowestMs`, `unanswered` | Only answers with queued audio contribute to timings. Missing audio counts as unanswered. Measure speaker delay separately. |
+| `interruptions`, `drops`, `connectionFailures` | Speech detected over the app, an established voice connection lost, or an attempt that closed before it became ready. A bad network may cause several attempts. |
+| `estimatedSarvamInr` | A rough estimate through Finish using [project rates](../src/lib/prices.ts). It counts checks, submitted audio, intent and answer requests, reply characters and new synthesis requests. Fetching a recording is free of synthesis charges. |
 
-- **Feather** teaches the direction of barbs. See [Emma Mitchell’s drawing lesson](https://www.countryfile.com/how-to/how-to-draw-feathers).
-- **Leafy sprig** and **Five petals** use the side and tip of a brush. See Mary Farbrother’s [Brush Drawing](https://www.gutenberg.org/cache/epub/65635/pg65635-images.html). Try the existing [Lutz Owl](https://www.gutenberg.org/ebooks/74518) for a harder combination.
-- **Kana** teaches one example name, カナ, with a felt-tip marker. Type Kana, use keyboard dictation or select the example. Check the two characters and stroke order against [UT Austin’s katakana materials](https://laits.utexas.edu/japanese/joshu/tables/table1.html) and [Tokyo University of Foreign Studies](https://www.coelang.tufs.ac.jp/mt/ja/basic/kata/). Other names are unsupported. Try the first character with the crossing stroke omitted and compare the hint with the intact version. A final photograph cannot establish the order in which strokes were written.
+The estimate can count failed or interrupted requests and a generated reply for a prepared Hindi hint. Retries, partial speech and provider pricing can also change the actual amount. Verify spending in the provider dashboard. GPT-Live is excluded. None of the four drawings enables a second watcher, so zero watch time provides no comparison with GPT-Live.
 
-The diagrams and wording are original. Regenerate the four strips with `node scripts/practice.mjs`.
+The JSON excludes photos, audio, words, credentials and device identifiers. Keep it separate from any consented recording. The local development flag `?record` captures media and is unnecessary for timing.
+
+## Automated checks for this build
+
+Run `npm test -- tests/lesson-run.test.ts tests/trial.test.ts tests/wire.test.ts tests/voices.test.ts` without keys. Simulated devices and server replies drive the real lesson decisions. Each step in the four-drawing run gets two agreeing camera replies, and then someone says next. Other cases cover refused permissions, out-of-order replies, a lost connection, changing languages, a repeated command, stopping and saved progress.
+
+For a browser check, complete all four drawings, reload and check that each is still marked drawn. Deny both permissions once, then permit the camera alone. Verify Next and Finish in both cases. Retry with a temporary network interruption, confirm the current step survives and inspect the resulting download. Repeat once without `?speed` to verify there is no report.
 
 ## Simulated evidence and its limits
 
@@ -71,7 +84,7 @@ Run on 26 December with a real Sarvam key. The models, session and relay are the
 
 A lesson can use the first two answers. It should not comment on stroke direction or on an untouched light side until real pencil photos do better. Dim pages did about as well as bright ones.
 
-**Checking each step.** The app's own look ran on every step of all 20 drawings. It noticed a missing step 106 of 106 times and accepted a finished one 100 of 107 times. Heavily shaded steps are the weak spot: on Frog 5, Hen 6 and Feather 4 it accepted finished work only about half the time. New wording did not help, so the wording is unchanged. "Next" always moves on.
+**Checking each step.** The app's own look ran on every step of the 20 drawings we had then. It noticed a missing step 106 of 106 times and accepted a finished one 100 of 107 times. Heavily shaded steps are the weak spot: on Frog 5, Hen 6 and Feather 4 (one of Prithvi's four practice lessons, no longer in the app) it accepted finished work only about half the time. New wording did not help, so the wording is unchanged. "Next" always moves on.
 
 Run them again with Node 24 and `SARVAM_API_KEY` in `.env.local`. They cost money: each file says how much.
 

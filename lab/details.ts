@@ -2,7 +2,7 @@
 // Pictures: the book's step n, and a pretend page holding either steps up to n-1 or up to n, seen by the pretend camera and cleaned up.
 import { readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { BOOK } from "../src/lib/lessons.ts";
+import { BOOK } from "./book.ts";
 import { findPage, PageMemory, PH, PW, type Pt } from "../src/live/page.ts";
 import { pose, redraw, rng, Sim } from "./sim.ts";
 import { sarvam, wait } from "./voice/key.ts";

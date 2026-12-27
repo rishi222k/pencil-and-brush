@@ -43,8 +43,8 @@ const smooth = (p) => p.map((_, i) => { const a = p.slice(Math.max(0, i - 2), i 
 
 if (import.meta.main) {
   const out = {};
-  for (const f of readdirSync("public/lessons").filter((f) => f.endsWith(".webp"))) {
-    const im = sharp(`public/lessons/${f}`).flatten({ background: "#fff" }).greyscale(), { width, height } = await sharp(`public/lessons/${f}`).metadata(), cell = height / 2;
+  for (const f of readdirSync("lab/book").filter((f) => f.endsWith(".webp"))) {
+    const im = sharp(`lab/book/${f}`).flatten({ background: "#fff" }).greyscale(), { width, height } = await sharp(`lab/book/${f}`).metadata(), cell = height / 2;
     out[f.slice(0, -5)] = await Promise.all(Array.from({ length: width / cell }, async (_, i) => {
       const lines = async (row) => {
         const { data } = await im.clone().extract({ left: i * cell, top: row * cell, width: cell, height: cell }).resize(N, N).raw().toBuffer({ resolveWithObject: true });

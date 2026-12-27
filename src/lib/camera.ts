@@ -35,15 +35,27 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
   return { stream, phone, front, torch, mic, note: notes.join(" ") };
 }
 
+/** The longest side of a photo we send, in pixels. */
+export const PHOTO = 960;
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
 export function capture(video: HTMLVideoElement, lies = 0) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
-  const k = Math.min(1, 960 / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
+  const k = Math.min(1, PHOTO / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
   x.translate(c.width / 2, c.height / 2); x.rotate((-lies * Math.PI) / 2); x.drawImage(video, -a / 2, -b / 2, a, b);
   return c;
 }
-export function photo(video: HTMLVideoElement, lies = 0) {
-  const c = capture(video, lies);
+/** Makes faint pencil easier to see: the paper turns nearly white and the lines darker, in a bright room or a dim one. Thin outlines were often missed without it.
+ *  `px` holds `n` numbers for each pixel, red, green and blue first. It is changed in place. Measured with lab/path.ts. */
+export function clearer(px: Uint8ClampedArray | Uint8Array, n = 4, by = 1.35) {
+  const count = new Uint32Array(256); let all = 0; for (let i = 0; i < px.length; i += n * 7) { count[(px[i] * 3 + px[i + 1] * 6 + px[i + 2]) / 10 | 0]++; all++; }
+  let paper = 255; for (let seen = 0; paper > 0 && (seen += count[paper]) < all * 0.1; ) paper--; // a tenth of the picture is brighter than this
+  if (paper < 50) return px; // too dark to be paper, like a covered lens
+  const k = Math.min(2.6, by * (215 / paper)), to = Uint8ClampedArray.from({ length: 256 }, (_, v) => 255 - (paper - v) * k);
+  for (let i = 0; i < px.length; i += n) { px[i] = to[px[i]]; px[i + 1] = to[px[i + 1]]; px[i + 2] = to[px[i + 2]]; } return px;
+}
+/** `toCompare` is for the photo a model compares with the picture. Without it, the photo stays as the camera took it, like the one kept at the end. */
+export function photo(video: HTMLVideoElement, lies = 0, toCompare = false) {
+  const c = capture(video, lies); if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
   return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
 }
 
