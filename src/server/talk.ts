@@ -135,7 +135,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
-      const note = words(m.note, 200), own = ours(note, lang as Lang) ?? ""; // our own sentence needs no model to word it
+      const note = words(m.note, 330), own = ours(note, lang as Lang) ?? ""; // our own sentence needs no model to word it
       return void speak(id, telling(about), note, own || (m.plain === true && lang === "en-IN" ? untagged(note) : ""));
     }
     if (m.t === "answer") {
@@ -143,7 +143,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: (facts ?? live).know, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 200) || undefined, said: told || undefined, simply }), words(m.words, 400));
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: (facts ?? live).know, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), words(m.words, 400));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });

@@ -17,7 +17,7 @@ export type Body = {
   hush: () => void;
   send: (m: Up) => void;
   /** Take a photo and compare it. Then call `looked`. Only needed when a vision model leads. */
-  look?: (id: number, step: number) => void;
+  look?: (id: number, step: number, more: { coach?: true; open?: string }) => void;
   cancelLook?: (timedOut: boolean) => void;
   heard?: (text: string) => void;
   /** We heard them, but could not find out what they meant. */
@@ -76,7 +76,7 @@ export class Session {
   private act(acts: Act[], was: Mind) {
     const { body, lesson } = this, about = { lesson: lesson.id };
     for (const a of acts) {
-      if (a.do === "look") body.look?.(a.id, a.step);
+      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.coach && { coach: a.coach }), ...(a.open && { open: a.open }) });
       if (a.do === "hush") { body.hush(); if (this.live !== null) body.send({ t: "hush" }); this.live = null; }
       if (a.do === "show") body.show(a.step, a.step > was.step ? this.ended(was) : null);
       if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, a.line ? [a.line] : this.sentences(a.clip, a.step, a.slip), a.slip); }

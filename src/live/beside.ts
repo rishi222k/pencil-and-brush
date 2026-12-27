@@ -7,8 +7,8 @@ import { lookBack, spokenReview } from "../lib/look-back.ts";
 import { stepPicture } from "../lib/picture.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
 import { begin, finished, spoke } from "../lib/speed.ts";
-import { LIVE, looks, type Lines } from "./books.ts";
-import type { Clip, Slip } from "./decide.ts";
+import { extra, LIVE, looks, type Lines } from "./books.ts";
+import type { Clip, Remark, Slip } from "./decide.ts";
 import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
 import { Hands } from "./hands.ts";
@@ -27,7 +27,9 @@ const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "
 const MISSED = "I couldn't answer just then. Ask me again.";
 /** They asked how or where, or they are stuck, so the drawing shows the lines again. */
 const HOW = /\b(?:where|how|show|draw|stuck|help|struggl\w+|confus\w+|not getting|don't (?:get|understand)|can't (?:get|do|draw))\b|\b(?:kahaa?n?|kidhar|kaise|dikha\w*|madad|mushkil|samajh na\w*)\b|कहाँ|कहां|कैसे|दिखा|किधर|मदद|मुश्किल|समझ न|नहीं बन|नहीं हो (?:रहा|पा)|अटक/i;
-type Looked = import("../server/sarvam").Parts;
+type Looked = import("../server/sarvam").Parts & { remark?: Remark | null; fixed?: string | null };
+/** The lesson goes on without a remark, so one we cannot read is left out. */
+const remarkOf = (r: Remark | null | undefined) => r && [r.about, r.tip, r.good, r.claim].every((x) => typeof x === "string") ? r : null;
 
 /**
  * The live lesson: it watches all the time, listens while it talks, and stops the moment someone speaks.
@@ -87,9 +89,9 @@ export class Beside {
     }
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
-      look: (id, step) => void this.compare(id, step, run),
+      look: (id, step, more) => void this.compare(id, step, run, more),
       cancelLook: (timedOut) => this.trial?.cancelCheck(timedOut),
-      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
+      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(this.voices ?? voices, id, clip, sentences, slip),
@@ -111,14 +113,14 @@ export class Beside {
   /** A vision model leads this lesson. */
   private sees = false; private spot: { note: string; highlight: boolean; part: number | null } | null = null; private asked = ""; private telling: Beside["spot"] = null;
   /** One photo of everything the camera sees, compared with this step's picture. */
-  private async compare(id: number, step: number, run: number) {
+  private async compare(id: number, step: number, run: number, more: { coach?: true; open?: string }) {
     const v = this.video, seen = this.pages[step]?.image, lies = this.lies, t = performance.now();
     const gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson" || this.session?.mind.looking?.id !== id;
     try {
       if (!v || !seen || !this.state.drawing) throw new Error("nothing to compare");
       const asks = looks(this.state.drawing.id, step), paper = photo(v, lies, true, asks > 1 ? CLOSE : PHOTO).image; // a small part needs all the detail the camera has
-      this.trial?.checking(id, asks);
-      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper, live: true });
+      this.trial?.checking(id, asks + extra(!!more.coach, !!more.open));
+      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper, live: true, ...more });
       if (gone()) return;
       if (!["clear", "covered", "nothing_yet"].includes(r.view) || typeof r.there !== "boolean" || typeof r.note !== "string"
         || (r.off !== null && typeof r.off !== "string")
@@ -129,7 +131,7 @@ export class Beside {
       if (this.state.show.part !== null && (!this.saying || this.session?.mind.asked?.id === id) && r.view === "clear" && r.part !== this.state.show.part) {
         this.set({ eye: "small", show: { ...this.state.show, part: null } });
       }
-      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique });
+      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark: remarkOf(r.remark), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }) });
     } catch (e) {
       if (gone()) return;
       this.trial?.checked(id, false, false, false);
@@ -249,7 +251,7 @@ export class Beside {
     const me: { id: number; live: boolean; more: boolean } = (this.saying = { id, live: false, more: true }), gone = () => this.saying !== me, again = clip === "step" && !this.arrived, put = (line: string, first = "") => {
       if (clip === "step") { this.set({ task: line, ...(this.state.eye === "right" ? {} : { eye: "small" as const }) }); if (again) { this.put("app", line); this.strokes(null); } return; }
       if (clip === "back") { this.put("app", first); return this.set({ task: line, eye: "small" }); }
-      const spot = this.spot?.note === sentences[0] && this.spot.highlight ? this.spot : null;
+      const spot = this.spot?.note && sentences[0].endsWith(this.spot.note) && this.spot.highlight ? this.spot : null;
       const cue = clip === "ready" || clip === "ready-last";
       if (clip !== "looking") this.put("app", line, cue);
       this.set({ line, eye: spot || (cue && this.state.eye === "fix") ? "fix" : EYE[clip] });
