@@ -18,6 +18,7 @@ export class Trial {
   interruptions = 0;
   pagesDuringSpeech = 0;
   pagesDuringListening = 0;
+  readonly live = { changes: 0, earlyChecks: 0, reused: 0, comparisons: 0 };
   drops = 0;
   connectionFailures = 0;
   private pending: { id: number; at: number } | null = null;
@@ -78,6 +79,7 @@ export class Trial {
       lesson, lang, camera: ["user", "environment", "none"].includes(camera) ? camera : "unknown",
       durationSeconds: Math.round((performance.now() - this.start) / 1000),
       vision: { ...this.vision, ...timings(this.checks) }, estimatedSarvamInr: +this.rupees.toFixed(2),
+      live: { ...this.live },
       replies: this.replies, medianMs, ...timings(times), unanswered: this.replies.length - n,
       interruptions: this.interruptions, drops: this.drops, connectionFailures: this.connectionFailures, pagesDuringSpeech: this.pagesDuringSpeech,
       pagesDuringListening: this.pagesDuringListening,

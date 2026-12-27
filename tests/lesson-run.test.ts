@@ -115,6 +115,7 @@ test("it corrects what is on the page without being asked, once, and says when t
   expect(calls().every(c => !c.open)).toBe(true);
   fixed = true; await wait(45_000);
   expect(calls().some(c => c.open === "sealed")).toBe(true);
+  expect(calls().find(c => c.open === "sealed")).toMatchObject({ before: "private photo" });
   expect(told().slice(0, 2)).toEqual([tip, better]); expect(told().filter(t => t === tip)).toHaveLength(1);
   // An answer we cannot read is left out, and the look itself still counts.
   room.next(); vi.mocked(post).mockResolvedValue({ ...clear, remark: { about: "size", tip: { bad: 1 } } }); await wait(12_000);
@@ -286,6 +287,27 @@ function say(words: string, wants: string, lang?: "hi-IN" | "en-IN") {
   socket().receive(judged);
   return judged;
 }
+
+test("an early camera check overlaps speech and waits for the final intent without another photo", async () => {
+  await start();
+  await wait(1500);
+  const note = "The lower circle is wider on the right.";
+  vi.mocked(post).mockResolvedValue({ ...clear, there: false, done: 0.5, note });
+  interrupt();
+  socket().receive({ t: "prepare" }); await wait(400);
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(room.get()).toMatchObject({ status: "watching", talking: false, view: null });
+  expect(socket().sent.some(m => m.t === "tell" || m.t === "judge")).toBe(false);
+  for (let i = 0; i < 12; i++) mic(new Float32Array(320));
+  const id = "How does this look?";
+  socket().receive({ t: "heard", text: id });
+  socket().receive({ t: "judged", id, wants: "check", whole: 1, sure: 1 });
+  expect(socket().sent.at(-1)).toMatchObject({ t: "tell", note });
+  expect(post).toHaveBeenCalledTimes(1);
+  const report = finish();
+  expect(report?.live).toMatchObject({ earlyChecks: 1, reused: 1 });
+  expect(JSON.stringify(report)).not.toContain("private");
+});
 
 test("interruption, Hindi and English, repeats and duplicate next replies keep the right picture", async () => {
   await start();

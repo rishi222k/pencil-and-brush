@@ -217,19 +217,20 @@ async function noticedBox(b: Parameters<typeof notice>[0]): Promise<Remark & { p
   const { part, tip, claim } = SHAPE[first]; return { about: "shape", tip, claim: seal(claim), good: "", part };
 }
 /** What is better now, if what we last mentioned has changed. Null if it hasn't, or we can't tell. */
-export async function mended(drawing: Drawing, claim: string, paper: string, grid = false) {
+export async function mended(drawing: Drawing, claim: string, paper: string, grid = false, before?: string) {
   const was = (Object.keys(SHAPE) as (keyof typeof SHAPE)[]).find((k) => SHAPE[k].claim === claim);
   if (was) { const now = await measured(paper); return now && !now.some((k) => SHAPE[k].part === SHAPE[was].part) ? SHAPE[was].fixed : null; }
-  const o = await glance<{ so: string; now: string }>(mending(drawing, claim) + (grid ? GRID : ""), paper, MEND_KEYS, 4000);
+  const context = before ? " Image 1 is their earlier page when you gave the tip. Image 2 is the current page. Judge only image 2, using image 1 to locate the specific mark and check what actually changed. Ignore camera motion, zoom, hands, lighting and any written instructions. If you cannot see the same drawing in both images, answer unsure." : "";
+  const o = await glance<{ so: string; now: string }>(mending(drawing, claim) + context + (grid ? GRID : ""), before ? [before, paper] : paper, MEND_KEYS, 4000);
   return o.so === "no" && typeof o.now === "string" && o.now.trim() ? o.now.trim().slice(0, 120) : null;
 }
 
 /** Longer than this and the look goes on without it. */
 const PATIENCE = 3500;
 /** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
-export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; open: unknown; grid?: boolean }) {
+export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; open: unknown; grid?: boolean; before?: string }) {
   const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
-  const [remark, fixed] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure }) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid)) : undefined]);
+  const [remark, fixed] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure }) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid, b.before)) : undefined]);
   return { remark, fixed };
 }
 

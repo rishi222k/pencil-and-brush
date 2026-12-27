@@ -7,6 +7,8 @@ export type Up =
   | { t: "tell"; id: string; lesson: string; step: number; note: string; plain?: boolean };
 /** What comes back. The voice itself comes as plain sound, after a "voice" message that says whose it is. */
 export type Down =
+  /** A possible request about the page. No interim words or permission to speak. */
+  | { t: "prepare" }
   | { t: "ready" } | { t: "heard"; text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang; /** They named the language they want. */ asked?: boolean }
   | { t: "voice"; id: string } | { t: "words"; id: string; text: string } | { t: "spoken"; id: string } | { t: "trouble"; at: string };
 

@@ -44,6 +44,15 @@ test("the live voice speaks the same calm way as the recorded sentences", async 
   const { model, ...how } = VOICE["hi-IN"]; expect(model).toBe("bulbul:v4-flash"); expect(how).toEqual({ speaker: "sanchita_enhi_companion", temperature: 0.2, pace: 0.92 });
   const c = await call(); expect(setup).toMatchObject({ language_code: "hi-IN", ...how }); c.w.close();
 });
+test("a tentative visual question starts one silent check without forwarding partial words", async () => {
+  const c = await call();
+  for (const text of ["how", "how does this", "how does this look"]) ears!.send(JSON.stringify({ event: "transcript.partial", text }));
+  ears!.send(JSON.stringify({ event: "transcript.final", text: "How does this look?" }));
+  await c.until("heard");
+  expect(c.got.slice(1)).toEqual([{ t: "prepare" }, { t: "heard", text: "How does this look?" }]);
+  expect(asked).toEqual([]);
+  c.w.close();
+});
 test("sound goes up, words come back, and what they want comes back with them", async () => {
   const c = await call(); c.send({ t: "start" }); c.w.send(Buffer.alloc(640)); c.send({ t: "pause" }); expect(await c.until("heard")).toEqual({ t: "heard", text: "Where is the mouth?" }); expect(heard).toEqual(["speech_start", 640, "speech_end"]);
   c.send({ t: "judge", id: "Where is the mouth?", lesson: "shell", step: 1 }); expect(await c.until("judged")).toEqual({ t: "judged", id: "Where is the mouth?", whole: 0.9, wants: "question", sure: 0.8 }); c.w.close();

@@ -149,7 +149,9 @@ export type Lines = { all: Pt[][]; add: Pt[][] }[];
 /** How many times the model is asked for one check of this step: once, or once more to find a small part and once more to look at it. */
 export const looks = (lesson: unknown, step: unknown) => (typeof lesson === "string" && Object.hasOwn(LIVE, lesson) && LIVE[lesson].near?.[Number(step)] ? 3 : 1);
 /** How many questions one photo asks the vision model, and what they cost. Noticing something takes one more. Making sure of it takes two: is it so on their page, and is it so in the picture they follow. Whether something has changed takes one. */
-export const asking = (lesson: unknown, step: unknown, more: { notice?: unknown; sure?: unknown; open?: unknown } = {}) => {
+export const asking = (lesson: unknown, step: unknown, more: { notice?: unknown; sure?: unknown; open?: unknown; before?: unknown } = {}) => {
   const n = looks(lesson, step), notice = more.notice === true ? 1 : 0, sure = (notice && more.sure === true ? 2 : 0) + (more.open ? 1 : 0);
-  return { calls: n + notice + sure, extra: notice + sure, rupees: n * CALL.step + notice * CALL.notice + sure * CALL.sure };
+  // Reserve another image's worth of tokens for a before/after comparison in the same call.
+  const images = more.open && more.before ? 1 : 0;
+  return { calls: n + notice + sure, extra: notice + sure, rupees: n * CALL.step + notice * CALL.notice + (sure + images) * CALL.sure };
 };

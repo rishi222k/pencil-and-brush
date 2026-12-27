@@ -11,7 +11,7 @@ import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { friendly, ours, toTranslate } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { TIPS_IN } from "./tips.ts";
-import { meaning } from "../live/session.ts";
+import { aboutPage, meaning } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
 import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
 import { PRICE } from "../lib/prices.ts";
@@ -78,7 +78,18 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   /** Goes on in another language. What was being said stops, and the next voice opens. */
   const change = (to: Lang) => { turn++; pending = 0; complete = false; speaking = told = ""; lang = to; voice = VOICE[to]; const old = mouth; open(); old.close(); };
   const alive = setInterval(() => { if (mouth.readyState === 1) mouth.send(JSON.stringify({ type: "ping" })); if (ears.readyState === 1) ears.send(JSON.stringify({ event: "ping" })); }, 20_000);
-  ears.on("message", (d) => { const e = read(d); if (!e) return; if (e.event === "session.begin") void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x)); else if (e.event === "transcript.final" && typeof e.text === "string" && e.text.trim()) say({ t: "heard", text: e.text.trim() }); });
+  let prepared = false;
+  ears.on("message", (d) => {
+    const e = read(d); if (!e) return;
+    if (e.event === "session.begin") return void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x));
+    if (e.event !== "transcript.partial" && e.event !== "transcript.final") return;
+    const text = typeof e.text === "string" ? e.text.trim() : "";
+    if (!prepared && text && aboutPage(text.slice(-400))) { prepared = true; say({ t: "prepare" }); }
+    if (e.event === "transcript.final") {
+      prepared = false;
+      if (text) say({ t: "heard", text });
+    }
+  });
   ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) me.close(1012); }); // the browser comes back by itself
 
   const post = async (path: string, body: object, rupees: number) => {

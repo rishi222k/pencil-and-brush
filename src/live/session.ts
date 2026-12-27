@@ -25,6 +25,7 @@ export type Body = {
   /** Take a photo and compare it. Then call `looked`. Only needed when a vision model leads. */
   look?: (id: number, step: number, more: { asked?: true; notice?: true; sure?: true; open?: string }) => void;
   cancelLook?: (timedOut: boolean) => void;
+  reused?: (ready: boolean) => void;
   heard?: (text: string) => void;
   /** The words we were saying last, as they were spoken. */
   aloud?: () => string;
@@ -58,6 +59,12 @@ const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?
 const THANKS = /^(?:(?:ok|okay|oh|great|nice|cool|अच्छा|ओके|achh?a) )?(?:thanks|thank you|थैंक यू|थैंक्स|शुक्रिया|धन्यवाद|shukriya|dhanyavaa?d)(?: so much| a lot| very much)?$/i;
 /** A direct request for feedback needs a fresh photo, even if classified as a general question. */
 const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|kaisa ban raha hai|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
+/** A provisional cue can start vision, never a reply or navigation. Other
+ * languages and phrasings still go through Prism on the complete transcript. */
+export function aboutPage(words: string) {
+  const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  return FEEDBACK.test(plain) || /\b(?:how does (?:this|it|my)|how am i doing|is (?:this|it|mine) (?:right|okay|correct|better)|look at (?:this|mine|my)|check (?:it|this|my)|kaisa (?:ban|lag))\b|कैसा (?:बन|लग)|सही (?:है|लग)|देखो (?:ये|मेरा)/i.test(plain);
+}
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
   const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
@@ -84,8 +91,10 @@ export class Session {
   tell(f: Fact) {
     if (this.finished) return;
     const was = this.mind, [m, acts] = decide(was, f, this.body.now());
+    if (f.t === "meant" && f.wants === "check" && was.prepared && !m.prepared &&
+        (m.asked?.id === was.prepared.id || m.glance?.id === was.prepared.id)) this.body.reused?.(!!was.prepared.result);
     if (was.looking && m.looking?.id !== was.looking.id && f.t !== "looked" && f.t !== "unseen") {
-      this.body.cancelLook?.(f.t === "tick" || f.t === "page");
+      this.body.cancelLook?.(!was.prepared && (f.t === "tick" || f.t === "page"));
     }
     this.mind = m; this.act(acts, was);
   }
@@ -126,6 +135,7 @@ export class Session {
   said(id: number) { if (this.live === id) this.live = null; this.tell({ t: "said", id }); }
   wire(up: boolean) { if (!up) { this.parts = []; this.forget(); this.live = null; this.held = null; } this.tell({ t: "wire", up }); }
   down(m: Down) {
+    if (m.t === "prepare" && this.from === this.mind.step) return this.tell({ t: "prepare" });
     if (m.t === "heard") {
       this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }

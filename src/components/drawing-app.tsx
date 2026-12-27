@@ -82,6 +82,7 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
               <p>{s.trial.vision.successful} successful · {s.trial.vision.failed} failed · {s.trial.vision.timedOut} timed out · {s.trial.vision.abandoned} abandoned</p>
               <p>{latency(s.trial.vision.averageMs, s.trial.vision.slowestMs)}</p>
               <p>{s.trial.pagesDuringSpeech} completed while the app spoke · {s.trial.pagesDuringListening} while you spoke</p>
+              <p>{s.trial.live.changes} page changes · {s.trial.live.comparisons} before-and-after checks · {s.trial.live.reused} of {s.trial.live.earlyChecks} early checks used</p>
             </div>
             <div>
               <p className="font-medium">Live answers</p>
