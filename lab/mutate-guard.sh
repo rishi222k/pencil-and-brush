@@ -9,6 +9,10 @@ try server/http.ts 'filter((p) => now - p.at < c.ms)' 'filter((p, _, a) => now -
 try server/http.ts 'if (e instanceof HttpError && e.status === 400) undo();' '' "a request we refused uses up money" &
 try server/http.ts ', { key: "day:rupees:all", amount: rupees, most: RUPEES_A_DAY, ms: DAY }' '' "no daily limit in rupees" &
 wait
+try server/http.ts 'PRICE.look * (b.live === true ? looks(b.lesson, b.step) : 1)' 'PRICE.look' "a closer look costs the same as one look" &
+try server/sarvam.ts 'if (sure) found[b.near!.part] = sure;' '' "looks closer and ignores what it saw" &
+wait
+try server/sarvam.ts 'jpeg(await open().extract({ left, top, width, height })' 'jpeg(await open()' "the closer look is the whole page again" &
 try server/http.ts 'if (!visitor) throw' 'if (false) throw' "works without a pass" &
 try app/api/talk/route.ts 'if (pay(PRICE.meaning, who)) throw' 'if (false) throw' "live talking opens with no money left" &
 wait
@@ -18,4 +22,4 @@ try server/talk.ts 'sound += b.length;' '' "listening is free" &
 wait
 try live/wire.ts 'new WebSocket(this.url())' 'new WebSocket("ws://x")' "comes back with an old pass" &
 wait; }
-all | tee "$work/said"; echo "$(grep -c "^noticed" "$work/said") of 9 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$(grep -cv "^noticed" "$work/said")" = 1 ]
+all | tee "$work/said"; echo "$(grep -c "^noticed" "$work/said") of 12 noticed"; grep -q "NOT NOTICED: control" "$work/said" && [ "$(grep -cv "^noticed" "$work/said")" = 1 ]

@@ -36,11 +36,11 @@ test("failed, late, superseded and unfinished looks cannot make a successful che
   t.checking(4); vi.advanceTimersByTime(10); t.cancelCheck(false);
   t.checking(5); t.checked(3, true, true, true); t.checked(4, false, false, false);
   vi.advanceTimersByTime(600); t.checked(5, true, false, true);
-  t.checking(6);
+  t.checking(6, 3); // one that looks closer
   const report = t.finish("pear", "en-IN", "environment");
   expect(report).toMatchObject({
     vision: { started: 6, successful: 2, failed: 1, timedOut: 1, abandoned: 2, averageMs: 500, slowestMs: 600 },
-    pagesDuringSpeech: 1, pagesDuringListening: 1, estimatedSarvamInr: 0.9,
+    pagesDuringSpeech: 1, pagesDuringListening: 1, estimatedSarvamInr: 1.2,
   });
 });
 

@@ -1,5 +1,6 @@
 import { needsPass, visitorOf } from "./pass.ts";
 import { PRICE } from "../lib/prices.ts";
+import { looks } from "../live/books.ts";
 
 export class HttpError extends Error {
   status: number;
@@ -18,7 +19,7 @@ const NETWORK = 3;
 const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   say: (b) => Math.min(600, typeof b.text === "string" ? b.text.length : 0) * (b.lang && b.lang !== "en-IN" ? PRICE.translatedLetter : PRICE.letter),
   hear: () => PRICE.clip,
-  check: () => PRICE.look,
+  check: (b) => PRICE.look * (b.live === true ? looks(b.lesson, b.step) : 1),
   ask: () => PRICE.answer,
 };
 /** The most rupees an hour. A long, very talkative lesson counts as about 45. */
