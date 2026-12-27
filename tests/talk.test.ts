@@ -17,6 +17,7 @@ beforeAll(async () => {
       asked.push({ path: q.url!, key: q.headers["api-subscription-key"], body: JSON.parse(b) });
       if (q.url === "/v2/systemone") await wait(think);
       if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
+      if (q.url === "/translate") return r.end(JSON.stringify({ translated_text: "आपकी lines बहुत light हैं।" }));
       if (fail-- > 0) { await wait(60); r.statusCode = 500; return r.end("{}"); }
       for (const w of says) { r.write(`data: ${JSON.stringify({ choices: [{ delta: { content: w } }] })}\n\n`); await wait(slow); } r.end("data: [DONE]\n\n");
     });
@@ -71,10 +72,11 @@ test("a pause between streamed phrases cannot finish an answer halfway through",
 });
 
 test("asked what it means, it knows what it just said", async () => { const c = await call(); c.send({ ...answer, words: "What do you mean?", said: "The opening looks light." }); await c.until("words"); expect(asked[0].body.messages[0].content).toContain('You just said to them: "The opening looks light."'); c.w.close(); });
-test("in English a note that is already worded for them is spoken at once, and other notes and languages are worded first", async () => {
+test("in English a note is spoken as it is, and in another language it is translated, never worded by a model that could add to it", async () => {
   const note: Up = { t: "tell", id: "9", lesson: "shell", step: 1, note: "The small oval sits low on the right.", plain: true }, en = await call("/en"); en.send(note);
   expect(await en.until("words")).toMatchObject({ id: "9", text: note.note }); await en.until("spoken"); expect(voiced).toEqual([note.note]); expect(asked).toHaveLength(0);
-  en.send({ ...note, id: "10", plain: false }); await wait(60); expect(asked).toHaveLength(1); en.w.close(); const hi = await call(); hi.send(note); await hi.until("words"); expect(asked).toHaveLength(2); hi.w.close();
+  en.w.close(); const hi = await call(); hi.send(note); expect(await hi.until("words")).toMatchObject({ text: "तुम्हारी lines बहुत light हैं।" }); await hi.until("spoken");
+  expect(asked.map((a) => [a.path, (a.body as unknown as { input: string }).input])).toEqual([["/translate", note.note]]); hi.w.close();
 });
 test("our own sentences are spoken in Hindi exactly as they were written, and no model words them", async () => {
   const c = await call(), note = SAYS.shell[0].parts[1].add; c.send({ t: "tell", id: "3", lesson: "shell", step: 0, note, plain: true }); expect(await c.until("words")).toMatchObject({ text: HINDI[note] }); await c.until("spoken"); expect(voiced).toEqual([HINDI[note]]); expect(asked).toHaveLength(0);

@@ -9,7 +9,7 @@ import { says, subject } from "@/live/says";
 import { LIVE, type Near } from "@/live/books";
 import { ABOUT, NOTICE_KEYS, noticing, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
-import { ours } from "./lines";
+import { friendly, ours, toTranslate } from "./lines";
 import { LINES } from "@/live/words";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
@@ -40,10 +40,7 @@ const call = async <T>(path: string, body: FormData | object, ms = 15000) => (aw
 /** Everything the app says is already written in each language. Anything else goes through Sarvam's Mayura, in its everyday spoken style. */
 export async function translate(text: string, lang: Lang) {
   if (lang === "en-IN") return text; const own = ours(text, lang); if (own) return own;
-  const r = await call<{ translated_text: string }>("/translate", {
-    input: text, source_language_code: "en-IN", target_language_code: lang, model: "mayura:v1", mode: "modern-colloquial",
-  });
-  return r.translated_text;
+  return friendly((await call<{ translated_text: string }>("/translate", toTranslate(text, lang))).translated_text, lang);
 }
 
 /** Bulbul: the app's voice. Returns base64 WAV, once all of it has been made. */

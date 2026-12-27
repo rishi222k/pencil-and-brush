@@ -6,9 +6,9 @@
 import { WebSocket } from "ws";
 import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
-import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, untagged, VIEW } from "../live/words.ts";
+import { answering, CANNOT_TELL, differs, LANGUAGE, look, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
-import { ours } from "./lines.ts";
+import { friendly, ours, toTranslate } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { TIPS_IN } from "./tips.ts";
 import { meaning } from "../live/session.ts";
@@ -96,13 +96,14 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     mouth.send(JSON.stringify({ type: "flush" }));
   };
   /** `ready` is a sentence that needs no wording, so it is spoken at once. An answer stops after two sentences: a third was always advice nobody asked for. */
-  const speak = async (id: string, system: string, user: string, ready = "") => {
+  const speak = async (id: string, system: string, user: string, ready: string | (() => Promise<string>) = "") => {
     const mine = ++turn; speaking = id; pending = 0; complete = false;
     try { await word(mine, id, system, user, ready); } catch (e) { if (mine === turn) trouble("speak", e); } // one they have already talked over may fail in peace
   };
-  const word = async (mine: number, id: string, system: string, user: string, ready: string) => {
+  const word = async (mine: number, id: string, system: string, user: string, ready: string | (() => Promise<string>)) => {
     await warm;
-    if (mine !== turn) return; if (ready) { send(ready); say({ t: "words", id, text: ready }); complete = true; return settle(); }
+    if (mine !== turn) return; const now = typeof ready === "string" ? ready : await ready(); if (mine !== turn) return;
+    if (now) { send(now); say({ t: "words", id, text: now }); complete = true; return settle(); }
     const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.2, max_tokens: 120, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer);
     let buf = "", held = "", all = "", said = 0; const dec = new TextDecoder(), english = lang === "en-IN", tidy = (s: string) => (english ? untagged(s) : s);
     read: for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
@@ -137,8 +138,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
-      const note = words(m.note, 330), own = ours(note, lang as Lang) ?? ""; // our own sentence needs no model to word it
-      return void speak(id, telling(about), note, own || (m.plain === true && lang === "en-IN" ? untagged(note) : ""));
+      const note = words(m.note, 330), to = lang as Lang, own = to === "en-IN" ? untagged(note) : ours(note, to); if (!note) return trouble("speak", "nothing to say"); // our own sentences are already written in every language
+      return void speak(id, "", "", own || (async () => friendly((await (await post("/translate", toTranslate(note, to), note.length * (PRICE.translatedLetter - PRICE.letter))).json() as { translated_text: string }).translated_text, to)));
     }
     if (m.t === "answer") {
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;

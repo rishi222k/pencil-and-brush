@@ -52,7 +52,7 @@ export class Trial {
   sent(m: Up | ArrayBuffer, lang: Lang) {
     if (m instanceof ArrayBuffer) this.rupees += m.byteLength / 32_000 * PRICE.secondHeard;
     else if (m.t === "judge") this.rupees += PRICE.meaning;
-    else if (m.t === "answer" || (m.t === "tell" && !(m.plain && lang === "en-IN"))) this.rupees += PRICE.answer;
+    else if (m.t === "answer") this.rupees += PRICE.answer; else if (m.t === "tell" && lang !== "en-IN") this.rupees += m.note.length * (PRICE.translatedLetter - PRICE.letter);
   }
   spoken(letters: number) { this.rupees += letters * PRICE.letter; }
   prepared = (letters: number, lang: Lang) => { this.rupees += Math.min(600, letters) * (lang === "en-IN" ? PRICE.letter : PRICE.translatedLetter); };
