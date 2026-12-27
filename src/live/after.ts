@@ -14,9 +14,9 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
   ] },
   shades: { more: "Next time, try six boxes in place of four.", points: [
     { ask: "the last box in the row is very dark, nearly black", good: "Your dark box is really dark. Most people stop too early there.", next: "Next time, add one more layer in the last box. It makes the others look lighter." },
-    { ask: "the two middle boxes are clearly two different greys, one lighter and one darker", good: "You can tell all four boxes apart straight away.", next: "Next time, leave a bigger jump between the two middle boxes." },
+    { ask: "the four boxes are clearly four different shades: white, light grey, darker grey and nearly black", good: "You can tell all four boxes apart straight away.", next: "Next time, leave a bigger jump between the two middle boxes." },
     { ask: "there is a long shaded strip under the boxes that changes slowly from light to dark, with no sudden jump", good: "The strip goes from light to dark with no hard step.", next: "Next time, overlap your strokes more in the strip, so the change is slower." },
-    { ask: "the two middle boxes are both filled with grey, with no big gaps of bare paper in them", good: "The grey inside each box is even.", next: "Next time, keep your strokes closer together, so less paper shows between them." },
+    { ask: "the second and the third box are both filled with an even grey, with no big gaps of bare paper in them", good: "The grey inside each box is even.", next: "Next time, keep your strokes closer together, so less paper shows between them." },
   ] },
   box: { more: "Next time, try a tall box, with the same light.", points: [
     { ask: "it looks like a box seen from a corner, with a top and two sides", good: "It looks like a box straight away, with a top and two sides.", next: "Next time, keep the three lines down about the same length. That makes it stand straight." },
