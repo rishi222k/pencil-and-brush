@@ -1,9 +1,9 @@
 "use client";
-import { Check, Flame } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
 import { CATEGORIES, drawing, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
-import { dayOf, fresh, pick, store, streak, type Progress } from "@/lib/progress";
+import { fresh, pick, store, type Progress } from "@/lib/progress";
 import { Growing, Step } from "./step";
 
 export function Welcome() {
@@ -19,24 +19,6 @@ export function Welcome() {
         <Button className="h-14 w-full text-lg" onClick={() => store.set(fresh())}>Start</Button>
       </div>
     </main>
-  );
-}
-
-/** This week, with a flame on every day that has a finished drawing. */
-function Week({ days }: { days: string[] }) {
-  const now = new Date(), run = streak(days, now), week = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + i));
-  return (
-    <section className="space-y-4 rounded-3xl bg-card p-5" aria-label="Day streak">
-      <div className="flex items-center gap-4">
-        <p className={`flex size-12 items-center justify-center rounded-2xl text-2xl leading-none font-semibold tabular-nums ${run ? "bg-light text-background" : "bg-secondary"}`}>{run}</p>
-        <div className="leading-tight"><p className="text-lg font-medium">Day streak</p><p className="text-muted-foreground">{run === 0 ? "One drawing starts it" : days[0] === dayOf(now) ? "Done for today" : "Draw today to keep it"}</p></div>
-      </div>
-      <ol className="grid grid-cols-7 text-center text-sm text-muted-foreground">
-        {week.map((d) => { const hit = days.includes(dayOf(d)), name = d.toLocaleDateString("en", { weekday: "long" }); return (
-          <li key={name} className="space-y-1" aria-label={`${name}${hit ? ", drawn" : ""}`}><Flame className={`mx-auto size-5 ${hit ? "fill-light text-light" : "opacity-40"}`} aria-hidden /><span aria-hidden className={dayOf(d) === dayOf(now) ? "font-medium text-foreground" : ""}>{name[0]}</span></li>
-        ); })}
-      </ol>
-    </section>
   );
 }
 
@@ -99,7 +81,6 @@ export function Home({ progress, lang, own, onPick, onSetup }: { progress: Progr
       </div>
 
       {CATEGORIES.map((c) => <Category key={c.id} {...c} progress={progress} onPick={onPick} />)}
-      <Week days={progress.days} />
     </main>
   );
 }

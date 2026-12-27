@@ -25,7 +25,7 @@ export function pick(p: Progress): Drawing {
 }
 
 export const dayOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-/** Days in a row, still alive if today's drawing has not happened yet. */
+/** Days in a row, still alive if today's drawing has not happened yet. Not shown for now. The days are still kept, so it can come back without anyone losing theirs. */
 export function streak(days: string[], now = new Date()) {
   const d = new Date(now); let n = 0;
   if (days[0] !== dayOf(d)) d.setDate(d.getDate() - 1);
