@@ -18,6 +18,7 @@ export type Body = {
   send: (m: Up) => void;
   /** Take a photo and compare it. Then call `looked`. Only needed when a vision model leads. */
   look?: (id: number, step: number) => void;
+  cancelLook?: (timedOut: boolean) => void;
   heard?: (text: string) => void;
   over: (ended: Ended) => void;
 };
@@ -55,7 +56,14 @@ export class Session {
   constructor(body: Body, lesson: Drawing, loose: number[], speakUp = false, sees = false, from = 0) {
     this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, speakUp, sees, from }); this.mind = m; this.act(acts, m);
   }
-  tell(f: Fact) { if (this.finished) return; const was = this.mind, [m, acts] = decide(was, f, this.body.now()); this.mind = m; this.act(acts, was); }
+  tell(f: Fact) {
+    if (this.finished) return;
+    const was = this.mind, [m, acts] = decide(was, f, this.body.now());
+    if (was.looking && m.looking?.id !== was.looking.id && f.t !== "looked" && f.t !== "unseen") {
+      this.body.cancelLook?.(f.t === "tick" || f.t === "page");
+    }
+    this.mind = m; this.act(acts, was);
+  }
   /** GPT-Live came or went. Only while it is there may its notes start a sentence. */
   secondEyes(on: boolean) { this.mind = { ...this.mind, speakUp: on }; }
 

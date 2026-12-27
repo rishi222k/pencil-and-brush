@@ -13,7 +13,7 @@ export type Down =
 /** Keeps one connection open. It holds no lesson, so losing it loses nothing. */
 export class Wire {
   up = false; private ws: WebSocket | null = null; private next: WebSocket | null = null; private since = 0; /** When the next connection was ready to take over, or 0. */ private warm = 0; private fails = 0; private over = false; private timer: ReturnType<typeof setTimeout> | undefined;
-  private url: () => string; private on: { down: (m: Down) => void; sound: (b: ArrayBuffer) => void; wire: (up: boolean) => void };
+  private url: () => string; private on: { down: (m: Down) => void; sound: (b: ArrayBuffer) => void; wire: (up: boolean) => void; failed?: () => void; sent?: (m: Up | ArrayBuffer) => void };
   /** The address is asked for each time, because the pass in it lasts an hour. */
   constructor(url: () => string, on: Wire["on"]) { this.url = url; this.on = on; this.ws = this.open(); globalThis.addEventListener?.("online", this.now); }
   private again = () => { clearTimeout(this.timer); if (!this.over) this.ws = this.open(); };
@@ -27,13 +27,20 @@ export class Wire {
       if (w !== this.ws) return; if (m) this.on.down(m); else this.on.sound(data);
     };
     w.onclose = () => {
-      if (w === this.next) { this.next = null; this.warm = 0; return; } if (w !== this.ws || this.over) return;
+      if (this.over) return;
+      if (w === this.next) { if (!this.warm) this.on.failed?.(); this.next = null; this.warm = 0; return; }
+      if (w !== this.ws) return;
+      if (!this.up) this.on.failed?.();
       if (this.up) { this.up = false; this.on.wire(false); } if (this.warm) return this.swap();
       this.timer = setTimeout(this.again, Math.min(this.fails < 60 ? 2000 : 60_000, 250 * 2 ** this.fails++) * (0.8 + Math.random() * 0.4)); // soon after the network is back, not everyone at once, and rarely after two minutes of being refused
     };
     return w;
   }
-  send(m: Up | ArrayBuffer) { if (this.up && this.ws?.readyState === 1) this.ws.send(m instanceof ArrayBuffer ? m : JSON.stringify(m)); }
+  send(m: Up | ArrayBuffer) {
+    if (!this.up || this.ws?.readyState !== 1) return;
+    this.ws.send(m instanceof ArrayBuffer ? m : JSON.stringify(m));
+    this.on.sent?.(m);
+  }
   private swap() { clearTimeout(this.timer); const old = this.ws; this.ws = this.next; this.next = null; this.since = this.warm; this.warm = 0; old?.close(); this.up = true; this.on.wire(true); }
   /** Our server ends every connection after five minutes. Call this whenever it is quiet, and a fresh one takes over before that. It opens in one quiet moment and takes over in another, so nobody is cut off and no answer is lost. */
   quiet() {

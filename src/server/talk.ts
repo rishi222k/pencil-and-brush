@@ -11,7 +11,7 @@ import { FACTS_HINDI, HINDI, SAYS } from "../live/says.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { meaning } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
-import { PRICE } from "./prices.ts";
+import { PRICE } from "../lib/prices.ts";
 import { VOICE } from "./voice.ts";
 import type { Lang } from "../lib/languages.ts";
 

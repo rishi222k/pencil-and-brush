@@ -25,3 +25,17 @@ test("every sentence a lesson loads is recorded in English, Hindi and Tamil, and
   const all = [...always(), ...DRAWINGS.flatMap((d) => [...d.stages.map((s) => s.say), d.done])].sort(); expect(DRAWINGS.some((d) => LIVE[d.id].lines)).toBe(false); expect(always(true).length).toBeGreaterThan(always().length);
   for (const lang of ["en-IN", "hi-IN", "ta-IN"]) { const kept = JSON.parse(readFileSync(`public/voices/${lang}/index.json`, "utf8")) as Record<string, { said: string; file: string }>; expect(Object.keys(kept).sort(), lang).toEqual(all); expect(readdirSync(`public/voices/${lang}`).filter((f) => f.endsWith(".mp3")).sort()).toEqual(Object.values(kept).map((k) => k.file).sort()); if (lang === "hi-IN") for (const s of all) expect(kept[s].said).toBe(HINDI[s]); }
 });
+
+test("only a new synthesis request costs credits, not a recorded sentence or cache hit", async () => {
+  const requested = vi.fn();
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url.endsWith("index.json")) return Response.json({ First: { said: "First", file: "one.mp3" } });
+    if (url.endsWith("one.mp3")) return new Response(new ArrayBuffer(8));
+    if (url === "/api/pass") return Response.json({ pass: "temporary" });
+    if (url === "/api/say") return Response.json({ said: "Second", audio: "AA==" });
+    throw new Error("Unexpected request");
+  });
+  const voices = new Voices("en-IN", { decode: async () => ({}) } as unknown as Sound, requested);
+  await Promise.all([voices.get("First"), voices.get("Second"), voices.get("Second")]);
+  expect(requested.mock.calls).toEqual([[6, "en-IN"]]);
+});
