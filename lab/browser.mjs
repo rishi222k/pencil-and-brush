@@ -13,11 +13,10 @@ const origin = `http://127.0.0.1:${port}`;
 const talk = `ws://127.0.0.1:${port}/qa-talk`;
 let browser, server;
 
-before(async () => {
-  browser = await chromium.launch();
-  server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port)], {
+async function startServer(port, key) {
+  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port)], {
     windowsHide: true, stdio: ["ignore", "pipe", "inherit"],
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", SARVAM_API_KEY: "offline-test", SARVAM_BASE_URL: "http://127.0.0.1:1", TALK_URL: talk },
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", SARVAM_API_KEY: key, SARVAM_BASE_URL: "http://127.0.0.1:1", TALK_URL: talk },
   });
   // Never attach to a different process already using the port.
   await new Promise((resolve, reject) => {
@@ -28,6 +27,12 @@ before(async () => {
       if (chunk.toString().includes("Ready in")) { clearTimeout(timer); resolve(); }
     });
   });
+  return server;
+}
+
+before(async () => {
+  browser = await chromium.launch();
+  server = await startServer(port, "offline-test");
 });
 
 after(async () => {
@@ -39,7 +44,7 @@ const phone = { width: 360, height: 740 }, laptop = { width: 1366, height: 768 }
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const atStep = (page, n) => page.locator(`[role="progressbar"][aria-valuenow="${n}"]`).waitFor();
 
-async function visit(t, viewport, devices = "camera", speed = true) {
+async function visit(t, viewport, devices = "camera", speed = true, site = origin) {
   const mobile = viewport.width < 768;
   const context = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile, serviceWorkers: "block" });
   const errors = [];
@@ -50,13 +55,23 @@ async function visit(t, viewport, devices = "camera", speed = true) {
 
   await page.addInitScript(mode => {
     window.testTracks = [];
-    navigator.mediaDevices.getUserMedia = async ({ audio }) => {
-      if (mode === "none" || (audio && mode !== "both")) throw new DOMException("Refused", "NotAllowedError");
+    window.requests = [];
+    Object.defineProperty(navigator, "audioSession", { value: { type: "auto" } }); // as on an iPhone
+    window.clipCount = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer?.getChannelData(0).some(x => Math.abs(x) > 0.02)) window.clipCount++;
+      return start.apply(this, args);
+    };
+    navigator.mediaDevices.getUserMedia = async ({ audio, video }) => {
+      window.requests.push({ audio: !!audio, video: !!video });
+      if (audio && navigator.audioSession.type !== "auto") throw new DOMException("Playback only", "InvalidStateError");
+      if (mode === "none" || (audio && mode !== "both" && !window.grantMic)) throw new DOMException("Refused", "NotAllowedError");
       const canvas = document.createElement("canvas");
       canvas.width = 640; canvas.height = 480;
       canvas.getContext("2d").fillRect(0, 0, 640, 480);
-      const stream = canvas.captureStream(8);
-      stream.getVideoTracks()[0].getSettings = () => ({ facingMode: "environment" });
+      const stream = video ? canvas.captureStream(8) : new MediaStream();
+      if (video) stream.getVideoTracks()[0].getSettings = () => ({ facingMode: "environment" });
       if (audio) stream.addTrack(new AudioContext().createMediaStreamDestination().stream.getAudioTracks()[0]);
       window.testTracks.push(...stream.getTracks());
       return stream;
@@ -64,12 +79,19 @@ async function visit(t, viewport, devices = "camera", speed = true) {
   }, devices);
 
   // Requests never reach a paid route. Hold or fail the next photo on demand.
-  const network = { next: null, connected: Promise.withResolvers() };
+  const network = { next: null, review: null, connected: Promise.withResolvers() };
   await page.route("**/*", async route => {
     const request = route.request(), url = new URL(request.url());
-    if (url.origin !== origin) return route.abort();
+    if (url.origin !== site) return route.abort();
     if (!url.pathname.startsWith("/api/")) return route.continue();
+    if (site !== origin) { errors.push("Unconfigured preview called " + url.pathname); return route.abort(); }
     if (url.pathname === "/api/pass") return route.fulfill({ json: { pass: (Date.now() + 3600000).toString(36) + ".temporary" } });
+    if (url.pathname === "/api/after") {
+      if (!request.postDataJSON().paper?.startsWith("data:image")) errors.push("Missing final photo");
+      return route.fulfill({ json: network.review ?? { back: null } });
+    }
+    // New feedback has no recording. The text and navigation must survive a speech outage.
+    if (url.pathname === "/api/say") return route.fulfill({ status: 503, json: { error: "Voice off" } });
     if (url.pathname === "/api/check") {
       const b = request.postDataJSON();
       if (!b.live || !b.seen?.startsWith("data:image") || !b.paper?.startsWith("data:image")) errors.push("Missing camera or step picture");
@@ -94,7 +116,7 @@ async function visit(t, viewport, devices = "camera", speed = true) {
     });
     network.connected.resolve(text => send({ t: "heard", text }));
   });
-  await page.goto(origin + (speed ? "/?speed" : "/"));
+  await page.goto(site + (speed ? "/?speed" : "/"));
   await button(page, "Start").click();
   return { page, network };
 }
@@ -163,6 +185,32 @@ for (const view of [phone, laptop]) {
   });
 }
 
+test("feedback survives voice loss and opens the step that teaches the suggested change", async t => {
+  const { page, network } = await visit(t, phone);
+  await open(page, "Pear", true);
+  const tip = "The circles are nearly the same size. Try a smaller circle on top.";
+  network.next = route => route.fulfill({ json: { view: "clear", there: true, done: 1, off: null, note: tip, part: 1 } });
+  await look(page);
+  await page.getByText(tip).filter({ visible: true }).waitFor();
+  await button(page, "Look again").waitFor();
+  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: "Try a middle layer.", step: 3 };
+  network.review = { back: review, said: review };
+  await finish(page, 5);
+  const feedback = page.getByRole("region", { name: "Drawing feedback" });
+  await feedback.getByText(review.good[0]).waitFor();
+  await feedback.getByText(review.next).waitFor();
+  assert.equal(await page.getByAltText("Your drawing").evaluate(img => getComputedStyle(img).objectFit), "contain");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await button(page, "Try step 4 again").click();
+  await atStep(page, 4);
+  assert.equal(await feedback.count(), 0);
+  await button(page, "Next").click();
+  network.review = null;
+  await button(page, "Finish").click();
+  await page.getByText(/couldn't get a clear view/).waitFor();
+  assert.equal(await feedback.count(), 0);
+});
+
 test("a failed check can be retried and a delayed reply cannot advance the next step", async t => {
   const { page, network } = await visit(t, phone);
   await open(page, "Pear", true);
@@ -186,6 +234,48 @@ test("a failed check can be retried and a delayed reply cannot advance the next 
   assert.equal(report.failed, 1);
   assert.equal(report.abandoned, 1);
   assert.ok(report.valid > 0);
+});
+
+test("without a server key the phone plays its recorded voice, tests the mic locally and never sends audio", async t => {
+  const offline = await startServer(port + 1, "");
+  t.after(() => offline.kill());
+  const { page } = await visit(t, phone, "both", false, `http://127.0.0.1:${port + 1}`);
+  await page.locator("ol button").filter({ hasText: "Pear" }).click();
+  await button(page, "Test voice").click();
+  await page.waitForFunction(() => window.clipCount === 1);
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
+  assert.equal(await page.evaluate(() => window.requests.length), 0);
+  await button(page, "Test mic").click();
+  await page.getByText(/Say a few words/).waitFor();
+  await button(page, "Stop mic test").click();
+  assert.ok(await page.evaluate(() => window.testTracks.every(t => t.readyState === "ended")));
+  await button(page, "Begin").click();
+  await page.getByText("Recorded voice only").waitFor();
+  await page.waitForFunction(() => window.clipCount === 2);
+  assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
+  await button(page, "Replay").click();
+  await page.waitForFunction(() => window.clipCount === 3);
+  assert.deepEqual(await page.evaluate(() => window.requests), [{ video: false, audio: true }, { video: true, audio: false }]);
+  await finish(page, 5);
+});
+
+test("enable and mute the mic after permission denial without losing the camera or step", async t => {
+  const { page, network } = await visit(t, phone);
+  await open(page, "Pear", true);
+  await button(page, "Next").click();
+  await button(page, "Enable mic").click();
+  await page.getByText(/browser settings/).waitFor();
+  await page.evaluate(() => { window.grantMic = true; });
+  await button(page, "Enable mic").click();
+  await button(page, "Mic on").click();
+  assert.ok(await page.evaluate(() => window.testTracks.filter(t => t.kind === "audio").every(t => !t.enabled)));
+  await button(page, "Mic off").click();
+  await network.connected.promise;
+  await atStep(page, 2);
+  assert.deepEqual(await page.evaluate(() => window.requests.slice(-2)), Array(2).fill({ video: false, audio: true }));
+  assert.ok(await page.evaluate(() => window.testTracks.every(t => t.readyState === "live" && t.enabled)));
+  await button(page, "Back").click();
+  await finish(page, 5);
 });
 
 test("voice reconnect, Hindi script switch and English preserve the step", async t => {

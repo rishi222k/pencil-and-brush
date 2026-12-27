@@ -17,7 +17,7 @@ export type Body = {
   hush: () => void;
   send: (m: Up) => void;
   /** Take a photo and compare it. Then call `looked`. Only needed when a vision model leads. */
-  look?: (id: number, step: number) => void;
+  look?: (id: number, step: number, more: { coach?: true; open?: string }) => void;
   cancelLook?: (timedOut: boolean) => void;
   heard?: (text: string) => void;
   /** We heard them, but could not find out what they meant. */
@@ -42,9 +42,13 @@ const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\bstep before\b|\b(?:pi(
 const THROUGH = /(?<!\bnot |n't )\b(?:done|finished|completed|next)\b/i;
 /** Calling us, and nothing more. */
 const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
+/** A direct request for feedback needs a fresh photo, even if classified as a general question. */
+const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|kaisa ban raha hai|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
-  if (CALL.test(words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim())) return { wants: "there", sure: 1 };
+  const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  if (CALL.test(plain)) return { wants: "there", sure: 1 };
+  if (FEEDBACK.test(plain)) return { wants: "check", sure: 1 };
   const sure = certain(wants, p, whole), back = BACK.test(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
   return back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5)) ? { wants: "back", sure: 0.95 } : { wants, sure };
 }
@@ -72,7 +76,7 @@ export class Session {
   private act(acts: Act[], was: Mind) {
     const { body, lesson } = this, about = { lesson: lesson.id };
     for (const a of acts) {
-      if (a.do === "look") body.look?.(a.id, a.step);
+      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.coach && { coach: a.coach }), ...(a.open && { open: a.open }) });
       if (a.do === "hush") { body.hush(); if (this.live !== null) body.send({ t: "hush" }); this.live = null; }
       if (a.do === "show") body.show(a.step, a.step > was.step ? this.ended(was) : null);
       if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, a.line ? [a.line] : this.sentences(a.clip, a.step, a.slip), a.slip); }

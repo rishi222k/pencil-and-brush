@@ -9,14 +9,86 @@ export type PhoneCamera = "environment" | "user";
  */
 export const looksDown = (name: string, mac: boolean) => /desk view/i.test(name) || (mac ? !!name && !/facetime|macbook|imac|built-?in|display/i.test(name) : /phone|droidcam|iriun|camo\b/i.test(name));
 
+export const NO_MIC = "I can't hear you without the microphone. The buttons work.";
+export const MIC_OPTIONS = { echoCancellation: true, noiseSuppression: false, autoGainControl: true };
+
+/** An iPhone on silent mutes the voice unless the page asks for "playback", as a video would. That ends the microphone, so go back to "auto" before opening it. */
+export function audioMode(type: "playback" | "auto") {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = type;
+}
+
+/** Keep a separate mic-only grant independent of the camera. A late grant must never
+ * start a new recording after the learner has left the lesson. */
+export class LessonMic {
+  private track?: MediaStreamTrack;
+  private pending = false;
+  private stopListening?: () => void;
+  private ended = () => {};
+  constructor(private update: (state: { mic: boolean | null; micPending?: boolean; micError?: string }) => void) {}
+
+  attach(stream: MediaStream, stopListening: () => void) {
+    const track = stream.getAudioTracks()[0];
+    if (!track || track.readyState === "ended") {
+      stopListening();
+      this.update({ mic: null, micError: "Microphone disconnected. Tap Enable mic to reconnect." });
+      return;
+    }
+    this.track = track;
+    this.stopListening = stopListening;
+    this.ended = () => {
+      this.close();
+      this.update({ mic: null, micError: "Microphone disconnected. Tap Enable mic to reconnect." });
+    };
+    track.addEventListener?.("ended", this.ended);
+    this.update({ mic: true, micPending: false, micError: "" });
+  }
+
+  async toggle(gone: () => boolean, listen: (stream: MediaStream) => Promise<void>) {
+    if (this.pending || gone()) return;
+    if (this.track) {
+      this.track.enabled = !this.track.enabled;
+      this.update({ mic: this.track.enabled });
+      return;
+    }
+    this.pending = true;
+    this.update({ mic: null, micPending: true, micError: "" });
+    let stream: MediaStream | undefined;
+    audioMode("auto");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: MIC_OPTIONS });
+      if (!gone()) await listen(stream);
+    } catch (e) {
+      if (!gone()) this.update({ mic: null, micError: e instanceof DOMException && e.name === "NotAllowedError"
+        ? "Allow Microphone in this site's browser settings, then tap Enable mic."
+        : "Microphone unavailable. Check your audio device and try again." });
+    } finally {
+      if (stream) for (const t of stream.getTracks()) if (t !== this.track) t.stop();
+      this.pending = false;
+      if (!gone() && !this.track) { audioMode("playback"); this.update({ mic: null, micPending: false }); }
+    }
+  }
+
+  close() {
+    this.track?.removeEventListener?.("ended", this.ended);
+    this.track?.stop();
+    this.track = undefined;
+    this.stopListening?.();
+    this.stopListening = undefined;
+    audioMode("playback");
+  }
+}
+
 /** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
 export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
   const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
   const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
   let stream: MediaStream | null = null;
+  audioMode(audio ? "auto" : "playback");
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video, audio });
   } catch {
+    if (audio && !gone()) audioMode("playback");
     if (audio && !gone() && navigator.mediaDevices?.getUserMedia) {
       stream = await navigator.mediaDevices.getUserMedia({ video, audio: false }).catch(() => null);
     }
@@ -30,7 +102,7 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
   if (!stream) notes.push("I can't see without the camera, so tap Next after each part.");
   else {
     if (phone && actual && actual !== facingMode) notes.push(`I'm using the ${front ? "front" : "back"} camera. Check your paper is in view.`);
-    if (audio && !mic) notes.push("I can't hear you without the microphone. The buttons work.");
+    if (audio && !mic) notes.push(NO_MIC);
   }
   return { stream, phone, front, torch, mic, note: notes.join(" ") };
 }

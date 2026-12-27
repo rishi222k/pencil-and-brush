@@ -1,13 +1,14 @@
 import { getPass, passNow, post } from "../lib/api.ts";
-import { CLOSE, openCamera, PHOTO, photo, type PhoneCamera } from "../lib/camera.ts";
+import { CLOSE, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, type PhoneCamera } from "../lib/camera.ts";
 import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
 import type { Drawing } from "../lib/lessons.ts";
+import { lookBack, spokenReview } from "../lib/look-back.ts";
 import { stepPicture } from "../lib/picture.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
 import { begin, finished, spoke } from "../lib/speed.ts";
-import { LIVE, looks, type Lines } from "./books.ts";
-import type { Clip, Slip } from "./decide.ts";
+import { extra, LIVE, looks, type Lines } from "./books.ts";
+import type { Clip, Remark, Slip } from "./decide.ts";
 import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
 import { Hands } from "./hands.ts";
@@ -26,7 +27,9 @@ const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "
 const MISSED = "I couldn't answer just then. Ask me again.";
 /** They asked how or where, or they are stuck, so the drawing shows the lines again. */
 const HOW = /\b(?:where|how|show|draw|stuck|help|struggl\w+|confus\w+|not getting|don't (?:get|understand)|can't (?:get|do|draw))\b|\b(?:kahaa?n?|kidhar|kaise|dikha\w*|madad|mushkil|samajh na\w*)\b|कहाँ|कहां|कैसे|दिखा|किधर|मदद|मुश्किल|समझ न|नहीं बन|नहीं हो (?:रहा|पा)|अटक/i;
-type Looked = { view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need: string | null; part: number | null; note: string };
+type Looked = import("../server/sarvam").Parts & { remark?: Remark | null; fixed?: string | null };
+/** The lesson goes on without a remark, so one we cannot read is left out. */
+const remarkOf = (r: Remark | null | undefined) => r && [r.about, r.tip, r.good, r.claim].every((x) => typeof x === "string") ? r : null;
 
 /**
  * The live lesson: it watches all the time, listens while it talks, and stops the moment someone speaks.
@@ -46,17 +49,19 @@ export class Beside {
   get = () => this.state;
   private set(p: Partial<LessonState>) { this.state = { ...this.state, ...p }; this.listeners.forEach((f) => f()); }
   /** Adds to the talk on the screen. What they say arrives in pieces, so a longer piece takes the place of the shorter one. */
-  private put(who: Said["who"], text: string) { const { talk, step } = this.state, last = talk.at(-1), more = who === "you" && last?.who === "you" && last.step === step && text.startsWith(last.text) && text !== last.text; if (text) this.set({ talk: [...(more ? talk.slice(0, -1) : talk), { who, text, step }].slice(-60) }); }
+  private put(who: Said["who"], text: string, cue = false) { const { talk, step } = this.state, last = talk.at(-1), more = who === "you" && last?.who === "you" && last.step === step && text.startsWith(last.text) && text !== last.text; if (text) this.set({ talk: [...(more ? talk.slice(0, -1) : talk), { who, text, step, ...(cue && { cue }) }].slice(-60) }); }
   /** Plays the strokes on the drawing: one part of the step, or all of it. */
   private strokes(part: number | null) { this.set({ show: { part, n: this.state.show.n + 1 } }); }
   attach = (v: HTMLVideoElement | null) => { this.video = v; if (v && this.state.stream) { v.srcObject = this.state.stream; void v.play().catch(() => {}); } };
 
-  async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0) {
+  private mic = new LessonMic(p => this.set(p));
+  async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0, useMic = true) {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound()), sharing = shareScreen(this.services.talk);
     this.keep = false;
+    this.mic = new LessonMic(p => this.set(p));
     this.spot = this.telling = null; this.told = this.voice = "";
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
-    this.set({ ...Lesson.initial(), trial: undefined, drawing, step: from, screen: "lesson", mode: "sarvam", lang, status: "connecting", note: "Allow the camera so I can see" });
+    this.set({ ...Lesson.initial(), trial: undefined, drawing, step: from, screen: "lesson", mode: "sarvam", lang, status: "connecting", note: useMic ? "Allow the camera and microphone to draw and talk." : "Allow the camera so I can see" });
     const voices = (this.voices = new Voices(lang, sound, this.trial?.prepared)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
     void voices.ready(say, () => !gone() && this.voices === voices && this.state.screen === "lesson");
     const loading = Promise.all([
@@ -64,11 +69,11 @@ export class Beside {
       Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []),
     ]);
     const screen = sharing && (await sharing); if (gone()) { screen?.getTracks().forEach((t) => t.stop()); return; }
-    const media = await openCamera(camera, { echoCancellation: true, noiseSuppression: false, autoGainControl: true }, gone);
+    const media = await openCamera(camera, useMic ? MIC_OPTIONS : false, gone);
     if (!media) return;
     const { stream, torch, mic: hears, front, note } = media, guess: Turn = front ? 2 : 0;
     this.lies = guess;
-    this.set({ stream, torch, mic: hears, half: front, note }); this.attach(this.video);
+    this.set({ stream, torch, mic: null, micPending: !!hears, half: front, note: note.replace(NO_MIC, "").trim() }); this.attach(this.video);
     const [lines, pages] = await loading; if (gone()) return;
     this.lines = lines; this.pages = pages;
     this.film = record(stream, this.services.talk, sound, screen); if (this.film) { const f = this.film; f.note("lesson", { id: drawing.id, lang, camera: stream?.getVideoTracks()[0]?.label, lies: guess }); this.undo.push(() => f.stop()); }
@@ -84,9 +89,9 @@ export class Beside {
     }
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
-      look: (id, step) => void this.compare(id, step, run),
+      look: (id, step, more) => void this.compare(id, step, run, more),
       cancelLook: (timedOut) => this.trial?.cancelCheck(timedOut),
-      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
+      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(this.voices ?? voices, id, clip, sentences, slip),
@@ -106,25 +111,27 @@ export class Beside {
   }
   private trial?: Trial;
   /** A vision model leads this lesson. */
-  private sees = false; private spot: { note: string; there: boolean; part: number | null } | null = null; private asked = ""; private telling: Beside["spot"] = null;
+  private sees = false; private spot: { note: string; highlight: boolean; part: number | null } | null = null; private asked = ""; private telling: Beside["spot"] = null;
   /** One photo of everything the camera sees, compared with this step's picture. */
-  private async compare(id: number, step: number, run: number) {
+  private async compare(id: number, step: number, run: number, more: { coach?: true; open?: string }) {
     const v = this.video, seen = this.pages[step]?.image, lies = this.lies, t = performance.now();
     const gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson" || this.session?.mind.looking?.id !== id;
     try {
       if (!v || !seen || !this.state.drawing) throw new Error("nothing to compare");
       const asks = looks(this.state.drawing.id, step), paper = photo(v, lies, true, asks > 1 ? CLOSE : PHOTO).image; // a small part needs all the detail the camera has
-      this.trial?.checking(id, asks);
-      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper, live: true });
+      this.trial?.checking(id, asks + extra(!!more.coach, !!more.open));
+      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper, live: true, ...more });
       if (gone()) return;
       if (!["clear", "covered", "nothing_yet"].includes(r.view) || typeof r.there !== "boolean" || typeof r.note !== "string"
         || (r.off !== null && typeof r.off !== "string")
         || !(r.done >= 0 && r.done <= 1) || (r.part !== null && !Number.isInteger(r.part))) throw new Error("Invalid page check");
       this.trial?.checked(id, true, this.state.talking, !!this.session?.mind.talking);
-      this.spot = { note: r.note, there: r.there, part: r.part }; if (r.view !== this.state.view) this.set({ view: r.view });
+      this.spot = { note: r.note, highlight: !r.there || r.part !== null, part: r.part }; if (r.view !== this.state.view) this.set({ view: r.view });
       this.film?.note("looked", { ...r, step, lies, ms: Math.round(performance.now() - t) });
-      if (this.state.show.part !== null && !this.saying && r.view === "clear" && r.part !== this.state.show.part) this.set({ eye: "small", show: { ...this.state.show, part: null } }); // they did what we pointed at
-      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note });
+      if (this.state.show.part !== null && (!this.saying || this.session?.mind.asked?.id === id) && r.view === "clear" && r.part !== this.state.show.part) {
+        this.set({ eye: "small", show: { ...this.state.show, part: null } });
+      }
+      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark: remarkOf(r.remark), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }) });
     } catch (e) {
       if (gone()) return;
       this.trial?.checked(id, false, false, false);
@@ -149,7 +156,7 @@ export class Beside {
   }
   /** Hears without ever waiting for its own voice to finish. */
   private async listen(stream: MediaStream, run: number) {
-    const gone = () => run !== this.run || this.state.screen !== "lesson";
+    const gone = () => run !== this.run || this.state.screen !== "lesson" || !!this.state.micLimit;
     const u = new URL(this.services.talk!, location.href); u.protocol = u.protocol.replace("http", "ws"); u.searchParams.set("lang", this.state.lang);
     await getPass(); if (gone()) return;
     this.wire = new Wire(() => {
@@ -193,9 +200,15 @@ export class Beside {
     if (gone()) { stop?.(); return; }
     if (!stop) {
       this.wire?.close(); this.wire = null; this.session?.wire(false);
-      this.set({ mic: null, note: "I can't hear you in this browser. The buttons work." }); return;
+      stream.getAudioTracks().forEach(t => t.stop());
+      this.set({ mic: null, micPending: false, micError: "Can't start the microphone. Tap Enable mic to retry." }); return;
     }
-    this.undo.push(stop);
+    this.mic.attach(stream, () => {
+      stop();
+      this.wire?.close(); this.wire = null;
+      this.session?.wire(false);
+      if (this.session?.mind.talking) this.session.voice(false);
+    });
   }
 
   private cannotLook() {
@@ -238,39 +251,76 @@ export class Beside {
     const me: { id: number; live: boolean; more: boolean } = (this.saying = { id, live: false, more: true }), gone = () => this.saying !== me, again = clip === "step" && !this.arrived, put = (line: string, first = "") => {
       if (clip === "step") { this.set({ task: line, ...(this.state.eye === "right" ? {} : { eye: "small" as const }) }); if (again) { this.put("app", line); this.strokes(null); } return; }
       if (clip === "back") { this.put("app", first); return this.set({ task: line, eye: "small" }); }
-      const spot = this.spot?.note === sentences[0] && !this.spot.there ? this.spot : null; if (clip !== "looking") this.put("app", line); this.set({ line, eye: spot ? "fix" : EYE[clip] }); if (spot) this.strokes(spot.part); else if (clip === "wait" && HOW.test(this.asked)) this.strokes(null);
+      const spot = this.spot?.note && sentences[0].endsWith(this.spot.note) && this.spot.highlight ? this.spot : null;
+      const cue = clip === "ready" || clip === "ready-last";
+      if (clip !== "looking") this.put("app", line, cue);
+      this.set({ line, eye: spot || (cue && this.state.eye === "fix") ? "fix" : EYE[clip] });
+      if (spot) this.strokes(spot.part); else if (clip === "wait" && HOW.test(this.asked)) this.strokes(null);
     };
     if (clip === "step" || clip === "back") this.arrived = false; if (clip !== "looking") this.told = sentences.at(-1)!; clearTimeout(this.folding); this.film?.note("say", { clip, sentences, slip });
     try { const all = await Promise.all(sentences.map((s) => voices.get(s))); if (gone()) return; if (clip === "back") put(all[1].said, all[0].said); else put(all.map((a) => a.said).join(" ")); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true }); }
     catch { if (gone()) return; if (clip === "back") put(sentences[1], sentences[0]); else put(sentences.join(" ")); this.set({ note: "I lost my voice for a moment. The words are still here." }); }
     me.more = false;
   }
-  private words(id: string, text: string) { this.told = text; this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.put("app", text); this.set({ line: text, eye: t && !t.there ? "fix" : t ? "right" : "say" }); if (t ? !t.there : HOW.test(this.asked)) this.strokes(t?.part ?? null); } }
+  private words(id: string, text: string) { this.told = text; this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.put("app", text); this.set({ line: text, eye: t?.highlight ? "fix" : t ? "right" : "say" }); if (t ? t.highlight : HOW.test(this.asked)) this.strokes(t?.part ?? null); } }
   /** An answer that failed must not leave the app waiting for it. */
   private lost() { const s = this.saying; if (!s?.live) return; this.saying = null; this.sound?.hush(); this.session?.said(s.id); this.set({ talking: false, note: MISSED, ...(this.state.eye === EYE.looking && { eye: "small" as const }) }); }
   /** This hour's talking is used up. The device still watches, and the recorded sentences still play. */
-  private rest() { this.lost(); this.wire?.close(); this.wire = null; this.session?.wire(false); if (this.session?.mind.talking) this.session.voice(false); this.state.stream?.getAudioTracks().forEach((t) => t.stop()); this.set({ mic: null, note: "That is all the talking for this hour. I'm still watching, and the buttons work." }); }
+  private rest() { this.lost(); this.mic.close(); this.wire?.close(); this.wire = null; this.session?.wire(false); this.state.stream?.getAudioTracks().forEach((t) => t.stop()); this.set({ mic: null, micLimit: true, micPending: false, note: "That is all the talking for this hour. I'm still watching, and the buttons work." }); }
   private fold(ms: number) { clearTimeout(this.folding); this.folding = setTimeout(() => { if (this.state.eye === "say" || this.state.eye === "right") this.set({ eye: "small" }); }, ms); }
 
   private over() {
-    const { drawing, step } = this.state; this.sound?.chime(); let shot: string | null = null; if (this.video) try { shot = photo(this.video, this.lies).image; } catch { /* finishing matters more than the photo */ }
+    const { drawing, step, lang, stream } = this.state; this.sound?.chime();
+    let shot: string | null = null;
+    if (stream && this.video) try { shot = photo(this.video, this.lies).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing));
+    this.mic.close();
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
     this.state.stream?.getTracks().forEach((t) => t.stop());
-    const trial = this.trial?.finish(drawing.id, this.state.lang, camera);
-    this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, line: this.state.lang === "en-IN" ? drawing.done : "" });
-    const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentence
+    const paper = this.sees && shot, trial = this.trial?.finish(drawing.id, lang, camera);
+    this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, after: paper ? "looking" : null, line: lang === "en-IN" ? drawing.done : "" });
+    const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, paper ? 40_000 : 12_000);
+    this.undo.push(() => clearTimeout(end));
+    if (paper) void this.review(paper, camera, run);
+  }
+
+  private async review(paper: string, camera: string, run: number) {
+    const { drawing, lang } = this.state, voices = this.voices, sound = this.sound;
+    const gone = () => run !== this.run || this.state.screen !== "done" || sound !== this.sound;
+    const trial = this.trial;
+    trial?.checking(-1);
+    const after = await lookBack(drawing, lang, paper);
+    if (gone()) return;
+    if (after === "timeout") trial?.cancelCheck(true);
+    else trial?.checked(-1, after !== "failed", this.state.talking, false);
+    this.set({ after, trial: trial?.finish(drawing.id, lang, camera) });
+    if (typeof after === "string" || !voices || !sound) return;
+    try {
+      const lines = await Promise.all(spokenReview(after).map(s => voices.get(s)));
+      // The closing sentence is already playing. Let it finish before the feedback.
+      while (!gone() && (this.saying || sound.busy)) await new Promise(resolve => setTimeout(resolve, 100));
+      if (gone()) return;
+      sound.begin();
+      lines.forEach(line => sound.add(line.sound));
+    } catch { /* The feedback is still readable. */ }
+    finally { if (!gone() && trial) this.set({ trial: trial.finish(drawing.id, lang, camera) }); }
   }
 
   check = () => this.session?.tell({ t: "meant", wants: "check", words: "", tapped: true });
   next = () => this.session?.tell({ t: "next" });
   back = () => this.session?.tell({ t: "back" });
-  repeat = () => this.session?.tell({ t: "meant", wants: "repeat", words: "", tapped: true });
+  repeat = () => { this.sound?.unlock(); this.session?.tell({ t: "meant", wants: "repeat", words: "", tapped: true }); };
   toggleEye = () => this.set({ big: !this.state.big });
-  toggleMic = () => { const on = !this.state.mic; this.state.stream?.getAudioTracks().forEach((t) => { t.enabled = on; }); this.set({ mic: on }); };
+  toggleMic = () => {
+    const run = this.run;
+    this.sound?.unlock();
+    return this.mic.toggle(() => run !== this.run || this.state.screen !== "lesson" || !!this.state.micLimit,
+      stream => this.listen(stream, run));
+  };
   toggleTorch = async () => { const on = !this.state.torch; try { await this.state.stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }); this.set({ torch: on }); } catch { this.set({ torch: null }); } };
   private release() {
+    this.mic.close();
     clearTimeout(this.folding); this.undo.splice(0).forEach((f) => f()); this.session?.stop(); this.session = null; this.film = null; this.saying = null; this.wire?.close(); this.wire = null; this.sound?.close(); this.sound = null;
     this.trial = undefined;
     this.state.stream?.getTracks().forEach((t) => t.stop()); this.set({ stream: null, talking: false });

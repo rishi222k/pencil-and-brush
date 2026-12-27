@@ -56,6 +56,20 @@ describe("a vision model leads", () => {
     let n = 0; expect(play(() => ({ there: n++ === 0 }), [], 12_000).tells).toHaveLength(0);
     n = 0; expect(play(() => ({ off: n++ === 0 ? "the eye" : null }), [], 60_000).tells).toHaveLength(0);
   });
+  it("two complete steps with conflicting observations are not agreement", () => {
+    let n = 0;
+    const r = play(() => ({ there: true, note: ++n % 2 ? "Soft fade." : "Hard edge." }), [], 12_000);
+    expect(r.looks.length).toBeGreaterThanOrEqual(2);
+    expect(notes(r)).toEqual([]);
+  });
+  it("after an optional tip, notices a real change once and doesn't repeat the next prompt", () => {
+    const r = play(t => t < 15_000 ? { there: true, technique: "adjust", note: "Soften the edge." }
+      : { there: true, technique: "working", note: "The grey fades gently now." }, [], 80_000);
+    expect(notes(r)).toEqual(["Soften the edge.", "The grey fades gently now."]);
+    expect(r.clips.map(c => c.what)).toEqual(["step", "ready"]);
+    expect(r.looks.filter(x => x.at >= 15_000 && x.at < r.tells[1].at)).toHaveLength(2);
+    expect(r.m.step).toBe(0);
+  });
   it("the same part in another place twice: says so once, and not again", () => { const r = play(() => ({ off: "the eye", note: "Try the eye a little higher." }), [], 120_000); expect(r.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Try the eye a little higher."]); });
   it("while the hand never rests it does not speak up, and it lets them draw for a while before it says that the step is there", () => {
     const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play(() => ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(0); expect(off.looks.length).toBeLessThanOrEqual(7);
@@ -139,13 +153,81 @@ describe("a vision model leads", () => {
       let [m] = begin(5, 0, { sees: true, loose: [3] }), now = 0, talking = false, step = 0;
       for (let i = 0; i < 500; i++) {
         now += Math.floor(r() * 900); const id = m.looking?.id ?? 0;
-        const f = pick<() => Fact>([() => ({ t: "tick" }), () => ({ t: "voice", on: !talking }), () => ({ t: "hand", moving: r() > 0.5 }), () => ({ t: "meant", wants: pick(["check", "question", "next", "back", "wait", "there", "repeat", "nothing"]), words: "x" }), () => ({ t: "looked", id, view: pick(["clear", "clear", "covered", "nothing_yet"]), there: r() > 0.5, done: r(), off: pick([null, "a", "b"]), need: pick([null, "add 0", "more 1"]), note: "n" }), () => ({ t: "back" }), () => ({ t: "unseen", id }), () => ({ t: "said", id: m.saying?.id ?? 0 }), () => ({ t: "wire", up: r() > 0.3 })])();
+        const f = pick<() => Fact>([() => ({ t: "tick" }), () => ({ t: "voice", on: !talking }), () => ({ t: "hand", moving: r() > 0.5 }), () => ({ t: "meant", wants: pick(["check", "question", "next", "back", "wait", "there", "repeat", "nothing"]), words: "x" }), () => ({ t: "looked", id, view: pick(["clear", "clear", "covered", "nothing_yet"]), there: r() > 0.5, done: r(), off: pick([null, "a", "b"]), need: pick([null, "add 0", "more 1"]), note: "n", remark: pick([null, { about: "size", tip: "t", good: "g", claim: "c" }, { about: "nothing", tip: "", good: "", claim: "" }]), fixed: pick([null, "f"]) }), () => ({ t: "back" }), () => ({ t: "unseen", id }), () => ({ t: "said", id: m.saying?.id ?? 0 }), () => ({ t: "wire", up: r() > 0.3 })])();
         if (f.t === "voice") talking = f.on; const old = m, [n, acts] = decide(m, f, now); m = n;
         let speaking = f.t === "said" || f.t === "wire" || now - (old.saying?.since ?? now) > RULES.giveUp ? null : (old.saying?.id ?? null);
         for (const a of acts) { if (a.do === "hush") speaking = null; if (a.do === "play" || a.do === "answer" || a.do === "tell") { expect(speaking).toBeNull(); expect(talking && f.t !== "next" && f.t !== "back").toBe(false); speaking = a.id; } if (a.do === "show") { const w = f.t === "meant" ? f.wants : f.t; expect(a.step).toBe(w === "next" ? step + 1 : w === "back" ? step - 1 : -9); step = a.step; } }
         expect(m.step).toBe(step);
       }
     }
+  });
+});
+
+describe("a teacher beside you: speaks up by itself about your page, and rarely", () => {
+  const size = { about: "size", tip: "Your two circles are the same size. Make the top one smaller.", good: "", claim: "seal.size" };
+  const none = { about: "nothing", tip: "", good: "", claim: "" }, good = { ...none, good: "Your big circle is lovely and round." };
+  const other = (about: string) => ({ ...size, about, tip: `About ${about}.`, claim: `seal.${about}` });
+  const drawing: [number, Fact][] = [[500, { t: "hand", moving: true }]];
+  const said = (r: ReturnType<typeof play>) => r.log.filter((l) => l.act.do === "tell" || (l.act.do === "play" && l.act.line)).map((l) => (l.act.do === "tell" ? l.act.note : (l.act as { line: string }).line));
+
+  it("nobody asked: two looks agree, it says what it sees on this page once, and never again in two minutes", () => {
+    const r = play(() => ({ remark: size }), [], 120_000); expect(notes(r)).toEqual([size.tip]);
+    expect(r.tells[0].at).toBeGreaterThanOrEqual(RULES.settle); expect(r.tells[0].at).toBeLessThan(15_000); expect(r.m.step).toBe(0);
+  });
+  it("also while the hand never stops, and only after the same thing has been there for a while", () => {
+    const r = play(() => ({ remark: size }), drawing, 60_000); expect(notes(r)).toEqual([size.tip]); expect(r.tells[0].at).toBeLessThan(25_000);
+  });
+  it("one look that sees something is not enough, and neither are two that disagree", () => {
+    let n = 0; expect(play(() => ({ remark: n++ === 1 ? size : none }), [], 60_000).tells).toHaveLength(0);
+    n = 0; const r = play(() => ({ remark: other(n++ % 2 ? "size" : "shape") }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 120_000);
+    expect(r.tells).toHaveLength(0); expect(r.looks.length).toBeLessThanOrEqual(36);
+  });
+  it("whatever it sees, two things a step at most, and well apart", () => {
+    const kinds = ["size", "shape", "place", "joins"], r = play((t) => ({ remark: other(kinds[Math.floor(t / 30_000) % 4]), off: t > 60_000 ? "the eye" : null, note: "authored" }), [], 240_000);
+    expect(r.tells).toHaveLength(2); expect(r.tells[1].at - r.tells[0].at).toBeGreaterThanOrEqual(RULES.space);
+  });
+  it("the same slip seen in both ways is brought up once, in the words about this page", () => {
+    expect(notes(play(() => ({ off: "the small circle", note: "Move it up a little.", remark: other("place") }), [], 120_000))).toEqual(["About place."]);
+  });
+  it("they changed it: says so once, after two looks", () => {
+    const r = play((t) => (t < 20_000 ? { remark: size } : { remark: none, fixed: "The top circle is smaller now." }), [], 120_000);
+    expect(notes(r)).toEqual([size.tip, "The top circle is smaller now."]); expect(r.looks.filter((l) => l.at < r.tells[0].at).every((l) => !(l.act as { open?: string }).open)).toBe(true);
+    expect(r.looks.find((l) => l.at > r.tells[0].at)!.act).toMatchObject({ open: "seal.size" });
+    let n = 0; expect(notes(play((t) => (t < 20_000 ? { remark: size } : { remark: none, fixed: n++ ? null : "Smaller now." }), [], 60_000))).toEqual([size.tip]);
+  });
+  it("the change also finished the step: one sentence for both, and then how to go on", () => {
+    const r = play((t) => (t < 20_000 ? { remark: size } : { there: true, remark: good, fixed: "The top circle is smaller now." }), [], 60_000); expect(notes(r)).toEqual([size.tip, "The top circle is smaller now."]); expect(r.clips.map((c) => c.what)).toEqual(["step", "ready"]);
+  });
+  it("not in the first seconds, not over them, and not after they asked for a moment", () => {
+    const r = play(() => ({ remark: size }), says(7000, "wait"), 60_000); expect(r.tells[0].at).toBeGreaterThanOrEqual(7000 + RULES.hold);
+    const talks = play(() => ({ remark: size }), [[5000, { t: "voice", on: true }]], 40_000); expect(talks.tells).toHaveLength(0);
+  });
+  it("the step is there: names what works on this page, with the one thing to try, and then waits", () => {
+    expect(notes(play(() => ({ there: true, remark: good }), [], 60_000))).toEqual([good.good]);
+    const both = play(() => ({ there: true, remark: { ...size, good: good.good } }), [], 120_000); expect(notes(both)).toEqual([`${good.good} ${size.tip}`]); expect(both.clips.map((c) => c.what)).toEqual(["step", "ready"]);
+  });
+  it("does not praise a page while what it just mentioned is still so, and not for ever either", () => {
+    const r = play((t) => ({ there: t > 14_000, remark: t < 14_000 ? size : good, fixed: null }), [], 120_000); expect(notes(r)).toEqual([size.tip, good.good]); expect(r.tells[1].at - r.tells[0].at).toBeGreaterThanOrEqual(RULES.open);
+  });
+  it("a step that is done gets no second correction right after a first one", () => {
+    const r = play((t) => (t < 14_000 ? { remark: size } : { there: true, technique: "adjust", note: "Press lighter.", remark: none, fixed: "Better." }), [], 60_000); expect(notes(r)).toEqual([size.tip, "Better."]); expect(r.clips.map((c) => c.what)).toEqual(["step", "ready"]);
+  });
+  it("asked, it answers at once from one new look, also about something it said before", () => {
+    const r = play(() => ({ note: "Now the smaller circle.", remark: { ...size, good: good.good } }), ask(30_000), 36_000); expect(notes(r)).toEqual([size.tip, `${good.good} ${size.tip}`]);
+    expect(notes(play(() => ({ note: "Now the smaller circle.", remark: good }), ask(10_000), 14_000))).toEqual([`${good.good} Now the smaller circle.`]);
+    expect(r.looks.find((l) => l.at === 30_000)!.act).toMatchObject({ coach: true });
+  });
+  it("without a microphone it still speaks up, in the same words", () => { expect(said(play(() => ({ remark: size }), [[100, { t: "wire", up: false }]], 60_000))).toEqual([size.tip]); });
+  it("a remark about the last step is forgotten in the next", () => {
+    const r = play((t, step) => (step === 0 ? { remark: size } : { remark: none }), [[7000, { t: "next" }]], 60_000); expect(r.tells).toHaveLength(0);
+  });
+  it("asks for this closer look only when it can still be of use", () => {
+    const r = play(() => ({ there: true, remark: good }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 120_000);
+    expect(r.looks.filter((l) => l.at > r.tells[0].at).some((l) => (l.act as { coach?: true }).coach)).toBe(false);
+    const all = play(() => ({ remark: none }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 60_000).looks; expect(all.filter((l) => (l.act as { coach?: true }).coach).length).toBeLessThanOrEqual(60_000 / RULES.coach + 1);
+  });
+  it("a look without a remark changes nothing: the written sentences carry on", () => {
+    expect(notes(play(() => ({ there: true, remark: null })))).toEqual(["note 0"]);
   });
 });
 

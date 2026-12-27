@@ -31,7 +31,9 @@ The longer version is in [docs/intent.md](docs/intent.md).
 5. When your hand rests, it takes a look. If something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange.
 6. Say "next", "go back", "say that again", "is this right?", or ask anything. The lesson only moves when you say so.
 
-There is no score. When you finish, you see your drawing next to the picture you followed, what it was for, and what comes next on the path.
+Ask "How am I doing?" for a fresh look. Even if all the parts are there, the guide can point out what works or suggest one change, such as softening a hard edge in the shading. You decide when to move on.
+
+There is no score. With the camera and live service on, the app sends the last photo to Sarvam once more for a review. Beside the two pictures you can see up to two things that worked, one suggestion if there is one, and a way back to the step to practise it. If the view is unclear, the guide can skip a point or the whole review.
 
 ## What Sarvam does
 
@@ -100,10 +102,12 @@ cd pencil-and-brush
 npm ci
 ```
 
-For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private.
+For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private. On Vercel, the same server-side variable must be available to the deployment you test. For a branch preview, check the Preview environment and branch scope, then redeploy. Never put this key in client code.
+
+On the setup screen, **Test voice** plays a sample. **Test mic** checks input locally and stops as soon as it detects sound or after five seconds of listening. For live lessons, choose **Use microphone during lessons** or tap **Enable mic** later. If access was blocked, allow the microphone in your browser's site settings and try again. **Replay** also resumes audio after a browser pause.
 
 - **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
-- **Follow the pictures without a key** — run `npm run dev`. With no talk relay the app shows the steps, and can't look or talk.
+- **Follow the pictures without a key** — run `npm run dev`. Recorded instructions play in English, Hindi and Tamil. The camera stays on the device, and live conversation and page feedback are unavailable.
 - **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
 - **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the four whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
 

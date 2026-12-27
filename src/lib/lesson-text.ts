@@ -8,6 +8,19 @@ const BUTTONS = {
   /** Under the small picture in the corner. */
   finished: "Full drawing", thisStep: "This step",
 };
+const review: Record<Lang, { working: string; nextTime: string; reframe: string; noReview: string }> = {
+  "en-IN": { working: "What's working", nextTime: "One thing to try", reframe: "I couldn't get a clear view. Go back to the last step and fit the whole drawing in the camera.", noReview: "Feedback is unavailable right now. Your drawing still counts." },
+  "hi-IN": { working: "क्या अच्छा बना", nextTime: "एक चीज़ और करके देखो", reframe: "Drawing साफ़ नहीं दिखी। Last step पर वापस जाकर पूरी drawing camera में दिखाओ।", noReview: "अभी feedback नहीं मिल पाया। Drawing फिर भी पूरी हो गई।" },
+  "bn-IN": { working: "যা ভালো হয়েছে", nextTime: "একটা জিনিস করে দেখো", reframe: "Drawing স্পষ্ট দেখা যায়নি। শেষ step-এ ফিরে পুরো drawing camera-তে দেখাও।", noReview: "এখন feedback পাওয়া যায়নি। Drawing শেষ হয়েছে।" },
+  "gu-IN": { working: "શું સારું બન્યું", nextTime: "એક વસ્તુ અજમાવી જુઓ", reframe: "Drawing સ્પષ્ટ દેખાયું નહીં. છેલ્લા step પર પાછા જઈને આખું drawing camera માં બતાવો.", noReview: "હમણાં feedback મળ્યો નહીં. Drawing પૂરું થયું છે." },
+  "kn-IN": { working: "ಚೆನ್ನಾಗಿ ಬಂದದ್ದು", nextTime: "ಒಂದು ವಿಷಯ ಪ್ರಯತ್ನಿಸಿ", reframe: "Drawing ಸರಿಯಾಗಿ ಕಾಣಿಸಲಿಲ್ಲ. ಕೊನೆಯ step ಗೆ ಹೋಗಿ ಇಡೀ drawing ಅನ್ನು camera ಗೆ ತೋರಿಸಿ.", noReview: "ಈಗ feedback ಸಿಗಲಿಲ್ಲ. Drawing ಮುಗಿದಿದೆ." },
+  "ml-IN": { working: "നന്നായി വന്നത്", nextTime: "ഒന്ന് ചെയ്തു നോക്കൂ", reframe: "Drawing വ്യക്തമായി കണ്ടില്ല. അവസാന step ലേക്ക് തിരിച്ച് പോയി drawing മുഴുവൻ camera യിൽ കാണിക്കൂ.", noReview: "ഇപ്പോൾ feedback കിട്ടിയില്ല. Drawing പൂർത്തിയായി." },
+  "mr-IN": { working: "काय छान जमलं", nextTime: "एक गोष्ट करून बघा", reframe: "Drawing नीट दिसलं नाही. शेवटच्या step वर परत जाऊन पूर्ण drawing camera मध्ये दाखवा.", noReview: "आत्ता feedback मिळाला नाही. Drawing पूर्ण झालंय." },
+  "od-IN": { working: "ଯାହା ଭଲ ହୋଇଛି", nextTime: "ଗୋଟିଏ କଥା କରି ଦେଖ", reframe: "Drawing ସଫା ଦେଖାଗଲାନି। ଶେଷ step କୁ ଫେରି ପୂରା drawing camera ରେ ଦେଖାଅ।", noReview: "ଏବେ feedback ମିଳିଲାନି। Drawing ସରିଛି।" },
+  "pa-IN": { working: "ਕੀ ਵਧੀਆ ਬਣਿਆ", nextTime: "ਇੱਕ ਚੀਜ਼ ਕਰ ਕੇ ਦੇਖੋ", reframe: "Drawing ਸਾਫ਼ ਨਹੀਂ ਦਿਸੀ। ਆਖ਼ਰੀ step ਤੇ ਵਾਪਸ ਜਾ ਕੇ ਪੂਰੀ drawing camera ਵਿੱਚ ਦਿਖਾਓ।", noReview: "ਹੁਣੇ feedback ਨਹੀਂ ਮਿਲਿਆ। Drawing ਪੂਰੀ ਹੋ ਗਈ ਹੈ।" },
+  "ta-IN": { working: "நல்லா வந்தது", nextTime: "ஒண்ணு செஞ்சு பாருங்க", reframe: "Drawing தெளிவா தெரியல. கடைசி step-க்குத் திரும்பிப் போய் முழு drawing-ஐயும் camera-ல காட்டுங்க.", noReview: "இப்போ feedback கிடைக்கல. Drawing முடிஞ்சுடுச்சு." },
+  "te-IN": { working: "బాగా వచ్చింది", nextTime: "ఒకటి చేసి చూడండి", reframe: "Drawing స్పష్టంగా కనిపించలేదు. చివరి step కి తిరిగి వెళ్లి మొత్తం drawing ని camera కి చూపించండి.", noReview: "ఇప్పుడు feedback రాలేదు. Drawing పూర్తయింది." },
+};
 type Copy = {
   step: string; wait: string; noMic: string; noCamera: string;
   /** What the camera makes of the page. */
@@ -83,7 +96,7 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
   ] },
 };
 export const howTo = (d: Drawing, step: number, lang: Lang) => HOW[lang]?.[d.id]?.[step] ?? d.stages[step].how;
-export function lessonText(lang: Lang) { return { ...words[lang], ...BUTTONS }; }
+export function lessonText(lang: Lang) { return { ...words[lang], ...review[lang], ...BUTTONS }; }
 export function instruction(d: Drawing, step: number, lang: Lang, spoken: string) {
   const english = d.stages[step]?.say ?? d.done;
   if (spoken && spoken !== english) return spoken;

@@ -105,3 +105,5 @@ export const LIVE: Record<string, Live> = {
 export type Lines = { all: Pt[][]; add: Pt[][] }[];
 /** How many times the model is asked for one check of this step: once, or once more to find a small part and once more to look at it. */
 export const looks = (lesson: unknown, step: unknown) => (typeof lesson === "string" && Object.hasOwn(LIVE, lesson) && LIVE[lesson].near?.[Number(step)] ? 3 : 1);
+/** What a teacher would notice takes three more: one to see it, one to doubt it, and one to see whether the picture they follow has the same. Whether something has changed takes one. */
+export const extra = (coach: boolean, open: boolean) => (coach ? 3 : 0) + (open ? 1 : 0);

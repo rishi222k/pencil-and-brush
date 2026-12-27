@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, EyeOff, Flashlight, Mic, MicOff, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, EyeOff, Flashlight, Mic, MicOff, RotateCcw, Volume2, X } from "lucide-react";
+import { hasRecordings } from "@/live/voices";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, instruction, permissionNote } from "@/lib/lesson-text";
@@ -53,10 +54,12 @@ function Talk({ s }: { s: LessonState }) {
   );
 }
 
-/** On a phone there is room for the last thing said. It takes the place of the pencil tip while it matters. */
+/** Keep the observation on the phone when the voice follows it with "Say next". */
 function Latest({ s }: { s: LessonState }) {
-  const x = s.talk.at(-1)!, text = useLetters(s.lang).read(x.text);
-  return <p className={`line-clamp-3 min-h-17 content-center text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${text}”` : text}</p>;
+  const last = s.talk.at(-1)!, previous = s.talk.at(-2);
+  const x = last.cue && previous?.step === s.step && previous.who === "app" ? previous : last;
+  const text = useLetters(s.lang).read(x.text);
+  return <p key={text} aria-live="polite" className={`max-h-[4lh] min-h-17 content-center overflow-y-auto text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${text}”` : text}</p>;
 }
 
 /** What the camera makes of the page, in a few words, and the switches that belong to it. */
@@ -66,7 +69,6 @@ function Seeing({ s, act }: { s: LessonState; act: LessonActions }) {
     <div className="flex h-full flex-col justify-between py-0.5">
       <p role="status" className="flex items-center gap-2.5 leading-snug">{lost && !looking && !s.talking ? <EyeOff className="size-5 shrink-0 text-light" aria-hidden /> : <Wave on={s.talking || looking} />}<span className="text-pretty">{looking ? t.looking : lost ? t.covered : s.view ? t.sees : ""}</span></p>
       <div className="flex gap-2">
-        {s.mic !== null && <Button variant="secondary" size="icon" className="size-11" onClick={act.toggleMic} aria-label="Microphone" aria-pressed={s.mic}>{s.mic ? <Mic /> : <MicOff />}</Button>}
         {s.torch !== null && <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-11" onClick={act.toggleTorch} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
         <Button variant="secondary" size="icon" className="size-11" onClick={act.stop} aria-label={t.stop}><X /></Button>
       </div>
@@ -85,7 +87,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
   if (ahead !== null && ahead !== s.step) setAhead(null); // a new step always shows itself
   const { drawing } = s, steps = drawing.stages.length, last = s.step === steps - 1, end = ahead === s.step;
   const waiting = s.status === "connecting", camera = !!s.stream || waiting, open = isOpen(s), look = !!s.seen && !!s.stream && canLook;
-  const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || (s.eye !== "small" && s.eye !== "glance"));
+  const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || latest.cue || (s.eye !== "small" && s.eye !== "glance"));
   const height = { height: open ? "var(--open-h)" : "var(--small-h)" };
   return (
     <main lang={code} data-camera={camera} className="lesson relative flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[minmax(0,1fr)_var(--side)] md:gap-6 md:p-4 md:pr-6">
@@ -104,16 +106,23 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
               <Guide drawing={drawing} step={end ? steps - 1 : s.step} show={s.show} still={end || waiting} className="size-full" />
             </div>
             <Finished s={s} on={end} onTap={() => setAhead(end ? null : s.step)} />
-            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 ${drawing.left ? "right-0" : "left-0"} h-11 gap-2 px-4 text-base short:w-11 short:px-0`} onClick={act.repeat}><RotateCcw /><span className="short:sr-only">{t.again}</span></Button>}
+            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 ${drawing.left ? "right-0" : "left-0"} h-11 gap-2 px-4 text-base short:w-11 short:px-0`} onClick={act.repeat}>{s.mode === "sarvam" || hasRecordings(s.lang) ? <Volume2 /> : <RotateCcw />}<span className="short:sr-only">{t.again}</span></Button>}
           </div>
         </div>
       </section>
       <section className="flex shrink-0 flex-col gap-2.5 px-6 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] short:gap-2 md:min-h-0 md:gap-4 md:p-0" aria-label="What to do">
         {camera && <div className={`hidden shrink-0 transition-[height] md:block ${panel(open)}`} style={height}>{!open && <div className="h-full pl-[calc(var(--small-w)+1rem)]"><Seeing s={s} act={act} /></div>}</div>}
         <div className="shrink-0 space-y-1">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
             <p className="font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
             {!waiting && <LettersSwitch lang={s.lang} />}
+            {!waiting && s.mode === "sarvam" && !s.micLimit && (
+              <Button variant="secondary" className="h-11 gap-1.5 px-3" onClick={act.toggleMic} disabled={s.micPending} aria-pressed={s.mic ?? undefined}>
+                {s.mic ? <Mic /> : <MicOff />}
+                {s.micPending ? "Connecting mic…" : s.mic === null ? "Enable mic" : s.mic ? "Mic on" : "Mic off"}
+              </Button>
+            )}
+            {!waiting && s.mode === "steps" && <span className="text-sm text-muted-foreground">{hasRecordings(s.lang) ? "Recorded voice only" : "Live voice unavailable"}</span>}
             {!camera && <Button variant="secondary" size="icon" className="hidden size-11 md:inline-flex" onClick={act.stop} aria-label={t.stop}><X /></Button>}
           </div>
           <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[1.75rem]" : "text-xl leading-snug md:text-2xl"}`} aria-live="polite">{(!waiting && read(instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
@@ -121,6 +130,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
         {!waiting && <div className={`shrink-0 ${fresh ? "hidden md:block" : ""}`}><How s={s} /></div>}
         {fresh && <div className="md:hidden"><Latest s={s} /></div>}
         <Talk s={s} />
+        {s.micError && <p role="status" className="shrink-0 text-sm text-muted-foreground">{s.micError}</p>}
         {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{read(permissionNote(s.note, s.lang))}</p>}
         <div className="flex shrink-0 gap-2">
           <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
