@@ -1,5 +1,5 @@
 import { needsPass, visitorOf } from "./pass.ts";
-import { PRICE } from "./prices.ts";
+import { PRICE } from "../lib/prices.ts";
 
 export class HttpError extends Error {
   status: number;

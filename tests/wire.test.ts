@@ -44,3 +44,18 @@ test("if the old connection ends first, the waiting one takes over at once", () 
   const ups: boolean[] = [], w = new Wire(() => `ws://x?pass=${++asked}`, { down: () => {}, sound: () => {}, wire: (u) => ups.push(u) }); vi.advanceTimersByTime(201_000); w.quiet(); vi.advanceTimersByTime(100); open[0].close();
   expect(ups).toEqual([true, false, true]); vi.advanceTimersByTime(20_000); expect(tries).toBe(2); expect(open).toHaveLength(1); w.close();
 });
+
+test("failed connections count separately from drops, and only sent data counts toward cost", () => {
+  const failed = vi.fn(), sent = vi.fn(), wire = vi.fn();
+  there = false;
+  const w = new Wire(() => "ws://x", { failed, sent, wire, down: vi.fn(), sound: vi.fn() });
+  w.send(new ArrayBuffer(640)); vi.advanceTimersByTime(50);
+  expect(failed).toHaveBeenCalledOnce();
+  expect(wire).not.toHaveBeenCalled();
+  there = true; vi.advanceTimersByTime(400);
+  w.send({ t: "start" }); open[0].close(); w.send({ t: "pause" });
+  expect(sent.mock.calls).toEqual([[{ t: "start" }]]);
+  expect(wire.mock.calls).toEqual([[true], [false]]);
+  w.close(); vi.advanceTimersByTime(1000);
+  expect(failed).toHaveBeenCalledOnce();
+});

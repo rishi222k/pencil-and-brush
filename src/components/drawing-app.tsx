@@ -34,6 +34,10 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
   );
 }
 
+function latency(average: number | null, slowest: number | null) {
+  return average === null ? "No timings yet" : `Average ${average} ms · Slowest ${slowest} ms`;
+}
+
 function Done({ s, progress, onHome }: { s: LessonState; progress: Progress; onHome: () => void }) {
   const after = afterwards(s.drawing, progress, s.lang);
   return (
@@ -47,9 +51,22 @@ function Done({ s, progress, onHome }: { s: LessonState; progress: Progress; onH
         {after && <p className="text-lg text-muted-foreground" lang={s.lang}>{after}</p>}
         {s.trial && <details className="rounded-2xl bg-card p-4">
           <summary className="cursor-pointer font-medium">Live test results</summary>
-          <p className="my-2 text-sm">Time from your pause to the first audio queued. Speaker delay is extra.</p>
-          <p>{s.trial.medianMs === null ? "No timed answers" : `Median ${s.trial.medianMs} ms`} · {s.trial.unanswered} unanswered</p>
-          <p className="mb-2">{s.trial.interruptions} interruptions · {s.trial.drops} connection drops</p>
+          <div className="my-3 space-y-3 text-sm">
+            <div>
+              <p className="font-medium">Camera checks</p>
+              <p>{s.trial.vision.successful} successful · {s.trial.vision.failed} failed · {s.trial.vision.timedOut} timed out · {s.trial.vision.abandoned} abandoned</p>
+              <p>{latency(s.trial.vision.averageMs, s.trial.vision.slowestMs)}</p>
+              <p>{s.trial.pagesDuringSpeech} completed while the tutor spoke · {s.trial.pagesDuringListening} while you spoke</p>
+            </div>
+            <div>
+              <p className="font-medium">Live answers</p>
+              <p>From your pause to the first audio queued. Speaker delay is extra.</p>
+              {s.trial.averageMs !== null && <p>{latency(s.trial.averageMs, s.trial.slowestMs)}</p>}
+              <p>{s.trial.medianMs === null ? "No timed answers" : `Median ${s.trial.medianMs} ms`} · {s.trial.unanswered} unanswered</p>
+              <p>{s.trial.interruptions} interruptions · {s.trial.drops} connection drops · {s.trial.connectionFailures} failed connections</p>
+            </div>
+            <p>Estimated Sarvam cost ₹{s.trial.estimatedSarvamInr.toFixed(2)}. Actual charges may differ.</p>
+          </div>
           <a className="underline" download={`${s.trial.lesson}-${s.trial.lang}-${s.trial.requested}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(s.trial, null, 2))}`}>Save timings without recordings</a>
         </details>}
       </div>

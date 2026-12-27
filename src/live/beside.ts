@@ -55,10 +55,11 @@ export class Beside {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound()), sharing = shareScreen(this.services.talk);
     const mode: Mode = canRun(wanted, this.services) && wanted === "pair" ? "pair" : "sarvam";
     this.requested = mode; this.keep = false;
+    this.spot = this.telling = null; this.told = this.voice = ""; this.whole = false;
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
-    this.set({ ...Lesson.initial(), drawing, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
-    const voices = (this.voices = new Voices(lang, sound)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
-    void voices.ready(say, () => !gone() && this.state.screen === "lesson");
+    this.set({ ...Lesson.initial(), trial: undefined, drawing, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
+    const voices = (this.voices = new Voices(lang, sound, this.trial?.prepared)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
+    void voices.ready(say, () => !gone() && this.voices === voices && this.state.screen === "lesson");
     const loading = Promise.all([
       LIVE[drawing.id].lines ? fetch(`/lines/${drawing.id}.json`).then((r) => r.ok ? r.json() as Promise<Lines> : []).catch(() => []) : [],
       Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []),
@@ -85,6 +86,7 @@ export class Beside {
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
       look: (id, step) => void this.compare(id, step, run),
+      cancelLook: (timedOut) => this.trial?.cancelCheck(timedOut),
       send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
@@ -107,15 +109,28 @@ export class Beside {
   private sees = false; private whole = false; private spot: { note: string; there: boolean; mark: NonNullable<LessonState["mark"]> } | null = null; private telling: Beside["spot"] = null;
   /** One photo of everything the camera sees, compared with this step's picture. */
   private async compare(id: number, step: number, run: number) {
-    const v = this.video, seen = this.pages[step]?.image, lies = this.lies, gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson", t = performance.now();
+    const v = this.video, seen = this.pages[step]?.image, lies = this.lies, t = performance.now();
+    const gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson" || this.session?.mind.looking?.id !== id;
     try {
       if (!v || !seen || !this.state.drawing) throw new Error("nothing to compare");
-      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper: photo(v, lies, true).image, live: true }); if (gone()) return;
+      const paper = photo(v, lies, true).image;
+      this.trial?.checking(id);
+      const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper, live: true });
+      if (gone()) return;
+      if (!["clear", "covered", "nothing_yet"].includes(r.view) || typeof r.there !== "boolean" || typeof r.note !== "string"
+        || (r.off !== null && typeof r.off !== "string")
+        || ![r.done, r.x, r.y].every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) throw new Error("Invalid page check");
+      this.trial?.checked(id, true, this.state.talking, !!this.session?.mind.talking);
       const [x, y] = BACK[lies](r.x, r.y); this.spot = { note: r.note, there: r.there, mark: { x, y, w: v.videoWidth, h: v.videoHeight } };
       this.film?.note("looked", { ...r, step, lies, ms: Math.round(performance.now() - t) });
       if (this.state.eye === "fix" && !this.saying && r.there) this.set({ eye: "small", mark: null }); // they changed it
       this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, note: r.note });
-    } catch (e) { if (gone()) return; this.film?.note("look failed", { step, why: e instanceof Error ? e.message : "" }); this.session?.tell({ t: "unseen", id }); }
+    } catch (e) {
+      if (gone()) return;
+      this.trial?.checked(id, false, false, false);
+      this.film?.note("look failed", { step, why: e instanceof Error ? e.message : "" });
+      this.session?.tell({ t: "unseen", id });
+    }
   }
   /** Notices when the hand pauses, so a photo is taken at a good moment. */
   private watchHands() {
@@ -129,7 +144,7 @@ export class Beside {
   private voices: Voices | null = null; private keep = false;
   /** They spoke another language, so the words on the screen, the prepared sentences and the answers change to it. */
   private goOnIn(lang: Lang) {
-    const { drawing, step } = this.state, run = this.run; if (!this.sound) return; const voices = (this.voices = new Voices(lang, this.sound)), now = drawing.stages[step].say, here = () => run === this.run && this.voices === voices && this.state.screen === "lesson";
+    const { drawing, step } = this.state, run = this.run; if (!this.sound) return; const voices = (this.voices = new Voices(lang, this.sound, this.trial?.prepared)), now = drawing.stages[step].say, here = () => run === this.run && this.voices === voices && this.state.screen === "lesson";
     this.film?.note("language", { lang }); this.set({ lang, task: lang === "en-IN" ? now : "" }); this.wire?.renew();
     void voices.ready([...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)], here); void voices.get(now).then((l) => { if (here() && this.state.step === step) this.set({ task: l.said }); }, () => {});
   }
@@ -142,8 +157,10 @@ export class Beside {
       const pass = passNow(); if (!pass) void getPass();
       u.searchParams.set("pass", pass); u.searchParams.set("lang", this.state.lang); return u.href;
     }, {
+      sent: (m) => this.trial?.sent(m, this.state.lang),
+      failed: () => { if (this.trial) this.trial.connectionFailures++; },
       down: (m) => {
-        if (m.t === "words") this.words(m.id, m.text);
+        if (m.t === "words") { this.trial?.spoken(m.text.length); this.words(m.id, m.text); }
         else if (m.t === "voice") this.voice = m.id;
         else if (m.t === "spoken" && this.saying?.live && m.id === String(this.saying.id)) this.saying.more = false;
         else if (m.t === "trouble" && (m.at === "speak" || m.at === "mouth")) this.lost();
@@ -197,8 +214,6 @@ export class Beside {
       if (r.lies !== null && r.lies !== this.lies) { this.lies = r.lies; this.set({ half: r.lies === 2 }); }
       this.whole = r.whole; if (lost) { lost = 0; if (this.state.note === WHERE) this.set({ note: "" }); }
       if (r.view) { const t = r.turn ?? guess, side = t % 2 === 1; flat.getContext("2d")!.putImageData(new ImageData(r.view, PW, PH), 0, 0); paper.width = side ? PH : PW; paper.height = side ? PW : PH; x.setTransform(...UP[t]); x.drawImage(flat, 0, 0); }
-      if (this.trial && this.state.talking) this.trial.pagesDuringSpeech++;
-      if (this.trial && this.session?.mind.talking) this.trial.pagesDuringListening++;
       this.session?.tell({ t: "page", ...r.seen }); this.film?.note("page", { ...r.seen, lies: this.lies });
       if (!this.sees && this.state.eye === "fix" && !this.saying && r.seen.sure && !r.seen.slip) this.set({ eye: "small", mark: null }); // they changed it
     };
@@ -256,8 +271,8 @@ export class Beside {
     const { drawing, step } = this.state; this.sound?.chime(); let shot: string | null = null; if (this.video) try { shot = photo(this.video, this.lies).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing));
     this.wire?.close(); this.wire = null;
-    this.state.stream?.getTracks().forEach((t) => t.stop());
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
+    this.state.stream?.getTracks().forEach((t) => t.stop());
     const trial = this.trial?.finish(drawing.id, this.state.lang, this.requested, this.state.mode, camera);
     this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, line: this.state.lang === "en-IN" ? drawing.done : "" });
     const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentence
@@ -272,7 +287,8 @@ export class Beside {
   toggleTorch = async () => { const on = !this.state.torch; try { await this.state.stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }); this.set({ torch: on }); } catch { this.set({ torch: null }); } };
   private release() {
     clearTimeout(this.folding); this.undo.splice(0).forEach((f) => f()); this.session?.stop(); this.session = null; this.second = null; this.film = null; this.saying = null; this.wire?.close(); this.wire = null; this.sound?.close(); this.sound = null;
+    this.trial = undefined;
     this.state.stream?.getTracks().forEach((t) => t.stop()); this.set({ stream: null, talking: false });
   }
-  stop = () => { this.run++; this.release(); this.set({ ...Lesson.initial() }); };
+  stop = () => { this.run++; this.release(); this.set({ ...Lesson.initial(), trial: undefined }); };
 }

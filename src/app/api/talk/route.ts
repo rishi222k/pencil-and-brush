@@ -2,7 +2,7 @@ import { upgradeWebSocket } from "@vercel/functions";
 import { connection } from "next/server";
 import { isLang } from "@/lib/languages";
 import { admit, guarded, HttpError, pay, seat } from "@/server/http";
-import { PRICE } from "@/server/prices";
+import { PRICE } from "@/lib/prices";
 import { talk } from "@/server/talk";
 
 /** Vercel closes the connection when this runs out. The browser opens the next one before that, in a quiet moment. */

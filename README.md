@@ -2,19 +2,19 @@
 
 **Anyone can begin.**
 
-Pencil and Brush is an app for anyone who wants to pick up sketching. You progressively learn the techniques through real practice: as you sketch on paper, an agent built with Sarvam's models sees your page, listens and talks with you, guiding you live, step by step, in your own language.
+Learn to sketch with a pencil, paper and a phone on a stand. Pencil and Brush uses Sarvam's models to look at the drawing in front of you and talk you through the next step in your language.
 
-The agent is designed to be full duplex: seeing, listening and speaking at the same time. [What works today](#what-works-today) says how far we are.
+The app can check your page while it speaks. Interrupt it to ask a question or ask it to look again. [What works today](#what-works-today) explains what we have tested.
 
-**Try it: https://pencil-and-brush.vercel.app**
+[Open the public app](https://pencil-and-brush.vercel.app) · [How it works](#how-the-live-lesson-works) · [Demo and submission guide](docs/submission.md)
+
+This guide describes the four-drawing build. If the public app still shows the Fish, it is serving an earlier release. Run this branch locally to try the new path.
 
 ![Four screens: the welcome page with a spiral shell, the home page with the path of four drawings, the first step of the pear, and the app speaking about someone's drawing of an eye](docs/screens.png)
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 
 ## The idea
-
-For many people, learning art felt overwhelming, and without the right guidance, sketching seemed unapproachable and discouraging. With agents, we want to make that first step easier, because sketching, like any other skill, should feel approachable with the right support.
 
 Books and videos show the steps, but they can't see your page, so they can't tell you which line to look at again.
 
@@ -24,18 +24,17 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 ## How it goes
 
-1. Pick your language.
-2. Pick a drawing. There are four on the path: a pear, a feather, a spiral shell and an eye. Each adds one new thing, and you can start anywhere. [Why this order](docs/path.md).
-3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
-4. Draw what the step adds. While you draw outlines, new lines are orange and earlier ones are pale. Your paper stays live in a small window in the notch.
-5. When your hand pauses, it takes a look. If something is off, the window opens, rings the spot and says one thing about it. If all is well, it stays quiet.
-6. Say "next", "say that again", "is this right?", or ask anything.
+1. Choose **Start**, then pick a drawing. Pear teaches light and shadow, Feather teaches quick strokes, Shell teaches round forms and Eye brings them together. All four are open from the beginning. [Why this order](docs/path.md).
+2. Pick your language and camera. Point the back camera down at the paper, or stand the phone across the table with the front camera facing you. Keep the whole sheet in view, then tap **Begin**.
+3. Follow the picture. New outlines are orange and older lines are pale. The small camera window shows what the app sees.
+4. Draw at your own pace. The app checks when your hand pauses, occasionally during longer stretches and when you ask. It waits for two agreeing automatic checks before advancing or suggesting a correction.
+5. Try “Is this right?”, “Say that again” or “Where should the shadow go?” You can interrupt an answer. **Next** always lets you move on.
 
 There is no score. When you finish, you see your drawing next to the picture you followed, what it was for, and what comes next on the path.
 
 ## What Sarvam does
 
-All of it runs on Sarvam. Each product has one job.
+The four live lessons use six Sarvam products.
 
 | Product | What it does |
 | --- | --- |
@@ -43,76 +42,92 @@ All of it runs on Sarvam. Each product has one job.
 | **Saaras** | Hears you, also while the app is speaking |
 | **Prism** | Works out what you want: next, again, a look, an answer, or nothing because you were talking to someone else |
 | **Sarvam 105B** | Answers your questions about the drawing in one or two short sentences |
-| **Sarvam Translate** | Puts every step and answer into your language |
+| **Sarvam Translate** | Translates prepared lines when a recording is missing. Live answers are generated in your language |
 | **Bulbul** | Speaks it |
 
-Every call is in [`src/server/sarvam.ts`](src/server/sarvam.ts).
+**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. English, Hindi and Tamil have prerecorded instructions.
 
-**Languages.** You choose one before your first drawing and can change it between drawings: Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu.
+## How the live lesson works
+
+```mermaid
+flowchart TD
+    P["Paper and pencil"] --> C["Camera and motion detection in the browser"]
+    C -->|Selected still and step picture| V["Server /api/check · Gemma on Token Factory"]
+    V -->|Visible parts and location| D["Lesson decisions in the browser"]
+    M["Microphone and local speech detection"] -->|Interrupt immediately| D
+    M -->|Speech over WebSocket| T["Live talk server · Saaras and Prism"]
+    T -->|Words and intent| D
+    D -->|Question and context| A["Sarvam 105B and Bulbul"]
+    A -->|Streamed speech via talk server| S["Speaker and captions"]
+    D -->|Fixed step or hint| R["Prepared lines or /api/say"]
+    R --> S
+    D -->|Finish| L["Completion dates on this device"]
+```
+
+[Room](src/lib/room.ts) selects the live lesson when a talk server is available. [Beside](src/live/beside.ts) connects the camera, sound and network to [Session](src/live/session.ts). [The decision rules](src/live/decide.ts) choose when to wait, help or advance. A camera reply can affect only the active request on the current step. If the voice connection drops, the app retries and keeps the step and buttons available.
+
+The server holds the API keys. [HTTP routes](src/server/http.ts) and the [talk relay](src/server/talk.ts) apply limits. The in-memory limits on a deployed instance do not provide a shared budget across instances.
 
 ## What makes it work
 
 - **The steps never change.** They follow the order real drawing lessons use, so everyone gets the same ones. Models look, listen and speak. They never invent a step, and only the app moves on to the next.
-- **You can talk over it.** The microphone stays on while it speaks. When you start talking, it stops. If you weren't talking to it, it picks up where it left off. If it hears its own voice, it ignores it.
-- **It knows when to be quiet.** Drawing needs quiet, so it looks only when your hand pauses or when you ask.
+- **You can talk over it.** The microphone stays on while it speaks. When you start talking, it stops. If you weren't talking to it, it picks up where it left off. The browser filters likely speaker echo.
+- **It knows when to be quiet.** It compares individual parts of a step and waits for a quiet moment before offering a hint.
 - **It lives in the notch.** The step you are drawing has the screen. The camera stays small at the top, and opens only when there is something to see or say.
 - **It never marks you.** It says what it sees on the page and where to look again.
 
 ## What works today
 
-27 December.
+Evidence as of 27 December 2026. The results below come from different kinds of tests.
 
-| | |
+| Evidence | What it establishes |
 | --- | --- |
-| Works on the live site | All six Sarvam products, four drawings on one path, and the camera window in the notch. It speaks all 11 languages, and moves between English and Hindi when you do |
-| Works, tested with recordings | Interrupting it in Hindi, with a question and with "next step" |
-| Works, tested with computer voices | Live talking in all 11 languages, on an earlier drawing: a question, cutting in, "is this right?" and "next". Answers start about 0.7 seconds after you stop speaking. [What we measured](docs/lesson-trials.md) |
-| Works, tested with pretend pages | Following all 23 steps of the four drawings: it accepted 44 of 46 finished steps and noticed 43 of 46 that weren't drawn yet. [How we checked](docs/path.md#what-the-camera-can-and-cant-see) |
-| Not tested yet | These four drawings with a real pencil and paper. We drew an earlier one that way, with a phone as the camera |
-| Built, not connected yet | GPT-Live as a second pair of eyes that watches without pausing |
-| Next | More drawings, brush lessons, drawing from your own picture |
+| [Automated lesson runs](tests/lesson-run.test.ts) | All 23 steps across the four drawings can finish with simulated services. Tests also cover interrupted connections, denied permissions, repeated commands, English and Hindi switching, and restarting. |
+| [Real vision model with simulated pages](docs/path.md#what-the-camera-can-and-cant-see) | Across two page angles the model accepted 44 of 46 finished steps, noticed 43 of 46 undrawn steps and caught 20 of 22 omissions. Fine lines and the last layer of shading can fool it. |
+| [Earlier voice trials](docs/lesson-trials.md) | Computer voices exercised 11 languages on an earlier drawing. The median wait to queue a reply was about 0.7 seconds. Speaker delay and room echo need a phone test. |
+| Still to verify | The four drawings on real paper, feedback in different lighting, fluent language review and a beginner finishing unaided. |
+
+The optional GPT-Live watcher is inactive for all four drawings.
 
 ## Run it yourself
 
-You need Node.js 22 or newer and a [Sarvam API key](https://dashboard.sarvam.ai).
+Use Node.js 24 as in CI. To try the live conversation, get a [Sarvam API key](https://dashboard.sarvam.ai). Live requests use credits.
+
+If the four drawings are still under review, switch to `dev` after entering the folder and before installing dependencies.
 
 ```bash
 git clone https://github.com/rishi222k/pencil-and-brush.git
 cd pencil-and-brush
-npm install
-cp .env.example .env.local   # then paste your key after SARVAM_API_KEY=
-npm run dev
+# git switch dev    # for the four-drawing build before release
+npm ci
 ```
 
-Open http://localhost:3000 and allow the camera and microphone. A laptop works: tilt the screen down until it sees your paper. To use a phone, open the live site or deploy your own copy, because phones allow the camera only on secure pages.
+For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private.
 
-`OPENAI_API_KEY` is optional and adds GPT-Live. With no keys at all, you can still follow every step on screen.
-
-`npm run live` runs the app with live talking: it keeps looking at your page while you draw, and you can talk to it at any time.
-
-To time a live reply, open http://localhost:3000/?speed and ask a drawing question. The browser console shows when the app detected the pause, heard the question, understood it and queued the first audio. Check the actual speaker delay and echo on a phone too.
-
-`npm run check` runs lint, types, tests and a production build. It needs no keys. One of the tests draws a whole fish, from first line to last, with a slip, a question and a lost connection. The fish is an earlier drawing that we keep only for testing, in `lab/book`. `npm run lab` is a longer check: 144 pretend drawings, and thirty deliberate mistakes in our own code that the tests must notice.
+- **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
+- **Follow the pictures without a key** — run `npm run dev`. With no talk relay the app uses its step-by-step path. A keyless preview cannot exercise the live conversation.
+- **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
+- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. Run `npm test -- tests/lesson-run.test.ts` for just the four-lesson simulation. Older Fish tests remain as regression coverage.
 
 ## Find your way around
 
 | Path | What's there |
 | --- | --- |
-| `src/lib/lesson.ts` | What happens when, from the first line to the last |
+| `src/lib/lesson.ts` | The step-by-step path without a live talk relay |
 | `src/components/notch.tsx` | The live camera window in the notch |
 | `src/lib/lessons.ts` | Every drawing, and what is said at each step |
 | `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi |
-| `src/lib/voice.ts` | Speaking and listening at the same time |
+| `src/live/wire.ts`, `src/live/ears.ts` | Live speech connection, reconnection and local voice detection |
 | `src/lib/path.ts` | Where each drawing sits on the path, and what is said about it at the end |
 | `src/lib/progress.ts` | What you have drawn, and on which days |
-| `src/server/sarvam.ts` | Every call to Sarvam |
+| `src/server/sarvam.ts` | Page comparison, translation and speech requests over HTTP |
 | `src/lib/live.ts` | The optional GPT-Live call |
 | `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
 | `src/live/eyes.ts` | Following lines on paper, on the device, for drawings whose lines are traced. The four on the path are watched through photos instead |
 | `src/server/talk.ts` | The live line to Sarvam |
 | `src/server/spend.ts` | Stops GPT-Live before it goes over its spending limit, in total and in one day |
 | `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
-| `public/voices/` | The steps and the general lines, recorded with Sarvam, so they need no connection. `npm run voices` records them again |
+| `public/voices/` | Prepared instructions fetched as audio files without a new synthesis call |
 | `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
 | `docs/path.md` | The four levels, why they come in this order, and how to add a drawing |
 
@@ -126,7 +141,9 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 ## Privacy
 
-While you draw, camera pictures and your voice go to Sarvam, and to OpenAI if GPT-Live is on. This app stores none of it. When you run it yourself, you can add `?record` to the address to keep a drawing session on your own computer, in `lab/out/trial`. Your finished drawings stay in your own browser.
+During a live lesson the server sends selected images and speech to Sarvam. The app shows the final photo in memory. It saves completed drawing IDs and dates in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
+
+The separate local development option `?record` saves media and session notes to `lab/out/trial`. Use it only with permission from everyone involved. Keep recordings out of Git.
 
 ## Team
 
