@@ -25,7 +25,7 @@ const long = has("hi-IN pa-IN ta-IN te-IN kn-IN ml-IN en-IN");
 const list = (words: Record<string, string>) => Object.entries(words).flatMap(([roman, own]) => own.split(" ").map((w): [string, string] => [w.normalize("NFC"), roman]));
 /** Everyday words that nobody spells by the rules. */
 const USUAL = new Map(list({
-  hai: "है", hain: "हैं", mein: "में", main: "मैं", nahin: "नहीं", yeh: "यह", woh: "वह", ye: "ये", wo: "वो", maa: "माँ", upar: "ऊपर", upri: "ऊपरी", dhai: "ढाई", wala: "वाला", wale: "वाले", wali: "वाली", bahar: "बाहर", chahiye: "चाहिए चाहिये",
+  hai: "है", hain: "हैं", mein: "में", main: "मैं", nahin: "नहीं", yeh: "यह", woh: "वह", ye: "ये", wo: "वो", maa: "माँ", aa: "आ", upar: "ऊपर", upri: "ऊपरी", dhai: "ढाई", wala: "वाला", wale: "वाले", wali: "वाली", bahar: "बाहर", chahiye: "चाहिए चाहिये",
   isiliye: "इसीलिए", thapthapakar: "थपथपाकर", hubahu: "हूबहू", bilkul: "बिल्कुल बिलकुल", zyada: "ज़्यादा ज्यादा", kyonki: "क्योंकि", byabohar: "ব্যবহার", vyavahara: "ବ୍ୟବହାର", tamil: "தமிழ்",
   camera: "कैमरा कॅमेरा ক্যামেরা ਕੈਮਰਾ કૅમેરા କ୍ୟାମେରା கேமரா కెమెరా ಕ್ಯಾಮೆರಾ ക്യാമറ", mic: "माइक মাইক ਮਾਈਕ માઇક ମାଇକ୍ மைக் మైక్ ಮೈಕ್ മൈക്ക്", button: "बटन ਬਟਨ બટન ବଟନ୍ ಬಟನ್", off: "ऑफ़ ऑफ ಆಫ್ ఆఫ్", ok: "ओके ওকে ઓકે ਓਕੇ ஓகே ఓకే ಓಕೆ ഓക്കെ",
 }));

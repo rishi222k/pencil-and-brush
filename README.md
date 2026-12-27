@@ -25,7 +25,7 @@ The longer version is in [docs/intent.md](docs/intent.md).
 ## How it goes
 
 1. Pick a drawing. The Pear is about light and shadow, the Feather about quick strokes, the Shell about round forms, and the Eye brings them together. You can start anywhere. [Why this order](docs/path.md).
-2. Pick your language and camera.
+2. Pick your language and camera. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow fills the screen. When a step begins, its new lines draw themselves, so you can see how they go. Tap **Again** to watch that once more. Your paper stays live in a small picture, which you can tap to make bigger.
 5. When your hand rests, it takes a look. If something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange.
