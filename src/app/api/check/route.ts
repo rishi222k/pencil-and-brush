@@ -10,6 +10,6 @@ const image = (v: unknown, name: string) => {
 };
 
 export const POST = route("check", 20, (b) => {
-  const about = { ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper") }, parts = b.live === true ? LIVE[about.drawing.id]?.parts[about.drawing.stages.indexOf(about.stage)] : undefined;
-  return parts ? lookAtParts({ ...about, parts }) : look(about);
+  const about = { ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper") }, step = about.drawing.stages.indexOf(about.stage), live = b.live === true ? LIVE[about.drawing.id] : undefined;
+  return live?.parts[step] ? lookAtParts({ ...about, parts: live.parts[step], near: live.near?.[step] }) : look(about);
 });

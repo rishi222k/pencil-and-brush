@@ -1,9 +1,11 @@
 // Every call to Sarvam lives here, so it is easy to see what the app depends on.
 import { HttpError } from "./http";
 import { VOICE } from "./voice";
+import { PHOTO } from "@/lib/camera";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
 import { says, subject } from "@/live/says";
+import type { Near } from "@/live/books";
 import { ours } from "./lines";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
@@ -148,11 +150,37 @@ Return JSON:
 }
 
 export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string };
+/** Asks Gemma one small thing about one photo. */
+async function glance<T>(text: string, image: string, properties: Record<string, object>, ms: number) {
+  const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
+    model: "gemma4", temperature: 0.1, max_tokens: 150, response_format: { type: "json_schema", json_schema: { name: "glance", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } },
+    messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url: image } }] }],
+  }, ms);
+  return JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as T;
+}
+const jpeg = (b: Buffer) => "data:image/jpeg;base64," + b.toString("base64");
+/** The app stops waiting for a look after six seconds, so the closer one only gets what is left of five. */
+const SOON = 5000;
+/** A smaller copy for the look at the whole page, the size every other step sends, and a way to look closer at one part. */
+async function closer(paper: string, near: Near, drawing: Drawing) {
+  const by = Date.now() + SOON, { default: sharp } = await import("sharp"), from = Buffer.from(paper.slice(paper.indexOf(",") + 1), "base64"), open = () => sharp(from, { limitInputPixels: 4_000_000 });
+  const { width: w = 0, height: h = 0 } = await open().metadata(), small = jpeg(await open().resize({ width: PHOTO, height: PHOTO, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer());
+  const size = { type: "number" }, box = glance<Record<"left" | "top" | "right" | "bottom", number>>(`This is a photo of a pencil drawing of ${drawing.subject}, on paper. Give the box around ${near.find}. Numbers from 0 to 1000, left to right and top to bottom.`, small, { left: size, top: size, right: size, bottom: size }, 2500).catch(() => null);
+  return { small, look: async () => {
+    const b = await box, [l, t, r, d] = near.area; if (!b) return null; const wide = b.right - b.left, tall = b.bottom - b.top; if (!(wide > 60 && tall > 20)) return null;
+    const at = (v: number, most: number) => Math.round((Math.min(1000, Math.max(0, v)) / 1000) * most), left = at(b.left + l * wide, w), top = at(b.top + t * tall, h), width = at(b.left + r * wide, w) - left, height = at(b.top + d * tall, h) - top; if (width < 40 || height < 20) return null;
+    const rest = by - Date.now(); if (rest < 300) return null;
+    const { part } = await glance<{ part: string }>(near.look, jpeg(await open().extract({ left, top, width, height }).resize(PHOTO).jpeg({ quality: 88 }).toBuffer()), { part: { type: "string", enum: ["there", "started", "not_there"] } }, Math.min(2000, rest));
+    return ["there", "started", "not_there"].includes(part) ? part : null;
+  } };
+}
 /**
  * The look that leads the live lesson. It works from a plain photo at any angle, on any table, with the page cut off.
  * The model only says which parts it can find. Whether that is enough to go on is worked out here.
+ * `near` is a part too small to see from there, so it gets a closer look. If that fails, the first answer stands.
  */
-export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[] }): Promise<Parts> {
+export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[]; near?: Near }): Promise<Parts> {
+  const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null));
   const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "started", "not_there", "different"];
   const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", "note"], properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])), enough: { type: "boolean" }, note: LOOK.properties.note } };
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
@@ -167,14 +195,15 @@ ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
 For each part say "there" if it is drawn all the way, "started" if only some of it is drawn so far, such as a line that does not go all the way round yet, or an area that is outlined or only partly filled with pencil and still has bare paper in it, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
 - enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${KIND} A part that is not there at all is not enough.
 - note: one plain sentence under 14 words, said aloud to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, say what works and what it does for the drawing, like "Those light ovals give you a good frame to build on." or "The roof sits well on the walls, so the house feels solid." Never only describe what is on the page. It is a calm statement, never a question. Talk about the drawing, not the person: "the fish's body", never "your body" or "your curves". Everyday words, not gushing: no "lovely", "beautiful" or "natural". No "please", no pet names, no question. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".` },
-      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
+      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: near?.small ?? b.paper } },
     ] }],
   }, 8000);
   try {
     const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => String(o[k]));
     if (!LOOK.properties.view.enum.includes(String(o.view)) || typeof o.note !== "string" || found.some((f) => !states.includes(f))) throw new Error("shape");
-    const clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different"), all = found.every((f) => f === "there");
-    const there = clear && !found.includes("not_there") && !found.includes("started") && (o.enough === true || (!b.stage.tidy && all)); // a step that is only lines is done when every line is there. Shading can be there and still too light
+    const clear = o.view === "clear", sure = near && clear && found.every((f, i) => i === b.near!.part || f === "there") ? await near.look().catch(() => null) : null; if (sure) found[b.near!.part] = sure;
+    const empty = found.every((f) => f === "not_there"), off = found.indexOf("different"), all = found.every((f) => f === "there");
+    const there = clear && !found.includes("not_there") && !found.includes("started") && (o.enough === true || sure === "there" || (!b.stage.tidy && all)); // a step that is only lines is done when every line is there. Shading can be there and still too light
     const { kind, part } = subject(found, there), note = clear && says(b.drawing.id, b.drawing.stages.indexOf(b.stage), found, there);
     return { view: o.view as Look["view"], there, done: found.reduce((n, f) => n + (f === "not_there" ? 0 : f === "started" ? 0.5 : 1), 0) / found.length, off: clear && !there && !empty && off >= 0 ? b.parts[off] : null, need: !clear || kind === "good" || kind === "fix" ? null : kind === "all" ? "more" : `${kind} ${part}`, part: clear ? part : null, note: note || o.note.trim().slice(0, 200) };
   } catch { throw new HttpError(502, "The answer could not be read"); }

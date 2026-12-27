@@ -1,12 +1,12 @@
 import { getPass, passNow, post } from "../lib/api.ts";
-import { openCamera, photo, type PhoneCamera } from "../lib/camera.ts";
+import { CLOSE, openCamera, PHOTO, photo, type PhoneCamera } from "../lib/camera.ts";
 import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
 import type { Drawing } from "../lib/lessons.ts";
 import { stepPicture } from "../lib/picture.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
 import { begin, finished, spoke } from "../lib/speed.ts";
-import { LIVE, type Lines } from "./books.ts";
+import { LIVE, looks, type Lines } from "./books.ts";
 import type { Clip, Slip } from "./decide.ts";
 import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
@@ -113,8 +113,8 @@ export class Beside {
     const gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson" || this.session?.mind.looking?.id !== id;
     try {
       if (!v || !seen || !this.state.drawing) throw new Error("nothing to compare");
-      const paper = photo(v, lies, true).image;
-      this.trial?.checking(id);
+      const asks = looks(this.state.drawing.id, step), paper = photo(v, lies, true, asks > 1 ? CLOSE : PHOTO).image; // a small part needs all the detail the camera has
+      this.trial?.checking(id, asks);
       const r = await post<Looked>("check", { lesson: this.state.drawing.id, step, seen, paper, live: true });
       if (gone()) return;
       if (!["clear", "covered", "nothing_yet"].includes(r.view) || typeof r.there !== "boolean" || typeof r.note !== "string"

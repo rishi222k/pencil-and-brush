@@ -25,10 +25,11 @@ export class Trial {
   private checks: number[] = [];
   private rupees = 0;
 
-  checking(id: number) {
+  /** `looks` is how many times the model is asked for this one check. */
+  checking(id: number, looks = 1) {
     this.vision.started++;
     this.pending = { id, at: performance.now() };
-    this.rupees += PRICE.look;
+    this.rupees += PRICE.look * looks;
   }
   checked(id: number, ok: boolean, speaking: boolean, listening: boolean) {
     if (this.pending?.id !== id) return;
