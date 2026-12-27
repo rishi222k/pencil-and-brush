@@ -49,7 +49,7 @@ function LookingBack({ s }: { s: LessonState }) {
   const row = "flex gap-3 text-lg leading-snug text-pretty";
   return (
     <section className="space-y-5 rounded-3xl bg-card p-5" aria-live="polite">
-      {after.back.match !== null && <div><p className="font-heading text-2xl font-medium">{t.match.replace("%", String(after.back.match))}</p><p className="text-muted-foreground">{t.guess}</p></div>}
+      {after.back.match !== null && <div><p className="font-heading text-2xl font-medium">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="text-muted-foreground">{t.guess}</p></div>}
       <div className="space-y-2.5">
         <h2 className="text-muted-foreground">{t.working}</h2>
         <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
