@@ -7,7 +7,8 @@ import { WebSocket } from "ws";
 import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
 import type { Past } from "../live/memory.ts";
-import { answering, asked, CANNOT_TELL, differs, LANGUAGE, look, REGARDING, regarding, untagged, VIEW } from "../live/words.ts";
+import { misfit, SIZING, sizing } from "../live/size.ts";
+import { answering, asked, CANNOT_TELL, CLOSE_TO, differs, LANGUAGE, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { friendly, ours, toTranslate } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
@@ -51,6 +52,10 @@ const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", 
 const CALLS = 40;
 /** Times in a minute someone may cut us off mid-sentence. Each one opens a new voice connection to Sarvam. */
 const CUTS = 30;
+/** Milliseconds an answer about their page waits for the sizes, once the rest of it is there. */
+const MEASURE = 400;
+/** Sarvam takes about 40 calls at once and then says to come back in a second. */
+const BUSY = 1000;
 /** What came in, or nothing if it is not one of our messages. A strange message must never stop the server for everyone else. */
 const read = (d: unknown) => { try { const m = JSON.parse(String(d)); return m && typeof m === "object" ? m : null; } catch { return null; } };
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -144,12 +149,19 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (mine !== turn) return; if (!all.trim()) throw new Error("nothing to say"); send(tidy(held)); say({ t: "words", id, text: tidy(all.trim()) }); complete = true; settle();
   };
 
-  /** Gemma looks at the very part they ask about, and only what it says to them is spoken. */
-  const regard = async (text: string, images: string[]) => {
-    const r = await post("/v2/chat/completions", { model: "gemma4", temperature: 0.1, max_tokens: 250, response_format: { type: "json_schema", json_schema: { name: "regard", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(REGARDING), properties: REGARDING } } },
-      messages: [{ role: "user", content: [...images.map((url) => ({ type: "image_url", image_url: { url } })), { type: "text", text }] }] }, CALL.notice);
-    const { say: s } = JSON.parse((await r.json() as { choices: { message: { content: string } }[] }).choices[0].message.content); if (typeof s !== "string" || !s.trim()) throw new Error("nothing to say");
-    return lang === "en-IN" ? untagged(s.trim().slice(0, 300)) : s.trim().slice(0, 300);
+  const gemma = async (more: object, content: unknown, rupees: number) => (await (await post("/v2/chat/completions", { model: "gemma4", temperature: 0.1, max_tokens: 250, ...more, messages: [{ role: "user", content }] }, rupees)).json() as { choices: { message: { content: string } }[] }).choices[0].message.content;
+  const see = async (properties: object, text: string, images: string[]) => JSON.parse(await gemma({ response_format: { type: "json_schema", json_schema: { name: "seen", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } } },
+    [...images.map((url) => ({ type: "image_url", image_url: { url } })), { type: "text", text }], CALL.notice)) as Record<string, unknown>;
+  /** Gemma looks at the very part they ask about, and only what it says to them is spoken. Meanwhile it also measures that part, because it can't judge a size by eye. An answer never fails or waits long for that. */
+  const regard = async (text: string, measure: string[], images: string[]) => {
+    const look = () => see(REGARDING, text, images), looked = look().catch(async (e: Error) => { if (!e.message.startsWith("429")) throw e; await new Promise((ok) => setTimeout(ok, BUSY)); return look(); });
+    const size = Promise.all(measure.map((m) => see(SIZING, m, images))).then(misfit).catch(() => undefined), { say: s, differs } = await looked;
+    let what = s; if (differs !== "absent") {
+      let late: ReturnType<typeof setTimeout>; const off = await Promise.race([size, new Promise<undefined>((ok) => { late = setTimeout(() => ok(undefined), MEASURE); })]), measured = off || (off === "" && differs === "size" && CLOSE_TO); clearTimeout(late!);
+      if (measured) what = lang === "en-IN" ? measured : await gemma({}, retell(measured, LANGUAGE[lang], lang), PRICE.answer);
+    }
+    if (typeof what !== "string" || !what.trim()) throw new Error("nothing to say");
+    return lang === "en-IN" ? untagged(what.trim().slice(0, 300)) : what.trim().slice(0, 300);
   };
 
   const hear = (d: unknown, bin: boolean) => {
@@ -182,7 +194,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }
     if (m.t === "answer") {
       const paper = m.look === true && picture.of === `${m.lesson} ${m.step}` && picture.image ? page : "", ago = remembered(m.past), question = words(m.words, 400); page = "";
-      if (paper) return void speak(id, "", "", () => regard(regarding({ subject: book.subject, asks: asked(ago, question), language: LANGUAGE[lang], lang }) + (m.grid === true ? GRID : ""), [picture.image, paper]));
+      if (paper) { const asks = asked(ago, question), grid = m.grid === true ? GRID : ""; return void speak(id, "", "", () => regard(regarding({ subject: book.subject, asks, language: LANGUAGE[lang], lang }) + grid, sizing(book.subject, step.say, asks).map((x) => x + grid), [picture.image, paper])); }
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have), TIPS_IN[lang as Lang]), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.

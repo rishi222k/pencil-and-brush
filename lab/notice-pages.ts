@@ -25,3 +25,12 @@ export const asSent = async (paper: Buffer) => {
 export const draw = (s: string, w = 2.5, grey = "#8a8a8a") => async () => white().composite([{ input: svg(`<g fill="none" stroke="${grey}" stroke-width="${w}" stroke-linecap="round">${s}</g>`) }]).png().toBuffer();
 export const O = (x: number, y: number, a: number, b = a) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/><ellipse cx="${x + 2}" cy="${y - 1}" rx="${a + 2}" ry="${b - 2}" opacity=".6"/>`;
 export const flip = (id: string, s: number) => async () => sharp(await cell(id, s)).flop().png().toBuffer();
+/** The same page with one part drawn at another size, around its own middle. */
+export const resized = (id: string, step: number, [x0, y0, x1, y1]: [number, number, number, number], by: number) => async () => {
+  const all = await cell(id, step), r = { left: Math.round(x0 * N), top: Math.round(y0 * N), width: Math.round((x1 - x0) * N), height: Math.round((y1 - y0) * N) };
+  if (by === 1) return all;
+  const w = Math.round(r.width * by), h = Math.round(r.height * by), part = await sharp(await sharp(all).extract(r).png().toBuffer()).resize(w, h).png().toBuffer();
+  const left = Math.max(0, Math.min(N - w, Math.round(r.left + (r.width - w) / 2))), top = Math.max(0, Math.min(N - h, Math.round(r.top + (r.height - h) / 2)));
+  const gone = await sharp(all).composite([{ input: { create: { width: r.width, height: r.height, channels: 3, background: "#fff" } }, left: r.left, top: r.top }]).png().toBuffer();
+  return white().composite([{ input: gone, blend: "multiply" }, { input: part, left, top, blend: "multiply" }]).png().toBuffer();
+};
