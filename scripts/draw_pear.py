@@ -11,7 +11,7 @@ import sys
 import numpy as np
 np.seterr(all="ignore") # this machine's matmul warns about nothing
 from PIL import Image
-from pencil import G, N, Pencil, away, inside, nd, save, show, smooth, xx, yy
+from pencil import G, N, Pencil, away, beside, inside, nd, save, show, smooth, xx, yy
 
 P = Pencil(23); rng = np.random.default_rng(9); line, lay, wavy = P.line, P.lay, P.wavy
 CX, CY, S = 440, 655, 272                        # the middle of the big circle, and its size
@@ -48,9 +48,9 @@ sA, sB, sC = P.strokes(1, way, 32, 1.05), P.strokes(2, way, 22, .8), P.strokes(3
 
 oval = lambda cx, cy, a, b, r: smooth(at(np.stack([cx + a * np.cos(np.linspace(0, 2 * np.pi, 40, endpoint=False)) * np.cos(r) - b * np.sin(np.linspace(0, 2 * np.pi, 40, endpoint=False)) * np.sin(r), cy + a * np.cos(np.linspace(0, 2 * np.pi, 40, endpoint=False)) * np.sin(r) + b * np.sin(np.linspace(0, 2 * np.pi, 40, endpoint=False)) * np.cos(r)], 1)), 500, True)
 i1 = np.zeros((N, N), np.float32)
-for D, w, dk in [(away(oval(0, 0, 1.0, .965, 0)), 1.5, .36), (away(oval(.015, -.01, 1.015, .955, .2)), 1.3, .20), (away(oval(.17, -1.20, .50, .50, 0)), 1.5, .36), (away(oval(.16, -1.19, .515, .49, .4)), 1.3, .20)]: i1 = np.maximum(i1, line(wavy(D, 1.7), w, dk))
+for D, w, dk in [(away(oval(0, 0, 1.0, .965, 0)), 1.7, .44), (away(oval(.17, -1.20, .50, .50, 0)), 1.7, .44)]: i1 = np.maximum(i1, line(wavy(D, 1.7), w, dk))
 near = lambda E: nd.distance_transform_edt(~E); rim = m ^ nd.binary_erosion(m); srim = stem ^ nd.binary_erosion(stem); D = near(rim & ~stem); out = np.maximum(line(wavy(D, 1.0), 1.6, .62), line(wavy(near(srim), .4), 1.2, .60)); lip = smooth(at([(.055, -1.625), (.13, -1.585), (.225, -1.575), (.32, -1.595), (.375, -1.63)])); out = np.maximum(out, line(wavy(away(lip), .5), 1.3, .44) * m * ~stem)
-i2 = np.maximum(i1 * .34 * ~stem, out)
+i2 = np.maximum(beside(i1 * .34, out) * ~stem, out)
 flat = G((G(core, 9) > .42).astype(float), 3) * m; table = G((G(ground, 7) > .16).astype(float), 5) * ~m
 i3 = np.maximum(i2 * .96, np.where(m, lay(.33 * flat, .60, 1.05, sA), lay(.30 * table, .60, 1.05, sA)))
 i4 = np.maximum(np.maximum(i3 * np.where(m | (table > .1), .60, .9), out * .9), np.where(m, lay(np.clip(dark * .82, 0, .62), .80, .72, sB), lay(np.clip(ground, 0, .46), .74, .85, sB)))

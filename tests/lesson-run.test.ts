@@ -92,9 +92,10 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
   expect(room.get()).toMatchObject({ screen: "done", step: steps, trial: {
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
-  expect(vi.mocked(post).mock.calls).toEqual(
-    drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }]))
-  );
+  expect(vi.mocked(post).mock.calls).toEqual([
+    ...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }])),
+    ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }], // one more look, at the finished page
+  ]);
   expect(track.stop).toHaveBeenCalled();
   expect(socket().readyState).toBe(3);
   expect(read(saved)?.done[drawing.id]).toBeDefined();
@@ -113,7 +114,7 @@ test("a denied microphone leaves the camera working and denied video still permi
   await start(DRAWINGS[1]);
   expect(room.get()).toMatchObject({ stream: null, mic: null, status: "idle" });
   expect(finish()).toMatchObject({ camera: "none", vision: { started: 0 } });
-  expect(Object.keys(store.get()!.done)).toEqual(["pear", "feather"]);
+  expect(Object.keys(store.get()!.done)).toEqual(DRAWINGS.slice(0, 2).map((d) => d.id));
 });
 
 test("slow, lost and malformed checks leave the lesson usable and cannot replace a later answer", async () => {

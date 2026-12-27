@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connection } from "next/server";
 import { POST as ask } from "@/app/api/ask/route";
+import { POST as after } from "@/app/api/after/route";
 import { POST as check } from "@/app/api/check/route";
 import { POST as hear } from "@/app/api/hear/route";
 import { POST as pass } from "@/app/api/pass/route";
@@ -40,11 +41,11 @@ const spend = async (who: ReturnType<typeof visitor>, times: number) => { let ok
 test("a script with no browser is refused before anything is spent", async () => {
   const mine = newPass();
   for (const headers of [{}, { "x-pass": mine }, { origin: "https://evil.example", "x-pass": mine }, { origin: "null", "x-pass": mine }, { origin: SITE, "sec-fetch-site": "cross-site", "x-pass": mine }] as Record<string, string>[])
-    for (const h of [say, hear, ask, check, pass]) expect((await send(h, long, headers)).status).toBe(403);
+    for (const h of [say, hear, ask, check, after, pass]) expect((await send(h, long, headers)).status).toBe(403);
   expect(calls).toEqual([]);
 });
 test("claiming to be our page is not enough without a pass", async () => {
-  for (const h of [say, hear, ask, check]) expect((await send(h, long, { origin: SITE })).status).toBe(401);
+  for (const h of [say, hear, ask, check, after]) expect((await send(h, long, { origin: SITE })).status).toBe(401);
   expect(calls).toEqual([]);
 });
 test("a script without a pass can't use up its neighbours' turns", async () => {
@@ -101,6 +102,10 @@ test("live talking needs a pass, our own page, and money left", async () => {
 test("a check that looks closer is counted as the three looks it is", async () => {
   const image = "data:image/jpeg;base64,AAAA", left = async (ip: string, step: number) => { const v = visitor(ip); await spend(v, 40); wait(MINUTE); let ok = 0; while (ok < 15 && (await v(check, { lesson: "eye", step, seen: image, paper: image, live: true })).status !== 429) ok++; return ok; };
   expect(await left("1.0.2.1", 6)).toBe(2); expect(await left("1.0.2.2", 5)).toBe(6); // both had one rupee left
+});
+test("the look at a finished drawing costs what a look costs, and nobody gets more than six in a minute", async () => {
+  const end = { lesson: "pear", lang: "en-IN", paper: "data:image/jpeg;base64,AAAA" }, tries = async (v: ReturnType<typeof visitor>) => { let ok = 0; for (let i = 0; i < 9; i++) if ((await v(after, end)).status !== 429) ok++; return ok; };
+  expect(await tries(visitor("1.0.2.3"))).toBe(6); const spent = visitor("1.0.2.4"); await spend(spent, 40); wait(MINUTE); for (let i = 0; i < 6; i++) await spent(after, end); wait(MINUTE); expect(await tries(spent)).toBe(0); // it had one rupee left
 });
 test("a home with the longer kind of address counts as one", async () => {
   let ok = 0; for (let i = 1; i <= 90; i++) ok += await spend(visitor(`2405:201:aaaa:bbbb:${i.toString(16)}:2:3:4`), 1);

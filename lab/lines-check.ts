@@ -1,13 +1,13 @@
 // A second reader for src/server/lines, by another model than the one that wrote them: which lines say something else than the English, and which sound written rather than spoken.
 // What it finds is written again with its reason, and read once more. What is left after that is printed for a person.
-// Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/lines-check.ts [ta-IN]
+// Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/lines-check.ts [ta-IN] [folder]     With a folder of older files, only the lines that are new since then are read.
 import { readFileSync, writeFileSync } from "node:fs";
 import { ENGLISH_NAME, type Lang } from "../src/lib/languages.ts";
 import { HINDI } from "../src/live/says.ts";
 import { write } from "./lines.ts";
 import { plain, tidy, wrong } from "./lines-rules.ts";
 import { sarvam, wait } from "./voice/key.ts";
-type Found = { number: number; kind: string; why: string }; const all = Object.keys(HINDI), langs = process.argv[2].split(",") as Lang[]; let calls = 0;
+type Found = { number: number; kind: string; why: string }; const every = Object.keys(HINDI), before = process.argv[3], langs = process.argv[2].split(",") as Lang[]; let calls = 0;
 async function read(lang: Lang, had: Record<string, string>, keys: string[]) {
   const found: Record<string, string> = {};
   for (let i = 0; i < keys.length; i += 19) {
@@ -19,7 +19,7 @@ async function read(lang: Lang, had: Record<string, string>, keys: string[]) {
   return found;
 }
 for (const lang of langs) {
-  const file = `src/server/lines/${lang}.json`, had: Record<string, string> = JSON.parse(readFileSync(file, "utf8")); let found = await read(lang, had, all); const first = Object.keys(found).length;
+  const file = `src/server/lines/${lang}.json`, had: Record<string, string> = JSON.parse(readFileSync(file, "utf8")), old = before ? JSON.parse(readFileSync(`${before}/${lang}.json`, "utf8")) as typeof had : {}, all = every.filter((k) => had[k] && had[k] !== old[k]); let found = await read(lang, had, all); const first = Object.keys(found).length;
   for (let go = 0; go < 2 && Object.keys(found).length; go++) {
     const redo = Object.keys(found), changed: string[] = [];
     for (let i = 0; i < redo.length; i += 10) { const some = redo.slice(i, i + 10); calls++; const got = await write(lang, some, some.map((k) => `"${had[k]}" (${found[k]})`)); some.forEach((k, n) => { const said = tidy(got[n]); if (!wrong(lang, k, said) && said !== had[k]) { had[k] = said; changed.push(k); } }); await wait(1500); }

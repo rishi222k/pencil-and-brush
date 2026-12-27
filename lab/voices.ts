@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { DRAWINGS } from "../src/lib/lessons.ts";
+import { AFTER_LINES } from "../src/live/after.ts";
 import { LIVE } from "../src/live/books.ts";
 import { always } from "../src/live/words.ts";
 import { ours } from "../src/server/lines.ts";
@@ -11,7 +12,7 @@ import type { Lang } from "../src/lib/languages.ts";
 import { VOICE } from "../src/server/voice.ts";
 import { sarvam, wait } from "./voice/key.ts";
 const LANGS = process.argv[2]?.split(",") ?? ["en-IN", "hi-IN", "ta-IN"];
-const all = [...always(Object.values(LIVE).some((l) => l.lines)), ...DRAWINGS.filter((b) => b.id in LIVE).flatMap((b) => [...b.stages.map((s) => s.say), b.done])]; let calls = 0;
+const all = [...always(Object.values(LIVE).some((l) => l.lines)), ...DRAWINGS.filter((b) => b.id in LIVE).flatMap((b) => [...b.stages.map((s) => s.say), b.done]), ...AFTER_LINES]; let calls = 0;
 await Promise.all(LANGS.map(async (lang, n) => {
   await wait(n * 500); const dir = `public/voices/${lang}`, file = `${dir}/index.json`; mkdirSync(dir, { recursive: true });
   const had: Record<string, { said: string; file: string }> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, now: typeof had = {};

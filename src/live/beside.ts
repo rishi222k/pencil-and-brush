@@ -4,6 +4,7 @@ import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
 import type { Drawing } from "../lib/lessons.ts";
 import { stepPicture } from "../lib/picture.ts";
+import { lookBack } from "../lib/look-back.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
 import { begin, finished, spoke } from "../lib/speed.ts";
 import { LIVE, looks, type Lines } from "./books.ts";
@@ -86,7 +87,7 @@ export class Beside {
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
       look: (id, step) => void this.compare(id, step, run),
       cancelLook: (timedOut) => this.trial?.cancelCheck(timedOut),
-      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
+      send: (m) => { if (m.t === "tell") this.telling = this.spot?.note === m.note ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told, have: store.get()?.pencils } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(this.voices ?? voices, id, clip, sentences, slip),
@@ -253,14 +254,25 @@ export class Beside {
   private fold(ms: number) { clearTimeout(this.folding); this.folding = setTimeout(() => { if (this.state.eye === "say" || this.state.eye === "right") this.set({ eye: "small" }); }, ms); }
 
   private over() {
-    const { drawing, step } = this.state; this.sound?.chime(); let shot: string | null = null; if (this.video) try { shot = photo(this.video, this.lies).image; } catch { /* finishing matters more than the photo */ }
+    const { drawing, step } = this.state; this.sound?.chime(); let shot: string | null = null, paper = ""; if (this.video) try { shot = photo(this.video, this.lies).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing));
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
     this.state.stream?.getTracks().forEach((t) => t.stop());
     const trial = this.trial?.finish(drawing.id, this.state.lang, camera);
-    this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, line: this.state.lang === "en-IN" ? drawing.done : "" });
-    const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentence
+    this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, after: paper ? "looking" : null, line: this.state.lang === "en-IN" ? drawing.done : "" });
+    const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, paper ? 40_000 : 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentences
+    if (paper) void this.lookedBack(paper, run);
+  }
+  /** After the last sentence: one thing that works in their drawing, and one to try next time. The screen shows a little more. */
+  private async lookedBack(paper: string, run: number) {
+    const { drawing, lang } = this.state, voices = this.voices, gone = () => run !== this.run || this.state.screen !== "done", after = await lookBack(drawing, lang, paper); if (gone()) return;
+    this.film?.note("after", after?.back ?? {}); this.set({ after }); if (!after || !voices) return;
+    try {
+      const all = await Promise.all([after.back.good[0], after.back.next].map((s) => voices.get(s)));
+      while (!gone() && (this.saying || this.sound?.busy)) await new Promise((ok) => setTimeout(ok, 100)); if (gone()) return;
+      this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound));
+    } catch { /* the words are on the screen */ }
   }
 
   check = () => this.session?.tell({ t: "meant", wants: "check", words: "", tapped: true });

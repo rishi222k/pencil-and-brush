@@ -1,5 +1,6 @@
 import type { Lang } from "./languages";
 import type { Drawing } from "./lessons";
+import { pencilTip, type Pencil } from "./pencils";
 import { HINDI } from "../live/says";
 
 /** Buttons say the same few English words in every language. People here know them from every other app, and a translated button sounds like a form. Sentences are in the language they chose. */
@@ -7,6 +8,10 @@ const BUTTONS = {
   check: "Take a look", recheck: "Look again", next: "Next", finish: "Finish", again: "Replay", back: "Back", stop: "Stop drawing", home: "All drawings", reopen: "Back to the last step",
   /** Under the small picture in the corner. */
   finished: "Full drawing", thisStep: "This step",
+  /** Beside the four greys, on a step that is shaded. */
+  howDark: "How dark",
+  /** Above the few lines about a finished drawing. */
+  working: "What's working", nextTime: "One thing to try", lookingBack: "Looking at your drawing",
 };
 type Copy = {
   step: string; wait: string; noMic: string; noCamera: string;
@@ -53,7 +58,27 @@ const words: Record<Lang, Copy> = {
 
 /** How to hold the pencil, in other languages. The three newer drawings are not yet checked by a native speaker. */
 const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[]>>> = {
-  "hi-IN": { pear: [
+  "hi-IN": { lines: [
+    { pencil: "HB, हल्के हाथ से", hand: "कोहनी से घुमाओ, उँगलियों से नहीं। सँभलकर नहीं, तेज़ी से।" },
+    { pencil: "HB, हल्के हाथ से", hand: "हर S एक ही smooth stroke में। Pencil की tip नहीं, line का end देखो।" },
+    { pencil: "HB, हल्के हाथ से", hand: "पहले हवा में घुमाओ, और घूमते-घूमते ही pencil नीचे रख दो।" },
+    { pencil: "HB, हल्के हाथ से", hand: "वही गोल movement, बस थोड़ा flat. टेढ़े-मेढ़े भी चलेंगे।" },
+  ], shades: [
+    { pencil: "HB, हल्के हाथ से", hand: "Scale की ज़रूरत नहीं। थोड़ा टेढ़ा भी चलेगा।" },
+    { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास, दो-तीन layers में। एक ही बार में ज़ोर से करो तो खुरदरा लगता है।" },
+    { pencil: "2B. या HB को लिटाकर", hand: "वही pencil, वही speed. बस दबाव बदलता है।" },
+    { pencil: "2B, हल्के से शुरू करके दबाते जाओ", hand: "शुरू में pencil पर almost कोई वज़न नहीं। आगे बढ़ते हुए थोड़ा-थोड़ा ज़्यादा दबाओ।" },
+  ], box: [
+    { pencil: "HB, हल्के हाथ से", hand: "पहले ऊपर वाला diamond. नीचे जाने वाली तीनों lines लगभग बराबर।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "सारे strokes एक ही तरफ़। एक जैसा grey, blend नहीं करना।" },
+    { pencil: "2B, थोड़ा और दबाकर", hand: "दो-तीन बार चलाओ। एक बार ज़ोर से दबाने से ये अच्छा है।" },
+    { pencil: "2B, फिर edge पर 4B", hand: "Table के साथ-साथ flat strokes. दूर जाते-जाते हल्का होने दो।" },
+  ], ball: [
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरा हाथ घुमाकर, ढीला। Exact होना ज़रूरी नहीं।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Strokes को ball के साथ मोड़ो। Grey सब जगह एक जैसा।" },
+    { pencil: "2B, एकदम हल्के हाथ से", hand: "कई हल्की layers. हर layer dark side से शुरू हो और थोड़ा और आगे जाए।" },
+    { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "Table के लिए flat strokes. सबसे dark line को पतला रखो।" },
+  ], pear: [
     { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरा हाथ घुमाकर ढीली lines बनाओ। चाहो तो दो बार घुमा लो।" },
     { pencil: "HB, हल्के हाथ से", hand: "एक ही line, आराम से। साथ में circles मिटाते जाओ।" },
     { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Pencil को झुकाकर उसकी side से भरो। Grey सब जगह एक जैसा।" },
@@ -82,7 +107,10 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
     { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर सबसे ज़्यादा चमक वाली जगह eraser से हल्का कर लो।" },
   ] },
 };
-export const howTo = (d: Drawing, step: number, lang: Lang) => HOW[lang]?.[d.id]?.[step] ?? d.stages[step].how;
+export function howTo(d: Drawing, step: number, lang: Lang, have: Pencil[] = []) {
+  const usual = d.stages[step].how, how = HOW[lang]?.[d.id]?.[step] ?? usual; if (!how) return how;
+  return { pencil: pencilTip(how, usual, have, lang), hand: how.hand };
+}
 export function lessonText(lang: Lang) { return { ...words[lang], ...BUTTONS }; }
 export function instruction(d: Drawing, step: number, lang: Lang, spoken: string) {
   const english = d.stages[step]?.say ?? d.done;

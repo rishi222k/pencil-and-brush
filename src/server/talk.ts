@@ -12,6 +12,7 @@ import { ours } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { meaning } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
+import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
 import { PRICE } from "../lib/prices.ts";
 import { VOICE } from "./voice.ts";
 import type { Lang } from "../lib/languages.ts";
@@ -40,7 +41,7 @@ export function asksFor(said: string) {
   return to;
 }
 /** What people say while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". Only tried in English. */
-const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "take a look", "what do you mean", "where does it go", "next step", "go back", "I'm done", "I've done that", "pear", "feather", "shell", "stem", "ribs", "lashes", "shading", "press harder"]);
+const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "take a look", "what do you mean", "where does it go", "next step", "go back", "I'm done", "I've done that", "pear", "feather", "shell", "box", "ball", "ovals", "HB", "2B", "4B", "mechanical pencil", "stem", "ribs", "lashes", "shading", "press harder"]);
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
 const CALLS = 40;
 /** Times in a minute someone may cut us off mid-sentence. Each one opens a new voice connection to Sarvam. */
@@ -140,10 +141,10 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }
     if (m.t === "answer") {
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
-      const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
+      const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have)), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: (facts ?? live).know, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 200) || undefined, said: told || undefined, simply }), words(m.words, 400));
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 200) || undefined, said: told || undefined, simply }), words(m.words, 400));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
