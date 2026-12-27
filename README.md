@@ -1,10 +1,16 @@
 # Pencil and Brush
 
-**Anyone can begin.**
+**Anyone can begin.** A multimodal, full-duplex drawing companion, built entirely on Sarvam.
 
-Pencil and Brush is an app for anyone who wants to pick up sketching. You progressively learn the techniques through real practice: as you sketch on paper, an agent built with Sarvam's models sees your page, listens and talks with you, guiding you live, step by step, in your own language.
+![A laptop leans its screen over a sheet of paper. Its view opens onto the drawing, and the screen shows the same drawing](docs/idea.png)
 
-The agent is designed to be full duplex: seeing, listening and speaking at the same time. [What works today](#what-works-today) says how far we are.
+Pick up a pencil and draw on real paper. Pencil and Brush leans in, sees the page, hears you and talks you through it, step by step, in 11 languages.
+
+- **It sees.** The camera follows your hand, and each time it rests, a vision model looks at the page.
+- **It listens.** The microphone stays open, also while the app is speaking. Talk over it and it stops.
+- **It speaks.** A few words at the right moment, in your language, and otherwise it leaves you to draw.
+
+All three run at once, and every model behind them runs on Sarvam. [What works today](#what-works-today) says how far we have tested it.
 
 **Try it: https://pencil-and-brush.vercel.app** · [How it works](#how-the-live-lesson-works)
 
@@ -18,11 +24,13 @@ For many people, learning art felt overwhelming, and without the right guidance,
 
 Books and videos show the steps, but they can't see your page, so they can't tell you which line to look at again.
 
-Pencil and Brush can. Rest your phone above your paper and draw a few lines at a time. It sees what you drew and points to what to look at again, while you can still change it. Your hands are busy, so you just talk. Ask something in the middle of its sentence and it stops to listen.
+Pencil and Brush can. Rest your phone above your paper, or lean your laptop screen towards it, and draw a few lines at a time. It sees what you drew and points to what to look at again, while you can still change it. Your hands are busy, so you just talk. Ask something in the middle of its sentence and it stops to listen.
 
 The longer version is in [docs/intent.md](docs/intent.md).
 
 ## How it goes
+
+The first visit opens with three short screens: what it does, a hello out loud in any of the 11 languages, and how it sees your page. **Start drawing** then goes straight to the first warm-up. **How it works**, under the catalog, opens them again.
 
 1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is four short warm-ups: lines, shades, a box and a ball. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
@@ -112,6 +120,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 
 | Path | What's there |
 | --- | --- |
+| `src/components/first-time.tsx` | The three screens of a first visit. Its hellos are in `src/lib/hello.ts`, recorded with Bulbul by `lab/hello.ts` |
 | `src/lib/letters.ts` | Writes any of the ten Indian languages in English letters, on the device. That is how the words appear at first, and one tap brings back the language's own script |
 | `src/lib/lesson.ts` | The step-by-step lesson, for when live talking isn't available |
 | `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, what to do, and what was said |

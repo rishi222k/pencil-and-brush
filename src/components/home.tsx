@@ -2,25 +2,10 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
-import { CATEGORIES, drawing, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
-import { fresh, pick, store, type Progress } from "@/lib/progress";
+import { CATEGORIES, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
+import { pick, type Progress } from "@/lib/progress";
+import { Desk } from "./sketch";
 import { Growing, Step } from "./step";
-
-export function Welcome() {
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8">
-      <p className="font-heading text-2xl font-medium tracking-tight">Pencil and Brush</p>
-      <Growing drawing={drawing("shell")!} className="w-full max-w-72 rounded-3xl" />
-      <div className="space-y-6">
-        <div className="space-y-3">
-          <h1 className="font-heading text-5xl leading-none font-medium tracking-tight text-balance">Anyone can begin</h1>
-          <p className="text-lg text-muted-foreground">Progressively learn the techniques of sketching through real practice, with live guidance in your own language.</p>
-        </div>
-        <Button className="h-14 w-full text-lg" onClick={() => store.set(fresh())}>Start</Button>
-      </div>
-    </main>
-  );
-}
 
 const MARK: Record<Difficulty, [name: string, tint: string]> = { easy: ["Easy", "bg-sky text-sky-foreground"], medium: ["Medium", "bg-peach text-peach-foreground"], hard: ["Hard", "bg-plum text-plum-foreground"] };
 
@@ -60,7 +45,7 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
 }
 
 /** Everything at once: one suggestion, then the whole catalog by category. */
-export function Home({ progress, lang, own, onPick, onSetup }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing) => void; onSetup: () => void }) {
+export function Home({ progress, lang, own, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing) => void; onSetup: () => void; onHow: () => void }) {
   const next = pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
@@ -81,6 +66,14 @@ export function Home({ progress, lang, own, onPick, onSetup }: { progress: Progr
       </div>
 
       {CATEGORIES.map((c) => <Category key={c.id} {...c} progress={progress} onPick={onPick} />)}
+      <section className="grid items-center gap-6 rounded-3xl bg-forest/15 p-6 md:grid-cols-2 md:gap-10 md:p-10" aria-labelledby="how">
+        <Desk place="phone" className="w-full pointer-fine:hidden" /><Desk place="laptop" className="hidden w-full pointer-fine:block" />
+        <div className="space-y-4">
+          <h2 id="how" className="font-heading text-3xl leading-tight font-medium tracking-tight text-balance md:text-4xl">Eyes on your page</h2>
+          <p className="text-lg leading-snug text-pretty">It sees the paper, hears you and talks you through it, all at once, while you draw.</p>
+          <Button className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
+        </div>
+      </section>
     </main>
   );
 }

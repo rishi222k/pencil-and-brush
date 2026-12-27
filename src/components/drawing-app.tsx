@@ -11,12 +11,13 @@ import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState, type Services } from "@/lib/lesson";
 import { Room } from "@/lib/room";
 import type { Drawing } from "@/lib/lessons";
-import { fresh, store, type Progress } from "@/lib/progress";
-import { Home, Welcome } from "./home";
+import { fresh, pick, store, type Progress } from "@/lib/progress";
+import { FirstTime } from "./first-time";
+import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
-import { SetupPicture } from "./sketch";
+import { Tilting } from "./sketch";
 import { Step } from "./step";
 
 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
@@ -102,13 +103,19 @@ export function DrawingApp({ services }: { services: Services }) {
   const [lesson] = useState(() => new Room(services));
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
   const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
-  const [lang, setLang] = useState<Lang>("en-IN");
+  /** Kept with their progress. On a first visit there is nothing to keep it with yet, so it waits here. */
+  const [picked, setPicked] = useState<Lang | null>(null), lang = picked ?? progress?.lang ?? "en-IN";
+  const setLang = (l: Lang) => { setPicked(l); if (progress) store.set({ ...progress, lang: l }); };
   const [own, setOwn] = useState(false);
   const [camera, setCamera] = useState<PhoneCamera>("environment");
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
+  /** The first-time screens, opened again from the catalog. */
+  const [tour, setTour] = useState(false);
   const across = camera === "user";
   const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera); };
+  /** They have seen how it works, so it doesn't open by itself again. */
+  const met = () => { store.set({ ...(progress ?? fresh()), lang }); setTour(false); };
   const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
@@ -119,10 +126,10 @@ export function DrawingApp({ services }: { services: Services }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-8">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
-        <SetupPicture across={across} className="mx-auto h-32" />
+        <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
-          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">{across ? "Phone across, hands free" : "Phone above, hands free"}</h1>
-          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, screen facing you. Tilt it down until all four corners are in view." : "Rest your phone above the paper with the back camera looking down. Keep all four corners in view."}</span><span className="hidden pointer-fine:inline">Tilt your laptop screen down until it sees your paper, or hold the drawing up to the camera. Phones work best.</span></p>
+          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Eyes on your page</h1>
+          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and lean it down until the whole page is in the frame." : "Rest your phone above the paper, back camera down, until the whole page is in the frame."}</span><span className="hidden pointer-fine:inline">Lean your screen towards the paper until the whole page is in the frame. Even better on your phone.</span></p>
         </div>
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
@@ -137,7 +144,10 @@ export function DrawingApp({ services }: { services: Services }) {
       </div>
     </main>
   );
-  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
+  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : <>
+    <Home progress={progress ?? fresh()} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
+    <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={met} onStart={() => { met(); setReady(true); start(pick(progress ?? fresh())); }} />
+  </>;
   const letters = { own, setOwn };
   if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
 
