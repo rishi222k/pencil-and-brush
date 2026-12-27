@@ -27,7 +27,7 @@ vi.mock("@/live/sound", async (original) => ({
   microphone: async (_: unknown, feed: typeof mic) => { mic = feed; return () => {}; },
   Sound: class {
     loud() { return 0; }
-    begin() {} add() {} addRaw() {} hush() {} chime() {} close() {}
+    begin() {} add() {} addRaw() {} hush() {} chime() {} close() {} unlock() {}
   },
 }));
 
@@ -101,6 +101,26 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
   expect(read(saved)?.done[drawing.id]).toBeDefined();
   expect(saved).not.toContain("private");
   expect(JSON.stringify(room.get().trial)).not.toContain("private");
+});
+
+test("a late microphone grant is released when the learner leaves, even if a new lesson is open", async () => {
+  await room.start(DRAWINGS[0], "en-IN", "environment", 2, false);
+  expect(media).toHaveBeenCalledWith(expect.objectContaining({ audio: false }));
+  expect(sockets).toHaveLength(0);
+  const late = Promise.withResolvers<Awaited<ReturnType<typeof media>>>();
+  media.mockReturnValueOnce(late.promise);
+  const pending = room.toggleMic();
+  expect(room.get().micPending).toBe(true);
+  await room.toggleMic();
+  expect(media).toHaveBeenCalledTimes(2);
+  room.stop();
+  await room.start(DRAWINGS[1], "en-IN", "environment", 0, false);
+  const audio = { ...track, stop: vi.fn() };
+  late.resolve({ getVideoTracks: () => [], getAudioTracks: () => [audio], getTracks: () => [audio] });
+  await pending;
+  expect(audio.stop).toHaveBeenCalledOnce();
+  expect(room.get()).toMatchObject({ mic: null, micPending: false, step: 0 });
+  expect(sockets).toHaveLength(0);
 });
 
 test("a denied microphone leaves the camera working and denied video still permits a whole lesson", async () => {

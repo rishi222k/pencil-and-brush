@@ -5,7 +5,8 @@ export class Sound {
   /** The app's own voice as a stream, for keeping a session. */
   copy() { const to = this.out.createMediaStreamDestination(); this.meter.connect(to); return to.stream; }
   /** Make it inside a tap, or phones keep it silent. */
-  constructor() { this.meter.fftSize = 1024; this.meter.connect(this.out.destination); void this.out.resume(); }
+  constructor() { this.meter.fftSize = 1024; this.meter.connect(this.out.destination); this.unlock(); }
+  unlock() { void this.out.resume().catch(() => {}); }
   decode(b: ArrayBuffer) { return this.out.decodeAudioData(b); }
   /** Starts a new line. Whatever was playing stops. */
   begin() { this.hush(); const gain = this.out.createGain(); gain.connect(this.meter); this.line = { gain, parts: [] }; }
