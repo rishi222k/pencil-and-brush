@@ -332,13 +332,16 @@ test("asking again while it looks keeps the same look, and one left behind on Ne
   expect(finish()?.vision).toMatchObject({ started: 1, successful: 0, abandoned: 1 });
 });
 
-test("the report counts checks that return over prepared speech and a learner interruption", async () => {
+test("a check shows a silent status and the report still counts a learner interruption", async () => {
   const delayed = () => new Promise((resolve) => setTimeout(() => resolve(clear), 10));
   vi.mocked(post).mockImplementationOnce(delayed).mockImplementationOnce(delayed);
   await start();
-  room.check(); await wait(15);
+  room.check();
+  expect(room.get()).toMatchObject({ status: "checking", eye: "looking", talking: false });
+  await wait(55);
+  expect(room.get().status).toBe("watching");
   room.check(); interrupt(); await wait(15);
-  expect(finish()).toMatchObject({ pagesDuringSpeech: 1, pagesDuringListening: 1, vision: { successful: 2, averageMs: 10 } });
+  expect(finish()).toMatchObject({ pagesDuringSpeech: 0, pagesDuringListening: 1, vision: { successful: 2, averageMs: 10 } });
 });
 
 const missing = { ...clear, there: false, done: 0.5, need: "add 1", part: 1, note: "Now the smaller circle." };

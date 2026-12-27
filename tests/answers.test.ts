@@ -6,11 +6,11 @@ import { act, covered, more, NOTE, type Photo } from "./act";
 const ask = (at: number) => ({ at, words: "how does it look?", wants: "check" }), ok = () => true;
 const told = (r: ReturnType<typeof act>) => r.spoken.find((l) => l.text === NOTE && l.at >= 12_000)?.at ?? Infinity, excuses = (r: ReturnType<typeof act>) => r.spoken.filter((l) => ["no-look", "tilt", "glare", "dark", "hand", "lost"].includes(l.what)).map((l) => l.what);
 
-test("asked on a good day: one short sentence, then what it saw", () => {
-  const r = act({ voice: ok, says: [ask(12)] }); expect(told(r)).toBeLessThan(18_000); expect(r.count("looking")).toBe(1); expect(excuses(r)).toEqual([]);
+test("a check goes straight to the answer without spoken filler", () => {
+  const r = act({ voice: ok, says: [ask(12)] }); expect(told(r)).toBeLessThan(18_000); expect(r.count("looking")).toBe(0); expect(excuses(r)).toEqual([]);
 });
 test("the speaker is loud and it hears itself: it does not start over each time", () => {
-  const r = act({ voice: ok, echo: true, says: [ask(12)] }); expect(told(r)).toBeLessThan(20_000); expect(r.count("looking")).toBeLessThanOrEqual(2);
+  const r = act({ voice: ok, echo: true, says: [ask(12)] }); expect(told(r)).toBeLessThan(20_000); expect(r.count("looking")).toBe(0);
 });
 test("a noise right after the question does not lose the question", () => {
   const r = act({ voice: ok, says: [ask(12), { at: 13.3 }] }); expect(told(r)).toBeLessThan(20_000);

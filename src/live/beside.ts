@@ -32,7 +32,8 @@ const PROMISE = /\b(?:let me|i'll|i will|i can)\b[^.?!]{0,30}\b(?:look|check|see
 const HOW = /\b(?:where|how|show|draw|stuck|help|struggl\w+|confus\w+|not getting|don't (?:get|understand)|can't (?:get|do|draw))\b|\b(?:kahaa?n?|kidhar|kaise|dikha\w*|madad|mushkil|samajh na\w*)\b|कहाँ|कहां|कैसे|दिखा|किधर|मदद|मुश्किल|समझ न|नहीं बन|नहीं हो (?:रहा|पा)|अटक/i;
 type Looked = import("../server/sarvam").Parts & { remark?: Remark | null; fixed?: string | null };
 /** The lesson goes on without a remark, so one we cannot read is left out. */
-const remarkOf = (r: Remark | null | undefined) => r && [r.about, r.tip, r.good, r.claim].every((x) => typeof x === "string") ? r : null;
+const remarkOf = (r: Remark | null | undefined) => r && [r.about, r.tip, r.good, r.claim].every((x) => typeof x === "string")
+  && (r.about !== "subject" || typeof r.other === "string" && !!r.other.trim()) ? r : null;
 
 /**
  * The live lesson: it watches all the time, listens while it talks, and stops the moment someone speaks.
@@ -110,6 +111,7 @@ export class Beside {
     const tick = setInterval(() => {
       const s = this.saying; if (s && !s.more && !this.sound?.busy) { this.saying = null; this.session?.said(s.id); this.set({ talking: false }); this.fold(2200); }
       this.notes?.tick(); const m = this.session?.mind, ready = m?.offer === "made" && !m.again; if (ready !== this.state.ready) this.set({ ready });
+      if (this.state.status === "checking" && !m?.asked) this.set({ status: "watching", ...(this.state.eye === "looking" && { eye: "small" as const }) });
       if (!this.eyes) this.session?.tell({ t: "tick" }); if (!this.saying && this.session?.settled) this.wire?.quiet();
     }, 50); this.undo.push(() => clearInterval(tick));
     if (hears) void this.listen(stream!, run);
@@ -123,6 +125,7 @@ export class Beside {
   private photo: AbortController | null = null;
   /** One photo of everything the camera sees, compared with this step's picture. */
   private async compare(id: number, step: number, run: number, more: { notice?: true; sure?: true; open?: string }) {
+    if (this.session?.mind.asked?.id === id) this.set({ status: "checking", eye: "looking" });
     const v = this.video, seen = this.pages[step]?.image, lies = this.lies, t = performance.now();
     const gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson" || this.session?.mind.looking?.id !== id;
     try {

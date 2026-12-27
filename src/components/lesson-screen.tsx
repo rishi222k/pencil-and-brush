@@ -153,7 +153,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
         <Talk s={s} />
         <div className="flex shrink-0 gap-2">
           <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
-          {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.eye === "fix" ? t.recheck : t.check}</Button>}
+          {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.status === "checking" ? t.looking : s.eye === "fix" ? t.recheck : t.check}</Button>}
           <Button variant={look && !s.ready ? "secondary" : "default"} className={`h-auto min-h-14 px-6 text-lg whitespace-normal ${look ? "" : "flex-1"}`} disabled={waiting} onClick={act.next}>{last ? t.finish : t.next}</Button>
         </div>
       </section>

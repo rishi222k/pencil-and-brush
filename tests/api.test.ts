@@ -20,7 +20,7 @@ let looked = "", box: object | string = {}, close = "";
 let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
 /** What the closer look answers: what it sees, whether that is so, and whether it has changed. */
 let beside: Record<"tip" | "doubt" | "same" | "mend", object> = { tip: {}, doubt: {}, same: {}, mend: {} };
-const kind = (s: Seen) => { if (!s.body.includes("json_schema")) return null; const keys: string[] = JSON.parse(s.body).response_format.json_schema.schema.required; return keys.includes("tip") ? "tip" : keys.includes("so1") ? "doubt" : keys.includes("now") ? "mend" : null; };
+const kind = (s: Seen) => { if (!s.body.includes("json_schema")) return null; const keys: string[] = JSON.parse(s.body).response_format.json_schema.schema.required; return keys.includes("tip") ? "tip" : keys.includes("so1") || keys.includes("kind") ? "doubt" : keys.includes("now") ? "mend" : null; };
 /** Gemma is asked three things: about the whole page, where something is, and what one small part looks like from close by. */
 const gemma = (s: Seen) => { const { name, schema } = JSON.parse(s.body).response_format.json_schema, asks = kind(s); if (asks) return JSON.stringify(asks === "doubt" && s.body.includes("base64,SEEN") ? beside.same : beside[asks]); return name !== "glance" ? looked : schema.required.includes("part") ? JSON.stringify({ part: close }) : JSON.stringify(box); };
 // A Map, so an address can only ever find a reply we put in, and not something every object is born with.
@@ -97,6 +97,20 @@ test("asked to notice more, a live look also brings back a remark about this pag
   for (const t of [{ how: "slight" }, { about: "unfinished" }, { about: "strokes" }, { about: "nothing" }]) { see(t); expect((await go()).remark, JSON.stringify(t)).toMatchObject({ about: "nothing", tip: "", claim: "", good }); } // still being in the middle of it is not a mistake
   see({ about: "pressure" }); expect((await go()).remark).toMatchObject({ about: "pressure", tip }); see({ about: "pressure" }); expect((await go({ step: DRAWINGS.find((d) => d.id === "pear")!.stages.findIndex((s) => s.tidy) })).remark ?? { tip: "" }).toMatchObject({ tip: "" });
   see(); expect((await go({ sure: undefined })).remark).toMatchObject({ about: "shape", tip, good: "" }); expect(asked()).toEqual(["tip"]); // nothing is said after a first look, so it makes sure of nothing yet
+  // A different subject can share none (or coincidentally all) of the expected parts.
+  const house = { about: "subject", other: "house", see: "A pitched roof, door and windows.", tip: "The roof looks like a house. Round the corners to shape the pear." };
+  const identify = (name = "house", kind = "distinct") => { see(house, { kind, name }); beside.same = { kind: "guides", name: "" }; };
+  identify(); expect(await go()).toMatchObject({ there: false, done: 0, note: "", remark: { about: "subject", other: "house", tip: house.tip, good: "" } });
+  const blind = seen.filter((s) => kind(s) === "doubt");
+  expect(blind).toHaveLength(2);
+  for (const s of blind) expect(s.body).not.toMatch(/house|pear/i);
+  page({ enough: false, part1: "not_there", part2: "not_there" });
+  identify(); expect(await go()).toMatchObject({ there: false, done: 0, off: null, need: null, part: null, remark: { other: "house" } });
+  identify("boat"); expect((await go()).remark).toBeNull();
+  identify("", "guides"); expect((await go()).remark).toBeNull();
+  identify(); beside.same = { kind: "distinct", name: "house" }; expect((await go()).remark).toBeNull();
+  page({ view: "covered" }); identify(); expect(await go()).not.toHaveProperty("remark");
+  page({ view: "nothing_yet" }); identify(); expect(await go()).not.toHaveProperty("remark");
   // A strange answer, or none, costs them nothing but the remark.
   for (const t of [{ about: "mood" }, { tip: 4 }, { claim2: undefined }]) { page(); see(t); const r = await go(); expect(r).toMatchObject({ there: true, remark: null }); }
   page({ view: "covered" }); see(); expect(await go()).not.toHaveProperty("remark");
