@@ -159,15 +159,18 @@ async function glance<T>(text: string, image: string, properties: Record<string,
   return JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as T;
 }
 const jpeg = (b: Buffer) => "data:image/jpeg;base64," + b.toString("base64");
+/** The app stops waiting for a look after six seconds, so the closer one only gets what is left of five. */
+const SOON = 5000;
 /** A smaller copy for the look at the whole page, the size every other step sends, and a way to look closer at one part. */
 async function closer(paper: string, near: Near, drawing: Drawing) {
-  const { default: sharp } = await import("sharp"), from = Buffer.from(paper.slice(paper.indexOf(",") + 1), "base64"), open = () => sharp(from, { limitInputPixels: 4_000_000 });
+  const by = Date.now() + SOON, { default: sharp } = await import("sharp"), from = Buffer.from(paper.slice(paper.indexOf(",") + 1), "base64"), open = () => sharp(from, { limitInputPixels: 4_000_000 });
   const { width: w = 0, height: h = 0 } = await open().metadata(), small = jpeg(await open().resize({ width: PHOTO, height: PHOTO, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer());
   const size = { type: "number" }, box = glance<Record<"left" | "top" | "right" | "bottom", number>>(`This is a photo of a pencil drawing of ${drawing.subject}, on paper. Give the box around ${near.find}. Numbers from 0 to 1000, left to right and top to bottom.`, small, { left: size, top: size, right: size, bottom: size }, 2500).catch(() => null);
   return { small, look: async () => {
     const b = await box, [l, t, r, d] = near.area; if (!b) return null; const wide = b.right - b.left, tall = b.bottom - b.top; if (!(wide > 60 && tall > 20)) return null;
     const at = (v: number, most: number) => Math.round((Math.min(1000, Math.max(0, v)) / 1000) * most), left = at(b.left + l * wide, w), top = at(b.top + t * tall, h), width = at(b.left + r * wide, w) - left, height = at(b.top + d * tall, h) - top; if (width < 40 || height < 20) return null;
-    const { part } = await glance<{ part: string }>(near.look, jpeg(await open().extract({ left, top, width, height }).resize(PHOTO).jpeg({ quality: 88 }).toBuffer()), { part: { type: "string", enum: ["there", "started", "not_there"] } }, 2000);
+    const rest = by - Date.now(); if (rest < 300) return null;
+    const { part } = await glance<{ part: string }>(near.look, jpeg(await open().extract({ left, top, width, height }).resize(PHOTO).jpeg({ quality: 88 }).toBuffer()), { part: { type: "string", enum: ["there", "started", "not_there"] } }, Math.min(2000, rest));
     return ["there", "started", "not_there"].includes(part) ? part : null;
   } };
 }
