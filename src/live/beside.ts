@@ -27,7 +27,7 @@ import { always } from "./words.ts";
 const WHERE = "I can't see your whole page yet. Keep all four corners in view, with something darker around it.";
 const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", offline: "say", end: "say", ready: "right", "ready-last": "right", back: "small", wait: "say", here: "say" };
 /** They asked how or where, or they are stuck, so the drawing shows the lines again. */
-const HOW = /\b(?:where|how|show|draw|stuck|help|struggl\w+|confus\w+|not getting|don't (?:get|understand)|can't (?:get|do|draw))\b|कहाँ|कहां|कैसे|दिखा|किधर|मदद|मुश्किल|समझ न|नहीं बन|नहीं हो (?:रहा|पा)|अटक/i;
+const HOW = /\b(?:where|how|show|draw|stuck|help|struggl\w+|confus\w+|not getting|don't (?:get|understand)|can't (?:get|do|draw))\b|\b(?:kahaa?n?|kidhar|kaise|dikha\w*|madad|mushkil|samajh na\w*)\b|कहाँ|कहां|कैसे|दिखा|किधर|मदद|मुश्किल|समझ न|नहीं बन|नहीं हो (?:रहा|पा)|अटक/i;
 type Looked = { view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need: string | null; part: number | null; note: string };
 /** Brings a straightened page the right way up on a canvas. */
 const UP: Record<Turn, [number, number, number, number, number, number]> = { 0: [1, 0, 0, 1, 0, 0], 1: [0, 1, -1, 0, PH, 0], 2: [-1, 0, 0, -1, PW, PH], 3: [0, -1, 1, 0, 0, PW] };

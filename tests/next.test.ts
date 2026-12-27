@@ -41,7 +41,7 @@ test("one next is one step, also when they press the button while we work out wh
 });
 test("the words for going back win over a guess, and a story that has them does not", () => {
   // Prism took "Previous step." for next with 0.44, and the Hindi one with 0.89, on 27 December.
-  for (const [words, wants, next] of [["Previous step.", "next", 0.44], ["पिछले step पर चलो।", "next", 0.89], ["Sorry, can we go a step back?", "back", 0.6], ["I'm not done with the last step yet.", "question", 0.2]] as const) expect(meaning(words, wants, { [wants]: next }, 0.9).wants, words).toBe("back");
+  for (const [words, wants, next] of [["Previous step.", "next", 0.44], ["पिछले step पर चलो।", "next", 0.89], ["Pichle step par chalo.", "next", 0.6], ["Ek step peeche chaliye.", "next", 0.6], ["Wapas chalo.", "repeat", 0.3], ["Sorry, can we go a step back?", "back", 0.6], ["I'm not done with the last step yet.", "question", 0.2]] as const) expect(meaning(words, wants, { [wants]: next }, 0.9).wants, words).toBe("back");
   expect(meaning("Where does the back of it go?", "question", { question: 0.9 }, 0.9).wants).toBe("question"); expect(meaning("I will come back at six.", "nothing", { nothing: 0.6 }, 0.9).wants).toBe("nothing");
   expect(meaning("Is this the last step?", "question", { question: 0.4 }, 0.9, true).wants).toBe("question"); // on the last step it is not the one before
 });

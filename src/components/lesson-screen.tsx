@@ -102,7 +102,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
               <Guide drawing={drawing} step={end ? steps - 1 : s.step} show={s.show} still={end || waiting} className="size-full" />
             </div>
             <Finished s={s} on={end} onTap={() => setAhead(end ? null : s.step)} />
-            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 left-0 h-11 gap-2 px-4 text-base`} onClick={act.repeat}><RotateCcw />{t.again}</Button>}
+            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 ${drawing.left ? "right-0" : "left-0"} h-11 gap-2 px-4 text-base`} onClick={act.repeat}><RotateCcw />{t.again}</Button>}
           </div>
         </div>
       </section>

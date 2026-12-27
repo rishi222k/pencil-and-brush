@@ -15,7 +15,7 @@ const choose: [Wants, string[]][] = [
   ["nothing", ["Mom, I am coming in 5 minutes. Keep the food.", "I'll do it next week.", "We'll go to the next shop.", "माँ। 5 मिनट में आ रही हूँ, खाना रख दो।", "अगले हफ्ते मिलते हैं।", "মা, 5 মিনিটে আসছি। খাবার রেখে দাও।"]],
   // Said on 27 December in a real lesson, in these words, and mostly met with silence at the time.
   ["there", ["Can you see now?", "Hey.", "Can you see now? Hey. Hey.", "Hello?", "क्या आपको दिख रहा है?"]],
-  ["back", ["Sorry, can we go a step back?", "Go back.", "I'm not done with the last step yet.", "Previous step.", "पिछले step पर चलो।", "एक step पीछे चलिए।"]],
+  ["back", ["Sorry, can we go a step back?", "Go back.", "I'm not done with the last step yet.", "Previous step.", "पिछले step पर चलो।", "एक step पीछे चलिए।", "Pichle step par chalo.", "Ek step peeche chaliye."]],
   ["wait", ["Just give me a minute, I'm not getting the circle right.", "Hold on, I'm still drawing.", "एक मिनट रुको।"]],
   ["question", ["I realize I made my circles too thick.", "I realise I made my initial circles too thick. Or is it strong?", "How dark should it be?"]],
   ["check", ["How is this coming out to be?", "How about now?", "Do you mean like this?", "I'm done.", "हो गया।"]],

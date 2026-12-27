@@ -34,8 +34,8 @@ export const enough = (wants: string, sure: number, whole: number) => whole > 0.
  *  "Is this done?" is torn between "next" and "check" instead. That one must not move anyone on. */
 export const certain = (wants: string, p: Record<string, number>, whole: number) => whole > 0.7 && (wants === "next" || wants === "question") && (p.check ?? 0) < 0.1 ? (p.next ?? 0) + (p.question ?? 0) : p[wants];
 
-/** Asking to go back, in the words people use. Prism sometimes takes "previous step" for "next step", and that is the wrong way. */
-const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\b(?:previous|earlier) step\b|\bstep before\b|पिछल[ाेी]|पीछे|वापस/i, LAST = /\blast step\b/i;
+/** Asking to go back, in the words people use. In an English lesson, Hindi is written down in English letters. Prism sometimes takes "previous step" for "next step", and that is the wrong way. */
+const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\b(?:previous|earlier) step\b|\bstep before\b|\b(?:pi(?:ch|chh)l[aei]|pe?i?e?chh?e|[wv]aa?pa?s)\b|पिछल[ाेी]|पीछे|वापस/i, LAST = /\blast step\b/i;
 /** Calling us, and nothing more. */
 const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
