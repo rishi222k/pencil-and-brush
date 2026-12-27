@@ -34,6 +34,20 @@ Everything is on one page, in two categories. **Shading 101** is six short warm-
 
 **Inside every drawing, the steps go roughly the same way:** light guide lines, the big shapes, the real outline, one even grey, soft layers, the darkest parts and the small details last. The lessons we compared share most of this order: Harold Speed, Arthur Guptill, RapidFireArt, Proko, York University and City Tech. The feather uses strokes instead of an even grey, and the eye's dark centre comes before the skin.
 
+**Every drawing has its own helper lines.** Before the real outline, a few very light lines set the size and the place of everything. Guptill first marks how far the subject reaches at the top, the bottom and the sides, and [RapidFireArt](https://rapidfireart.com/2017/05/17/lesson-4-how-to-draw-with-accurate-proportions/) uses upright and level lines to see what lines up. Ours are part of step one, they are drawn paler in the picture, and they get rubbed out or covered later:
+
+| Drawing | Helper lines | What they set |
+| --- | --- | --- |
+| Ball | A plus, as tall as it is wide | The circle goes through its four ends, so it comes out round |
+| Box | A plus, half as tall as it is wide | Its four ends are the corners of the top |
+| Perspective | One long line and a dot | Where every edge heads |
+| Pear | Two overlapping circles | How big the bottom and the top are |
+| Feather | One curve and a leaf shape | How far it bends and how wide it gets |
+| Shell | An oval, a cone and a smaller oval, with a line through the tip | The body, the tip and the opening |
+| Eye | A plus | The middle, and how wide the eye is |
+
+Lines, Shapes and Shades don't need any. Someone who leaves the Ball's or the Box's plus out isn't corrected for it. For anyone who wants more, a Grid button in the lesson lays a grid over the picture. It is off until you tap it.
+
 **They disagree on two things.** Ruskin starts with tone, and Speed and Guptill start with outline. We start with outline, because a camera can see a line before it can judge a grey. RapidFireArt puts the darkest parts in early. Guptill says teachers differ. Apart from the eye's dark centre we put them last, because a dark that is too early is hard to take back.
 
 **One technique at a time, and its name.** Chamberlain and others (2015) argue for teaching one technique by name in one drawing. So each drawing has one, and the app says it on the home screen.

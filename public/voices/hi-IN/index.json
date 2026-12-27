@@ -163,9 +163,9 @@
   "said": "बस इतने ही shades चाहिए। Shading मतलब इनको सही जगह पर लगाना।",
   "file": "3f87029a107a.mp3"
  },
- "Draw a flat diamond for the top. Then three lines straight down, and join them at the bottom.": {
-  "said": "ऊपर के लिए एक flat diamond बनाओ। फिर तीन सीधी lines नीचे, और उनको नीचे जोड़ दो।",
-  "file": "29da54f138fb.mp3"
+ "Draw a light plus, half as tall as it is wide. Join its ends into a flat diamond, then three lines down, joined at the bottom.": {
+  "said": "हल्का plus बनाओ, जितना चौड़ा उसका आधा ऊँचा। उसके सिरे जोड़कर flat diamond बनाओ, फिर तीन lines नीचे, और उनको जोड़ दो।",
+  "file": "753f055b68b5.mp3"
  },
  "The light comes from the upper left, so the top stays white. Put a light grey on the left side.": {
   "said": "Light ऊपर left से आ रही है, तो ऊपर का हिस्सा white रहेगा। Left side पर हल्का grey भरो।",
@@ -183,9 +183,9 @@
   "said": "बस, बन गया तुम्हारा box. तीन shades, और लगता है हाथ में उठा लो।",
   "file": "e28b9016da1d.mp3"
  },
- "Draw one big circle, lightly. Leave some room on the right for a shadow.": {
-  "said": "हल्के हाथ से एक बड़ा circle बनाओ। Right में shadow के लिए थोड़ी जगह छोड़ दो।",
-  "file": "b01b62d2c306.mp3"
+ "Draw a light plus, as tall as it is wide. Then one big circle through its four ends, with room on the right for a shadow.": {
+  "said": "हल्का plus बनाओ, जितना ऊँचा उतना चौड़ा। फिर चारों सिरों से होता हुआ एक बड़ा circle. Right में shadow की जगह छोड़ दो।",
+  "file": "8ca304d96d38.mp3"
  },
  "The light comes from the upper left. Put one even grey on the lower right, shaped like a thick moon.": {
   "said": "Light ऊपर left से आ रही है। नीचे right में एक जैसा grey भरो, मोटे चाँद की shape में।",

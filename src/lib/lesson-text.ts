@@ -79,13 +79,13 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
     { pencil: "2B. या HB को लिटाकर", hand: "वही pencil, वही speed. बस दबाव बदलता है।" },
     { pencil: "2B, हल्के से शुरू करके दबाते जाओ", hand: "शुरू में pencil पर almost कोई वज़न नहीं। आगे बढ़ते हुए थोड़ा-थोड़ा ज़्यादा दबाओ।" },
   ], box: [
-    { pencil: "HB, हल्के हाथ से", hand: "पहले ऊपर वाला diamond. नीचे जाने वाली तीनों lines लगभग बराबर।" },
-    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "सारे strokes एक ही तरफ़। एक जैसा grey, blend नहीं करना।" },
+    { pencil: "HB, हल्के हाथ से", hand: "Plus से size तय होता है, और वो बाद में मिट जाएगा। नीचे जाने वाली तीनों lines लगभग बराबर।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "पहले plus मिटा दो। फिर एक जैसा grey, सारे strokes एक ही तरफ़।" },
     { pencil: "2B, थोड़ा और दबाकर", hand: "दो-तीन बार चलाओ। एक बार ज़ोर से दबाने से ये अच्छा है।" },
     { pencil: "2B, फिर edge पर 4B", hand: "Table के साथ-साथ flat strokes. दूर जाते-जाते हल्का होने दो।" },
   ], ball: [
-    { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरा हाथ घुमाकर, ढीला। Exact होना ज़रूरी नहीं।" },
-    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Strokes को ball के साथ मोड़ो। Grey सब जगह एक जैसा।" },
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "Plus से circle गोल रहता है, और वो बाद में मिट जाएगा। पूरा हाथ घुमाकर, ढीला।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "पहले plus मिटा दो। फिर strokes को ball के साथ मोड़ो, grey सब जगह एक जैसा।" },
     { pencil: "2B, एकदम हल्के हाथ से", hand: "कई हल्की layers. हर layer dark side से शुरू हो और थोड़ा और आगे जाए।" },
     { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "Table के लिए flat strokes. सबसे dark line को पतला रखो।" },
   ], pear: [

@@ -78,7 +78,7 @@ export const SAYS: Record<string, Says[]> = {
   ],
   box: [
     { good: ["That's a box already, and it's only lines.", "You can see the top and two sides, so it stands up."], parts: [
-      { add: "Start with a flat diamond. That's the top of the box.", more: "Close the diamond on all four sides.", fix: "The diamond is wide and flat, like a kite lying down. Try squashing yours a little." },
+      { add: "Once the plus is there, join its four ends. That's the top of the box.", more: "Close the diamond on all four sides.", fix: "The diamond is wide and flat, like a kite lying down. Try squashing yours a little." },
       { add: "Now three lines straight down, and join them at the bottom.", more: "Join those lines at the bottom, so both sides close.", fix: "The three lines go straight down, and are about the same length." },
     ] },
     { good: ["One side grey, and the top looks brighter already.", "Now the light has a direction."], parts: [
@@ -93,7 +93,7 @@ export const SAYS: Record<string, Says[]> = {
   ],
   ball: [
     { good: ["A circle for now. In a minute it's a ball.", "That's all the drawing there is. The rest is light."], parts: [
-      { add: "Start with one big circle, very lightly.", more: "Take the circle all the way round, so it closes.", fix: "The circle sits a little to the left, so the shadow has some room." },
+      { add: "Once the plus is there, draw one big circle through its four ends.", more: "Take the circle all the way round, so it closes.", fix: "The circle sits a little to the left, so the shadow has some room." },
     ] },
     { good: ["That moon tells you where the light comes from.", "One light side and one dark side. That's the start of round."], parts: [
       { add: "Shade the lower right, in the shape of a thick moon.", more: "Fill in the rest of the moon, so no bare paper shows in it.", fix: "Keep the grey at the lower right, and leave the upper left white." },
@@ -666,14 +666,14 @@ export const HINDI: Record<string, string> = {
   "Carry the strip on, darker and darker, until it's as dark as your last box.": "Strip को आगे बढ़ाओ, और dark करते जाओ, जब तक वो last box जितनी dark न हो जाए।",
   "The strip starts nearly white and ends dark. Try pressing less at the start.": "Strip almost white से शुरू होकर dark पर ख़त्म होती है। शुरू में थोड़ा कम दबाओ।",
   // Shading 101: Box
-  "Draw a flat diamond for the top. Then three lines straight down, and join them at the bottom.": "ऊपर के लिए एक flat diamond बनाओ। फिर तीन सीधी lines नीचे, और उनको नीचे जोड़ दो।",
+  "Draw a light plus, half as tall as it is wide. Join its ends into a flat diamond, then three lines down, joined at the bottom.": "हल्का plus बनाओ, जितना चौड़ा उसका आधा ऊँचा। उसके सिरे जोड़कर flat diamond बनाओ, फिर तीन lines नीचे, और उनको जोड़ दो।",
   "The light comes from the upper left, so the top stays white. Put a light grey on the left side.": "Light ऊपर left से आ रही है, तो ऊपर का हिस्सा white रहेगा। Left side पर हल्का grey भरो।",
   "Now the right side, much darker. Keep the edge between the two sides sharp.": "अब right side, काफ़ी dark. दोनों sides के बीच का edge एकदम sharp रखो।",
   "Last step, the shadow on the table. It falls to the right, and it's darkest where it touches the box.": "Last step, table पर shadow. वो right में गिरती है, और जहाँ box को छूती है वहाँ सबसे dark.",
   "And that's your box. Three shades, and it looks like you could pick it up.": "बस, बन गया तुम्हारा box. तीन shades, और लगता है हाथ में उठा लो।",
   "That's a box already, and it's only lines.": "अभी सिर्फ़ lines हैं, और box दिखने भी लगा।",
   "You can see the top and two sides, so it stands up.": "ऊपर का हिस्सा और दो sides दिख रही हैं, तो box खड़ा लगता है।",
-  "Start with a flat diamond. That's the top of the box.": "पहले एक flat diamond. वो box का ऊपर वाला हिस्सा है।",
+  "Once the plus is there, join its four ends. That's the top of the box.": "Plus बन जाए, तो उसके चारों सिरे जोड़ दो। वही box का ऊपर वाला हिस्सा है।",
   "Close the diamond on all four sides.": "Diamond को चारों तरफ़ से बंद करो।",
   "The diamond is wide and flat, like a kite lying down. Try squashing yours a little.": "Diamond चौड़ा और flat है, जैसे लेटी हुई पतंग। अपने वाले को थोड़ा दबाकर देखो।",
   "Now three lines straight down, and join them at the bottom.": "अब तीन सीधी lines नीचे, और उनको नीचे जोड़ दो।",
@@ -695,14 +695,14 @@ export const HINDI: Record<string, string> = {
   "Fill it in, darkest where it touches the box, and lighter as it moves away.": "अब उसको भर दो। जहाँ box को छूती है वहाँ सबसे dark, और दूर जाते-जाते हल्की।",
   "The shadow falls to the right, and starts at the bottom edge of the box.": "Shadow right में गिरती है, और box के नीचे वाले edge से शुरू होती है।",
   // Shading 101: Ball
-  "Draw one big circle, lightly. Leave some room on the right for a shadow.": "हल्के हाथ से एक बड़ा circle बनाओ। Right में shadow के लिए थोड़ी जगह छोड़ दो।",
+  "Draw a light plus, as tall as it is wide. Then one big circle through its four ends, with room on the right for a shadow.": "हल्का plus बनाओ, जितना ऊँचा उतना चौड़ा। फिर चारों सिरों से होता हुआ एक बड़ा circle. Right में shadow की जगह छोड़ दो।",
   "The light comes from the upper left. Put one even grey on the lower right, shaped like a thick moon.": "Light ऊपर left से आ रही है। नीचे right में एक जैसा grey भरो, मोटे चाँद की shape में।",
   "Now make it round. Go across in soft layers, lighter and lighter, and leave one spot white.": "अब इसको round बनाते हैं। हल्की layers में आगे बढ़ो, और light होते जाओ, और एक spot white छोड़ दो।",
   "Last step. Put a shadow on the table, to the right, and go darkest right under the ball.": "Last step. Table पर right की तरफ़ shadow बनाओ, और ball के ठीक नीचे सबसे dark.",
   "And that's your ball. Hold it up and look at it from a little further away.": "बस, बन गई तुम्हारी ball. इसको उठाओ और थोड़ा दूर से देखो।",
   "A circle for now. In a minute it's a ball.": "अभी तो circle है। थोड़ी देर में ball बन जाएगा।",
   "That's all the drawing there is. The rest is light.": "Lines बस इतनी ही थीं। बाक़ी सब light का काम है।",
-  "Start with one big circle, very lightly.": "पहले एक बड़ा circle, एकदम हल्के हाथ से।",
+  "Once the plus is there, draw one big circle through its four ends.": "Plus बन जाए, तो चारों सिरों से होता हुआ एक बड़ा circle बनाओ।",
   "Take the circle all the way round, so it closes.": "Circle पूरा घुमाओ, ताकि वो बंद हो जाए।",
   "The circle sits a little to the left, so the shadow has some room.": "Circle थोड़ा left में है, ताकि shadow को जगह मिले।",
   "That moon tells you where the light comes from.": "ये चाँद बता देता है कि light किधर से आ रही है।",
@@ -860,7 +860,7 @@ export const FACTS_HINDI: Record<string, { subject: string; where: string[]; kno
       "Dark shade सिर्फ़ right side पर है। Light ऊपर left से आ रही है।",
       "Shadow table पर right में है, और right side के नीचे वाले edge से शुरू होती है।",
     ],
-    know: "Size कोई भी चलेगा, बस right में shadow के लिए जगह छोड़ो। Diamond जितना चौड़ा है, उसका लगभग आधा ऊँचा है। नीचे जाने वाली तीनों lines लगभग बराबर हैं, और बीच वाली सबसे नीचे से शुरू होती है। Box टेढ़ा लगे तो देखो कि तीनों lines सीधी नीचे जा रही हैं या नहीं। हर side पर एक ही shade है: ऊपर white, left में light grey, right में dark. यहाँ blend नहीं करना, क्योंकि box की sides flat होती हैं। Shades के फ़र्क़ से ही वो ठोस लगता है। कोई line बिगड़ जाए तो पास में नई बना लो, पुरानी बाद में मिटा देना।",
+    know: "Size कोई भी चलेगा, बस right में shadow के लिए जगह छोड़ो। हल्का plus सिर्फ़ size तय करता है, उसके चारों सिरे diamond के कोने बनते हैं। Plus के बिना बनाया तो भी ठीक है। Diamond जितना चौड़ा है, उसका लगभग आधा ऊँचा है। नीचे जाने वाली तीनों lines लगभग बराबर हैं, और बीच वाली सबसे नीचे से शुरू होती है। Box टेढ़ा लगे तो देखो कि तीनों lines सीधी नीचे जा रही हैं या नहीं। हर side पर एक ही shade है: ऊपर white, left में light grey, right में dark. यहाँ blend नहीं करना, क्योंकि box की sides flat होती हैं। Shades के फ़र्क़ से ही वो ठोस लगता है। कोई line बिगड़ जाए तो पास में नई बना लो, पुरानी बाद में मिटा देना।",
   },
   ball: {
     subject: "table पर रखी एक ball",

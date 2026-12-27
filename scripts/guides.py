@@ -109,8 +109,8 @@ def basics(name):
     steps = [np.clip(i, 0, .97) for i in d.ALL[name][0]]; ink = lambda a, k=.5: a > k
     if name == "lines": return steps, [[part(44, *p)] for p in (d.SLANTS, d.WAVES, d.ROUNDS, d.OVALS)]
     if name == "shades": return steps, [[part(44, d.FRAME), part(44, *d.SPLITS)], [hatch(ink(d.cell(3)), -52, 17, 30)], [hatch(ink(d.cell(1)), -52, 24), hatch(ink(d.cell(2)), -52, 20)], [hatch(ink(d.strip), -52, 26)]]
-    if name == "box": return steps, [[part(44, d.LID), part(44, *d.SIDES)], [hatch(ink(d.left), -52, 28)], [hatch(ink(d.right), -52, 22, 36)], [hatch(ink(d.fall, .35), -8, 20)]]
-    return steps, [[part(50, d.RING)], [hatch(ink(d.flat), -51, 26)], [hatch(d.m, -51, 40, back=True)], [hatch(ink(d.ground, .12), -6, 18, 32), hatch((d.touch > .22) & ~d.m & ink(d.ground, .2), -3, 11, 22)]]
+    if name == "box": return steps, [[part(44, *d.BOXPLUS, d.LID), part(44, *d.SIDES)], [hatch(ink(d.left), -52, 28)], [hatch(ink(d.right), -52, 22, 36)], [hatch(ink(d.fall, .35), -8, 20)]]
+    return steps, [[part(50, *d.BALLPLUS, d.RING)], [hatch(ink(d.flat), -51, 26)], [hatch(d.m, -51, 40, back=True)], [hatch(ink(d.ground, .12), -6, 18, 32), hatch((d.touch > .22) & ~d.m & ink(d.ground, .2), -3, 11, 22)]]
 lines, shades, box, ball = (lambda n=n: basics(n) for n in ("lines", "shades", "box", "ball"))
 
 def solids(name):

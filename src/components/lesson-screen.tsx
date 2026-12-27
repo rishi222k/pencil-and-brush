@@ -27,7 +27,7 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
       className={`${room(isOpen(s))} absolute ${CORNER[s.drawing.corner ?? "right"]} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-18 rounded-2xl ring-1 ring-foreground/10 short:size-14 md:size-28" />
-      <span className="mx-auto mt-0.5 block w-fit rounded-full bg-paper px-1.5 text-muted-foreground">{on ? t.thisStep : t.finished}</span>
+      <span className={`mx-auto mt-0.5 block w-fit rounded-full px-1.5 text-muted-foreground ${s.grid ? "bg-paper" : ""}`}>{on ? t.thisStep : t.finished}</span>
     </button>
   );
 }

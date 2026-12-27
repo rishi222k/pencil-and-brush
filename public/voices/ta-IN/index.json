@@ -163,9 +163,9 @@
   "said": "உங்களுக்கு தேவையான எல்லா shades-உம் இதுதான். shading-னா இத சரியான இடத்துல வைக்கிறது தான்.",
   "file": "e5c48bf311e0.mp3"
  },
- "Draw a flat diamond for the top. Then three lines straight down, and join them at the bottom.": {
-  "said": "மேல ஒரு flat diamond வரைங்க. அப்புறம் மூணு straight line கீழ வரைஞ்சு, கீழ ஒண்ணா join பண்ணுங்க.",
-  "file": "4f6a2a0de36d.mp3"
+ "Draw a light plus, half as tall as it is wide. Join its ends into a flat diamond, then three lines down, joined at the bottom.": {
+  "said": "ஒரு light plus வரைங்க, width-ல பாதி height-ஆ இருக்கட்டும். அதோட ends-அ சேர்த்து ஒரு flat diamond ஆக்குங்க. அப்புறம் straight-ஆ மூணு line கீழ வரைங்க, bottom-ல எல்லாம் join பண்ணுங்க.",
+  "file": "07876670359c.mp3"
  },
  "The light comes from the upper left, so the top stays white. Put a light grey on the left side.": {
   "said": "light மேல left-ல இருந்து வருது, அதனால மேல white-ஆ இருக்கும். left side-ல கொஞ்சம் light grey போடுங்க.",
@@ -183,9 +183,9 @@
   "said": "அதுதான் உங்க box. மூணு shade இருக்கு, பாக்க அப்படியே கையில தூக்கிடலாம் போல இருக்கு.",
   "file": "aa4a0ec78d17.mp3"
  },
- "Draw one big circle, lightly. Leave some room on the right for a shadow.": {
-  "said": "ஒண்ணு பெரிய circle வரைங்க, கொஞ்சம் light-ஆ. right-ல shadow-க்கு கொஞ்சம் space விட்டுடுங்க.",
-  "file": "e0e6888ea151.mp3"
+ "Draw a light plus, as tall as it is wide. Then one big circle through its four ends, with room on the right for a shadow.": {
+  "said": "ஒரு light plus வரைங்க, height-உம் width-உம் சமமா இருக்கட்டும். அப்புறம் அதோட நாலு ends வழியா ஒரு big circle வரைங்க. right side-ல shadow-க்கு கொஞ்சம் space விடுங்க.",
+  "file": "6c6921b245c0.mp3"
  },
  "The light comes from the upper left. Put one even grey on the lower right, shaped like a thick moon.": {
   "said": "மேல left-ல இருந்து light வருது. கீழ right-ல ஒரு even ஆன grey போடுங்க, தடிமனான moon shape-ல.",
