@@ -17,7 +17,9 @@ export const pencilsIn = (v: unknown): Pencil[] => (Array.isArray(v) ? PENCILS.f
 /** Which one to reach for, best first. */
 const FOR = { lines: ["hb", "clutch", "h", "2b", "4b"], light: ["2b", "hb", "clutch", "4b", "h"], dark: ["4b", "2b", "hb", "clutch", "h"] } satisfies Record<string, Pencil[]>;
 type Tip = Record<Pencil, string>;
-const SHADE: Record<"en-IN" | "hi-IN", { /** One light grey. */ flat: Tip; /** Many layers, from light to dark. */ soft: Tip; dark: Tip; /** One slow change, from white all the way to dark. */ range: Tip; /** Quick single strokes, such as lashes. */ quick: Tip }> = {
+/** Tips in the nine languages that aren't written here, by their English. They live in src/lib/tips, one file for each language. */
+export type Tips = Record<string, string>;
+export const SHADE: Record<"en-IN" | "hi-IN", { /** One light grey. */ flat: Tip; /** Many layers, from light to dark. */ soft: Tip; dark: Tip; /** One slow change, from white all the way to dark. */ range: Tip; /** Quick single strokes, such as lashes. */ quick: Tip }> = {
   "en-IN": {
     flat: { h: "H, on its side, in two layers", hb: "HB, on its side, light", "2b": "2B, light", "4b": "4B, barely touching", clutch: "Mechanical pencil, light. Many thin lines, close together" },
     soft: { h: "H, in many layers. It stays pale, and that's fine", hb: "HB, on its side, in many light layers", "2b": "2B, very light, in layers", "4b": "4B, barely touching, in layers", clutch: "Mechanical pencil, very light. Thin lines side by side, then a layer across them" },
@@ -41,10 +43,10 @@ function need(tone?: Tone, quick?: true): [keyof typeof FOR, "flat" | "soft" | "
   return from >= 3 || to === 4 ? ["dark", "dark"] : ["light", from === to ? "flat" : "soft"];
 }
 /** The tip for this step, for the pencils they have. Without a list it is the usual one. */
-export function pencilTip(how: NonNullable<Stage["how"]>, step: Pick<NonNullable<Stage["how"]>, "tone" | "quick"> | undefined, have: Pencil[], lang: Lang) {
+export function pencilTip(how: NonNullable<Stage["how"]>, step: Pick<NonNullable<Stage["how"]>, "tone" | "quick"> | undefined, have: Pencil[], lang: Lang, tips: Tips = {}) {
   if (!have.length) return how.pencil; const [kind, tip] = need(step?.tone, step?.quick), one = FOR[kind].find((p) => have.includes(p))!;
   if (!tip) return one === "hb" ? how.pencil : how.pencil.replace(/^HB\b/, one === "4b" ? "4B" : one === "clutch" ? "Mechanical pencil" : one.toUpperCase());
-  return SHADE[lang === "hi-IN" ? "hi-IN" : "en-IN"][tip][one];
+  const said = SHADE[lang === "hi-IN" ? "hi-IN" : "en-IN"][tip][one]; return tips[said] ?? said;
 }
 /** For the answers, when someone asks about their pencil. */
 export const ABOUT_PENCILS = "About pencils: an HB, a 2B and a 4B are all anyone needs, and one HB is enough to start. The letters are printed on the side. B is soft and dark, H is hard and stays pale however hard you press, so H is no good for shading. A mechanical pencil is fine for lines. It can shade too, with many thin light lines side by side, but it is slower, and pressing hard snaps the lead.";

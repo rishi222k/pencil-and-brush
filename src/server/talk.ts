@@ -10,6 +10,7 @@ import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, untagged, VIE
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { ours } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
+import { TIPS_IN } from "./tips.ts";
 import { meaning } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
 import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
@@ -141,7 +142,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }
     if (m.t === "answer") {
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
-      const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have)), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
+      const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have), TIPS_IN[lang as Lang]), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
       void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), words(m.words, 400));

@@ -2,11 +2,13 @@
 
 Shading 101, then four figures, from the first loose line to a realistic eye. This page says why they come in this order, what we read and watched to decide, and which drawings could come next.
 
-Everything is on one page, in two categories. **Shading 101** is four short warm-ups, and every other drawing is built from these. The first three are easy, and the ball is medium.
+Everything is on one page, in two categories. **Shading 101** is six short warm-ups, and every other drawing is built from these. The first three use only lines, and the other three add shading. All are easy except the ball, which is medium.
 
 | Warm-up | What it is for |
 | --- | --- |
 | **Lines**, 4 steps | Slants, S curves, circles and ovals, to loosen the hand |
+| **Shapes**, 4 steps | A box, a cylinder, a cone and a pyramid, with lines only |
+| **Perspective**, 4 steps | One line and one dot, and three flat squares turn into boxes. Lines only |
 | **Shades**, 4 steps | Four greys from white to dark, then one slow change |
 | **Box**, 4 steps | Three clear shades, and a flat shape turns solid |
 | **Ball**, 4 steps | The same light on something round, with a soft change and a shadow |
@@ -36,13 +38,13 @@ Everything is on one page, in two categories. **Shading 101** is four short warm
 
 **One technique at a time, and its name.** Chamberlain and others (2015) argue for teaching one technique by name in one drawing. So each drawing has one, and the app says it on the home screen.
 
-**Lines and simple shapes first.** Mmmmonexx's beginner series opens with a page of rows: slants, S curves, circles, ovals, then light to dark. After that come plain solids, and only then faces. It also splits a shape into a few clear shades before softening them. Shading 101 follows that idea with our own pictures and words. A warm-up is also short, so it is a good first try and a good demo.
+**Lines and simple shapes first.** Mmmmonexx's beginner series opens with a page of rows: slants, S curves, circles, ovals, then light to dark. After that come plain solids, and only then faces. It also splits a shape into a few clear shades before softening them. Shading 101 follows that idea with our own pictures and words. Shapes and Perspective come before any shading, because a shape has to look solid in lines before a grey can help it. Perspective shows the same box from three sides, and the edges that go away from you all head for one dot. A warm-up is also short, so it is a good first try and a good demo.
 
 **The picture stays beside you.** Most mistakes in copying come from seeing the subject wrongly, not from the hand (Cohen and Bennett). People who draw accurately look back and forth more often (Cohen, 2005). So the step is always on the screen, and the finished drawing sits in the corner.
 
 **Plain sentences, not scores.** A small study of ArtKrit points this way, and it is also how we want the app to feel.
 
-**What we did not find.** Good evidence on why people give up drawing, or a fair comparison of copying a picture with drawing from life. In one study, art students improved over a course of five months. Eight drawings are a beginning, and we should not promise more.
+**What we did not find.** Good evidence on why people give up drawing, or a fair comparison of copying a picture with drawing from life. In one study, art students improved over a course of five months. Ten drawings are a beginning, and we should not promise more.
 
 ## What the camera can and can't see
 
@@ -57,7 +59,15 @@ Run on 27 December, on two different tilts of the page, with the step pictures e
 | One part left out is noticed | 19 of 22 |
 | Time for one look | about 0.5 seconds, 1.1 at most |
 
-The four warm-ups were measured later the same day, on one tilt: all 16 finished steps were accepted, and all 16 that weren't drawn yet were noticed.
+The warm-ups were measured later the same day. For Lines, Shades, Box and Ball, on one tilt, all 16 finished steps were accepted, and all 16 that weren't drawn yet were noticed. For Shapes and Perspective, on two tilts:
+
+| | Shapes | Perspective |
+| --- | --- | --- |
+| A finished step is accepted | 8 of 8 | 8 of 8 |
+| A step that isn't drawn yet is noticed | 8 of 8 | 8 of 8 |
+| One part left out is noticed, and named | 8 of 8 | 10 of 10 |
+
+- **Build a step around something big.** Perspective first had all the light lines in one step and the short lines that close the boxes in the next. The model couldn't judge those short lines. With one description it sent finished pages back, and with another it called the step done before anything was drawn, 4 times out of 4. Better words didn't fix it, and neither did a closer look. So now each step adds long lines as well. The app asks for the short ones and shows them, and doesn't check them.
 
 - **Test what the app really sends.** Our first run used step pictures made outside the browser, and nearly everything passed. With the app's own pictures only 38 of 46 finished steps were accepted. The two looked the same to us, and thin pencil lines were the ones missed. Two changes brought it to 44, and the next point to 45: the photo is made a little clearer before it is sent, and a step that is only lines is done as soon as every line is found. The last one came from redrawing the pictures in clean single lines.
 - **Half a line is not a line.** On a real page the model said "it is there" about circles that were only half drawn, and the app moved on too early. It can now also answer "started". On 20 moments from that page, each asked twice, it went from 30 right answers out of 40 to 40, and never once called a step done too early. On the pretend pages it now misses a left-out part a little more often, 4 times in 22, where it was 2.
@@ -80,13 +90,15 @@ When you finish, the app takes one more look at the whole page. It says up to th
 - **About the drawing, never the person.** No score, no "good" or "bad", no "you should have".
 - **If the page can't be seen, it says nothing.** Finishing never ends on an error.
 
-`lab/after.ts` shows the model finished and half-finished pages of all eight drawings, at two tilts, made the same way as the pages above:
+`lab/after.ts` shows the model finished and half-finished pages of every drawing, at two tilts, made the same way as the pages above:
 
 | | Right |
 | --- | --- |
-| Something that is there is seen | 161 of 164 |
-| Something that isn't there yet is not praised | 93 of 100 |
+| Something that is there is seen | 203 of 206 |
+| Something that isn't there yet is not praised | 115 of 122 |
 | Time for the look | about 0.3 seconds, 0.8 at most |
+
+The first eight drawings gave 161 of 164 and 93 of 100, and Shapes and Perspective 42 of 42 and 22 of 22. We dropped two questions about Perspective, the back of the top box and whether the squares are the same size, because finished pages kept failing them.
 
 These are our own pictures. A real page will be harder, and nobody has tried this with a pencil yet.
 
@@ -95,6 +107,8 @@ These are our own pictures. A real page will be harder, and nobody has tried thi
 We learnt the method and the order of the steps. The pictures and the words are ours, and nothing is traced or copied.
 
 - **Shading 101:** [Mmmmonexx](https://www.youtube.com/channel/UCHRFV8yXPF2PYCcPuc9qmIg), for starting with line practice and simple shapes, and for [splitting a shape into clear shades](https://youtu.be/YDxxHRzMPH8) first
+- **Shapes:** [Mmmmonexx, step 2](https://youtu.be/OTVoO1kaigk), for drawing plain solids in thin lines before any shading
+- **Perspective:** [The Art Coach](https://www.youtube.com/shorts/0ITQAl8ouqA), for looking at the same box from different sides. The line and the dot are the usual one-point perspective
 - **Eye:** [LethalChris Drawing](https://www.youtube.com/watch?v=yJBcr83tRig), and RapidFireArt's [written lesson](https://rapidfireart.com/2013/05/08/how-to-draw-eyes)
 - **Feather:** [LethalChris Drawing](https://www.youtube.com/watch?v=Kbjcz6qwJtI), [Lino Neto](https://www.youtube.com/watch?v=j560A49jBr4)
 - **Pear:** [a pear in graphite](https://www.youtube.com/watch?v=mSA112DbmD4), [Artchive for beginners](https://www.artchive.com/art-tutorials/graphite-pencil/beginners/)
@@ -120,7 +134,7 @@ In the order we would add them. "Camera" is our guess at how well the app could 
 
 1. Write a `scripts/draw_<name>.py` with `scripts/pencil.py`. It makes the step pictures and the close-ups.
 2. Add the steps to `src/lib/lessons.ts`, with its category, how hard it is, what it is for, the pencil and the hand. Give every shaded step its greys, from 1 to 4.
-3. Add where things are and what each step adds to `src/live/books.ts`, what can be said at the end to `src/live/after.ts`, and the sentences, in English and Hindi, to `src/live/says.ts`. Write the Hindi the way friends talk: "tum", short, with the English words people really use. Then run `lab/lines.ts` and `lab/lines-check.ts` for the other nine languages. The tests say what is missing.
+3. Add where things are and what each step adds to `src/live/books.ts`, what can be said at the end to `src/live/after.ts`, and the sentences, in English and Hindi, to `src/live/says.ts`. Write the Hindi the way friends talk: "tum", short, with the English words people really use. Then run `lab/lines.ts` and `lab/lines-check.ts` for the other nine languages. The pencil tips work the same way: write the Hindi ones in `src/lib/lesson-text.ts`, then run both scripts again with `TIPS=1` in front. The tests say what is missing.
 4. Add its lines and shading, part by part, to `scripts/guides.py` and run it, so that each part can draw itself on the screen.
 5. Run `npm run voices` to record the steps.
 6. Run `lab/path.ts` and `lab/after.ts` on it. Reword or drop any part that finished pages keep failing.
