@@ -17,14 +17,15 @@ export function Step({ drawing, step, label, className = "" }: { drawing: Drawin
   );
 }
 
-/** The whole drawing appears one step at a time, then rests. Every step is stacked, so lines settle in place. */
-export function Growing({ drawing, className = "" }: { drawing: Drawing; className?: string }) {
+/** The whole drawing appears one step at a time, then rests. Every step is stacked, so lines settle in place. `onStep` says which one is showing. */
+export function Growing({ drawing, pace = 800, onStep, className = "" }: { drawing: Drawing; pace?: number; onStep?: (n: number) => void; className?: string }) {
   const last = drawing.stages.length - 1, [at, setAt] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const t = setTimeout(() => setAt(last)); return () => clearTimeout(t); }
-    const t = setTimeout(() => setAt((n) => (n >= last ? 0 : n + 1)), at >= last ? 3600 : at === 0 ? 1100 : 800);
+    const t = setTimeout(() => setAt((n) => (n >= last ? 0 : n + 1)), at >= last ? 3600 : at === 0 ? pace + 300 : pace);
     return () => clearTimeout(t);
-  }, [at, last]);
+  }, [at, last, pace]);
+  useEffect(() => onStep?.(at), [at, onStep]);
   return (
     <div role="img" aria-label={`${drawing.title}, drawn step by step`} className={`relative aspect-square overflow-hidden bg-paper ${className}`}>
       {drawing.stages.map((_, i) => <Lines key={i} drawing={drawing} step={i} style={{ opacity: i === at ? 1 : 0 }} />)}

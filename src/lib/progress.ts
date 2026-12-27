@@ -1,3 +1,4 @@
+import { isLang, type Lang } from "./languages";
 import { DRAWINGS, type Drawing } from "./lessons";
 import { pencilsIn, type Pencil } from "./pencils";
 
@@ -9,6 +10,8 @@ export type Progress = {
   days: string[];
   /** The pencils they have. Empty or left out means they didn't say. */
   pencils?: Pencil[];
+  /** The language they picked. Left out until they pick one. */
+  lang?: Lang;
 };
 export const fresh = (): Progress => ({ done: {}, days: [] });
 
@@ -37,7 +40,7 @@ export function streak(days: string[], now = new Date()) {
 export function read(kept: string | null): Progress | null {
   try {
     const v = JSON.parse(kept ?? "null"); if (!v || typeof v.done !== "object" || !v.done || !Array.isArray(v.days)) return null;
-    return { done: Object.fromEntries(Object.entries(v.done as Progress["done"]).filter(([, d]) => typeof d?.at === "number").map(([id, d]) => [id, { at: d.at }])), days: v.days, ...(pencilsIn(v.pencils).length && { pencils: pencilsIn(v.pencils) }) };
+    return { done: Object.fromEntries(Object.entries(v.done as Progress["done"]).filter(([, d]) => typeof d?.at === "number").map(([id, d]) => [id, { at: d.at }])), days: v.days, ...(pencilsIn(v.pencils).length && { pencils: pencilsIn(v.pencils) }), ...(isLang(v.lang) && { lang: v.lang }) };
   } catch { return null; }
 }
 /** Progress lives on this device only. */
