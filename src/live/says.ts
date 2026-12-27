@@ -298,7 +298,7 @@ export const HINDI: Record<string, string> = {
   "Two layers, and it already has some depth.": "बस दो layers, और depth आने लगी।",
   "Go over it again near the middle line, with shorter strokes.": "बीच वाली line के पास एक बार और चलाओ, छोटे strokes से।",
   "The dark part stays close to the middle line, and fades towards the edge.": "Dark हिस्सा बीच वाली line के पास रहता है, और edge की तरफ़ light होता जाता है।",
-  "Those bands bring the whole feather together.": "इन bands से पूरा feather अब एक साथ लग रहा है।",
+  "Those bands bring the whole feather together.": "Bands आते ही feather में जान आ गई।",
   "It looks light enough to blow away.": "इतना हल्का लग रहा है कि फूँक मारो तो उड़ जाए।",
   "Put a few dark bands across it, from one edge to the other.": "Feather पर कुछ dark bands बनाओ, एक edge से दूसरे edge तक।",
   "The bands run across the feather, with lighter space between them.": "Bands feather के इस पार से उस पार जाते हैं, और बीच की जगह light रहती है।",

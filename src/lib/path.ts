@@ -10,6 +10,6 @@ const TITLES_HINDI: Record<string, string> = { pear: "pear", feather: "feather",
 export function afterwards(d: Drawing, p: Progress, lang: Lang) {
   const next = pick(p), all = !!p.done[next.id], small = (s: string) => s[0].toLowerCase() + s.slice(1);
   if (lang === "en-IN") return `That one was for ${small(levelOf(d).name)}. ${all ? "You've drawn the whole path now. Any of them is worth drawing again." : `Next on your path: ${next.title}, for ${small(levelOf(next).name)}.`}`;
-  if (lang === "hi-IN") return `इस वाली में सीखा: ${LEVELS_HINDI[d.level]}। ${all ? "अब तो पूरा path हो गया। जो पसंद आए, फिर से बना लो।" : `Next है ${TITLES_HINDI[next.id]}, और उसमें ${LEVELS_HINDI[next.level]}।`}`;
+  if (lang === "hi-IN") return `इसमें सीखा: ${LEVELS_HINDI[d.level]}। ${all ? "अब तो पूरा path हो गया। जो पसंद आए, फिर से बना लो।" : `Next है ${TITLES_HINDI[next.id]}, और उसमें ${LEVELS_HINDI[next.level]}।`}`;
   return null;
 }
