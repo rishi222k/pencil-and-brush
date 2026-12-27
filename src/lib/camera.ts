@@ -9,14 +9,22 @@ export type PhoneCamera = "environment" | "user";
  */
 export const looksDown = (name: string, mac: boolean) => /desk view/i.test(name) || (mac ? !!name && !/facetime|macbook|imac|built-?in|display/i.test(name) : /phone|droidcam|iriun|camo\b/i.test(name));
 
+/** An iPhone on silent mutes the voice unless the page asks for "playback", as a video would. That ends the microphone, so go back to "auto" before opening it. */
+export function audioMode(type: "playback" | "auto") {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = type;
+}
+
 /** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
 export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
   const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
   const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
   let stream: MediaStream | null = null;
+  audioMode(audio ? "auto" : "playback");
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video, audio });
   } catch {
+    if (audio && !gone()) audioMode("playback");
     if (audio && !gone() && navigator.mediaDevices?.getUserMedia) {
       stream = await navigator.mediaDevices.getUserMedia({ video, audio: false }).catch(() => null);
     }
