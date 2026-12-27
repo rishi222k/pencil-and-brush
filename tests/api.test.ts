@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { POST as ask } from "@/app/api/ask/route";
 import { POST as check } from "@/app/api/check/route";
@@ -11,12 +12,14 @@ import { newPass } from "@/server/pass";
 
 // A stand-in for Sarvam. It proves what we send, not how well the real models do.
 type Seen = { path: string; headers: Record<string, unknown>; body: string };
-let looked = "";
+let looked = "", box: object | string = {}, close = "";
 let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
+/** Gemma is asked three things: about the whole page, where something is, and what one small part looks like from close by. */
+const gemma = (s: Seen) => { const { name, schema } = JSON.parse(s.body).response_format.json_schema; return name !== "glance" ? looked : schema.required.includes("part") ? JSON.stringify({ part: close }) : JSON.stringify(box); };
 // A Map, so an address can only ever find a reply we put in, and not something every object is born with.
 const replies = new Map<string, object | ((s: Seen) => object)>(Object.entries({
   "/translate": { translated_text: "अनुवाद" }, "/text-to-speech": { audios: ["UklG"] }, "/speech-to-text": { transcript: "next" },
-  "/v2/chat/completions": (s: Seen) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? looked : " Look at the rim. " } }] }),
+  "/v2/chat/completions": (s: Seen) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? gemma(s) : " Look at the rim. " } }] }),
   "/v2/systemone": { answers: { intent: { choice: "next", probabilities: { next: 0.8 } } } },
 }));
 beforeAll(async () => {
@@ -73,6 +76,22 @@ test("the live look asks about each part of the step, and our code decides wheth
   say({ enough: false }); expect((await send(check, { ...shell, step: 3 })).json).toMatchObject({ there: false, done: 1, need: "more", part: null, note: MORE }); // shading can be there and still be too light
   say({ view: "covered" }); expect((await send(check, shell)).json).toMatchObject({ there: false, view: "covered", need: null, part: null });
   say({ part2: "maybe" }); expect((await send(check, shell)).status).toBe(502);
+});
+test("lashes under the eye are too small to see from the whole page, so we look closer before saying anything about them", async () => {
+  const page = "data:image/jpeg;base64," + (await sharp({ create: { width: 1280, height: 720, channels: 3, background: "#eee" } }).jpeg().toBuffer()).toString("base64"), eye = { ...views, paper: page, lesson: "eye", step: 6, live: true }, words = SAYS.eye[6].parts[1];
+  const go = async (parts: object, up: string, where: object | string = { left: 250, top: 300, right: 750, bottom: 500 }) => { looked = JSON.stringify({ view: "clear", part1: "there", part2: "not_there", enough: false, note: "x", ...parts }); close = up; box = where; seen = []; return (await send(check, eye)).json; };
+  const size = async (n: number) => { const c = JSON.parse(seen[n].body).messages[0].content, { width, height } = await sharp(Buffer.from(c.at(-1).image_url.url.split(",")[1], "base64")).metadata(); return [width, height]; };
+  expect(await go({}, "there")).toMatchObject({ there: true, done: 1, need: null, note: expect.toBeOneOf(SAYS.eye[6].good) }); expect(seen).toHaveLength(3);
+  expect(await size(0)).toEqual([960, 540]); expect(await size(1)).toEqual([960, 540]); expect(await size(2)).toEqual([960, Math.round((960 * 158) / 742)]); // the lower lid and what is below it, cut from the large photo
+  expect(await go({}, "not_there")).toMatchObject({ there: false, need: "add 1", part: 1, note: words.add });
+  expect(await go({ part2: "there", enough: true }, "not_there")).toMatchObject({ there: false, note: words.add }); // from far away it guessed that they were there
+  expect(await go({}, "started")).toMatchObject({ there: false, need: "more 1", note: words.more });
+  for (const [up, where] of [["there", {}], ["there", { left: 500, top: 500, right: 510, bottom: 505 }], ["there", { left: "a" }], ["perhaps", undefined]] as const) expect(await go({}, up, where)).toMatchObject({ there: false, need: "add 1" }); // no eye found, or no clear answer: the first look stands
+  const real = Date.now, start = real(); let slow = 0; Date.now = () => start + (seen.length ? slow : 0); try { slow = 4900; expect(await go({}, "there")).toMatchObject({ there: false, need: "add 1" }); expect(seen).toHaveLength(2); slow = 3000; expect(await go({}, "there")).toMatchObject({ there: true }); } finally { Date.now = real; } // the first look was slow, so there is no time left for a second
+  expect(await go({ part1: "not_there" }, "there")).toMatchObject({ there: false, need: "add 0" }); expect(seen).toHaveLength(2); // the upper ones come first
+  expect(await go({ view: "covered" }, "there")).toMatchObject({ there: false, view: "covered" }); expect(seen).toHaveLength(2);
+  looked = JSON.stringify({ view: "clear", part1: "there", part2: "not_there", enough: false, note: "x" }); expect((await send(check, { ...eye, paper: views.paper })).json).toMatchObject({ there: false, need: "add 1" }); // a photo we can't open is still sent on, as before
+  for (const d of DRAWINGS) for (let step = 0; step < d.stages.length; step++) if (d.id !== "eye" || step !== 6) expect(LIVE[d.id].near?.[step]).toBeUndefined();
 });
 test("every live lesson names the parts of each step", () => { for (const [id, l] of Object.entries(LIVE)) { const steps = DRAWINGS.find((b) => b.id === id)!.stages.length; expect(l.parts).toHaveLength(steps); expect(l.where).toHaveLength(steps); for (const p of l.parts) expect(p.length).toBeGreaterThan(0); } });
 test("hear returns words and meaning", async () => expect((await send(hear, { audio: "AAAA", lang: "en-IN", lesson: "shell", step: 2 })).json).toEqual({ heard: "next", intent: "next", sure: 0.8 }));

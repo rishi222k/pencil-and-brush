@@ -1,10 +1,14 @@
 import type { Pt } from "./page.ts";
 /** What a drawing needs before it can run live. Add one here, and record its sentences with `npm run voices`. */
+/** `find` is what the model points to in the photo. `area` is what we cut out around it: left, top, right and bottom, where 0 to 1 is the thing itself. */
+export type Near = { part: number; find: string; area: [number, number, number, number]; look: string };
 export type Live = {
   /** What is where, for each step, written by a person. It is the only place a model learns left and right from. */
   where: string[];
   /** What each step adds, part by part, written by a person. The vision model answers for each one, and our code decides what that means. */
   parts: string[][];
+  /** A part too small to see in a photo of the whole page. The step it is in, counted from 0, and where to look closer before saying anything about it. */
+  near?: Record<number, Near>;
   /** What a person would need to know to answer the usual questions: how big, how long, what if it goes wrong. Measured on the picture, or common to drawing lessons. */
   know?: string;
   /** Steps of shading and small marks, counted from 0. Lines cannot be compared there. */
@@ -73,6 +77,8 @@ export const LIVE: Record<string, Live> = {
       ["pencil shading on the skin around the eye", "darker shading along the fold above the eye"],
       ["lashes along the upper lid", "short lashes under the eye"],
     ],
+    near: { 6: { part: 1, find: "the opening of the eye, from its left corner to its right corner and from the upper lid to the lower lid, without the shading around it", area: [-0.08, 0.45, 1.08, 1.55],
+      look: "This is a close photo of the lower lid of an eye, drawn in pencil. Look just below the pale rim of the lid. Lower lashes are a row of separate short dark ticks that start at the rim and point down. Shading there is soft and has no separate ticks. Say \"there\" if you can see several separate ticks, \"started\" if only one or two, \"not_there\" if there is only shading or bare paper." } },
     loose: [3, 4, 5, 6],
   },
   shell: {
@@ -97,3 +103,5 @@ export const LIVE: Record<string, Live> = {
   },
 };
 export type Lines = { all: Pt[][]; add: Pt[][] }[];
+/** How many times the model is asked for one check of this step: once, or once more to find a small part and once more to look at it. */
+export const looks = (lesson: unknown, step: unknown) => (typeof lesson === "string" && Object.hasOwn(LIVE, lesson) && LIVE[lesson].near?.[Number(step)] ? 3 : 1);

@@ -37,10 +37,12 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
 
 /** The longest side of a photo we send, in pixels. */
 export const PHOTO = 960;
+/** The same, for a step with a part too small to see from there. */
+export const CLOSE = 1280;
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
-export function capture(video: HTMLVideoElement, lies = 0) {
+export function capture(video: HTMLVideoElement, lies = 0, most = PHOTO) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
-  const k = Math.min(1, PHOTO / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
+  const k = Math.min(1, most / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
   x.translate(c.width / 2, c.height / 2); x.rotate((-lies * Math.PI) / 2); x.drawImage(video, -a / 2, -b / 2, a, b);
   return c;
 }
@@ -54,8 +56,8 @@ export function clearer(px: Uint8ClampedArray | Uint8Array, n = 4, by = 1.35) {
   for (let i = 0; i < px.length; i += n) { px[i] = to[px[i]]; px[i + 1] = to[px[i + 1]]; px[i + 2] = to[px[i + 2]]; } return px;
 }
 /** `toCompare` is for the photo a model compares with the picture. Without it, the photo stays as the camera took it, like the one kept at the end. */
-export function photo(video: HTMLVideoElement, lies = 0, toCompare = false) {
-  const c = capture(video, lies); if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
+export function photo(video: HTMLVideoElement, lies = 0, toCompare = false, most = PHOTO) {
+  const c = capture(video, lies, most); if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
   return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
 }
 

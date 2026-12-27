@@ -98,6 +98,10 @@ test("live talking needs a pass, our own page, and money left", async () => {
   expect((await ask(mine, {})).status).toBe(403); expect((await ask(mine, { origin: "https://evil.example" })).status).toBe(403); expect((await ask("made.up.pass")).status).toBe(401);
   await spend(visitor("1.0.1.5", mine), 40); wait(MINUTE); expect(await spend(visitor("1.0.1.5", mine), 1)).toBe(0); await visitor("1.0.1.5", mine)(say, { text: "a".repeat(333), lang: "en-IN" }); wait(MINUTE); expect((await ask(mine)).status).toBe(429);
 });
+test("a check that looks closer is counted as the three looks it is", async () => {
+  const image = "data:image/jpeg;base64,AAAA", left = async (ip: string, step: number) => { const v = visitor(ip); await spend(v, 40); wait(MINUTE); let ok = 0; while (ok < 15 && (await v(check, { lesson: "eye", step, seen: image, paper: image, live: true })).status !== 429) ok++; return ok; };
+  expect(await left("1.0.2.1", 6)).toBe(2); expect(await left("1.0.2.2", 5)).toBe(6); // both had one rupee left
+});
 test("a home with the longer kind of address counts as one", async () => {
   let ok = 0; for (let i = 1; i <= 90; i++) ok += await spend(visitor(`2405:201:aaaa:bbbb:${i.toString(16)}:2:3:4`), 1);
   expect(ok).toBe(66);
