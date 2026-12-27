@@ -24,6 +24,8 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 ## How it goes
 
+The first visit opens with three short screens: what it does, a hello out loud in any of the 11 languages, and where to put your phone. **Start drawing** then goes straight to the first warm-up. **How it works**, under the catalog, opens them again.
+
 1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is four short warm-ups: lines, shades, a box and a ball. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
@@ -112,6 +114,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 
 | Path | What's there |
 | --- | --- |
+| `src/components/first-time.tsx` | The three screens of a first visit. Its hellos are in `src/lib/hello.ts`, recorded with Bulbul by `lab/hello.ts` |
 | `src/lib/letters.ts` | Writes any of the ten Indian languages in English letters, on the device. That is how the words appear at first, and one tap brings back the language's own script |
 | `src/lib/lesson.ts` | The step-by-step lesson, for when live talking isn't available |
 | `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, what to do, and what was said |

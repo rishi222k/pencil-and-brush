@@ -27,3 +27,18 @@ export function SetupPicture({ className, across }: { className?: string; across
     </svg>
   );
 }
+
+/** The same table with a laptop: its screen leans forward, so the camera at the top sees the page in front of it. */
+export function LaptopPicture({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 320 190" className={className} role="img" aria-label="A laptop with its screen tilted down, so its camera sees the paper in front of it">
+      <path d="M8 166H312" className="stroke-border" strokeWidth={2} strokeLinecap="round" />
+      <path d="M214 42L34 163H190L222 50Z" className="fill-light/15" />
+      <path d="M34 163L56 153H166L186 163Z" className="fill-paper" />
+      <path d="M90 160C92 154 116 154 118 160M118 157C126 155 126 161 118 161" className="stroke-paper-ink" strokeWidth={1.5} fill="none" strokeLinecap="round" />
+      <path d="M200 160H296" className="stroke-foreground" strokeWidth={9} strokeLinecap="round" />
+      <path d="M293 156L222 40" className="stroke-foreground" strokeWidth={8} strokeLinecap="round" />
+      <circle cx={220} cy={47} r={4} className="fill-light" />
+    </svg>
+  );
+}

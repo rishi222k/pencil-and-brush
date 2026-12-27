@@ -11,8 +11,9 @@ import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState, type Services } from "@/lib/lesson";
 import { Room } from "@/lib/room";
 import type { Drawing } from "@/lib/lessons";
-import { fresh, store, type Progress } from "@/lib/progress";
-import { Home, Welcome } from "./home";
+import { fresh, pick, store, type Progress } from "@/lib/progress";
+import { FirstTime } from "./first-time";
+import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
@@ -102,13 +103,19 @@ export function DrawingApp({ services }: { services: Services }) {
   const [lesson] = useState(() => new Room(services));
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
   const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
-  const [lang, setLang] = useState<Lang>("en-IN");
+  /** Kept with their progress. On a first visit there is nothing to keep it with yet, so it waits here. */
+  const [picked, setPicked] = useState<Lang | null>(null), lang = picked ?? progress?.lang ?? "en-IN";
+  const setLang = (l: Lang) => { setPicked(l); if (progress) store.set({ ...progress, lang: l }); };
   const [own, setOwn] = useState(false);
   const [camera, setCamera] = useState<PhoneCamera>("environment");
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
+  /** The first-time screens, opened again from the catalog. */
+  const [tour, setTour] = useState(false);
   const across = camera === "user";
   const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera); };
+  /** They have seen how it works, so it doesn't open by itself again. */
+  const met = () => { store.set({ ...(progress ?? fresh()), lang }); setTour(false); };
   const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
@@ -137,7 +144,10 @@ export function DrawingApp({ services }: { services: Services }) {
       </div>
     </main>
   );
-  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
+  if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : <>
+    <Home progress={progress ?? fresh()} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
+    <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={met} onStart={() => { met(); setReady(true); start(pick(progress ?? fresh())); }} />
+  </>;
   const letters = { own, setOwn };
   if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
 
