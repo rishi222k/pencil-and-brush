@@ -7,15 +7,18 @@ type Copy = {
   stop: string; home: string; noMic: string; noCamera: string;
   /** Under the small picture in the corner. Only where someone has written it. */
   finished?: string; thisStep?: string;
+  back?: string; /** What the camera makes of the page. */ sees?: string; covered?: string; looking?: string;
+  /** Before anyone has spoken. */
+  hint?: string; /** On the last screen, to go on with the drawing. */ reopen?: string;
 };
 const words: Record<Lang, Copy> = {
   "en-IN": {
     step: "Step", wait: "One moment", check: "Look at mine", recheck: "Look again", next: "Next", finish: "Finish", again: "Again",
-    stop: "Stop drawing", home: "All drawings", finished: "Finished", thisStep: "This step", noMic: "I can't hear you without the microphone. The buttons work.", noCamera: "I can't see without the camera, so tap Next after each part.",
+    stop: "Stop drawing", home: "All drawings", finished: "Finished", thisStep: "This step", back: "Back", sees: "I can see your page", covered: "I can't see your drawing", looking: "Looking", hint: "Talk any time. Ask how it looks, ask how to draw something, or say next, go back or say it again.", reopen: "Back to the last step", noMic: "I can't hear you without the microphone. The buttons work.", noCamera: "I can't see without the camera, so tap Next after each part.",
   },
   "hi-IN": {
     step: "Step", wait: "एक second", check: "मेरा देखिए", recheck: "फिर देखिए", next: "आगे", finish: "हो गया", again: "फिर से",
-    stop: "बंद कीजिए", home: "सारी drawings", finished: "पूरी drawing", thisStep: "ये step", noMic: "Mic बंद है। Buttons से चलाइए।", noCamera: "Camera बंद है। हर step के बाद आगे दबाइए।",
+    stop: "बंद कीजिए", home: "सारी drawings", finished: "पूरी drawing", thisStep: "ये step", back: "पीछे", sees: "आपका page दिख रहा है", covered: "Drawing दिख नहीं रही", looking: "देख रहे हैं", hint: "कभी भी बोलिए। पूछिए कि कैसा बन रहा है, या कुछ कैसे बनाएँ। या बोलिए next, पीछे चलिए, फिर से बोलिए।", reopen: "आख़िरी step पर वापस", noMic: "Mic बंद है। Buttons से चलाइए।", noCamera: "Camera बंद है। हर step के बाद आगे दबाइए।",
   },
   "bn-IN": {
     step: "ধাপ", wait: "একটু অপেক্ষা করুন", check: "আমারটা দেখুন", recheck: "ফের দেখুন", next: "পরের ধাপ", finish: "শেষ", again: "আবার",

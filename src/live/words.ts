@@ -10,6 +10,11 @@ export const LINES: Record<Exclude<Clip, "step" | "help" | "end">, string> = {
   marks: "I can see your marks. Add as many as you like, then say next.",
   looking: "One second, let me look.",
   "no-look": "I didn't get a clear look. Ask me once more.",
+  ready: "Say next when you're ready.",
+  "ready-last": "That was the last step. Say next when you want to finish.",
+  back: "Sure, let's go back.",
+  wait: "Take your time.",
+  here: "I'm here, and I can see your page.",
 };
 const WAY: Record<string, string> = { up: "sits a little higher", down: "sits a little lower", left: "sits a little further left", right: "sits a little further right", other: "runs a little differently" };
 const PLACES = ["near the top left", "at the top", "near the top right", "on the left", "in the middle", "on the right", "near the bottom left", "at the bottom", "near the bottom right"];

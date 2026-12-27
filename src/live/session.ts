@@ -22,21 +22,38 @@ export type Body = {
   over: (ended: Ended) => void;
 };
 export type Drawing = { id: string; stages: { say: string }[]; done: string };
-/** Longer than this without being sure what someone wants, and we let it go. */
+/** Longer than this without being sure what someone wants, and we take the safest guess. */
 const DOUBT = 900;
+/** How sure Prism has to be. A look or "I can see your page" changes nothing, so those need less. */
+const NEEDS: Record<string, number> = { check: 0.5, wait: 0.5, there: 0.35 };
 /** Whether words that may be cut off are still worth acting on after that wait. "Next" alone often looks cut off, but nothing unfinished ever sounded this much like it. A look changes nothing, so asking for one needs less certainty. */
-export const enough = (wants: string, sure: number, whole: number) => whole > 0.35 ? sure > (wants === "check" ? 0.5 : 0.7) : wants === "next" && sure > 0.9;
+export const enough = (wants: string, sure: number, whole: number) => whole > 0.35 ? sure > (NEEDS[wants] ?? 0.7) : wants === "next" && sure > 0.9;
 
 /** How sure Prism is of what they want. "Done, what's next?" is torn between "next" and "question" in some languages, and both mean the same thing there, so they count together.
  *  "Is this done?" is torn between "next" and "check" instead. That one must not move anyone on. */
 export const certain = (wants: string, p: Record<string, number>, whole: number) => whole > 0.7 && (wants === "next" || wants === "question") && (p.check ?? 0) < 0.1 ? (p.next ?? 0) + (p.question ?? 0) : p[wants];
 
+/** Asking to go back, in the words people use. Prism sometimes takes "previous step" for "next step", and that is the wrong way. */
+const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\b(?:previous|earlier) step\b|\bstep before\b|पिछल[ाेी]|पीछे|वापस/i, LAST = /\blast step\b/i;
+/** Calling us, and nothing more. */
+const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
+/** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
+export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
+  if (CALL.test(words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim())) return { wants: "there", sure: 1 };
+  const sure = certain(wants, p, whole), back = BACK.test(words) || (!last && LAST.test(words));
+  return back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5)) ? { wants: "back", sure: 0.95 } : { wants, sure };
+}
+/** Still not sure, and they clearly said something whole to us. Saying nothing would leave them waiting. A look or an answer is always safe, and only being sure moves the lesson. */
+export function otherwise(words: string, wants: string, whole: number): Wants {
+  if (wants === "nothing" || whole <= 0.35) return "nothing"; if (wants === "next" || wants === "check") return "check"; return words.trim().split(/\s+/).length > 2 ? "question" : "nothing";
+}
+
 /** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
 export class Session {
   mind: Mind; private parts: string[] = []; private from = 0; private forget = () => {}; private speaking = false; private live: number | null = null; private lastNote = ""; private finished = false;
   private body: Body; private lesson: Drawing;
-  constructor(body: Body, lesson: Drawing, loose: number[], speakUp = false, sees = false) {
-    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, speakUp, sees }); this.mind = m; this.act(acts, m);
+  constructor(body: Body, lesson: Drawing, loose: number[], speakUp = false, sees = false, from = 0) {
+    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, speakUp, sees, from }); this.mind = m; this.act(acts, m);
   }
   tell(f: Fact) { if (this.finished) return; const was = this.mind, [m, acts] = decide(was, f, this.body.now()); this.mind = m; this.act(acts, was); }
   /** GPT-Live came or went. Only while it is there may its notes start a sentence. */
@@ -55,11 +72,11 @@ export class Session {
     }
   }
   private ended(m: Mind): Ended {
-    if (m.sees) return m.agree || (m.loose.includes(m.step) && m.glance?.done) ? (m.told.length ? "fixed" : "first") : "moved";
+    if (m.sees) return m.kind || m.agree || (m.loose.includes(m.step) && m.glance?.done) ? (m.told.length ? "fixed" : "first") : "moved";
     if (m.told.length) return m.page.slip ? "moved" : "fixed"; return m.page.done >= (m.loose.includes(m.step) ? 0.05 : RULES.done) ? "first" : "moved";
   }
   private sentences(clip: Clip, step: number, slip?: Slip) {
-    if (clip === "step") return [this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; return [LINES[clip]];
+    if (clip === "step") return [this.lesson.stages[step].say]; if (clip === "back") return [LINES.back, this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; return [LINES[clip]];
   }
 
   /** Nobody is talking, nobody waits for an answer, and there has been time to find out what the last words meant. */
@@ -73,9 +90,9 @@ export class Session {
     if (m.t === "heard") { this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; }
     if (m.t === "judged") {
-      if (this.speaking || m.id !== this.parts[0]) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.tell({ t: "meant", wants: wants === "next" && this.from !== this.mind.step ? "nothing" : wants, words: m.id }); }; // the lesson went on by itself while we worked out that they said "next", so they have what they asked for
+      if (this.speaking || m.id !== this.parts[0]) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id }); }; // they pressed the button as well, so they have what they asked for
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
-      this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : "nothing"); });
+      this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }
   }
   /** GPT-Live said something. A real note is one short sentence it has not made before. */

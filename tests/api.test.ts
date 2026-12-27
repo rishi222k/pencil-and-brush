@@ -68,15 +68,16 @@ test("an unreadable look is an error, never a judgement", async () => {
   for (looked of ["not json", "{}", '{"view":"maybe","note":"x"}']) expect((await send(check, views)).status).toBe(502);
 });
 test("the live look asks about each part of the step, and our code decides whether that is enough", async () => {
-  const shell = { ...views, lesson: "shell", step: 0, live: true }, say = (o: object) => { looked = JSON.stringify({ view: "clear", part1: "there", part2: "there", part3: "there", enough: true, note: "The oval aligns well.", x: 500, y: 250, ...o }); };
-  say({}); const good = (await send(check, shell)).json; expect(good).toEqual({ view: "clear", there: true, done: 1, off: null, note: expect.any(String), x: 0.5, y: 0.25 }); expect(SAYS.shell[0].good).toContain(good.note); // our own sentence, not the model's
+  const shell = { ...views, lesson: "shell", step: 0, live: true }, say = (o: object) => { looked = JSON.stringify({ view: "clear", part1: "there", part2: "there", part3: "there", enough: true, note: "The oval aligns well.", ...o }); };
+  say({}); const good = (await send(check, shell)).json; expect(good).toEqual({ view: "clear", there: true, done: 1, off: null, need: null, part: null, note: expect.any(String) }); expect(SAYS.shell[0].good).toContain(good.note); // our own sentence, not the model's
   const text = JSON.parse(seen[0].body).messages[0].content[0].text as string; for (const p of LIVE.shell.parts[0]) expect(text).toContain(p); expect(text).toContain("any table");
-  say({ part3: "not_there" }); expect((await send(check, shell)).json).toMatchObject({ there: false, done: expect.closeTo(2 / 3), off: null, note: SAYS.shell[0].parts[2].add }); // the model said "enough", and the missing opening still counts
-  say({ part3: "different", enough: false }); expect((await send(check, shell)).json).toMatchObject({ there: false, off: LIVE.shell.parts[0][2], note: SAYS.shell[0].parts[2].fix });
+  say({ part3: "not_there" }); expect((await send(check, shell)).json).toMatchObject({ there: false, done: expect.closeTo(2 / 3), off: null, need: "add 2", part: 2, note: SAYS.shell[0].parts[2].add }); // the model said "enough", and the missing opening still counts
+  say({ part3: "different", enough: false }); expect((await send(check, shell)).json).toMatchObject({ there: false, off: LIVE.shell.parts[0][2], part: 2, note: SAYS.shell[0].parts[2].fix });
+  say({ part2: "started" }); expect((await send(check, shell)).json).toMatchObject({ there: false, done: expect.closeTo(2.5 / 3), off: null, need: "more 1", part: 1, note: SAYS.shell[0].parts[1].more }); // half a line is not a line, whatever the model makes of the whole
   say({ enough: false }); expect((await send(check, shell)).json).toMatchObject({ there: true, note: expect.toBeOneOf(SAYS.shell[0].good) }); // every line is there, so a step of lines is done
   say({ enough: false, part2: "different" }); expect((await send(check, shell)).json).toMatchObject({ there: false });
-  say({ enough: false }); expect((await send(check, { ...shell, step: 3 })).json).toMatchObject({ there: false, done: 1, note: MORE }); // shading can be there and still be too light
-  say({ view: "covered" }); expect((await send(check, shell)).json).toMatchObject({ there: false, view: "covered" });
+  say({ enough: false }); expect((await send(check, { ...shell, step: 3 })).json).toMatchObject({ there: false, done: 1, need: "more", part: null, note: MORE }); // shading can be there and still be too light
+  say({ view: "covered" }); expect((await send(check, shell)).json).toMatchObject({ there: false, view: "covered", need: null, part: null });
   say({ part2: "maybe" }); expect((await send(check, shell)).status).toBe(502);
 });
 test("every live lesson names the parts of each step", () => { for (const [id, l] of Object.entries(LIVE)) { const steps = DRAWINGS.find((b) => b.id === id)!.stages.length; expect(l.parts).toHaveLength(steps); expect(l.where).toHaveLength(steps); for (const p of l.parts) expect(p.length).toBeGreaterThan(0); } });

@@ -15,7 +15,6 @@
   /* Every panel moves the same way. Colours and fades use a plain 200 ms. */
   --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
   --animate-wave: wave 1.05s ease-in-out infinite;
-  --animate-ring: ring-in 600ms 250ms var(--ease-panel) both;
   --color-peach: var(--peach);
   --color-peach-foreground: var(--peach-foreground);
   --color-sky: var(--sky);
@@ -70,7 +69,7 @@
   /* The paper itself. Everything else comes from the shadcn theme. */
   --paper: oklch(1 0 0);
   --paper-ink: oklch(0.32 0.01 80);
-  /* The accent: new lines, progress, and the ring around a spot. */
+  /* The accent: the lines that show how, progress, and the part being talked about. */
   --light: oklch(0.68 0.2 38);
   /* The live window matches the black of the phone's own notch. */
   --island-ink: oklch(0 0 0);
@@ -132,13 +131,8 @@
 }
 
 @keyframes wave { 50% { transform: scaleY(0.4); } }
-@keyframes ring-in { from { stroke-dashoffset: 1; fill-opacity: 0; } to { stroke-dashoffset: 0; } }
 
-/* Where the live window points its picture. Registered, so it can move smoothly. */
-@property --fx { syntax: "<number>"; inherits: true; initial-value: 0.5; }
-@property --fy { syntax: "<number>"; inherits: true; initial-value: 0.5; }
-
-/* The sizes of the live window. `--island` leaves room for a real notch, when the page runs under one. */
+/* The sizes of the camera. `--island` leaves room for a real notch, when the page runs under one. */
 .lesson {
   --island: max(0.4375rem, env(safe-area-inset-top) - 0.75rem);
   --small-w: 10.75rem;
@@ -147,7 +141,6 @@
   --open-h: calc(max(17rem, 45dvh) + var(--island));
 }
 @media (min-width: 48rem) {
-  .lesson { --open-w: min(100vw - 28rem - 12rem, 34rem); --open-h: 50dvh; }
-  /* On a wide screen the camera keeps its own shape beside the steps, so the whole desk shows. It never opens, closes or moves. */
-  .lesson[data-camera="true"] { --island: 0.4375rem; --open-w: min(100vw - 28rem - 5rem, 56rem); --open-h: min(var(--open-w) * 0.5625 + 4.25rem, 100dvh - 2.5rem); --small-w: var(--open-w); --small-h: var(--open-h); }
+  /* On a wide screen the camera sits small at the top of the column beside the drawing, and grows no wider than that. */
+  .lesson { --side: min(27rem, 42vw); --small-w: 12rem; --small-h: 6.75rem; --open-w: var(--side); --open-h: calc(var(--side) * 0.5625); }
 }

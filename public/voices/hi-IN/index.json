@@ -31,6 +31,26 @@
   "said": "ठीक से दिखा नहीं। एक बार फिर पूछिए।",
   "file": "4b72adab054b.mp3"
  },
+ "Say next when you're ready.": {
+  "said": "तैयार हों, तो next बोल दीजिए।",
+  "file": "551f5236d3d5.mp3"
+ },
+ "That was the last step. Say next when you want to finish.": {
+  "said": "ये आख़िरी step था। पूरा करना हो, तो next बोल दीजिए।",
+  "file": "ffd6dca5e9e3.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "ठीक है, पीछे चलते हैं।",
+  "file": "baf069511b76.mp3"
+ },
+ "Take your time.": {
+  "said": "आराम से कीजिए।",
+  "file": "2e438fa4dd2b.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "जी, आपका page दिख रहा है।",
+  "file": "c962f80d110c.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": {
   "said": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे एक बड़ा circle बनाइए, और उसके ऊपर एक छोटा, जो बड़े वाले पर थोड़ा चढ़ा हो।",
   "file": "f00c31577058.mp3"

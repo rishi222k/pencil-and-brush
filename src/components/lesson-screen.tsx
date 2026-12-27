@@ -1,25 +1,26 @@
 "use client";
-import { useState } from "react";
-import { Flashlight, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, EyeOff, Flashlight, Mic, MicOff, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, instruction, lessonText, permissionNote } from "@/lib/lesson-text";
-import { Notch, isOpen, matchesWide, panel } from "./notch";
+import { Guide } from "./guide";
+import { Notch, Wave, isOpen, panel } from "./notch";
 import { Step } from "./step";
 
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
 
-/** On a phone the open window leaves only a strip here. A cut-off drawing helps nobody, so it fades until the window folds away. */
+/** On a phone the open camera leaves only a strip here. A cut-off drawing helps nobody, so it fades until the camera is small again. */
 const room = (open: boolean) => `transition-[opacity,visibility] duration-200 ${open ? "[@container_(max-height:7rem)]:invisible [@container_(max-height:7rem)]:opacity-0" : ""}`;
 
 /** The finished drawing, small in the corner. A tap makes it big, and another tap goes back to the step. */
 function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => void }) {
-  const end = s.drawing.stages.length - 1; if (s.step === end) return null;
+  const end = s.drawing.stages.length - 1, t = lessonText(s.lang); if (s.step === end) return null;
   return (
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
-      className={`${room(isOpen(s))} absolute top-3 ${s.drawing.left ? "left-4 md:left-auto" : "right-4"} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring ${s.stream ? "md:right-0" : "md:right-10"}`}>
-      <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-20 rounded-2xl shadow-sm short:size-14 md:size-28" />
-      {lessonText(s.lang).finished && <span className="block pt-1 text-muted-foreground">{on ? lessonText(s.lang).thisStep : lessonText(s.lang).finished}</span>}
+      className={`${room(isOpen(s))} absolute top-0 ${s.drawing.left ? "left-0" : "right-0"} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
+      <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-18 rounded-2xl ring-1 ring-foreground/10 short:size-14 md:size-28" />
+      {t.finished && <span className="block pt-1 text-muted-foreground">{on ? t.thisStep : t.finished}</span>}
     </button>
   );
 }
@@ -28,56 +29,100 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
 function How({ s }: { s: LessonState }) {
   const how = howTo(s.drawing, s.step, s.lang), n = s.drawing.stages.length; if (!how) return null;
   return (
-    <div className="flex items-center gap-4 short:gap-3 short:text-sm">
-      <span aria-hidden className="size-20 shrink-0 rounded-full bg-paper short:size-12 ring-1 ring-foreground/10 md:size-24" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />
+    <div className="flex min-h-17 items-center gap-4 short:min-h-14 short:gap-3 short:text-sm">
+      <span aria-hidden className="size-16 shrink-0 rounded-full bg-paper ring-1 ring-foreground/10 short:size-12 md:size-18" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />
       <p className="leading-snug"><span className="block font-medium">{how.pencil}</span><span className="block text-muted-foreground">{how.hand}</span></p>
+    </div>
+  );
+}
+
+/** Both sides of the talk, newest at the bottom. What they say shows at once, so they know it was heard. */
+function Talk({ s }: { s: LessonState }) {
+  const box = useRef<HTMLDivElement>(null), t = lessonText(s.lang), last = s.talk.findLastIndex((x) => x.who === "app");
+  useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [s.talk]);
+  return (
+    <div ref={box} role="log" aria-label="What was said" tabIndex={0} className="hidden min-h-0 flex-1 flex-col overflow-y-auto rounded-3xl bg-card p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:flex">
+      {s.talk.length ? <ol className="mt-auto space-y-3">
+        {s.talk.map((x, i) => <li key={i}>
+          {x.step !== s.talk[i - 1]?.step && <p className="pb-2 text-sm text-muted-foreground">{t.step} {x.step + 1}</p>}
+          <p className={x.who === "you" ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 text-pretty" : `max-w-[92%] text-lg leading-snug text-pretty ${i === last ? "" : "text-muted-foreground"}`}>{x.text}</p>
+        </li>)}
+      </ol> : t.hint && <p className="mt-auto text-muted-foreground text-pretty">{t.hint}</p>}
+    </div>
+  );
+}
+
+/** On a phone there is room for the last thing said. It takes the place of the pencil tip while it matters. */
+function Latest({ s }: { s: LessonState }) {
+  const x = s.talk.at(-1)!;
+  return <p className={`line-clamp-3 min-h-17 content-center text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${x.text}”` : x.text}</p>;
+}
+
+/** What the camera makes of the page, in a few words, and the switches that belong to it. */
+function Seeing({ s, act }: { s: LessonState; act: LessonActions }) {
+  const t = lessonText(s.lang), lost = s.view === "covered", looking = s.eye === "looking";
+  return (
+    <div className="flex h-full flex-col justify-between py-0.5">
+      <p role="status" className="flex items-center gap-2.5 leading-snug">{lost && !looking && !s.talking ? <EyeOff className="size-5 shrink-0 text-light" aria-hidden /> : <Wave on={s.talking || looking} />}<span className="text-pretty">{looking ? t.looking : lost ? t.covered : s.view ? t.sees : ""}</span></p>
+      <div className="flex gap-2">
+        {s.mic !== null && <Button variant="secondary" size="icon" className="size-11" onClick={act.toggleMic} aria-label="Microphone" aria-pressed={s.mic}>{s.mic ? <Mic /> : <MicOff />}</Button>}
+        {s.torch !== null && <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-11" onClick={act.toggleTorch} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
+        <Button variant="secondary" size="icon" className="size-11" onClick={act.stop} aria-label={t.stop}><X /></Button>
+      </div>
     </div>
   );
 }
 
 export type LessonActions = {
   attach: (v: HTMLVideoElement | null) => void; toggleEye: () => void; toggleMic: () => void; stop: () => void; toggleTorch: () => void;
-  check: () => void; next: () => void; repeat: () => void;
+  check: () => void; next: () => void; back: () => void; repeat: () => void;
 };
 
-/** What to draw is the main thing. The live window stays in the notch until it has something to show. */
+/** The drawing they follow is the main thing. Beside it: what to do, and the talk. The camera is small, because it is there for the app. */
 export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boolean; act: LessonActions }) {
   const t = lessonText(s.lang), english = s.lang === "en-IN", [ahead, setAhead] = useState<number | null>(null);
-  const { drawing } = s, steps = drawing.stages.length, last = s.step === steps - 1;
+  const { drawing } = s, steps = drawing.stages.length, last = s.step === steps - 1, end = ahead === s.step;
   const waiting = s.status === "connecting", camera = !!s.stream || waiting, open = isOpen(s), look = !!s.seen && !!s.stream && canLook;
-  const picture = <>
-          <div className={`mx-6 flex shrink-0 gap-1.5 ${camera ? "md:mx-0" : "md:mx-10"}`} role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>
-          <div className="relative min-h-0 flex-1 overflow-hidden [container-type:size]">
-            <div className={`${room(open)} absolute top-1/2 left-1/2 aspect-square w-[min(100cqw-2rem,135cqh)] -translate-x-1/2 -translate-y-1/2 ${camera ? "md:left-0 md:w-[min(100cqw-7.5rem,118cqh)] md:translate-x-0" : ""}`}>
-              <Step drawing={drawing} step={ahead === s.step ? steps - 1 : s.step} now={ahead !== s.step} bare className="w-full" />
-            </div>
-            <Finished s={s} on={ahead === s.step} onTap={() => setAhead(ahead === s.step ? null : s.step)} />
-          </div>
-  </>;
+  const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || (s.eye !== "small" && s.eye !== "glance"));
+  const height = { height: open ? "var(--open-h)" : "var(--small-h)" };
   return (
-    <main lang={s.lang} data-camera={camera} className="lesson flex h-dvh flex-col overflow-hidden bg-background md:flex-row">
-      <section className="relative flex min-h-0 flex-1 flex-col" aria-label="Picture and camera">
-        <p role="status" className="sr-only">{STATUS[s.status]}</p>
-        {camera && <Notch s={s} act={act} />}
-        <div className={`absolute inset-x-4 top-[calc(1rem+env(safe-area-inset-top)*0.8)] z-10 flex justify-between transition-opacity duration-200 ${open ? "pointer-events-none opacity-0 md:pointer-events-auto md:opacity-100" : ""} ${camera ? "md:hidden" : ""}`} inert={open && !matchesWide()}>
+    <main lang={s.lang} data-camera={camera} className="lesson relative flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[minmax(0,1fr)_var(--side)] md:gap-6 md:p-4 md:pr-6">
+      <p role="status" className="sr-only">{STATUS[s.status]}</p>
+      {camera && <Notch s={s} act={act} />}
+      <section className="relative flex min-h-0 flex-1 flex-col gap-3 px-4 md:px-0" aria-label="The drawing">
+        <div className={`absolute inset-x-4 top-[calc(1rem+env(safe-area-inset-top)*0.8)] z-10 flex justify-between transition-opacity duration-200 md:hidden ${open ? "pointer-events-none opacity-0" : ""}`} inert={open}>
           <Button variant="secondary" size="icon" className="size-12" onClick={act.stop} aria-label={t.stop}><X /></Button>
           {s.torch !== null && <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-12" onClick={act.toggleTorch} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
         </div>
-        <div aria-hidden className={`shrink-0 transition-[height] ${panel(open)} ${camera ? "md:hidden" : ""}`} style={{ height: !camera ? "calc(5rem + env(safe-area-inset-top))" : open ? "calc(var(--open-h) + 1.75rem)" : "calc(var(--small-h) + 1.75rem)" }} />
-        <div className={`flex min-h-0 flex-1 flex-col ${camera ? "md:hidden" : ""}`}>{picture}</div>
-      </section>
-      <section className={`flex shrink-0 flex-col gap-2.5 short:gap-2 px-6 md:gap-4 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:w-md md:p-10 ${camera ? "md:py-8" : "md:justify-center"}`} aria-label="What to do">
-        {camera && <div className="hidden min-h-0 flex-1 flex-col md:flex">{picture}</div>}
-        <div className="space-y-1">
-          {!waiting && <p className="font-medium text-muted-foreground">{`${t.step} ${s.step + 1} ${english ? "of" : "/"} ${steps}`}</p>}
-          <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? `text-[1.6875rem] leading-tight tracking-tight short:text-xl ${camera ? "md:text-3xl" : "md:text-4xl"}` : `text-xl leading-snug ${camera ? "md:text-2xl" : "md:text-3xl"}`}`} aria-live="polite">{(!waiting && instruction(drawing, s.step, s.lang, s.task)) || t.wait}</p>
+        <div aria-hidden className={`shrink-0 transition-[height] md:hidden ${panel(open)}`} style={{ height: !camera ? "calc(4.25rem + env(safe-area-inset-top))" : `calc(${height.height} + 0.625rem)` }} />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 rounded-3xl bg-paper p-4 md:gap-5 md:rounded-[2rem] md:p-6">
+          <div className="flex shrink-0 gap-1.5" role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{drawing.stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-200 ${i <= s.step ? "bg-light" : "bg-foreground/12"}`} />)}</div>
+          <div className="relative min-h-0 flex-1 [container-type:size]">
+            <div className={`${room(open)} absolute top-1/2 left-1/2 aspect-square w-[min(100cqw,112cqh)] -translate-x-1/2 -translate-y-1/2`}>
+              <Guide drawing={drawing} step={end ? steps - 1 : s.step} show={s.show} still={end || waiting} className="size-full" />
+            </div>
+            <Finished s={s} on={end} onTap={() => setAhead(end ? null : s.step)} />
+            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 left-0 h-11 gap-2 px-4 text-base`} onClick={act.repeat}><RotateCcw />{t.again}</Button>}
+          </div>
         </div>
-        {!waiting && <How s={s} />}
-        {s.note && <p role="status" className="text-muted-foreground short:text-sm">{permissionNote(s.note, s.lang)}</p>}
-        <div className={english ? "flex gap-2" : "grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2 [&_button]:h-auto [&_button]:min-h-14 [&_button]:px-2 [&_button]:text-base [&_button]:whitespace-normal"}>
-            {look && <Button className="h-14 flex-1 text-lg" disabled={s.status !== "watching"} onClick={act.check}>{s.eye === "fix" ? t.recheck : t.check}</Button>}
-            <Button variant={look ? "secondary" : "default"} className={`h-14 px-5 ${look ? "text-base" : "flex-1 text-lg"}`} disabled={waiting} onClick={act.next}>{last ? t.finish : look || !english ? t.next : "Next step"}</Button>
-            <Button variant="secondary" className="h-14 px-5 text-base" disabled={waiting} onClick={act.repeat}>{t.again}</Button>
+      </section>
+      <section className="flex shrink-0 flex-col gap-2.5 px-6 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] short:gap-2 md:min-h-0 md:gap-4 md:p-0" aria-label="What to do">
+        {camera && <div className={`hidden shrink-0 transition-[height] md:block ${panel(open)}`} style={height}>{!open && <div className="h-full pl-[calc(var(--small-w)+1rem)]"><Seeing s={s} act={act} /></div>}</div>}
+        <div className="shrink-0 space-y-1">
+          <div className="flex items-center justify-between">
+            <p className="font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${english ? "of" : "/"} ${steps}`}</p>
+            {!camera && <Button variant="secondary" size="icon" className="hidden size-11 md:inline-flex" onClick={act.stop} aria-label={t.stop}><X /></Button>}
+          </div>
+          <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[1.75rem]" : "text-xl leading-snug md:text-2xl"}`} aria-live="polite">{(!waiting && instruction(drawing, s.step, s.lang, s.task)) || t.wait}</p>
+        </div>
+        {!waiting && <div className={`shrink-0 ${fresh ? "hidden md:block" : ""}`}><How s={s} /></div>}
+        {fresh && <div className="md:hidden"><Latest s={s} /></div>}
+        <Talk s={s} />
+        {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{permissionNote(s.note, s.lang)}</p>}
+        <div className="flex shrink-0 gap-2">
+          <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back ?? "Back"}><ArrowLeft /></Button>
+          {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.eye === "fix" ? t.recheck : t.check}</Button>}
+          <Button variant={look && !s.ready ? "secondary" : "default"} className={`h-auto min-h-14 px-6 text-lg whitespace-normal ${look ? "" : "flex-1"}`} disabled={waiting} onClick={act.next}>{last ? t.finish : t.next}</Button>
         </div>
       </section>
     </main>

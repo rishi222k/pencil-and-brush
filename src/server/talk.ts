@@ -9,7 +9,7 @@ import { LIVE } from "../live/books.ts";
 import { answering, CANNOT_TELL, differs, LANGUAGE, look, telling, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, HINDI, SAYS } from "../live/says.ts";
 import { howTo } from "../lib/lesson-text.ts";
-import { certain } from "../live/session.ts";
+import { meaning } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
 import { PRICE } from "./prices.ts";
 import { VOICE } from "./voice.ts";
@@ -17,7 +17,16 @@ import type { Lang } from "../lib/languages.ts";
 
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
-  wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: { check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" The words may be misheard, such as "Gmail like this"', question: 'Asking how, where or what to draw, such as "how do I draw this?"', next: "Asking to move on, saying next or next step, or saying they are finished or have already done it", repeat: "Asking to hear it again", nothing: "Nothing: not talking to the helper" } },
+  wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: {
+    check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" or "how about now?" The words may be misheard, such as "Gmail like this"',
+    question: 'Asking how, where or what to draw, such as "how do I draw this?", or saying that something went wrong, such as "I pressed too hard"',
+    next: "Asking to move on, saying next or next step, or saying they are finished or have already done it",
+    back: 'Asking to return to the step before, or saying the helper moved on too early, such as "go back", "I wasn\'t done yet" or "पीछे चलिए"',
+    repeat: "Asking to hear it again",
+    wait: 'Asking for more time, such as "give me a minute" or "hold on"',
+    there: 'Calling the helper, or asking whether it can see or hear them, such as "hello?", "can you see it now?" or "दिख रहा है?"',
+    nothing: 'Nothing: talking to someone else, or only thinking aloud, such as "oh, I see"',
+  } },
   tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
 /** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
@@ -117,7 +126,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
       // "Please speak in Hindi" and no more: say the step again in Hindi.
       const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
-      say({ t: "judged", id, whole: a.done.noul, ...(again ? { wants: "repeat", sure: 1 } : { wants, sure: certain(wants, p, a.done.noul) }), ...(other && { lang: to }), ...(asked && { asked: true }) });
+      say({ t: "judged", id, whole: a.done.noul, ...(again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1)), ...(other && { lang: to }), ...(asked && { asked: true }) });
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {

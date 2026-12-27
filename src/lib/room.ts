@@ -13,12 +13,12 @@ export class Room {
   private video: HTMLVideoElement | null = null;
   subscribe = (f: () => void) => { const a = this.one.subscribe(f), b = this.live.subscribe(f); return () => { a(); b(); }; };
   get = () => this.now.get();
-  start(d: Drawing, mode: Mode, lang: Lang, camera: PhoneCamera) {
+  start(d: Drawing, mode: Mode, lang: Lang, camera: PhoneCamera, from = 0) {
     const to = this.services.talk && d.id in LIVE && mode !== "live" ? this.live : this.one;
     if (to !== this.now) { const was = this.now; was.attach(null); this.now = to; was.stop(); to.attach(this.video); }
-    return to.start(d, mode, lang, camera);
+    return to.start(d, mode, lang, camera, from);
   }
   attach = (v: HTMLVideoElement | null) => { this.video = v; this.now.attach(v); };
-  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; repeat = () => { this.now.repeat(); };
+  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; back = () => { this.now.back(); }; repeat = () => { this.now.repeat(); };
   toggleEye = () => this.now.toggleEye(); toggleMic = () => this.now.toggleMic(); toggleTorch = () => this.now.toggleTorch();
 }

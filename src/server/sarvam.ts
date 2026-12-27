@@ -3,7 +3,7 @@ import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
-import { HINDI, says } from "@/live/says";
+import { HINDI, says, subject } from "@/live/says";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
@@ -78,6 +78,7 @@ export async function hear(wav: Buffer, lang: Lang) {
 
 const INTENTS = {
   next: "They want the next step without a check",
+  back: "They want to go back to the step before",
   repeat: "They want the instruction again, or slower",
   check: "They finished this part, or want their drawing looked at",
   question: "They are confused or asking something about the drawing",
@@ -145,14 +146,14 @@ Return JSON:
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }
 
-export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; note: string; x: number; y: number };
+export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string };
 /**
  * The look that leads the live lesson. It works from a plain photo at any angle, on any table, with the page cut off.
  * The model only says which parts it can find. Whether that is enough to go on is worked out here.
  */
 export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[] }): Promise<Parts> {
-  const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "not_there", "different"];
-  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", "note", "x", "y"], properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])), enough: { type: "boolean" }, note: LOOK.properties.note, x: LOOK.properties.x, y: LOOK.properties.y } };
+  const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "started", "not_there", "different"];
+  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", "note"], properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])), enough: { type: "boolean" }, note: LOOK.properties.note } };
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "gemma4", temperature: 0.1, max_tokens: 250,
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema } },
@@ -162,17 +163,18 @@ This step: "${b.stage.say}"
 First, view: "covered" if something hides the drawing or the paper is not in the photo, "nothing_yet" if the paper is empty, otherwise "clear".
 Then look at the photo for each part of this step, one at a time:
 ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
-For each part say "there" if it is drawn, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
+For each part say "there" if it is drawn all the way, "started" if only some of it is drawn so far, such as a line that does not go all the way round yet, or an area that is outlined or only partly filled with pencil and still has bare paper in it, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
 - enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${KIND} A part that is not there at all is not enough.
-- note: one plain sentence under 14 words, said aloud to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, say what works and what it does for the drawing, like "Those light ovals give you a good frame to build on." or "The roof sits well on the walls, so the house feels solid." Never only describe what is on the page. It is a calm statement, never a question. Talk about the drawing, not the person: "the fish's body", never "your body" or "your curves". Everyday words, not gushing: no "lovely", "beautiful" or "natural". No "please", no pet names, no question. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".
-- x, y: the spot in image 2 the note is about, from 0 to 1000, left to right and top to bottom.` },
+- note: one plain sentence under 14 words, said aloud to them. If a part is different or not there, invite them to draw or change that one part and say where it goes. If every part is there, say what works and what it does for the drawing, like "Those light ovals give you a good frame to build on." or "The roof sits well on the walls, so the house feels solid." Never only describe what is on the page. It is a calm statement, never a question. Talk about the drawing, not the person: "the fish's body", never "your body" or "your curves". Everyday words, not gushing: no "lovely", "beautiful" or "natural". No "please", no pet names, no question. Never a mark or a verdict: no "correct", "wrong", "missing" or "good job".` },
       { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: b.paper } },
     ] }],
   }, 8000);
   try {
     const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => String(o[k]));
     if (!LOOK.properties.view.enum.includes(String(o.view)) || typeof o.note !== "string" || found.some((f) => !states.includes(f))) throw new Error("shape");
-    const spot = (v: unknown) => Math.min(1, Math.max(0, Number(v) / 1000 || 0)), clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different"), there = clear && !found.includes("not_there") && (o.enough === true || (!b.stage.tidy && found.every((f) => f === "there"))); // a step that is only lines is done when every line is there. Shading can be there and still too light
-    return { view: o.view as Look["view"], there, done: found.filter((f) => f !== "not_there").length / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, note: (clear && says(b.drawing.id, b.drawing.stages.indexOf(b.stage), found, there)) || o.note.trim().slice(0, 200), x: spot(o.x), y: spot(o.y) };
+    const clear = o.view === "clear", empty = found.every((f) => f === "not_there"), off = found.indexOf("different"), all = found.every((f) => f === "there");
+    const there = clear && !found.includes("not_there") && !found.includes("started") && (o.enough === true || (!b.stage.tidy && all)); // a step that is only lines is done when every line is there. Shading can be there and still too light
+    const { kind, part } = subject(found, there), note = clear && says(b.drawing.id, b.drawing.stages.indexOf(b.stage), found, there);
+    return { view: o.view as Look["view"], there, done: found.reduce((n, f) => n + (f === "not_there" ? 0 : f === "started" ? 0.5 : 1), 0) / found.length, off: clear && !empty && off >= 0 ? b.parts[off] : null, need: !clear || kind === "good" || kind === "fix" ? null : kind === "all" ? "more" : `${kind} ${part}`, part: clear ? part : null, note: note || o.note.trim().slice(0, 200) };
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }

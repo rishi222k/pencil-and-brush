@@ -46,9 +46,3 @@ export function straighten(frame: Frame) {
     },
   };
 }
-
-/** The notch draws over raw frames. First undo perspective, then undo the across-table rotation. */
-export function marker(page: ReturnType<typeof straighten>, x: number, y: number, half: boolean) {
-  const p = page?.point(x, y) ?? { x, y };
-  return half ? { x: 1 - p.x, y: 1 - p.y } : p;
-}

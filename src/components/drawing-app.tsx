@@ -34,7 +34,7 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
   );
 }
 
-function Done({ s, progress, onHome }: { s: LessonState; progress: Progress; onHome: () => void }) {
+function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void }) {
   const after = afterwards(s.drawing, progress, s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 md:max-w-2xl">
@@ -53,7 +53,10 @@ function Done({ s, progress, onHome }: { s: LessonState; progress: Progress; onH
           <a className="underline" download={`${s.trial.lesson}-${s.trial.lang}-${s.trial.requested}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(s.trial, null, 2))}`}>Save timings without recordings</a>
         </details>}
       </div>
-      <Button className="h-14 w-full text-lg" onClick={onHome}>{lessonText(s.lang).home}</Button>
+      <div className="space-y-2">
+        <Button className="h-14 w-full text-lg" onClick={onHome}>{lessonText(s.lang).home}</Button>
+        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onBack}>{lessonText(s.lang).reopen ?? "Back to the last step"}</Button>
+      </div>
     </main>
   );
 }
@@ -99,7 +102,7 @@ export function DrawingApp({ services }: { services: Services }) {
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
-  if (s.screen === "done") return <Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} />;
+  if (s.screen === "done") return <Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, mode, s.lang, camera, s.drawing.stages.length - 1); }} />;
 
-  return <LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, repeat: lesson.repeat }} />;
+  return <LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} />;
 }

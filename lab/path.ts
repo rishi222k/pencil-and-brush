@@ -62,7 +62,7 @@ if (mode !== "score") {
   } }));
 }
 if (mode !== "show") {
-  const rows = jobs.filter((j) => existsSync(file(j) + ".json")).map((j) => JSON.parse(readFileSync(file(j) + ".json", "utf8")) as Row), of = (k: Row["kind"]) => rows.filter((r) => r.kind === k), named = (r: Row) => { const p = SAYS[r.id][r.step - 1].parts[r.part - 1]; return r.note === p.add || r.note === p.fix; };
+  const rows = jobs.filter((j) => existsSync(file(j) + ".json")).map((j) => JSON.parse(readFileSync(file(j) + ".json", "utf8")) as Row), of = (k: Row["kind"]) => rows.filter((r) => r.kind === k), named = (r: Row) => { const p = SAYS[r.id][r.step - 1].parts[r.part - 1]; return [p.add, p.more, p.fix].includes(r.note); };
   const line = (id?: string) => { const f = (k: Row["kind"]) => of(k).filter((r) => !id || r.id === id); return `${(id ?? "all").padEnd(8)} finished step let through ${f("done").filter((r) => r.there).length} of ${f("done").length} | step not drawn yet noticed ${f("before").filter((r) => !r.there).length} of ${f("before").length} | one part left out noticed ${f("without").filter((r) => !r.there).length} of ${f("without").length}, and named ${f("without").filter(named).length}`; };
   for (const d of DRAWINGS) if (rows.some((r) => r.id === d.id)) console.log(line(d.id)); console.log(line()); const ms = rows.map((r) => r.ms).sort((a, b) => a - b); console.log(`time for a look: middle ${ms[ms.length >> 1]} ms, slowest ${ms.at(-1)} ms`);
   for (const r of rows) if (r.kind === "done" ? !r.there : r.there || (r.kind === "without" && !named(r))) console.log(`  ${r.id} ${r.step} ${r.kind}${r.part ? " part " + r.part : ""}: ${r.view}, ${r.there ? "let through" : "sent back"} | ${r.note}`);

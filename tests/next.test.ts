@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { certain, enough, Session } from "@/live/session";
+import { certain, enough, meaning, otherwise, Session } from "@/live/session";
 import { DRAWINGS } from "@/lib/lessons";
 import { QUESTIONS } from "@/server/talk";
 
@@ -31,10 +31,26 @@ test("asking for a look needs less certainty, because a look changes nothing", (
   expect(enough("check", 0.45, 0.9)).toBe(false); expect(enough("check", 0.6, 0.2)).toBe(false);
   for (const other of ["next", "question", "repeat"]) expect(enough(other, 0.6, 0.9), other).toBe(false);
 });
-test("one next is one step, also when the lesson went on by itself while we worked out what they said", () => {
-  let step = 0, now = 0, later = () => {}; const looks: number[] = [], lines: number[] = [];
-  const s = new Session({ now: () => now, later: (_, f) => { later = f; return () => { later = () => {}; }; }, show: (n) => { step = n; }, play: (id) => { lines.push(id); }, live: (id) => { lines.push(id); }, hush: () => {}, send: () => {}, look: (id) => { looks.push(id); }, over: () => {} }, DRAWINGS[0], [], false, true);
-  s.wire(true); const run = (ms: number) => { for (const end = now + ms; now < end; ) { now += 50; lines.splice(0).forEach((id) => s.said(id)); s.tell({ t: "tick" }); for (const id of looks.splice(0)) s.tell({ t: "looked", id, view: "clear", there: true, done: 1, off: null, note: "" }); } };
-  while (s.mind.agree < 1) run(50); s.voice(true); run(400); s.voice(false); expect(s.settled).toBe(false); s.down({ t: "heard", text: "Next" }); run(1200); s.down({ t: "judged", id: "Next", wants: "next", sure: 0.93, whole: 0.28 }); expect(step).toBe(0); while (step < 1 && now < 60_000) run(50); expect(step).toBe(1); later(); expect(step).toBe(1);
+test("one next is one step, also when they press the button while we work out what they said", () => {
+  let step = 0, now = 0, later = () => {}; const lines: number[] = [];
+  const s = new Session({ now: () => now, later: (_, f) => { later = f; return () => { later = () => {}; }; }, show: (n) => { step = n; }, play: (id) => { lines.push(id); }, live: (id) => { lines.push(id); }, hush: () => {}, send: () => {}, look: () => {}, over: () => {} }, DRAWINGS[0], [], false, true);
+  s.wire(true); for (const [press, word, to] of [["next", "Next", 1], ["back", "Go back", 0], ["next", "Next", 1]] as const) {
+    now += 5000; s.voice(true); s.voice(false); s.down({ t: "heard", text: word }); s.tell({ t: press }); expect(step).toBe(to); s.down({ t: "judged", id: word, wants: press, sure: 0.93, whole: 0.28 }); later(); s.down({ t: "judged", id: word, wants: press, sure: 0.93, whole: 0.9 }); expect(step).toBe(to);
+  }
   now += 5000; s.voice(true); s.voice(false); s.down({ t: "heard", text: "Next" }); s.down({ t: "judged", id: "Next", wants: "next", sure: 0.93, whole: 0.9 }); expect(step).toBe(2); // the next one counts again
+});
+test("the words for going back win over a guess, and a story that has them does not", () => {
+  // Prism took "Previous step." for next with 0.44, and the Hindi one with 0.89, on 27 December.
+  for (const [words, wants, next] of [["Previous step.", "next", 0.44], ["पिछले step पर चलो।", "next", 0.89], ["Sorry, can we go a step back?", "back", 0.6], ["I'm not done with the last step yet.", "question", 0.2]] as const) expect(meaning(words, wants, { [wants]: next }, 0.9).wants, words).toBe("back");
+  expect(meaning("Where does the back of it go?", "question", { question: 0.9 }, 0.9).wants).toBe("question"); expect(meaning("I will come back at six.", "nothing", { nothing: 0.6 }, 0.9).wants).toBe("nothing");
+  expect(meaning("Is this the last step?", "question", { question: 0.4 }, 0.9, true).wants).toBe("question"); // on the last step it is not the one before
+});
+test("calling out to it is always answered", () => {
+  for (const words of ["Hey.", "Hello?", "Can you see now? Hey. Hey.", "Are you there?", "हेलो"]) expect(meaning(words, "nothing", { nothing: 0.5 }, 0.3), words).toEqual({ wants: "there", sure: 1 });
+  expect(meaning("Hey, which side is it on?", "question", { question: 0.8 }, 0.9).wants).toBe("question");
+});
+test("not sure what they want: it looks or answers, and never moves the lesson or keeps quiet about a whole sentence", () => {
+  expect(otherwise("I think that is it", "next", 0.9)).toBe("check"); expect(otherwise("I made my circles too thick", "check", 0.9)).toBe("check"); expect(otherwise("I made my circles too thick", "back", 0.9)).toBe("question"); expect(otherwise("I made my circles too thick", "question", 0.9)).toBe("question");
+  expect(otherwise("Mom, I am coming", "nothing", 0.9)).toBe("nothing"); expect(otherwise("So next I", "next", 0.03)).toBe("nothing"); expect(otherwise("Oh well", "question", 0.9)).toBe("nothing");
+  expect(hears("I think I am okay now", "next", 0.55, 0.9)).toEqual({ atOnce: 0, after: 0 });
 });

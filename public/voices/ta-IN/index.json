@@ -31,6 +31,26 @@
   "said": "எனக்கு தெளிவாகத் தெரியவில்லை. என்னிடம் இன்னொரு முறை கேள்.",
   "file": "09ac1101fa21.mp3"
  },
+ "Say next when you're ready.": {
+  "said": "நீங்கள் தயாராக இருக்கும்போது அடுத்து சொல்லுங்கள்.",
+  "file": "5f03c295d658.mp3"
+ },
+ "That was the last step. Say next when you want to finish.": {
+  "said": "அதுதான் கடைசி படி. நீங்கள் எப்போது முடிக்க விரும்புகிறீர்கள் என்று சொல்லுங்கள்.",
+  "file": "c5588658023f.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "சரி, திரும்பிப் போவோம்.",
+  "file": "29ac39130fb4.mp3"
+ },
+ "Take your time.": {
+  "said": "நிதானமாகச் செய்.",
+  "file": "8ded080932be.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "நான் இங்கே இருக்கிறேன், உங்கள் பக்கத்தை என்னால் பார்க்க முடிகிறது.",
+  "file": "c06201a982c2.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": {
   "said": "மிகவும் லேசாகத் தொடங்குங்கள். கீழே ஒரு பெரிய வட்டத்தை வரையவும், மேலே அதை ஒன்றுடன் ஒன்று சேரும்படி ஒரு சிறிய வட்டத்தை வரையவும்.",
   "file": "205c7fa353df.mp3"

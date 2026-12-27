@@ -31,6 +31,26 @@
   "said": "I didn't get a clear look. Ask me once more.",
   "file": "6b945cd5cd46.mp3"
  },
+ "Say next when you're ready.": {
+  "said": "Say next when you're ready.",
+  "file": "534065612ce0.mp3"
+ },
+ "That was the last step. Say next when you want to finish.": {
+  "said": "That was the last step. Say next when you want to finish.",
+  "file": "e536edf29f82.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "Sure, let's go back.",
+  "file": "fe38978b7424.mp3"
+ },
+ "Take your time.": {
+  "said": "Take your time.",
+  "file": "15fe2e41793e.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "I'm here, and I can see your page.",
+  "file": "36f4c1e4b00a.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": {
   "said": "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.",
   "file": "ed56b5bbac8c.mp3"

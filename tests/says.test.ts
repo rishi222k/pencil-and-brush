@@ -2,11 +2,11 @@ import { expect, test } from "vitest";
 import { howTo } from "@/lib/lesson-text";
 import { DRAWINGS } from "@/lib/lessons";
 import { LIVE } from "@/live/books";
-import { FACTS_HINDI, HINDI, MORE, SAYS, says } from "@/live/says";
+import { FACTS_HINDI, HINDI, MORE, SAYS, says, subject } from "@/live/says";
 import { answering, LANGUAGE, LINES } from "@/live/words";
 
 // Wording is judged by ear. These only keep out the mistakes we have already heard.
-const lines = Object.values(SAYS).flatMap((s) => s.flatMap((x) => [...x.good, ...x.parts.flatMap((p) => [p.add, p.fix])]));
+const lines = Object.values(SAYS).flatMap((s) => s.flatMap((x) => [...x.good, ...x.parts.flatMap((p) => [p.add, p.more, p.fix])]));
 test("every part of every step has its own words, in the same order as the parts the model looks for", () => {
   for (const [id, steps] of Object.entries(SAYS)) { expect(steps).toHaveLength(LIVE[id].parts.length); steps.forEach((s, i) => { expect(s.parts).toHaveLength(LIVE[id].parts[i].length); expect(s.good.length).toBeGreaterThan(1); }); }
 });
@@ -15,7 +15,13 @@ test("the sentence always matches the decision", () => {
   expect(says("shell", 0, ["there", "not_there", "there"], false)).toBe(SAYS.shell[0].parts[1].add);
   expect(says("shell", 0, ["there", "not_there", "different"], false)).toBe(SAYS.shell[0].parts[2].fix); // the app decides on the part that is off, so the words are about that one
   expect(SAYS.shell[0].good).toContain(says("shell", 0, ["there", "different", "there"], true)); // good enough to go on, so nothing to fix
+  expect(says("shell", 0, ["there", "started", "there"], false)).toBe(SAYS.shell[0].parts[1].more);
   expect(says("shell", 3, ["there", "there", "there"], false)).toBe(MORE); expect(says("nope", 0, ["there"], true)).toBeNull();
+});
+test("the part it talks about is the part it draws again on the screen", () => {
+  expect(subject(["there", "not_there", "different"], false)).toEqual({ kind: "fix", part: 2 }); expect(subject(["not_there", "started", "there"], false)).toMatchObject({ part: expect.any(Number) });
+  expect(subject(["there", "not_there"], false)).toEqual({ kind: "add", part: 1 }); expect(subject(["there", "started"], false)).toEqual({ kind: "more", part: 1 });
+  expect(subject(["there", "there"], false)).toMatchObject({ kind: "all", part: null }); expect(subject(["there", "different"], true)).toMatchObject({ kind: "good", part: null });
 });
 test("everything the app says in every drawing is written in Hindi too, never translated", () => {
   for (const s of [...lines, MORE, ...Object.values(LINES)]) expect(HINDI[s], s).toBeTruthy();
@@ -29,7 +35,7 @@ test("everything the app says in every drawing is written in Hindi too, never tr
 test("no drawing speaks about another one, in either language", () => {
   const name: Record<string, [string, RegExp]> = { pear: ["pear", /नाशपाती/], feather: ["feather", /पंख/], shell: ["shell", /शंख/], eye: ["eye", /आँख/] };
   for (const d of DRAWINGS) for (const [other, [english, hindi]] of Object.entries(name)) if (other !== d.id)
-    for (const s of [...SAYS[d.id].flatMap((x) => [...x.good, ...x.parts.flatMap((p) => [p.add, p.fix])]), ...d.stages.map((x) => x.say), d.done]) { expect(s).not.toMatch(new RegExp(`\\b${english}\\b`, "i")); expect(HINDI[s], s).not.toMatch(hindi); }
+    for (const s of [...SAYS[d.id].flatMap((x) => [...x.good, ...x.parts.flatMap((p) => [p.add, p.more, p.fix])]), ...d.stages.map((x) => x.say), d.done]) { expect(s).not.toMatch(new RegExp(`\\b${english}\\b`, "i")); expect(HINDI[s], s).not.toMatch(hindi); }
 });
 test("Hindi stays polite and spoken: always aap, and no bookish words", () => {
   for (const s of [...Object.values(HINDI), ...Object.values(FACTS_HINDI).flatMap((f) => [f.know, ...f.where])]) { expect(s).not.toMatch(/(बनाओ|करो|रखो|खींचो|भरो|दिखाओ|देखो|मोड़ो|तुम|तेरा|तेरी)(?![\u0900-\u097F])/); expect(s).not.toMatch(/रेखा|चित्र|अंडाकार|आकृति|स्लेटी|छिलक|चरण/); }
