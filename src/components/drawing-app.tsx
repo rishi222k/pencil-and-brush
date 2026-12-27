@@ -73,7 +73,7 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
       </div>
       <div className="space-y-2">
         <Button className="h-14 w-full text-lg" onClick={onHome}>{t.home}</Button>
-        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onBack}>{t.reopen ?? "Back to the last step"}</Button>
+        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onBack}>{t.reopen}</Button>
       </div>
     </main>
   );

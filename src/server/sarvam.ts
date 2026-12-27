@@ -3,7 +3,8 @@ import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
-import { HINDI, says, subject } from "@/live/says";
+import { says, subject } from "@/live/says";
+import { ours } from "./lines";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
@@ -30,11 +31,11 @@ async function request(path: string, body: FormData | object, signal: AbortSigna
 }
 const call = async <T>(path: string, body: FormData | object, ms = 15000) => (await request(path, body, AbortSignal.timeout(ms))).json() as Promise<T>;
 
-/** Sarvam Translate: everything is written once in English. */
+/** Everything the app says is already written in each language. Anything else goes through Sarvam's Mayura, in its everyday spoken style. */
 export async function translate(text: string, lang: Lang) {
-  if (lang === "en-IN") return text; if (lang === "hi-IN" && Object.hasOwn(HINDI, text)) return HINDI[text]; // ours, written by hand
+  if (lang === "en-IN") return text; const own = ours(text, lang); if (own) return own;
   const r = await call<{ translated_text: string }>("/translate", {
-    input: text, source_language_code: "en-IN", target_language_code: lang, model: "sarvam-translate:v1",
+    input: text, source_language_code: "en-IN", target_language_code: lang, model: "mayura:v1", mode: "modern-colloquial",
   });
   return r.translated_text;
 }

@@ -21,7 +21,7 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
       className={`${room(isOpen(s))} absolute top-0 ${s.drawing.left ? "left-0" : "right-0"} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-18 rounded-2xl ring-1 ring-foreground/10 short:size-14 md:size-28" />
-      {t.finished && <span className="block pt-1 text-muted-foreground">{on ? t.thisStep : t.finished}</span>}
+      <span className="block pt-1 text-muted-foreground">{on ? t.thisStep : t.finished}</span>
     </button>
   );
 }
@@ -48,7 +48,7 @@ function Talk({ s }: { s: LessonState }) {
           {x.step !== s.talk[i - 1]?.step && <p className="pb-2 text-sm text-muted-foreground">{t.step} {x.step + 1}</p>}
           <p className={x.who === "you" ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 text-pretty" : `max-w-[92%] text-lg leading-snug text-pretty ${i === last ? "" : "text-muted-foreground"}`}>{read(x.text)}</p>
         </li>)}
-      </ol> : t.hint && <p className="mt-auto text-muted-foreground text-pretty">{t.hint}</p>}
+      </ol> : <p className="mt-auto text-muted-foreground text-pretty">{t.hint}</p>}
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
         <Talk s={s} />
         {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{read(permissionNote(s.note, s.lang))}</p>}
         <div className="flex shrink-0 gap-2">
-          <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back ?? "Back"}><ArrowLeft /></Button>
+          <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
           {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.eye === "fix" ? t.recheck : t.check}</Button>}
           <Button variant={look && !s.ready ? "secondary" : "default"} className={`h-auto min-h-14 px-6 text-lg whitespace-normal ${look ? "" : "flex-1"}`} disabled={waiting} onClick={act.next}>{last ? t.finish : t.next}</Button>
         </div>

@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { howTo } from "@/lib/lesson-text";
+import { howTo, lessonText } from "@/lib/lesson-text";
+import { LANGUAGES, type Lang } from "@/lib/languages";
+import { ours } from "@/server/lines";
+import { plain, sides } from "../lab/lines";
 import { DRAWINGS } from "@/lib/lessons";
 import { LIVE } from "@/live/books";
 import { FACTS_HINDI, HINDI, MORE, SAYS, says, subject } from "@/live/says";
@@ -33,12 +36,22 @@ test("everything the app says in every drawing is written in Hindi too, never tr
   }
 });
 test("no drawing speaks about another one, in either language", () => {
-  const name: Record<string, [string, RegExp]> = { pear: ["pear", /नाशपाती/], feather: ["feather", /पंख/], shell: ["shell", /शंख/], eye: ["eye", /आँख/] };
+  const name: Record<string, [string, RegExp]> = { pear: ["pear", /pear|नाशपाती/i], feather: ["feather", /feather|पंख/i], shell: ["shell", /shell|शंख/i], eye: ["eye", /आँख/] };
   for (const d of DRAWINGS) for (const [other, [english, hindi]] of Object.entries(name)) if (other !== d.id)
     for (const s of [...SAYS[d.id].flatMap((x) => [...x.good, ...x.parts.flatMap((p) => [p.add, p.more, p.fix])]), ...d.stages.map((x) => x.say), d.done]) { expect(s).not.toMatch(new RegExp(`\\b${english}\\b`, "i")); expect(HINDI[s], s).not.toMatch(hindi); }
 });
-test("Hindi stays polite and spoken: always aap, and no bookish words", () => {
-  for (const s of [...Object.values(HINDI), ...Object.values(FACTS_HINDI).flatMap((f) => [f.know, ...f.where])]) { expect(s).not.toMatch(/(बनाओ|करो|रखो|खींचो|भरो|दिखाओ|देखो|मोड़ो|तुम|तेरा|तेरी)(?![\u0900-\u097F])/); expect(s).not.toMatch(/रेखा|चित्र|अंडाकार|आकृति|स्लेटी|छिलक|चरण/); }
+test("Hindi is how friends talk today: tum, short, and never a service desk or a school book", () => {
+  const formal = /(?<!ल|चाह)िए(?![\u0900-\u097F])|[ाे]इए(?![\u0900-\u097F])|(?<![\u0900-\u097F])आप/, bookish = /रेखा|चित्र|अंडाकार|आकृति|स्लेटी|छाया|चरण|परछाईं|गहरा|किनारा|गोलाई|नाशपाती|काग़ज़|दाईं|बाईं|क़रीब/;
+  const how = DRAWINGS.flatMap((d) => d.stages.flatMap((_, i) => Object.values(howTo(d, i, "hi-IN")!))), screen = Object.values(lessonText("hi-IN"));
+  for (const s of [...Object.values(HINDI), ...Object.values(FACTS_HINDI).flatMap((f) => [f.know, ...f.where]), ...how, ...screen]) { expect(s).not.toMatch(formal); expect(s).not.toMatch(bookish); }
+  expect("शुरू कीजिए").toMatch(formal); expect("circle बनाइए").toMatch(formal); expect("body के लिए").not.toMatch(formal); expect(LANGUAGE["hi-IN"]).toContain("never आप");
+});
+test("every language has every line in its own words, with the same left and right as the English", () => {
+  for (const lang of Object.keys(LANGUAGES) as Lang[]) if (lang !== "en-IN") for (const [english, hindi] of Object.entries(HINDI)) {
+    const said = ours(english, lang); expect(said, `${lang}: ${english}`).toBeTruthy(); expect(said).not.toMatch(/["{}\n]/);
+    expect([sides(plain(english)), sides(hindi)], `${lang}: ${english} → ${said}`).toContain(sides(said!));
+  }
+  expect(ours("Something new", "ta-IN")).toBeUndefined(); expect(ours("constructor", "ta-IN")).toBeUndefined(); expect(ours("Take your time.", "en-IN")).toBeUndefined();
 });
 test("feedback is a statement, with no marks, no gushing and no stiff words", () => {
   for (const s of [...lines, MORE]) { expect(s).not.toMatch(/\?|!|please|correct|wrong|missing|good job|well done|lovely|beautiful|perfect|provides?|aligns?|defined|solid form/i); expect(s.split(" ").length).toBeLessThanOrEqual(19); }

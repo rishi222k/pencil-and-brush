@@ -9,7 +9,7 @@ const OWN = /[\u0900-\u0d7f]/;
 describe("words in English letters", () => {
   test.each([
     ["hi-IN", "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे एक बड़ा circle बनाइए।", "Shuruat ekdam halke haath se kijiye. Neeche ek bada circle banaiye."],
-    ["hi-IN", "पहले वाली line थोड़ी गहरी हो गई है, कुछ जगहें छोड़ दीजिए।", "Pehle wali line thodi gehri ho gayi hai, kuch jagahen chhod dijiye."],
+    ["hi-IN", "पहले वाली line थोड़ी गहरी हो गई है, कुछ जगहें छोड़ दीजिए।", "Pehle wali line thodi gehri ho gayi hai, kuch jagahein chhod dijiye."],
     ["hi-IN", "क्या मैं इसमें और shading करूँ?", "Kya main ismein aur shading karoon?"],
     ["hi-IN", "Light बाईं तरफ़ से आ रही है।", "Light baayin taraf se aa rahi hai."],
     ["ta-IN", "இரண்டு வட்டங்களையும் சுற்றி ஒரு கோடு வரையவும்.", "Irandu vattangalaiyum sutri oru kodu varaiyavum."],

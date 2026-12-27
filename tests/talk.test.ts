@@ -46,7 +46,7 @@ test("an answer they talked over may fail without taking the next one with it", 
 });
 test("an answer is worded from our own lesson, in their language, and says whose voice it is before the voice", async () => {
   const c = await call(); c.send(answer); expect(await c.until("words")).toMatchObject({ id: "7", text: "On the right, just under the nose." }); await c.until("spoken");
-  const system = asked[0].body.messages[0].content; for (const words of [FACTS_HINDI.shell.subject, HINDI[drawing("shell")!.stages[1].say], FACTS_HINDI.shell.where[1], "everyday spoken Hindi", "40%"]) expect(system).toContain(words);
+  const system = asked[0].body.messages[0].content; for (const words of [FACTS_HINDI.shell.subject, HINDI[drawing("shell")!.stages[1].say], FACTS_HINDI.shell.where[1], "modern, spoken Hindi", "40%"]) expect(system).toContain(words);
   expect(voiced).toEqual(["On the right, just under the nose."]); // one breath, never cut at a comma
    expect(c.sound.length).toBeGreaterThan(0);
   // The words and the voice come over separate connections, so either may be first. Only the name must come before its sound.
@@ -84,7 +84,7 @@ test("an answer stops after two sentences, and the words on the screen are the o
   const c = await call("/en"); says = ["Leave that line there. ", "Draw a new one next to it. ", "Then shade the table. ", "And press harder."]; c.send(answer); expect(await c.until("words")).toMatchObject({ text: "Leave that line there. Draw a new one next to it." }); await c.until("spoken"); expect(voiced).toEqual(["Leave that line there.", "Draw a new one next to it."]); c.w.close();
 });
 test("asked what it means right after a step, it is given our own first small thing to do, in their language", async () => {
-  const c = await call(), step = HINDI["Next, the ribs. Draw curved lines down the shell, and let them bend with its shape."]; c.send({ ...answer, lesson: "shell", step: 2, words: "मतलब?", said: step }); await c.until("words"); const p = asked[0].body.messages[0].content; expect(p).toContain(HINDI[SAYS.shell[2].parts[0].add]); expect(p).toContain("table पर रखा एक घुमावदार शंख");
+  const c = await call(), step = HINDI["Next, the ribs. Draw curved lines down the shell, and let them bend with its shape."]; c.send({ ...answer, lesson: "shell", step: 2, words: "मतलब?", said: step }); await c.until("words"); const p = asked[0].body.messages[0].content; expect(p).toContain(HINDI[SAYS.shell[2].parts[0].add]); expect(p).toContain("table पर रखा एक घुमावदार shell");
   c.send({ ...answer, id: "8", lesson: "shell", step: 2, words: "मतलब?", said: "कुछ और" }); await wait(60); expect(asked[1].body.messages[0].content).not.toContain("word for word"); c.w.close();
 });
 test("a pet name or a tag at the end never reaches the voice", async () => {
@@ -130,7 +130,7 @@ test("speak Hindi in the middle, and it answers in Hindi from then on", async ()
   const c = await call("/en"); tongue = "english"; c.send({ t: "judge", id: "Is this right?", lesson: "shell", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0;
   tongue = "hindi"; c.send({ t: "judge", id: "Achha", lesson: "shell", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0; // one word is not enough to be sure
   c.send({ t: "judge", id: "Kya yeh theek hai?", lesson: "shell", step: 1 }); expect(await c.until("judged")).toMatchObject({ lang: "hi-IN" }); asked = [];
-  c.send(answer); await c.until("spoken"); expect(asked[0].body.messages[0].content).toContain("everyday spoken Hindi"); expect(c.sound.length).toBeGreaterThan(0); tongue = ""; c.w.close();
+  c.send(answer); await c.until("spoken"); expect(asked[0].body.messages[0].content).toContain("modern, spoken Hindi"); expect(c.sound.length).toBeGreaterThan(0); tongue = ""; c.w.close();
 });
 test("asking for a language is heard in either language, and a language only mentioned is not a request", () => {
   for (const s of ["Hindi mein boliye.", "हिंदी में बोलिए", "हिन्दी में बताइए", "Please speak in Hindi", "Can you talk in Hindi?", "Hindi please", "मुझे हिंदी में समझाओ", "Switch to Hindi", "क्या आप हिंदी बोल सकते हैं?", "Not in English, in Hindi"]) expect(asksFor(s), s).toBe("hi-IN");

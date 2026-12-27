@@ -25,7 +25,7 @@ const long = has("hi-IN pa-IN ta-IN te-IN kn-IN ml-IN en-IN");
 const list = (words: Record<string, string>) => Object.entries(words).flatMap(([roman, own]) => own.split(" ").map((w): [string, string] => [w.normalize("NFC"), roman]));
 /** Everyday words that nobody spells by the rules. */
 const USUAL = new Map(list({
-  hai: "है", hain: "हैं", mein: "में", main: "मैं", nahin: "नहीं", yeh: "यह", woh: "वह", ye: "ये", wo: "वो", maa: "माँ", aa: "आ", upar: "ऊपर", upri: "ऊपरी", dhai: "ढाई", wala: "वाला", wale: "वाले", wali: "वाली", bahar: "बाहर", chahiye: "चाहिए चाहिये",
+  hai: "है", hain: "हैं", mein: "में", main: "मैं", nahi: "नहीं ਨਹੀਂ", toh: "तो", dono: "दोनों", jao: "जाओ", chaho: "चाहो", jata: "जाता", jati: "जाती", jaate: "जाते", maro: "मारो", jaye: "जाए", jagahein: "जगहें", tumhe: "तुम्हें", usko: "उसको", isko: "इसको", yeh: "यह", woh: "वह", ye: "ये", wo: "वो", maa: "माँ", aa: "आ આ ആ ಆ ఆ", ee: "ഈ ಈ ఈ", eh: "ਇਹ", nu: "ਨੂੰ", mainu: "ਮੈਨੂੰ", isnu: "ਇਸਨੂੰ", usnu: "ਉਸਨੂੰ", gaya: "ਗਿਆ", reha: "ਰਿਹਾ", thoda: "ਥੋੜ੍ਹਾ", thodi: "ਥੋੜ੍ਹੀ", thode: "ਥੋੜ੍ਹੇ", kai: "કંઈ", upar: "ऊपर", upri: "ऊपरी", dhai: "ढाई", wala: "वाला", wale: "वाले", wali: "वाली", bahar: "बाहर", chahiye: "चाहिए चाहिये",
   isiliye: "इसीलिए", thapthapakar: "थपथपाकर", hubahu: "हूबहू", bilkul: "बिल्कुल बिलकुल", zyada: "ज़्यादा ज्यादा", kyonki: "क्योंकि", byabohar: "ব্যবহার", vyavahara: "ବ୍ୟବହାର", tamil: "தமிழ்",
   camera: "कैमरा कॅमेरा ক্যামেরা ਕੈਮਰਾ કૅમેરા କ୍ୟାମେରା கேமரா కెమెరా ಕ್ಯಾಮೆರಾ ക്യാമറ", mic: "माइक মাইক ਮਾਈਕ માઇક ମାଇକ୍ மைக் మైక్ ಮೈಕ್ മൈക്ക്", button: "बटन ਬਟਨ બટન ବଟନ୍ ಬಟನ್", off: "ऑफ़ ऑफ ಆಫ್ ఆఫ్", ok: "ओके ওকে ઓકે ਓਕੇ ஓகே ఓకే ಓಕೆ ഓക്കെ",
 }));
@@ -35,6 +35,15 @@ const ENGLISH = new Map(list({
   like: "लाइक", you: "यू", now: "नाउ", done: "डन", can: "कैन", what: "व्हाट वॉट", how: "हाउ", my: "माय माई", drawing: "ड्राइंग ड्रॉइंग", draw: "ड्रॉ", line: "लाइन", lines: "लाइन्स लाइंस", shape: "शेप", shading: "शेडिंग", shade: "शेड", pencil: "पेंसिल पेन्सिल", page: "पेज", paper: "पेपर",
   sketch: "स्केच", light: "लाइट", dark: "डार्क", curve: "कर्व", outline: "आउटलाइन", big: "बिग", small: "स्मॉल", yes: "यस", stop: "स्टॉप", wait: "वेट", hello: "हेलो हैलो", please: "प्लीज़ प्लीज", sorry: "सॉरी", thanks: "थैंक्स", eraser: "इरेज़र इरेजर", photo: "फ़ोटो फोटो", phone: "फ़ोन फोन", english: "इंग्लिश इंगलिश",
 }));
+/** The same words in the other scripts, as far as we have met them. */
+for (const [own, english] of list({
+  circle: "ಸರ್ಕಲ್ సర్కిల్", circles: "ಸರ್ಕಲ್ಸ್", pear: "ಪಿಯರ್", dark: "ಡಾರ್ಕ್ డార్క్ டார்க்", light: "ಲೈಟ್ లైట్ லைட்", line: "ಲೈನ್ లైన్ லைன்", lines: "ಲೈನ್ಸ್ ಲೈನ್‌ಗಳು", press: "ಪ್ರೆಸ್ ప్రెస్", stem: "ಸ್ಟೆಮ್ స్టెమ్", tip: "ಟಿಪ್", stroke: "ಸ್ಟ್ರೋಕ್", strokes: "ಸ್ಟ್ರೋಕ್ಸ್",
+  ready: "ರೆಡಿ రెడీ ரெடி റെഡി", time: "ಟೈಮ್ ਟਾਈਮ", grey: "ಗ್ರೇ", side: "ಸೈಡ್ సైడ్ சைடு", gaps: "ಗ್ಯಾಪ್ಸ್", gap: "ಗ್ಯಾಪ್", follow: "ಫಾಲೋ ఫాలో फॉलो", strong: "ಸ್ಟ್ರಾಂಗ್", overlap: "ಓವರ್‌ಲ್ಯಾಪ್ ಓವರ್ಲ್ಯಾಪ್ ઓવરલેપ", outline: "ಔಟ್‌ಲೈನ್ ಔಟ್ಲೈನ್", neck: "ನೆಕ್", curve: "ಕರ್ವ್", curves: "ಕರ್ವ್ಸ್", shade: "ಶೇಡ್", shadow: "ಶ್ಯಾಡೋ ಶಾಡೋ",
+  upper: "ಅಪ್ಪರ್", lower: "ಲೋವರ್", table: "ಟೇಬಲ್ టేబుల్ टेबल", round: "ರೌಂಡ್ రౌండ్", soft: "ಸಾಫ್ಟ್ সফট", layer: "ಲೇಯರ್", layers: "ಲೇಯರ್ಸ್", left: "ಲೆಫ್ಟ್ లెఫ్ట్", right: "ರೈಟ್ రైట్", white: "ವೈಟ್", last: "ಲಾಸ್ಟ್ లాస్ట్", step: "ಸ್ಟೆಪ್ స్టెప్", screen: "ಸ್ಕ್ರೀನ್", draw: "ಡ್ರಾ డ్రా", quick: "ಕ್ವಿಕ್", start: "ಸ್ಟಾರ್ಟ್ స్టార్ట్ ஸ்டார்ட்",
+  edge: "ಎಡ್ಜ್", sweep: "ಸ್ವೀಪ್", lift: "ಲಿಫ್ಟ್", fill: "ಫಿಲ್ ఫిల్", full: "ഫുൾ ಫುಲ್", paper: "പേപ്പർ ಪೇಪರ್ పేపర్", page: "ಪೇಜ್ పేజీ", tension: "टेन्शन ಟೆನ್ಶನ್", tilt: "ಟಿಲ್ಟ್", rim: "ರಿಮ್", oval: "ಓವಲ್", shape: "ಶೇಪ್", feather: "ಫೆದರ್", shell: "ಶೆಲ್",
+})) ENGLISH.set(own.replace(/[\u200c\u200d]/g, ""), english);
+/** An English word that was written in another script, back in its own spelling. */
+export const borrowed = (text: string) => text.normalize("NFC").replace(OWN, (w) => ENGLISH.get(w.replace(/[\u200c\u200d]/g, "")) ?? w);
 /** These are English only in the middle of other English, because Hindi has some of them too. */
 const MAYBE = new Map(list({ a: "अ", the: "द", i: "आई", am: "एम", me: "मी", it: "इट", see: "सी", no: "नो", go: "गो", do: "डू", mean: "मीन", to: "टू", in: "इन", on: "ऑन", and: "एंड" }));
 
@@ -50,7 +59,7 @@ function read(word: string, script: Script): Bit[] {
     else if (at === 0x3c) { const b = out.at(-2); if (b?.c) out[out.length - 2] = { c: b.c === "j" ? (script === "beng" ? "y" : "z") : b.c === "ph" ? "f" : b.c === "s" ? "sh" : b.c }; }
     else if (at === 0x4d) { if (open) out.pop(); if (script === "mlym" && i === letters.length - 1) out.push({ v: "u" }); }
     else if (SIGN[at]) { if (open) out.pop(); out.push({ v: SIGN[at] }); }
-    else if (at === 0x5f) say("y");
+    else if (at === 0x5f) say("y"); else if (at === 0x5c && script === "guru") say("d"); // "ੜ", as in "modo"
     else if (at === 0x01 || at === 0x02 || (script === "guru" && at === 0x70)) out.push({ n: true });
     else if (script === "guru" && at === 0x71) twice = true;
     else if (script === "mlym" && ENDS[at]) out.push({ c: ENDS[at] });

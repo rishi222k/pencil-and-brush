@@ -43,7 +43,7 @@ The four live lessons use six Sarvam products.
 | **Saaras** | Hears you, also while the app is speaking |
 | **Prism** | Works out what you want: next, again, a look, an answer, or nothing because you were talking to someone else |
 | **Sarvam 105B** | Answers your questions about the drawing in one or two short sentences |
-| **Sarvam Translate** | Translates prepared lines when a recording is missing. Live answers are generated in your language |
+| **Sarvam Translate** (Mayura) | Puts anything we have not written yet into your language, in its everyday spoken style. Live answers are generated in your language |
 | **Bulbul** | Speaks it |
 
 **Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. English, Hindi and Tamil have prerecorded instructions.
@@ -119,7 +119,8 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 | `src/components/guide.tsx` | The drawing you follow, with the lines that draw themselves |
 | `src/components/notch.tsx` | The live picture of your paper |
 | `src/lib/lessons.ts` | Every drawing, and what is said at each step |
-| `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi |
+| `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi, the way friends talk |
+| `src/server/lines/` | The same sentences in nine more languages, written by Sarvam 105B in that tone (`lab/lines.ts`) and read again by a second model (`lab/lines-check.ts`) |
 | `src/live/wire.ts`, `src/live/ears.ts` | Live speech connection, reconnection and local voice detection |
 | `src/lib/path.ts` | Where each drawing sits on the path, and what is said about it at the end |
 | `src/lib/progress.ts` | What you have drawn, and on which days |

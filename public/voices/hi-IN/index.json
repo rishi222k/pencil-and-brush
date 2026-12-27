@@ -1,162 +1,162 @@
 {
  "This is coming along well. Keep going.": {
-  "said": "बढ़िया चल रहा है। आप बनाते रहिए।",
-  "file": "5d2440ae3a46.mp3"
+  "said": "बढ़िया जा रहा है, बनाते रहो।",
+  "file": "c14d11154d3c.mp3"
  },
  "I can't see the whole drawing right now. Move your hand away for a second.": {
-  "said": "अभी पूरी drawing नहीं दिख रही। एक second के लिए हाथ हटाइए।",
-  "file": "0dc0b81b0cee.mp3"
+  "said": "पूरी drawing नहीं दिख रही। एक second हाथ हटाओ।",
+  "file": "f1f7108641d6.mp3"
  },
  "I can't tell yet. Draw a little more and I'll look again.": {
-  "said": "अभी ठीक से समझ नहीं आ रहा। थोड़ा और बनाइए, फिर देखते हैं।",
-  "file": "f6348731e7f1.mp3"
+  "said": "अभी clear नहीं है। थोड़ा और बनाओ, फिर देखते हैं।",
+  "file": "c2b9369febc9.mp3"
  },
  "There's nothing on the page for this step yet. No rush.": {
-  "said": "ये step अभी शुरू नहीं हुआ है। आराम से कीजिए, कोई जल्दी नहीं है।",
-  "file": "6f387aa5e128.mp3"
+  "said": "इस step का अभी कुछ नहीं बना। आराम से, कोई जल्दी नहीं।",
+  "file": "e85e501c7d25.mp3"
  },
  "I can't hear you right now, but I can still see your page. Keep drawing.": {
-  "said": "अभी आपकी आवाज़ नहीं आ रही, लेकिन page दिख रहा है। आप बनाते रहिए।",
-  "file": "a5bb830eb281.mp3"
+  "said": "तुम्हारी आवाज़ नहीं आ रही, पर page दिख रहा है। बनाते रहो।",
+  "file": "8d69387751e3.mp3"
  },
  "I can see your marks. Add as many as you like, then say next.": {
-  "said": "आपके pencil marks दिख रहे हैं। जितने चाहें उतने बनाइए, फिर next बोल दीजिए।",
-  "file": "42ea1d342b05.mp3"
+  "said": "हाँ, marks दिख रहे हैं। जितने चाहो बनाओ, फिर next बोलो।",
+  "file": "da51733c7de2.mp3"
  },
  "One second, let me look.": {
-  "said": "एक second, देखते हैं।",
-  "file": "5f738e4df771.mp3"
+  "said": "एक second, देखने दो।",
+  "file": "2ba22565ddff.mp3"
  },
  "I didn't get a clear look. Ask me once more.": {
-  "said": "ठीक से दिखा नहीं। एक बार फिर पूछिए।",
-  "file": "4b72adab054b.mp3"
+  "said": "ठीक से दिखा नहीं। एक बार फिर पूछो।",
+  "file": "73025d6dfe99.mp3"
  },
  "Say next when you're ready.": {
-  "said": "तैयार हों, तो next बोल दीजिए।",
-  "file": "551f5236d3d5.mp3"
+  "said": "Ready हो तो next बोलो।",
+  "file": "7120f4155028.mp3"
  },
  "That was the last step. Say next when you want to finish.": {
-  "said": "ये आख़िरी step था। पूरा करना हो, तो next बोल दीजिए।",
-  "file": "ffd6dca5e9e3.mp3"
+  "said": "ये last step था। हो गया तो next बोलो।",
+  "file": "0807d1949874.mp3"
  },
  "Sure, let's go back.": {
   "said": "ठीक है, पीछे चलते हैं।",
   "file": "baf069511b76.mp3"
  },
  "Take your time.": {
-  "said": "आराम से कीजिए।",
-  "file": "2e438fa4dd2b.mp3"
+  "said": "आराम से करो।",
+  "file": "0a7100e68876.mp3"
  },
  "I'm here, and I can see your page.": {
-  "said": "जी, आपका page दिख रहा है।",
-  "file": "c962f80d110c.mp3"
+  "said": "हाँ, यहीं हूँ। Page दिख रहा है।",
+  "file": "45a5f300a973.mp3"
  },
  "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": {
-  "said": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे एक बड़ा circle बनाइए, और उसके ऊपर एक छोटा, जो बड़े वाले पर थोड़ा चढ़ा हो।",
-  "file": "f00c31577058.mp3"
+  "said": "एकदम हल्के हाथ से शुरू करो। नीचे एक बड़ा circle बनाओ, और उसके ऊपर एक छोटा, थोड़ा overlap करके।",
+  "file": "e7d4dc9056d6.mp3"
  },
  "Now draw one outline around both circles. Let it curve in at the neck, and give it a short stem.": {
-  "said": "अब दोनों circles के बाहर से एक ही outline बनाइए। बीच में थोड़ी अंदर मुड़ने दीजिए, और ऊपर एक छोटी डंडी लगाइए।",
-  "file": "98d417d8f99e.mp3"
+  "said": "अब दोनों circles के बाहर से एक outline बनाओ। Neck पर उसको थोड़ा अंदर मोड़ो, और ऊपर एक छोटा stem लगाओ।",
+  "file": "bf1453708487.mp3"
  },
  "Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.": {
-  "said": "अब shading शुरू करते हैं। Light ऊपर बाईं तरफ़ से आ रही है, तो दाईं तरफ़ और table पर एक जैसा हल्का grey भरिए।",
-  "file": "9211fd9f3a40.mp3"
+  "said": "अब shading. Light ऊपर left से आ रही है, तो right side पर और table पर एक जैसा हल्का grey भरो।",
+  "file": "ee4f12299723.mp3"
  },
  "Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.": {
-  "said": "अब इसमें गोलाई लाते हैं। Grey को हल्की layers में बाईं तरफ़ ले जाइए, और हल्का करते जाइए। बस एक जगह सफ़ेद छोड़ दीजिए।",
-  "file": "b8f7a81ad2f2.mp3"
+  "said": "अब इसको round बनाते हैं। Grey को layers में left की तरफ़ ले जाओ, और हल्का करते जाओ। एक जगह white छोड़ दो।",
+  "file": "26c13a6f3646.mp3"
  },
  "Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.": {
-  "said": "अब आख़िरी step, सबसे गहरी जगहें। नाशपाती के ठीक नीचे, दाईं तरफ़ नीचे, और डंडी पर थोड़ा ज़ोर से चलाइए।",
-  "file": "1f301e9892da.mp3"
+  "said": "Last step, सबसे dark जगहें। Pear के ठीक नीचे, right side में नीचे की तरफ़, और stem पर ज़ोर से दबाओ।",
+  "file": "1dadd3673976.mp3"
  },
  "And that's your pear. Hold it up and look at it from a little further away.": {
-  "said": "लीजिए, आपकी नाशपाती तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
-  "file": "fc620c51076f.mp3"
+  "said": "बस, बन गया तुम्हारा pear. इसको उठाओ और थोड़ा दूर से देखो।",
+  "file": "3f8c048f10e9.mp3"
  },
  "Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.": {
-  "said": "शुरुआत एकदम हल्के हाथ से कीजिए। नीचे से ऊपर दाईं तरफ़ लंबी curve खींचिए, फिर उसके ऊपरी हिस्से के चारों तरफ़ लंबे पत्ते जैसी shape।",
-  "file": "455079e9954d.mp3"
+  "said": "एकदम हल्के हाथ से शुरू करो। ऊपर right की तरफ़ एक लंबा curve बनाओ, फिर उसके चारों तरफ़ पत्ते जैसी लंबी shape.",
+  "file": "7d171445369c.mp3"
  },
  "Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.": {
-  "said": "अब पंख का असली किनारा। उसी shape के साथ चलिए, और जहाँ पंख अलग हुआ है वहाँ कुछ पतले gaps छोड़िए।",
-  "file": "380a701604ca.mp3"
+  "said": "अब असली edge. पत्ते वाली shape के साथ चलो, और बीच-बीच में कुछ पतले gaps छोड़ो।",
+  "file": "c6a10457042b.mp3"
  },
  "Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.": {
-  "said": "अब इसे तेज़ strokes से भरिए। हर stroke बीच वाली line से शुरू कीजिए, किनारे तक ले जाइए, और pencil उठा लीजिए।",
-  "file": "f224789cb12b.mp3"
+  "said": "अब तेज़ strokes से भरो। हर stroke बीच वाली line से शुरू करो, edge तक ले जाओ, और pencil उठा लो।",
+  "file": "7c38b51e8953.mp3"
  },
  "Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.": {
-  "said": "अब दूसरी layer। इस बार strokes छोटे रखिए, बीच वाली line के पास, ताकि वहाँ थोड़ा गहरा हो जाए।",
-  "file": "68f357a39e7d.mp3"
+  "said": "अब दूसरी layer. इस बार छोटे strokes, बीच वाली line के पास, ताकि वहाँ dark हो जाए।",
+  "file": "098b74b093c5.mp3"
  },
  "Last step. Add a few dark bands across it, darken the tip, and put some loose fluff at the bottom.": {
-  "said": "अब आख़िरी step। पंख पर कुछ गहरी पट्टियाँ बनाइए, नोक गहरी कीजिए, और नीचे थोड़े मुलायम रोएँ।",
-  "file": "09b09100cf3e.mp3"
+  "said": "Last step. Feather पर कुछ dark bands बनाओ, tip को dark करो, और नीचे थोड़ा fluff.",
+  "file": "722471b5a42a.mp3"
  },
  "And that's your feather. Hold it up and look at it from a little further away.": {
-  "said": "लीजिए, आपका पंख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
-  "file": "a90d9cc827aa.mp3"
+  "said": "बस, बन गया तुम्हारा feather. इसको उठाओ और थोड़ा दूर से देखो।",
+  "file": "b601550cd8c3.mp3"
  },
  "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": {
-  "said": "शुरुआत एकदम हल्के हाथ से कीजिए। गोल हिस्से के लिए एक बड़ा oval, ऊपर नोक तक एक cone, और नीचे मुँह के लिए एक छोटा oval बनाइए।",
-  "file": "c063af927d30.mp3"
+  "said": "एकदम हल्के हाथ से शुरू करो। Body के लिए एक बड़ा oval, tip तक जाता एक cone, और opening के लिए एक छोटा oval।",
+  "file": "f25e7373f597.mp3"
  },
  "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.": {
-  "said": "अब इन्हीं shapes के ऊपर शंख की असली outline बनाइए। फिर नोक वाले हिस्से पर कुछ तिरछी lines, जिससे rings दिखने लगें।",
-  "file": "dfb743f395e8.mp3"
+  "said": "अब इन shapes के ऊपर असली outline बनाओ। फिर ऊपर वाले हिस्से पर कुछ तिरछी lines, rings के लिए।",
+  "file": "06b3ff745158.mp3"
  },
  "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.": {
-  "said": "अब शंख की धारियाँ बनाते हैं। ऊपर से नीचे curved lines खींचिए, जो शंख की गोलाई के साथ मुड़ती जाएँ।",
-  "file": "e0b1937f2066.mp3"
+  "said": "अब ribs. Shell पर ऊपर से नीचे curved lines बनाओ, जो उसकी shape के साथ मुड़ें।",
+  "file": "f317fd59f810.mp3"
  },
  "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.": {
-  "said": "अब shading शुरू करते हैं। गोल हिस्से पर नीचे दाईं तरफ़, मुँह के अंदर, और table पर, एक जैसा हल्का grey भरिए।",
-  "file": "b4476a84cf17.mp3"
+  "said": "अब shading. एक जैसा हल्का grey भरो: body के नीचे right में, opening के अंदर, और table पर।",
+  "file": "5b36179ded48.mp3"
  },
  "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.": {
-  "said": "अब इसमें गोलाई लाते हैं। नीचे दाईं तरफ़ धीरे-धीरे गहरा करते जाइए, और ऊपर बाईं तरफ़ को हल्का ही छोड़ दीजिए।",
-  "file": "97a4a3d2f8ad.mp3"
+  "said": "अब इसको round बनाते हैं। नीचे right की तरफ़ layers में dark करते जाओ, और ऊपर left को light रहने दो।",
+  "file": "642d50de8405.mp3"
  },
  "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.": {
-  "said": "अब आख़िरी step, सबसे गहरी जगहें। मुँह के एकदम अंदर, rings के बीच में, और शंख के ठीक नीचे।",
-  "file": "e4fc110d2e57.mp3"
+  "said": "Last step, सबसे dark जगहें। Opening के एकदम अंदर, rings के बीच में, और shell के ठीक नीचे।",
+  "file": "24bdff602813.mp3"
  },
  "And that's your shell. Hold it up and look at it from a little further away.": {
-  "said": "लीजिए, आपका शंख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
-  "file": "ceaaa271b76b.mp3"
+  "said": "बस, बन गया तुम्हारा shell. इसको उठाओ और थोड़ा दूर से देखो।",
+  "file": "332611d87ea3.mp3"
  },
  "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.": {
-  "said": "शुरुआत एकदम हल्के हाथ से कीजिए। एक line आड़ी, एक line बीच से खड़ी, फिर उनके ऊपर बादाम जैसी एक चौड़ी shape बनाइए।",
-  "file": "280c41d7691f.mp3"
+  "said": "एकदम हल्के हाथ से शुरू करो। एक line left से right, एक बीच में ऊपर से नीचे, फिर उनके ऊपर बादाम जैसी चौड़ी shape.",
+  "file": "d2be04c1abd0.mp3"
  },
  "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.": {
-  "said": "बीच में एक बड़ा circle बनाइए, ऊपर से पलक के नीचे छुपा हुआ। उसके अंदर एक छोटा circle, और light के लिए एक छोटी सी खिड़की।",
-  "file": "fcc73727c7ab.mp3"
+  "said": "बीच में एक बड़ा circle बनाओ, ऊपर से पलक के नीचे छुपा हुआ। अंदर एक छोटा circle, और light के लिए एक छोटी सी window.",
+  "file": "912cd7ec9fef.mp3"
  },
  "Now the lids. Draw a long fold above the eye, and a thin rim just below the eye. Then rub out the two straight lines.": {
-  "said": "अब पलकें। आँख के ऊपर एक लंबी curved line, और नीचे एक पतला किनारा। फिर वो दोनों सीधी lines मिटा दीजिए।",
-  "file": "734f10cb5796.mp3"
+  "said": "अब पलकें। आँख के ऊपर एक लंबी fold, और आँख के ठीक नीचे एक पतला rim. फिर दोनों सीधी lines मिटा दो।",
+  "file": "97cc67009ab8.mp3"
  },
  "The white of the eye isn't really white. Shade both corners lightly, then a soft shadow under the top lid.": {
-  "said": "आँख का सफ़ेद हिस्सा असल में पूरा सफ़ेद नहीं होता। दोनों कोनों में हल्का shade कीजिए, फिर ऊपर वाली पलक के नीचे हल्की परछाईं।",
-  "file": "39e570d50e13.mp3"
+  "said": "आँख का white असल में पूरा white नहीं होता। दोनों corners में हल्का shade करो, फिर ऊपर वाली पलक के नीचे soft shadow.",
+  "file": "549b50617d9f.mp3"
  },
  "Fill the small circle dark, but not the window. Then draw thin lines from the dark circle to the big one, and darken its edge.": {
-  "said": "छोटे circle को गहरा भरिए, पर खिड़की सफ़ेद रहने दीजिए। फिर छोटे circle से बाहर तक पतली lines, और बड़े circle का किनारा गहरा।",
-  "file": "6f22238c7644.mp3"
+  "said": "छोटा circle dark भरो, पर window को छोड़ दो। फिर वहाँ से बड़े circle तक पतली lines बनाओ, और उसका edge dark करो।",
+  "file": "d3fcc9844152.mp3"
  },
  "Shade the skin. Go darker along the fold and near the inner corner, and let the rest fade into the paper.": {
-  "said": "अब skin पर shade कीजिए। पलक की fold पर और अंदर वाले कोने के पास गहरा, बाक़ी को धीरे-धीरे page में घुलने दीजिए।",
-  "file": "90441662a06e.mp3"
+  "said": "अब skin पर shade करो। Fold पर और अंदर वाले corner के पास dark, बाक़ी धीरे-धीरे page में गुम होने दो।",
+  "file": "e7eb09e09399.mp3"
  },
  "Last step, the lashes. Start each one at the lid, curve it up and out, and lift off. Then short ones below.": {
-  "said": "अब आख़िरी step, पलकों के बाल। हर एक को पलक से शुरू कीजिए, ऊपर और बाहर मोड़िए, और pencil उठा लीजिए। फिर नीचे छोटे-छोटे।",
-  "file": "5d5203b272ba.mp3"
+  "said": "Last step, lashes. हर एक पलक से शुरू करो, ऊपर और बाहर मोड़ो, और pencil उठा लो। फिर नीचे छोटी वाली।",
+  "file": "bafd1d2c2c22.mp3"
  },
  "And the eye is done. Hold it up and look at it from a little further away.": {
-  "said": "लीजिए, आँख तैयार है। इसे उठाकर थोड़ा दूर से देखिए।",
-  "file": "271019d0f6ab.mp3"
+  "said": "बस, आँख बन गई। इसको उठाओ और थोड़ा दूर से देखो।",
+  "file": "428e967b996d.mp3"
  }
 }
