@@ -4,9 +4,11 @@ import { ArrowLeft, EyeOff, Flashlight, Mic, MicOff, RotateCcw, X } from "lucide
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, instruction, permissionNote } from "@/lib/lesson-text";
+import type { Pencil } from "@/lib/pencils";
 import { LettersSwitch, useLetters } from "./letters";
 import { Guide } from "./guide";
 import { Notch, Wave, isOpen, panel } from "./notch";
+import { HowDark } from "./pencils";
 import { Step } from "./step";
 
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
@@ -14,12 +16,14 @@ const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you 
 /** On a phone the open camera leaves only a strip here. A cut-off drawing helps nobody, so it fades until the camera is small again. */
 const room = (open: boolean) => `transition-[opacity,visibility] duration-200 ${open ? "[@container_(max-height:7rem)]:invisible [@container_(max-height:7rem)]:opacity-0" : ""}`;
 
+/** The corner this drawing leaves empty. */
+const CORNER = { right: "top-0 right-0", left: "top-0 left-0", low: "right-0 bottom-0" };
 /** The finished drawing, small in the corner. A tap makes it big, and another tap goes back to the step. */
 function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => void }) {
   const end = s.drawing.stages.length - 1, { t } = useLetters(s.lang); if (s.step === end) return null;
   return (
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
-      className={`${room(isOpen(s))} absolute top-0 ${s.drawing.left ? "left-0" : "right-0"} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
+      className={`${room(isOpen(s))} absolute ${CORNER[s.drawing.corner ?? "right"]} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-18 rounded-2xl ring-1 ring-foreground/10 short:size-14 md:size-28" />
       <span className="block pt-1 text-muted-foreground">{on ? t.thisStep : t.finished}</span>
     </button>
@@ -27,12 +31,12 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
 }
 
 /** Which pencil and how to move it, beside a close look at the texture it gives. */
-function How({ s }: { s: LessonState }) {
-  const how = howTo(s.drawing, s.step, s.lang), n = s.drawing.stages.length, { read } = useLetters(s.lang); if (!how) return null;
+function How({ s, have }: { s: LessonState; have: Pencil[] }) {
+  const how = howTo(s.drawing, s.step, s.lang, have), n = s.drawing.stages.length, { read } = useLetters(s.lang); if (!how) return null;
   return (
     <div className="flex min-h-17 items-center gap-4 short:min-h-14 short:gap-3 short:text-sm">
       <span aria-hidden className="size-16 shrink-0 rounded-full bg-paper ring-1 ring-foreground/10 short:size-12 md:size-18" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />
-      <p className="leading-snug"><span className="block font-medium">{read(how.pencil)}</span><span className="block text-muted-foreground">{read(how.hand)}</span></p>
+      <p className="min-w-0 flex-1 leading-snug"><span className="block font-medium">{read(how.pencil)}</span><span className="block text-muted-foreground">{read(how.hand)}</span></p>
     </div>
   );
 }
@@ -80,13 +84,13 @@ export type LessonActions = {
 };
 
 /** The drawing they follow is the main thing. Beside it: what to do, and the talk. The camera is small, because it is there for the app. */
-export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boolean; act: LessonActions }) {
+export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions }) {
   const { t, read, code, english } = useLetters(s.lang), [ahead, setAhead] = useState<number | null>(null);
   if (ahead !== null && ahead !== s.step) setAhead(null); // a new step always shows itself
   const { drawing } = s, steps = drawing.stages.length, last = s.step === steps - 1, end = ahead === s.step;
   const waiting = s.status === "connecting", camera = !!s.stream || waiting, open = isOpen(s), look = !!s.seen && !!s.stream && canLook;
   const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || (s.eye !== "small" && s.eye !== "glance"));
-  const height = { height: open ? "var(--open-h)" : "var(--small-h)" };
+  const tone = waiting ? undefined : drawing.stages[s.step].how?.tone, height = { height: open ? "var(--open-h)" : "var(--small-h)" };
   return (
     <main lang={code} data-camera={camera} className="lesson relative flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[minmax(0,1fr)_var(--side)] md:gap-6 md:p-4 md:pr-6">
       <p role="status" className="sr-only">{STATUS[s.status]}</p>
@@ -104,21 +108,22 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
               <Guide drawing={drawing} step={end ? steps - 1 : s.step} show={s.show} still={end || waiting} className="size-full" />
             </div>
             <Finished s={s} on={end} onTap={() => setAhead(end ? null : s.step)} />
-            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 ${drawing.left ? "right-0" : "left-0"} h-11 gap-2 px-4 text-base short:w-11 short:px-0`} onClick={act.repeat}><RotateCcw /><span className="short:sr-only">{t.again}</span></Button>}
+            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 ${drawing.corner === "left" ? "right-0" : "left-0"} h-11 gap-2 px-4 text-base short:w-11 short:px-0`} onClick={act.repeat}><RotateCcw /><span className="short:sr-only">{t.again}</span></Button>}
           </div>
         </div>
       </section>
       <section className="flex shrink-0 flex-col gap-2.5 px-6 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] short:gap-2 md:min-h-0 md:gap-4 md:p-0" aria-label="What to do">
         {camera && <div className={`hidden shrink-0 transition-[height] md:block ${panel(open)}`} style={height}>{!open && <div className="h-full pl-[calc(var(--small-w)+1rem)]"><Seeing s={s} act={act} /></div>}</div>}
         <div className="shrink-0 space-y-1">
-          <div className="flex items-center justify-between">
-            <p className="font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
+          <div className="flex items-center gap-3">
+            <p className="mr-auto font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
+            {tone && <HowDark tone={tone} label={t.howDark} />}
             {!waiting && <LettersSwitch lang={s.lang} />}
             {!camera && <Button variant="secondary" size="icon" className="hidden size-11 md:inline-flex" onClick={act.stop} aria-label={t.stop}><X /></Button>}
           </div>
           <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[1.75rem]" : "text-xl leading-snug md:text-2xl"}`} aria-live="polite">{(!waiting && read(instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
         </div>
-        {!waiting && <div className={`shrink-0 ${fresh ? "hidden md:block" : ""}`}><How s={s} /></div>}
+        {!waiting && <div className={`shrink-0 ${fresh ? "hidden md:block" : ""}`}><How s={s} have={have} /></div>}
         {fresh && <div className="md:hidden"><Latest s={s} /></div>}
         <Talk s={s} />
         {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{read(permissionNote(s.note, s.lang))}</p>}

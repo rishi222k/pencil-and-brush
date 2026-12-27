@@ -3,7 +3,7 @@
 The app shows these strokes on the picture, moving, when a step begins and when it points something out. They come from the same shapes the
 pictures were drawn from, so they always lie on the lines. Parts are in the order of `parts` in src/live/books.ts.
 
-Run:  .venv/bin/python scripts/guides.py pear|feather|shell|eye     (needs numpy, scipy and pillow)
+Run:  .venv/bin/python scripts/guides.py lines|shades|box|ball|pear|feather|shell|eye     (needs numpy, scipy and pillow)
 Makes public/guides/<id>.json and public/lessons/large/<id>-<step>.webp.
 """
 import json, os, sys
@@ -73,7 +73,7 @@ def feather():
 def eye():
     import draw_eye as d
     at = lambda p: np.array(d.at(p)); m = d.m; keep = lambda p, a: p[a[np.clip(p[:, 1].astype(int), 0, N - 1), np.clip(p[:, 0].astype(int), 0, N - 1)]]; closed = lambda p: np.vstack([p, p[:1]])
-    low = d.ring(d.IR, -np.pi * .75, np.pi * 1.25); circle = keep(low[::-1], m); corners = m & ~d.iris & (nd.gaussian_filter(d.white, 5) > .20) & (np.abs(d.x) > .46); U = d.dense(d.UPPER, 1.0); L = d.dense(d.RIM[::-1], 1.0)
+    low = d.ring(d.IR, -np.pi * .5, np.pi * 1.5); circle = keep(low[::-1], m); corners = m & ~d.iris & (nd.gaussian_filter(d.white, 5) > .20) & (np.abs(d.x) > .46); U = d.dense(d.UPPER, 1.0); L = d.dense(d.RIM[::-1], 1.0)
     under = d.smooth(np.stack([d.UP[8:-8, 0], d.UP[8:-8, 1] + 24], 1), 300); top = np.vstack([under, under[::-1]]); phi = np.linspace(0, 2 * np.pi, 34, endpoint=False) + .4
     rays = [keep(np.stack([d.IX + r * np.cos(a), d.IY + r * np.sin(a)], 1), m) for a in phi for r in [np.linspace(d.PR + 2, d.IR - 2, 14)]]
     def lash(root, start, bend, length): t = np.linspace(0, 1, 16)[:, None]; a = np.deg2rad(start + bend * t ** .8); w = np.hstack([np.cos(a), -np.sin(a)]) * length / 15; return root + np.cumsum(w, 0) - w[0]
@@ -103,6 +103,15 @@ def shell():
         [hatch(body & (g["sh"] > .5), -62, 25), hatch(nd.binary_erosion(inner, iterations=3) & (g["sh"] > .4), -55, 24), hatch((g["gs"] > .5) & ~m, -38, 28)],
         [hatch(body, -62, 38, back=True), hatch(rings, 20, 24)],
         [hatch(nd.binary_erosion(inner, iterations=4) & (dark > .5), -55, 20, 34), part(30, *seams, shade=True), hatch(touch, -20, 18, 32)]]
+
+def basics(name):
+    import draw_basics as d
+    steps = [np.clip(i, 0, .97) for i in d.ALL[name][0]]; ink = lambda a, k=.5: a > k
+    if name == "lines": return steps, [[part(44, *p)] for p in (d.SLANTS, d.WAVES, d.ROUNDS, d.OVALS)]
+    if name == "shades": return steps, [[part(44, d.FRAME), part(44, *d.SPLITS)], [hatch(ink(d.cell(3)), -52, 17, 30)], [hatch(ink(d.cell(1)), -52, 24), hatch(ink(d.cell(2)), -52, 20)], [hatch(ink(d.strip), -52, 26)]]
+    if name == "box": return steps, [[part(44, d.LID), part(44, *d.SIDES)], [hatch(ink(d.left), -52, 28)], [hatch(ink(d.right), -52, 22, 36)], [hatch(ink(d.fall, .35), -8, 20)]]
+    return steps, [[part(50, d.RING)], [hatch(ink(d.flat), -51, 26)], [hatch(d.m, -51, 40, back=True)], [hatch(ink(d.ground, .12), -6, 18, 32), hatch((d.touch > .22) & ~d.m & ink(d.ground, .2), -3, 11, 22)]]
+lines, shades, box, ball = (lambda n=n: basics(n) for n in ("lines", "shades", "box", "ball"))
 
 if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

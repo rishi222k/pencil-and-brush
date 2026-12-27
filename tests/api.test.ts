@@ -1,13 +1,15 @@
 import { createServer, type Server } from "node:http";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import { POST as after } from "@/app/api/after/route";
 import { POST as ask } from "@/app/api/ask/route";
 import { POST as check } from "@/app/api/check/route";
 import { POST as hear } from "@/app/api/hear/route";
 import { POST as say } from "@/app/api/say/route";
 import { LIVE } from "@/live/books";
 import { DRAWINGS } from "@/lib/lessons";
-import { MORE, SAYS } from "@/live/says";
+import { AFTER } from "@/live/after";
+import { HINDI, MORE, SAYS } from "@/live/says";
 import { newPass } from "@/server/pass";
 
 // A stand-in for Sarvam. It proves what we send, not how well the real models do.
@@ -114,3 +116,11 @@ test("only Sarvam is ever asked, whatever other keys this computer has", async (
   expect(new Set(all)).toEqual(new Set([process.env.SARVAM_BASE_URL])); expect(all.length).toBeGreaterThanOrEqual(6);
 });
 
+test("the look at a finished drawing: the model only answers yes, partly or no, and our own sentences say it, in their language too", async () => {
+  const end = { lesson: "box", paper: views.paper, lang: "hi-IN" }, say = (view: string, ...p: string[]) => { box = { view, ...Object.fromEntries(p.map((x, i) => [`point${i + 1}`, x])) }; };
+  say("clear", "yes", "no", "yes", "partly"); const r = await send(after, end), { points } = AFTER.box; expect(r.json.back).toEqual({ good: [points[0].good, points[2].good], next: points[1].next }); expect(r.json.said).toEqual({ good: [HINDI[points[0].good], HINDI[points[2].good]], next: HINDI[points[1].next] });
+  const { messages } = JSON.parse(seen[0].body); expect(messages[0].content.filter((c: { type: string }) => c.type === "image_url")).toHaveLength(1); for (const p of points) expect(messages[0].content[0].text).toContain(p.ask);
+  for (const view of ["covered", "nothing_yet"]) { say(view, "no", "no", "no", "no"); expect((await send(after, end)).json).toEqual({ back: null }); } // nothing to see, so nothing to say
+  say("clear", "yes", "great", "yes", "yes"); expect((await send(after, end)).status).toBe(502); seen = []; ip++; pass = newPass(); // six in a minute is all one person gets
+  for (const bad of [{ lesson: "fish" }, { paper: "http://x" }, { paper: 7 }]) expect((await send(after, { ...end, ...bad })).status).toBe(400); expect(seen).toHaveLength(0);
+});

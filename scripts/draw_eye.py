@@ -66,7 +66,7 @@ seg = lambda a, b: away(at([a, b]))
 LEMON = smooth(at([(-1.03, .165), (-.72, -.115), (-.42, -.315), (-.08, -.405), (.30, -.340), (.68, -.145), (1.01, .110), (.70, .255), (.34, .350), (-.06, .365), (-.46, .310), (-.80, .235)]), 500, True)
 guides = [(seg((-1.32, .06), (1.30, .06)), 1.2, .24), (seg((-.015, -.74), (-.015, .60)), 1.2, .20)]
 i1 = np.zeros((N, N), np.float32)
-for D, wd, dk in guides + [(away(LEMON), 1.5, .36), (away(LEMON + [3, -5]), 1.2, .18)]: i1 = np.maximum(i1, line(wavy(D, 1.6), wd, dk))
+for D, wd, dk in guides + [(away(LEMON), 1.7, .42)]: i1 = np.maximum(i1, line(wavy(D, 1.6), wd, dk))
 circle = np.where(m, away(ring(IR)), 99); hole = np.where(m, away(ring(PR)), 99); light = away(np.vstack([WINDOW, WINDOW[:1]])); hole = np.where(win > .5, 99, hole)
 marks = np.maximum.reduce([line(wavy(circle, 1.0), 1.5, .52), line(wavy(hole, .8), 1.4, .50), line(wavy(light, .6), 1.2, .42)]); i2 = np.maximum(i1, marks)
 lids = np.maximum.reduce([line(wavy(dU, .9), 1.8, .76), line(wavy(dL, .9), 1.6, .62), line(wavy(dC, 1.1), 1.9, .66), line(wavy(dR, 1.0), 1.7, .60), line(wavy(away(smooth(at([(-.850, .02), (-.822, .11), (-.846, .20)]))), .5), 1.1, .30)])

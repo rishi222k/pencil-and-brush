@@ -74,7 +74,7 @@
   /* The live window matches the black of the phone's own notch. */
   --island-ink: oklch(0 0 0);
   --island-ink-foreground: oklch(0.985 0 0);
-  /* One colour per level of the path. */
+  /* One colour for the warm-ups and one for each difficulty. */
   --peach: oklch(0.88 0.07 52);
   --peach-foreground: oklch(0.3 0.06 40);
   --sky: oklch(0.88 0.055 235);

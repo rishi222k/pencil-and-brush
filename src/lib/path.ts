@@ -1,15 +1,20 @@
 import type { Lang } from "./languages";
-import { LEVELS, type Drawing } from "./lessons";
 import { pick, type Progress } from "./progress";
 
-/** Where a drawing sits on the path, and the one new thing it is for. See docs/path.md. */
-export const levelOf = (d: Drawing) => ({ number: d.level + 1, ...LEVELS[d.level] });
-
-const TITLES_HINDI: Record<string, string> = { pear: "pear", feather: "feather", shell: "shell", eye: "आँख" }, LEVELS_HINDI = ["light और shadow", "तेज़ strokes", "round shapes", "सब कुछ एक साथ"];
-/** After a drawing: what it was for, and what comes next on the path. Null in languages where nobody has written it yet. */
-export function afterwards(d: Drawing, p: Progress, lang: Lang) {
-  const next = pick(p), all = !!p.done[next.id], small = (s: string) => s[0].toLowerCase() + s.slice(1);
-  if (lang === "en-IN") return `That one was for ${small(levelOf(d).name)}. ${all ? "You've drawn the whole path now. Any of them is worth drawing again." : `Next on your path: ${next.title}, for ${small(levelOf(next).name)}.`}`;
-  if (lang === "hi-IN") return `इसमें सीखा: ${LEVELS_HINDI[d.level]}। ${all ? "अब तो पूरा path हो गया। जो पसंद आए, फिर से बना लो।" : `Next है ${TITLES_HINDI[next.id]}, और उसमें ${LEVELS_HINDI[next.level]}।`}`;
+const HINDI: Record<string, [title: string, learn: string]> = {
+  lines: ["Lines", "तिरछी lines, curves, circles और ovals. इनसे हाथ खुल जाता है।"],
+  shades: ["Shades", "चार shades, और एक strip जो धीरे-धीरे dark होती है। सारी shading इसी से बनती है।"],
+  box: ["Box", "White, grey और dark. इतने से ही flat shape ठोस लगने लगती है।"],
+  ball: ["Ball", "वही light, इस बार गोल चीज़ पर। आगे हर sketch में यही काम आता है।"],
+  pear: ["Pear", "एक तरफ़ light, एक तरफ़ dark, और flat shape ठोस लगने लगती है।"],
+  feather: ["Feather", "ऐसा stroke जो दबे, घूमे और उठ जाए।"],
+  shell: ["Shell", "Shape के साथ मुड़ती हुई lines, और हल्की layers."],
+  eye: ["आँख", "Soft skin, तेज़ light और सबसे dark हिस्से, सब एक साथ।"],
+};
+/** After a drawing: what comes next, and what it is for. Null in languages where nobody has written it yet. */
+export function afterwards(p: Progress, lang: Lang) {
+  const next = pick(p), all = !!p.done[next.id];
+  if (lang === "en-IN") return all ? "You've drawn everything here now. Any of them is worth drawing again." : `Next up: ${next.title}. ${next.learn}`;
+  if (lang === "hi-IN") return all ? "अब तो सब बना लिया। जो पसंद आए, फिर से बना लो।" : `अगला है ${HINDI[next.id][0]}. ${HINDI[next.id][1]}`;
   return null;
 }
