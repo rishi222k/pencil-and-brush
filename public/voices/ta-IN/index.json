@@ -51,6 +51,10 @@
   "said": "ரெடியா இருந்தா next சொல்லுங்க.",
   "file": "f5ddd1110fd2.mp3"
  },
+ "That's enough for this step. Say next when you're ready.": {
+  "said": "இந்த step-க்கு இது போதும். ready ஆனதும் next சொல்லுங்க.",
+  "file": "3b27d96b0e61.mp3"
+ },
  "That was the last step. Say next when you want to finish.": {
   "said": "அதுதான் last step. முடிச்சிடணும்னா next சொல்லுங்க.",
   "file": "ff97cb93b403.mp3"
@@ -66,6 +70,18 @@
  "I'm here, and I can see your page.": {
   "said": "நான் இங்கதான் இருக்கேன், உங்க page தெரியுது.",
   "file": "5ff109bf6739.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "Paper-ல அதே light line-ங்க போடுங்க. அப்புறம் ஒன்னு ஒன்னா square match பண்ணுங்க.",
+  "file": "d249ae831a9d.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "இதுக்கு paper-அ நேரா வெச்சுக்கோங்க, page-ல நிறைய use பண்ணுங்க.",
+  "file": "125bb4171d0e.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "இதுக்கு paper-அ side-ஆ திருப்பி வைங்க, page-ல நிறைய use பண்ணுங்க.",
+  "file": "6cd02d7e774f.mp3"
  },
  "Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.": {
   "said": "கை கொஞ்சம் சூடு பண்ணிக்கோங்க. மேல ஒரு row-வா slant lines வரைங்க, ஒவ்வொன்னும் ஒரே ஒரு quick stroke-ஆ இருக்கட்டும்.",

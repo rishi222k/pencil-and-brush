@@ -51,6 +51,10 @@
   "said": "Ready हो तो next बोलो।",
   "file": "7120f4155028.mp3"
  },
+ "That's enough for this step. Say next when you're ready.": {
+  "said": "इस step में इतना काफ़ी है। Ready हो तो next बोलो।",
+  "file": "db427fa18a10.mp3"
+ },
  "That was the last step. Say next when you want to finish.": {
   "said": "ये last step था। हो गया तो next बोलो।",
   "file": "0807d1949874.mp3"
@@ -66,6 +70,18 @@
  "I'm here, and I can see your page.": {
   "said": "हाँ, यहीं हूँ। Page दिख रहा है।",
   "file": "45a5f300a973.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "Paper पर भी ऐसी ही हल्की lines बना लो। फिर एक-एक box देखकर बनाओ।",
+  "file": "b034ebbb1359.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "इस वाले में paper सीधा ही रखो, और लगभग पूरा page use करो।",
+  "file": "7867a6cc2c8d.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "इस वाले में paper को घुमाकर आड़ा रखो, और लगभग पूरा page use करो।",
+  "file": "e6b7158ae5d7.mp3"
  },
  "Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.": {
   "said": "पहले हाथ warm up करते हैं। ऊपर तिरछी lines की एक row बनाओ, हर line एक ही तेज़ stroke में।",

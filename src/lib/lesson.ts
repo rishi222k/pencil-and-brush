@@ -47,6 +47,8 @@ export type LessonState = {
   /** The page is upside down to the camera, so the picture is shown turned round, the way the learner sees it. */
   half?: boolean;
   torch: boolean | null;
+  /** A light grid over the picture, and on their paper if they like, to get the sizes and places right. */
+  grid: boolean;
   /** Whether the app can hear the learner. Null without a microphone. */
   mic: boolean | null;
   micPending?: boolean;
@@ -60,7 +62,7 @@ export type LessonState = {
   after: LookBack | "looking" | null;
   trial?: import("../live/trial").TrialReport;
 };
-const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, micPending: false, micLimit: false, micError: "", seen: null, shot: null, after: null, big: false, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
+const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, grid: false, mic: null, micPending: false, micLimit: false, micError: "", seen: null, shot: null, after: null, big: false, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
 
 type Eye = LessonState["eye"];
 
@@ -241,6 +243,7 @@ export class Lesson {
     } catch { if (run === this.run) { this.voice?.resume(); this.set({ note: "I didn't catch that. The buttons still work." }); } }
   }
 
+  toggleGrid = () => this.set({ grid: !this.state.grid });
   toggleTorch = async () => {
     const on = !this.state.torch;
     try { await this.state.stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }); this.set({ torch: on }); } catch { this.set({ torch: null }); }

@@ -7,7 +7,7 @@ import { HINDI } from "../live/says";
 const BUTTONS = {
   check: "Take a look", recheck: "Look again", next: "Next", finish: "Finish", again: "Replay", back: "Back", stop: "Stop drawing", home: "All drawings", reopen: "Back to the last step",
   /** Under the small picture in the corner. */
-  finished: "Full drawing", thisStep: "This step",
+  finished: "Full drawing", thisStep: "This step", grid: "Grid",
   /** Beside the four greys, on a step that is shaded. */
   howDark: "How dark",
   /** Above the few lines about a finished drawing. */
@@ -91,7 +91,7 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
   ], pear: [
     { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरा हाथ घुमाकर ढीली lines बनाओ। चाहो तो दो बार घुमा लो।" },
     { pencil: "HB, हल्के हाथ से", hand: "एक ही line, आराम से। साथ में circles मिटाते जाओ।" },
-    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Pencil को झुकाकर उसकी side से भरो। Grey सब जगह एक जैसा।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Lead की side से भरो, एक जैसा grey। Table पर shadow एकदम flat और पतली।" },
     { pencil: "2B, एकदम हल्के हाथ से", hand: "कई हल्की layers. हर layer dark side से शुरू हो और थोड़ा और आगे जाए।" },
     { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर चमक वाली जगह eraser से साफ़ कर लो।" },
   ], feather: [
@@ -112,7 +112,7 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
     { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरा हाथ घुमाकर ढीली lines बनाओ। ये बाद में मिट जाएँगी।" },
     { pencil: "HB, हल्के हाथ से", hand: "एक ही line, आराम से। साथ में ovals मिटाते जाओ।" },
     { pencil: "HB, हल्के हाथ से", hand: "हर line को shell के साथ मोड़ो। बीच में gap ज़्यादा रखो।" },
-    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Pencil को झुकाकर उसकी side से भरो। Grey सब जगह एक जैसा।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Lead की side से भरो, एक जैसा grey। Table पर shadow एकदम flat और पतली।" },
     { pencil: "2B, हर बार थोड़ा और दबाकर", hand: "Ribs के साथ-साथ कई हल्की layers. एक ही बार में ज़ोर से नहीं।" },
     { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास। फिर सबसे ज़्यादा चमक वाली जगह eraser से हल्का कर लो।" },
   ] },

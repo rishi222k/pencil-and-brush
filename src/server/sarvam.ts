@@ -7,7 +7,7 @@ import type { Drawing, Stage } from "@/lib/lessons";
 import { AFTER } from "@/live/after";
 import { says, subject } from "@/live/says";
 import { LIVE, type Near } from "@/live/books";
-import { ABOUT, NOTICE_KEYS, noticing, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
+import { GRID, ABOUT, NOTICE_KEYS, noticing, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
 import { friendly, ours, toTranslate } from "./lines";
 import { LINES } from "@/live/words";
@@ -156,14 +156,14 @@ const SAW = ["yes", "partly", "no"];
  * A look at the finished page. The model only answers a few plain questions about it, and never words anything itself.
  * What is said comes from sentences a person wrote, in src/live/after.ts. If the page isn't in view, nothing is said about it.
  */
-export async function lookBack(drawing: Drawing, paper: string): Promise<{ view: Look["view"]; found: string[] }> {
+export async function lookBack(drawing: Drawing, paper: string, grid = false): Promise<{ view: Look["view"]; found: string[] }> {
   const points = AFTER[drawing.id].points, keys = points.map((_, i) => `point${i + 1}`), one = { type: "string", enum: SAW };
   try {
     const o = await glance<Record<string, string>>(`This is a photo of a page where someone has sketched ${drawing.subject}, in pencil, freehand. The camera may be at any angle, on any table. Look only at the pencil on the paper. Ignore the table and its shadows.
 First, view: "covered" if something hides the drawing or the page is not in the photo, "nothing_yet" if the page is empty, otherwise "clear".
 Then, for each of these, say how far it is true of the drawing on the page:
 ${points.map((p, i) => `- point${i + 1}: ${p.ask}`).join("\n")}
-Say "yes" if anyone would see it straight away, "partly" if it is there but weak, or only true of some of the drawing, and "no" if it isn't there. This is a beginner's sketch, so wobbly lines and an uneven size are fine. Answer only from what you can see, never from what such a drawing usually has.`, paper, { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, one])) }, 8000);
+Say "yes" if anyone would see it straight away, "partly" if it is there but weak, or only true of some of the drawing, and "no" if it isn't there. This is a beginner's sketch, so wobbly lines and an uneven size are fine. Answer only from what you can see, never from what such a drawing usually has.${grid ? GRID : ""}`, paper, { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, one])) }, 8000);
     const found = keys.map((k) => o[k]); if (!LOOK.properties.view.enum.includes(o.view) || found.some((f) => !SAW.includes(f))) throw new Error("shape");
     return { view: o.view as Look["view"], found };
   } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "The answer could not be read"); }
@@ -171,29 +171,29 @@ Say "yes" if anyone would see it straight away, "partly" if it is there but weak
 
 
 /** What someone beside them would notice on this page. Whether and when it is said is decided on the device, never here. */
-export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean }): Promise<Remark> {
-  const step = b.drawing.stages.indexOf(b.stage), text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step]);
+export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean }): Promise<Remark> {
+  const grid = b.grid ? GRID : "", step = b.drawing.stages.indexOf(b.stage), text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step]) + grid;
   const o = await glance<Seen>(text, [b.seen, b.paper], NOTICE_KEYS, 4000), both = [{ about: o.about, how: o.how, tip: o.tip, claim: o.claim }, { about: o.about2, how: o.how2, tip: o.tip2, claim: o.claim2 }];
   if (typeof o.good !== "string" || both.some((x) => !ABOUT.includes(x.about) || typeof x.tip !== "string" || typeof x.claim !== "string")) throw new HttpError(502, "The answer could not be read");
   const tips = both.filter((x) => matters(x.about, x.how, b.stage)).map((x) => ({ about: x.about, tip: x.tip.trim().slice(0, 200), claim: x.claim.trim().slice(0, 300) })).filter((x) => x.tip && x.claim), good = o.good.trim().slice(0, 120);
   if (b.quick) return { ...(tips[0] ? { ...tips[0], claim: seal(tips[0].claim) } : { about: "nothing", tip: "", claim: "" }), good: "" };
   // All of it is checked in a new look before anyone hears it. False praise is as bad as a false correction, and what is just as true of the picture they follow is no mistake of theirs.
-  const claims = tips.map((x) => x.claim), ask = async (all: string[], image: string) => { const so = all.length ? await glance<Record<string, string>>(doubting(b.drawing, all), image, doubtKeys(all.length), 3000) : {}; return all.map((_, i) => so[`so${i + 1}`]); };
+  const claims = tips.map((x) => x.claim), ask = async (all: string[], image: string) => { const so = all.length ? await glance<Record<string, string>>(doubting(b.drawing, all) + grid, image, doubtKeys(all.length), 3000) : {}; return all.map((_, i) => so[`so${i + 1}`]); };
   const [theirs, ours] = await Promise.all([ask([...claims, ...(good ? [good] : [])], b.paper), ask(claims, b.seen)]), one = tips.find((_, i) => theirs[i] === "yes" && ours[i] !== "yes");
   return { ...(one ? { ...one, claim: seal(one.claim) } : { about: "nothing", tip: "", claim: "" }), good: theirs[tips.length] === "yes" ? good : "" };
 }
 /** What is better now, if what we last mentioned has changed. Null if it hasn't, or we can't tell. */
-export async function mended(drawing: Drawing, claim: string, paper: string) {
-  const o = await glance<{ so: string; now: string }>(mending(drawing, claim), paper, MEND_KEYS, 4000);
+export async function mended(drawing: Drawing, claim: string, paper: string, grid = false) {
+  const o = await glance<{ so: string; now: string }>(mending(drawing, claim) + (grid ? GRID : ""), paper, MEND_KEYS, 4000);
   return o.so === "no" && typeof o.now === "string" && o.now.trim() ? o.now.trim().slice(0, 120) : null;
 }
 
 /** Longer than this and the look goes on without it. */
 const PATIENCE = 3500;
 /** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
-export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; open: unknown }) {
+export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; open: unknown; grid?: boolean }) {
   const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
-  const [remark, fixed] = await Promise.all([b.notice ? or(notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper)) : undefined]);
+  const [remark, fixed] = await Promise.all([b.notice ? or(notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid)) : undefined]);
   return { remark, fixed };
 }
 
@@ -226,7 +226,7 @@ async function closer(paper: string, near: Near, drawing: Drawing) {
  * The model picks observations. Code keeps a useful refinement separate from whether the step is done.
  * `near` is a part too small to see from there, so it gets a closer look. If that fails, the first answer stands.
  */
-export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[]; near?: Near }): Promise<Parts> {
+export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[]; near?: Near; grid?: boolean }): Promise<Parts> {
   const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null));
   const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "started", "not_there", "different"];
   const step = b.drawing.stages.indexOf(b.stage), skill = TECHNIQUE[b.drawing.id]?.[step]; // not every lesson has these
@@ -237,7 +237,7 @@ export async function lookAtParts(b: { seen: string; paper: string; drawing: Dra
     model: "gemma4", temperature: 0.1, max_tokens: 250,
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema } },
     messages: [{ role: "user", content: [
-      { type: "text", text: `Someone is sketching ${b.drawing.subject} on paper, one step at a time. Image 1 is the picture they follow. Its dark lines belong to this step, and its pale lines are from earlier steps. Image 2 is a photo of their paper from a camera that may be at any angle, on any table. Look only at pencil lines on the paper. Ignore the table, cloth, pens and shadows.
+      { type: "text", text: `Someone is sketching ${b.drawing.subject} on paper, one step at a time. Image 1 is the picture they follow. Its dark lines belong to this step, and its pale lines are from earlier steps. Image 2 is a photo of their paper from a camera that may be at any angle, on any table. Look only at pencil lines on the paper. Ignore the table, cloth, pens and shadows.${b.grid ? GRID : ""}
 This step: "${b.stage.say}"
 First, view: "covered" if something hides the drawing or the paper is not in the photo, "nothing_yet" if the paper is empty, otherwise "clear".
 Then look at the photo for each part of this step, one at a time:

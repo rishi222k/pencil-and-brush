@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, EyeOff, Flashlight, Mic, MicOff, RotateCcw, Volume2, X } from "lucide-react";
+import { ArrowLeft, EyeOff, Flashlight, Grid3x3, Mic, MicOff, RotateCcw, Volume2, X } from "lucide-react";
 import { hasRecordings } from "@/live/voices";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
@@ -27,10 +27,13 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
       className={`${room(isOpen(s))} absolute ${CORNER[s.drawing.corner ?? "right"]} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-18 rounded-2xl ring-1 ring-foreground/10 short:size-14 md:size-28" />
-      <span className="block pt-1 text-muted-foreground">{on ? t.thisStep : t.finished}</span>
+      <span className="mx-auto mt-0.5 block w-fit rounded-full bg-paper px-1.5 text-muted-foreground">{on ? t.thisStep : t.finished}</span>
     </button>
   );
 }
+
+/** A box with two lines across and two down, like the grid in a phone's camera. The picture is a little taller than its card, so the box keeps to the part that is always in sight. It helps to see how big things are and where they go. */
+const GridLines = () => <svg aria-hidden viewBox="0 0 300 300" className="pointer-events-none absolute inset-[5.6%] size-[88.8%] text-foreground/30"><path d="M1 1H299V299H1ZM100 1V299M200 1V299M1 100H299M1 200H299" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" strokeWidth={1.25} /></svg>;
 
 /** Which pencil and how to move it, beside a close look at the texture it gives. */
 function How({ s, have }: { s: LessonState; have: Pencil[] }) {
@@ -96,7 +99,7 @@ function Seeing({ s, act }: { s: LessonState; act: LessonActions }) {
 
 export type LessonActions = {
   attach: (v: HTMLVideoElement | null) => void; toggleEye: () => void; toggleMic: () => void; stop: () => void; toggleTorch: () => void;
-  check: () => void; next: () => void; back: () => void; repeat: () => void;
+  check: () => void; next: () => void; back: () => void; repeat: () => void; toggleGrid: () => void;
 };
 
 /** The drawing they follow is the main thing. Beside it: what to do, and the talk. The camera is small, because it is there for the app. */
@@ -122,9 +125,11 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
           <div className="relative min-h-0 flex-1 [container-type:size]">
             <div className={`${room(open)} absolute top-1/2 left-1/2 aspect-square w-[min(100cqw,112cqh)] -translate-x-1/2 -translate-y-1/2`}>
               <Guide drawing={drawing} step={end ? steps - 1 : s.step} show={s.show} still={end || waiting} className="size-full" />
+              {s.grid && !waiting && <GridLines />}
             </div>
             <Finished s={s} on={end} onTap={() => setAhead(end ? null : s.step)} />
-            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 ${drawing.corner === "left" ? "right-0" : "left-0"} h-11 gap-2 px-4 text-base short:w-11 short:px-0`} onClick={act.repeat}>{s.mode === "sarvam" || hasRecordings(s.lang) ? <Volume2 /> : <RotateCcw />}<span className="short:sr-only">{t.again}</span></Button>}
+            {!waiting && !end && <div className={`${room(open)} absolute bottom-0 ${drawing.corner === "left" ? "right-0 flex-row-reverse" : "left-0"} flex gap-2`}><Button variant="secondary" className="h-11 gap-2 px-4 text-base short:w-11 short:px-0" onClick={act.repeat}>{s.mode === "sarvam" || hasRecordings(s.lang) ? <Volume2 /> : <RotateCcw />}<span className="short:sr-only">{t.again}</span></Button>
+              <Button variant={s.grid ? "default" : "secondary"} className="h-11 w-11 gap-2 px-0 text-base md:w-auto md:px-4 short:w-11 short:px-0" onClick={act.toggleGrid} aria-pressed={s.grid}><Grid3x3 /><span className="sr-only md:not-sr-only short:sr-only">{t.grid}</span></Button></div>}
           </div>
         </div>
       </section>

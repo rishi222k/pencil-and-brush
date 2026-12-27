@@ -56,12 +56,27 @@ Real Sarvam calls, 27 December, three photos of each page, one look each. The pa
 | Two guesses, both pictures in one check | 3 of 42 | 85 of 87 |
 | **Two guesses, page and picture checked apart (used)** | **29 of 42** | **86 of 87** |
 
+- Later the same day the first look became lighter: it only says what stands out, and a second photo makes sure of it (see [What it costs](#what-it-costs)). Run the way the app does it, once a page, that saw 11 of 14 mistakes and left 52 of 53 good or half-done pages alone. One of the three misses was Sarvam taking too long.
 - Ten answers in the last row never came, because Sarvam took too long: 5 count as misses and 5 as quiet. The first row had one such miss, and its photos weren't yet sharpened the way the app does it. So the first and last rows are close to equal, and we can't say the last one sees less or more. It is the only one that also asks whether the picture has the same.
 - It chose silence over being right more often. A missed tip costs little. A false one makes people stop listening.
 - It missed the same two pages every time: shell ovals of equal size, and an eye so wide open that the whole circle shows.
 - In the running app, lines pressed very hard were seen once, not confirmed, and then praised for their shape.
 - A look with its checks took about 1 second (median), and up to 6. The app waits 3.5 seconds and then goes on without it, using the written sentences.
 - It doesn't comment on the direction of strokes, or on how dark a shaded area should be. The study showed a photo can't tell.
+
+## A grid
+
+People who draw often lay a grid over the picture and the same one on their paper, to get sizes and places right. The Grid button does the first half, and the app says how to do the second. While it is on, the model is told that the lines on the paper aren't part of the drawing.
+
+[`lab/grid.ts`](../lab/grid.ts) drew a light grid over 14 pretend pages, one look each:
+
+| | Told about the grid | Not told |
+| --- | ---: | ---: |
+| Right about whether the step is there | 12 of 12 | 12 of 12 |
+| Nothing to say about a good page | 10 of 12 | 11 of 12 |
+| Saw the planted mistake | 2 of 2 | 0 of 2 |
+
+That is few pages, and these are first looks. The app needs a second one to agree before it says anything. Nobody has tried it with a real pencil grid yet.
 
 ## What it costs
 

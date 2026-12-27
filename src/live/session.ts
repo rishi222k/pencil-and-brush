@@ -1,5 +1,5 @@
 import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
-import { differs, LINES, look, way } from "./words.ts";
+import { differs, LINES, look, PAGE, way } from "./words.ts";
 import type { Down, Up } from "./wire.ts";
 
 /** Whether what the microphone heard was only the app itself. */
@@ -34,7 +34,7 @@ export type Body = {
   missed?: () => void;
   over: (ended: Ended) => void;
 };
-export type Drawing = { id: string; stages: { say: string }[]; done: string };
+export type Drawing = { id: string; stages: { say: string }[]; done: string; page?: keyof typeof PAGE };
 /** Longer than this without being sure what someone wants, and we take the safest guess. */
 const DOUBT = 900;
 /** After a sound with no words in it, how long to wait for words before going on with what was said before it. */
@@ -71,7 +71,7 @@ export function otherwise(words: string, wants: string, whole: number): Wants {
 
 /** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
 export class Session {
-  mind: Mind; private parts: string[] = []; private from = 0; private forget = () => {}; private speaking = false; private live: number | null = null; private finished = false;
+  mind: Mind; private parts: string[] = []; private from = 0; private forget = () => {}; private speaking = false; private live: number | null = null; private finished = false; private begun = false;
   /** What they meant, worked out while there was another sound. If that was only a noise, this still counts. */
   private held: Extract<Down, { t: "judged" }> | null = null;
   private body: Body; private lesson: Drawing;
@@ -104,7 +104,7 @@ export class Session {
     if (m.told.length) return m.page.slip ? "moved" : "fixed"; return m.page.done >= (m.loose.includes(m.step) ? 0.05 : RULES.done) ? "first" : "moved";
   }
   private sentences(clip: Clip, step: number, slip?: Slip) {
-    if (clip === "step") return [this.lesson.stages[step].say]; if (clip === "back") return [LINES.back, this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; return [LINES[clip]];
+    if (clip === "step") { const first = step === 0 && !this.begun && this.lesson.page; this.begun = true; return [...(first ? [PAGE[first]] : []), this.lesson.stages[step].say]; } if (clip === "back") return [LINES.back, this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; return [LINES[clip]];
   }
 
   /** Nobody is talking, nobody waits for an answer, and there has been time to find out what the last words meant. */

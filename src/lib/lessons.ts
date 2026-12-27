@@ -30,12 +30,16 @@ export type Drawing = {
   subject: string;
   stages: Stage[];
   done: string;
+  /** Which way to turn the paper. */
+  page?: "upright" | "sideways";
   /** Where the small finished picture sits when the drawing fills the top right corner. */
   corner?: "left" | "low";
 };
 
+/** Drawings that are wider than they are tall, or have a shadow at the side. */
+const WIDE = new Set(["shapes", "perspective", "shades", "box", "ball", "shell", "eye"]);
 const sketch = (category: Category, difficulty: Difficulty, id: string, title: string, skill: string, learn: string, subject: string, stages: [say: string, compare: string, tidy?: true, how?: Stage["how"]][], done = `And that's your ${title.toLowerCase()}. Hold it up and look at it from a little further away.`): Drawing => ({
-  id, title, category, difficulty, skill, learn, subject, done,
+  id, title, category, difficulty, skill, learn, subject, done, page: WIDE.has(id) ? "sideways" : "upright",
   stages: stages.map(([say, compare, tidy, how]) => ({ say, compare, ...(tidy && { tidy }), ...(how && { how }) })),
 });
 
@@ -85,7 +89,7 @@ export const DRAWINGS: Drawing[] = [
   sketch("figures", "medium", "pear", "Pear", "Light and shadow", "One light, one dark side, and a flat shape turns solid.", "a pear standing on a table, with a short stem on top and its shadow falling to the right", [
     ["Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.", "a big circle, and a smaller circle above it that overlaps it", undefined, { pencil: "HB, barely touching", hand: "Loose strokes from the whole arm. Go round twice if it helps." }],
     ["Now draw one outline around both circles. Let it curve in at the neck, and give it a short stem.", "one smooth outline around both circles, narrow at the top and wide at the bottom, and a short stem", undefined, { pencil: "HB, light", hand: "One slow line. Rub out the circles as you go." }],
-    ["Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.", "one flat grey down the right side of the pear, and a grey shadow on the table to the right", true, { pencil: "2B, light. Or your HB on its side", hand: "Tilt the pencil and use the side of the lead. Keep it all the same grey.", tone: [2, 2] }],
+    ["Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.", "one flat grey down the right side of the pear, and a grey shadow on the table to the right", true, { pencil: "2B, light. Or your HB on its side", hand: "Use the side of the lead, all one grey. The shadow on the table is a flat, thin shape.", tone: [2, 2] }],
     ["Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.", "shading that goes softly from dark on the right to light on the left, with one small white spot", true, { pencil: "2B, very light", hand: "Many light layers. Each one starts at the dark side and reaches a little further.", tone: [1, 3] }],
     ["Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.", "a very dark shadow where the pear touches the table, a darker lower right side, and a dark stem", true, { pencil: "4B, firm. Or press harder", hand: "Short strokes, close together. Then dab the bright spot clean with an eraser.", tone: [4, 4] }],
   ]),
@@ -100,7 +104,7 @@ export const DRAWINGS: Drawing[] = [
     ["Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.", "the big oval, the cone up to the tip, and the smaller oval at the lower right", undefined, { pencil: "HB, barely touching", hand: "Loose strokes from the whole arm. These lines will disappear later." }],
     ["Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.", "the outline with its pointed tip, the slanted lines between the rings, and the opening with its thin rim", undefined, { pencil: "HB, light", hand: "One slow line. Rub out the ovals as you go." }],
     ["Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.", "curved ribs that run down the round body", undefined, { pencil: "HB, light", hand: "Bend each line with the shell. Leave more room in the middle." }],
-    ["Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.", "one flat grey on the lower right of the body, inside the opening and on the table", true, { pencil: "2B, light. Or your HB on its side", hand: "Tilt the pencil and use the side of the lead. Keep it all the same grey.", tone: [2, 2] }],
+    ["Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.", "one flat grey on the lower right of the body, inside the opening and on the table", true, { pencil: "2B, light. Or your HB on its side", hand: "Use the side of the lead, all one grey. The shadow on the table is a flat, thin shape.", tone: [2, 2] }],
     ["Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.", "shading that goes softly from light at the upper left to dark at the lower right", true, { pencil: "2B, a little firmer each time", hand: "Many light layers, following the ribs. Never one hard one.", tone: [1, 3] }],
     ["Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.", "a very dark opening, dark seams, and a dark shadow where the shell touches the table", true, { pencil: "4B, firm. Or press harder", hand: "Short strokes, close together. Then lift out the brightest spots with an eraser.", tone: [4, 4] }],
   ]),

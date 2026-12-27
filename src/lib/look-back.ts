@@ -8,10 +8,10 @@ export type LookBack = { back: After; said: After };
 /** Nobody waits longer than this for it. */
 export const PATIENCE = 20_000;
 /** Looks at the finished page once. Nothing at all if the page can't be seen, or the look fails or takes too long: finishing a drawing never ends on an error. */
-export async function lookBack(drawing: Drawing, lang: Lang, paper: string): Promise<LookBack | null> {
+export async function lookBack(drawing: Drawing, lang: Lang, paper: string, grid = false): Promise<LookBack | null> {
   const stop = new AbortController(); let late: ReturnType<typeof setTimeout> | undefined;
   try {
-    const r = await Promise.race([post<{ back: After | null; said?: After }>("after", { lesson: drawing.id, lang, paper }, stop.signal), new Promise<null>((ok) => { late = setTimeout(() => { stop.abort(); ok(null); }, PATIENCE); })]);
+    const r = await Promise.race([post<{ back: After | null; said?: After }>("after", { lesson: drawing.id, lang, paper, ...(grid && { grid }) }, stop.signal), new Promise<null>((ok) => { late = setTimeout(() => { stop.abort(); ok(null); }, PATIENCE); })]);
     return r?.back && r.said ? { back: r.back, said: r.said } : null;
   } catch { return null; } finally { clearTimeout(late); }
 }

@@ -15,11 +15,15 @@ export const LINES: Record<Exclude<Clip, "step" | "help" | "end">, string> = {
   dark: "It's a bit dark for me here. A lamp at one side would help.",
   lost: "Sorry, I lost that. Ask me again.",
   ready: "Say next when you're ready.",
+  enough: "That's enough for this step. Say next when you're ready.",
   "ready-last": "That was the last step. Say next when you want to finish.",
   back: "Sure, let's go back.",
   wait: "Take your time.",
   here: "I'm here, and I can see your page.",
+  grid: "Draw the same light lines on your paper. Then match one square at a time.",
 };
+/** Said once, before the first step: which way the paper goes. The picture fits best like that, and there is room for its shadow. */
+export const PAGE = { upright: "Keep your paper upright for this one, and use most of the page.", sideways: "Turn your paper sideways for this one, and use most of the page." };
 const WAY: Record<string, string> = { up: "sits a little higher", down: "sits a little lower", left: "sits a little further left", right: "sits a little further right", other: "runs a little differently" };
 const PLACES = ["near the top left", "at the top", "near the top right", "on the left", "in the middle", "on the right", "near the bottom left", "at the bottom", "near the bottom right"];
 /** Somewhere they can find on the paper with their eyes: which part of their own drawing. */
@@ -33,7 +37,7 @@ export const way = (s: Slip) => { const w = s.line.split(" ")[1]; return w in WA
 export const look = (at: number) => `Look ${PLACES[at] ?? PLACES[4]} of your drawing.`, differs = (w: string) => `In the picture, that line ${WAY[w] ?? WAY.other}.`;
 export const help = (s: Slip, drawing: Pt[]) => `${look(cell(s.at, drawing))} ${differs(way(s))}`;
 /** What the app says on its own in this lesson, besides the steps. Loaded ahead of time, so it works with no connection. Pointing at a line is only for drawings whose lines are traced. */
-export const always = (traced = false) => [...Object.values(LINES), ...(traced ? [...PLACES.map((_, i) => look(i)), ...Object.keys(WAY).map(differs)] : [])];
+export const always = (traced = false) => [...Object.values(LINES), ...Object.values(PAGE), ...(traced ? [...PLACES.map((_, i) => look(i)), ...Object.keys(WAY).map(differs)] : [])];
 
 /** How it talks: like someone at the same table, not like a greeting card. */
 const TONE = `Talk the way a relaxed friend who draws would talk across the table: short, everyday words, straight to the point. Say what to do, not how nice things are. Call them nothing at all: no "dear", "friend" or "sir". Never end on a tag such as "okay?", "yes?" or "right?". Say that's, it's and don't, never the long forms. Never mark the work, and never use stiff words such as "ensure", "aligns", "provides", "defined" or "utilise".`;

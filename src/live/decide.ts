@@ -9,11 +9,13 @@ export type Slip = { line: string; at: Spot; cell?: number; mark?: Spot };
 /** "wait": they asked for a moment. "there": they called us, or asked whether we can see or hear them. */
 export type Wants = "check" | "question" | "next" | "back" | "repeat" | "wait" | "there" | "nothing";
 /** Sentences written ahead of time and kept on the device. "help" has one version for each place a step can go astray. */
-export type Clip = "step" | "help" | "fine" | "hand" | "nothing-yet" | "not-sure" | "marks" | "offline" | "end" | "looking" | "no-look" | "tilt" | "glare" | "dark" | "lost" | "ready" | "ready-last" | "back" | "wait" | "here";
+export type Clip = "step" | "help" | "fine" | "hand" | "nothing-yet" | "not-sure" | "marks" | "offline" | "end" | "looking" | "no-look" | "tilt" | "glare" | "dark" | "lost" | "ready" | "enough" | "ready-last" | "back" | "wait" | "here" | "grid";
 /** What someone beside them would notice on this page, in its own words. `about` is the kind of thing, `tip` one thing to change, or empty, `good` something that works, or empty, and `claim` what the tip rests on, for the server to look at again. */
 export type Remark = { about: string; tip: string; good: string; claim: string };
 export type Fact =
   | { t: "tick" }
+  /** They laid a grid over the picture. */
+  | { t: "grid" }
   | { t: "voice"; on: boolean }
   /** `tapped`: they pressed a button, so there is nothing more to wait for. */
   | { t: "meant"; wants: Wants; words: string; tapped?: true }
@@ -190,7 +192,7 @@ function reply(was: Mind): [Mind, Act[]] {
 /** What it does on its own when a vision model leads. */
 function led(m: Mind): [Mind, Act[]] {
   const g = m.glance, quiet = calmNow(m) && m.now >= m.hold, still = !m.moving && m.now - m.stillAt >= RULES.still, rest = !m.moving && m.now - m.stillAt >= RULES.rest, since = m.now - m.spokeAt;
-  if (!m.talking && !m.saying && !m.asked && m.offer === "owed") return say({ ...m, offer: "made" }, m.step + 1 >= m.steps ? "ready-last" : "ready");
+  if (!m.talking && !m.saying && !m.asked && m.offer === "owed") return say({ ...m, offer: "made" }, m.step + 1 >= m.steps ? "ready-last" : m.refining || m.open ? "ready" : "enough");
   const over = still || !!m.hint && m.now - m.hint.since >= RULES.over;
   const improved = m.refining && g?.technique === "working";
   if (quiet && g?.view === "clear" && m.agree >= 2 && (!m.kind || improved) && !pending(m) && !standing(m) && !mending(m) && since >= RULES.wait && (still || m.now - m.readyAt >= RULES.patient)) return praise(m, g.note);
@@ -223,6 +225,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     if (f.on && m.offer === "owed") m = { ...m, offer: "made" }; if (f.on) return m.saying ? [{ ...m, talking: true, cut: m.saying, saying: null, spokeAt: now }, [{ do: "hush" }]] : [{ ...m, talking: true }, []]; // stop first, understand later
     m = { ...m, talking: false, heardAt: now }; return m.up || m.warned || m.saying ? [m, []] : say({ ...m, warned: true }, "offline");
   }
+  if (f.t === "grid") return m.talking || m.asked ? [m, []] : say(m, "grid", m.saying ? [{ do: "hush" }] : []);
   if (f.t === "wire" && !f.up && m.saying && live(m.saying)) return unsaid({ ...m, up: false }, m.saying);
   if (f.t === "failed") return m.saying?.id === f.id ? unsaid(m, m.saying) : [m, []];
   if (f.t === "promised") return m.sees && !m.asked ? [{ ...m, owed: now, lookedAt: Math.min(m.lookedAt, now - RULES.again) }, []] : [m, []];

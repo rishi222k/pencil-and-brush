@@ -6,6 +6,7 @@ import { Room } from "@/lib/room";
 import { RULES } from "@/live/decide";
 import { HINDI } from "@/live/says";
 import type { Down, Up } from "@/live/wire";
+import { PAGE } from "@/live/words";
 
 // Exercise Room, Beside, Session, the voice detector and reconnect logic together.
 // Only the browser devices, pictures, recorded sentences and remote services are stand-ins.
@@ -105,11 +106,12 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
 
 test("it corrects what is on the page without being asked, once, and says when that has changed", async () => {
   const tip = "Your two circles are the same size. Make the top one smaller.", better = "The top circle is smaller now.", calls = () => vi.mocked(post).mock.calls.filter(([n]) => n === "check").map(([, b]) => b as { notice?: true; open?: string });
-  const told = () => room.get().talk.filter(s => s.who === "app" && !s.cue).map(s => s.text);
+  const all = () => room.get().talk.filter(s => s.who === "app" && !s.cue).map(s => s.text), told = () => all().slice(1);
   let fixed = false;
   vi.mocked(post).mockImplementation(async (_, b) => ({ ...clear, there: false, done: 0.5, need: "add 1", note: "Now the smaller circle.", ...((b as { notice?: true }).notice && { remark: fixed ? { about: "nothing", tip: "", good: "", claim: "" } : { about: "size", tip, good: "", claim: "sealed" } }), ...((b as { open?: string }).open && { fixed: fixed ? better : null }) }));
   await room.start(DRAWINGS[0], "en-IN", "environment", 0, false); await wait();
   await wait(16_000);
+  expect(all()[0]).toBe(PAGE[DRAWINGS[0].page!]); // which way to turn the paper comes before anything else, and only once
   expect(told()).toEqual([tip]); expect(room.get().eye).not.toBe("fix"); // it says so, and never throws the picture open over their page
   expect(calls().every(c => !c.open)).toBe(true);
   fixed = true; await wait(45_000);

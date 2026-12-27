@@ -51,6 +51,10 @@
   "said": "Say next when you're ready.",
   "file": "534065612ce0.mp3"
  },
+ "That's enough for this step. Say next when you're ready.": {
+  "said": "That's enough for this step. Say next when you're ready.",
+  "file": "dccb6bae3362.mp3"
+ },
  "That was the last step. Say next when you want to finish.": {
   "said": "That was the last step. Say next when you want to finish.",
   "file": "e536edf29f82.mp3"
@@ -66,6 +70,18 @@
  "I'm here, and I can see your page.": {
   "said": "I'm here, and I can see your page.",
   "file": "36f4c1e4b00a.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "Draw the same light lines on your paper. Then match one square at a time.",
+  "file": "10170103ef44.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "Keep your paper upright for this one, and use most of the page.",
+  "file": "55e15dfb7b84.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "Turn your paper sideways for this one, and use most of the page.",
+  "file": "920af661ae47.mp3"
  },
  "Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.": {
   "said": "Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.",

@@ -88,7 +88,7 @@ export const SAYS: Record<string, Says[]> = {
       { add: "Now shade the right side, a lot darker than the left.", more: "Go over the right side again. It's the darkest side of the box.", fix: "The right side is darker than the left one. Try one more layer there." },
     ] },
     { good: ["Now it stands on something.", "That shadow puts the box down on the table."], parts: [
-      { add: "Give it a shadow on the table, to the right.", more: "Fill in the rest of that shadow, darkest where it touches the box.", fix: "The shadow falls to the right, and starts at the bottom edge of the box." },
+      { add: "Start the shadow at the bottom corner on the right, and take it out flat along the table.", more: "Fill it in, darkest where it touches the box, and lighter as it moves away.", fix: "The shadow falls to the right, and starts at the bottom edge of the box." },
     ] },
   ],
   ball: [
@@ -102,7 +102,7 @@ export const SAYS: Record<string, Says[]> = {
       { add: "Carry the grey further across the ball, a little lighter each time.", more: "Keep adding soft layers. There's still a lot of bare paper on the ball.", fix: "It's darkest at the lower right, and gets lighter towards the upper left." },
     ] },
     { good: ["Now the ball sits on the table.", "That thin dark line under it makes all the difference."], parts: [
-      { add: "Put a flat shadow on the table, to the right of the ball.", more: "Fill in the rest of that shadow, and let it fade to the right.", fix: "The shadow lies flat on the table, and runs to the right." },
+      { add: "Now a flat oval on the table. It starts under the ball and goes right. That's the shadow.", more: "Fill in the rest of that shadow, and let it fade to the right.", fix: "The shadow lies flat on the table, and runs to the right." },
       { add: "Now one very dark line, right under the ball.", more: "Press harder right under the ball. It can go nearly black there.", fix: "Keep that dark line thin, and close to the ball." },
     ] },
   ],
@@ -117,7 +117,7 @@ export const SAYS: Record<string, Says[]> = {
     ] },
     { good: ["Now you can tell where the light comes from.", "That shadow puts the pear down on the table."], parts: [
       { add: "Shade down the right side. The light doesn't reach there.", more: "Fill in the rest of the right side, so no bare paper shows there.", fix: "Keep the grey on the right side, and leave the left side white." },
-      { add: "Give it a shadow on the table, to the right.", more: "Fill in the rest of that shadow, so no bare paper shows in it.", fix: "The shadow falls to the right, away from the light." },
+      { add: "Now its shadow on the table. Start right under the pear, and go right, flat and thin.", more: "Take that shadow further right, about half as long as the pear, in the same light grey.", fix: "The shadow falls to the right, away from the light." },
     ] },
     { good: ["Now it looks round, like you could pick it up.", "Going slowly from dark to light makes the pear look round."], parts: [
       { add: "Carry the grey further across the pear, a little lighter each time.", more: "Keep adding soft layers. There's still a lot of bare paper on the pear.", fix: "It's darkest on the right, and gets lighter as you move left." },
@@ -166,7 +166,7 @@ export const SAYS: Record<string, Says[]> = {
     { good: ["Now you can tell where the light comes from.", "That shadow puts the shell down on the table."], parts: [
       { add: "Shade the lower right of the body. That side is away from the light.", more: "Fill in the rest of the lower right, so no bare paper shows there.", fix: "Keep the shading on the lower right, and leave the upper left white." },
       { add: "Shade inside the opening too. Not much light gets in there.", more: "Fill in the rest of the opening, so no bare paper shows inside.", fix: "Keep that grey inside the opening, and leave the rim white." },
-      { add: "Give it a shadow on the table, at the lower right.", more: "Fill in the rest of that shadow, so no bare paper shows in it.", fix: "The shadow falls to the lower right, away from the light." },
+      { add: "Now its shadow on the table. Start under the shell and go to the lower right, flat and thin.", more: "Take that shadow a bit further right, in the same light grey.", fix: "The shadow falls to the lower right, away from the light." },
     ] },
     { good: ["Now it looks solid, like you could pick it up.", "That slow change from light to dark is what makes it look round."], parts: [
       { add: "Add another soft layer on the lower right of the body.", more: "Keep adding soft layers on the body, darker towards the lower right.", fix: "Go darker slowly as you move to the lower right. The upper left stays bright." },
@@ -286,6 +286,10 @@ export const HINDI: Record<string, string> = {
   "It's a bit dark for me here. A lamp at one side would help.": "यहाँ थोड़ा अँधेरा है। एक side में lamp रख लो तो अच्छा दिखेगा।",
   "Sorry, I lost that. Ask me again.": "Sorry, वो छूट गया। फिर से पूछो।",
   "Say next when you're ready.": "Ready हो तो next बोलो।",
+  "That's enough for this step. Say next when you're ready.": "इस step में इतना काफ़ी है। Ready हो तो next बोलो।",
+  "Keep your paper upright for this one, and use most of the page.": "इस वाले में paper सीधा ही रखो, और लगभग पूरा page use करो।",
+  "Turn your paper sideways for this one, and use most of the page.": "इस वाले में paper को घुमाकर आड़ा रखो, और लगभग पूरा page use करो।",
+  "Draw the same light lines on your paper. Then match one square at a time.": "Paper पर भी ऐसी ही हल्की lines बना लो। फिर एक-एक box देखकर बनाओ।",
   "That was the last step. Say next when you want to finish.": "ये last step था। हो गया तो next बोलो।",
   "Sure, let's go back.": "ठीक है, पीछे चलते हैं।",
   "Take your time.": "आराम से करो।",
@@ -336,7 +340,8 @@ export const HINDI: Record<string, string> = {
   "Keep the shading on the lower right, and leave the upper left white.": "Shading नीचे right में ही रखो। ऊपर left को white छोड़ दो।",
   "Shade inside the opening too. Not much light gets in there.": "Opening के अंदर भी shade करो। वहाँ light कम जाती है।",
   "Keep that grey inside the opening, and leave the rim white.": "Grey को opening के अंदर ही रखो, और rim को white छोड़ दो।",
-  "Give it a shadow on the table, at the lower right.": "अब table पर shadow बनाओ, नीचे right में।",
+  "Now its shadow on the table. Start under the shell and go to the lower right, flat and thin.": "अब table पर shadow। Shell के नीचे से शुरू करो और नीचे right में ले जाओ, एकदम flat और पतली।",
+  "Take that shadow a bit further right, in the same light grey.": "Shadow को थोड़ा और right में ले जाओ, उसी हल्के grey में।",
   "The shadow falls to the lower right, away from the light.": "Shadow नीचे right में जाएगी, light से दूर।",
   // Step 5
   "Now it looks solid, like you could pick it up.": "अब ये solid लग रहा है, जैसे हाथ में उठा लो।",
@@ -360,7 +365,7 @@ export const HINDI: Record<string, string> = {
   "Carry the outline on, all the way round the pear.": "Outline आगे बढ़ाओ, पूरे pear के चारों तरफ़।",
   "Give the stem a line on each side, so it has some thickness.": "Stem की दोनों sides पर line बनाओ, ताकि वो थोड़ा मोटा लगे।",
   "Fill in the rest of the right side, so no bare paper shows there.": "Right side में जो जगह बची है, वो भी भर दो।",
-  "Fill in the rest of that shadow, so no bare paper shows in it.": "Shadow में जो जगह बची है, वो भी भर दो।",
+  "Take that shadow further right, about half as long as the pear, in the same light grey.": "Shadow को और right में ले जाओ, pear से लगभग आधी लंबी, उसी हल्के grey में।",
   "Keep adding soft layers. There's still a lot of bare paper on the pear.": "हल्की layers डालते रहो। Pear पर अभी काफ़ी जगह ख़ाली है।",
   "Press harder right under the pear. It can go nearly black there.": "Pear के ठीक नीचे ज़ोर से दबाओ। वहाँ almost black चलेगा।",
   "Go darker on the stem. Press a bit harder there.": "Stem को और dark करो। वहाँ थोड़ा ज़ोर से दबाओ।",
@@ -385,7 +390,7 @@ export const HINDI: Record<string, string> = {
   "That shadow puts the pear down on the table.": "Shadow आते ही pear सच में table पर आ गया।",
   "Shade down the right side. The light doesn't reach there.": "Right side पर ऊपर से नीचे shade करो। वहाँ light नहीं आती।",
   "Keep the grey on the right side, and leave the left side white.": "Grey को right side पर ही रखो, और left side को white छोड़ दो।",
-  "Give it a shadow on the table, to the right.": "अब table पर shadow बनाओ, right में।",
+  "Now its shadow on the table. Start right under the pear, and go right, flat and thin.": "अब table पर shadow। Pear के ठीक नीचे से शुरू करो और right में ले जाओ, एकदम flat और पतली।",
   "The shadow falls to the right, away from the light.": "Shadow right में जाएगी, light से दूर।",
   "Now it looks round, like you could pick it up.": "अब ये round लग रहा है, जैसे हाथ में उठा लो।",
   "Going slowly from dark to light makes the pear look round.": "Dark धीरे-धीरे light हो रहा है, तभी pear round लगता है।",
@@ -686,7 +691,8 @@ export const HINDI: Record<string, string> = {
   "The right side is darker than the left one. Try one more layer there.": "Right side, left वाली से dark है। वहाँ एक layer और डालकर देखो।",
   "Now it stands on something.": "अब ये किसी चीज़ पर टिका हुआ है।",
   "That shadow puts the box down on the table.": "Shadow आते ही box table पर बैठ गया।",
-  "Fill in the rest of that shadow, darkest where it touches the box.": "बाक़ी shadow भी भर दो, जहाँ box को छूती है वहाँ सबसे dark.",
+  "Start the shadow at the bottom corner on the right, and take it out flat along the table.": "Shadow को right वाले नीचे के corner से शुरू करो, और table पर flat बाहर ले जाओ।",
+  "Fill it in, darkest where it touches the box, and lighter as it moves away.": "अब उसको भर दो। जहाँ box को छूती है वहाँ सबसे dark, और दूर जाते-जाते हल्की।",
   "The shadow falls to the right, and starts at the bottom edge of the box.": "Shadow right में गिरती है, और box के नीचे वाले edge से शुरू होती है।",
   // Shading 101: Ball
   "Draw one big circle, lightly. Leave some room on the right for a shadow.": "हल्के हाथ से एक बड़ा circle बनाओ। Right में shadow के लिए थोड़ी जगह छोड़ दो।",
@@ -711,7 +717,7 @@ export const HINDI: Record<string, string> = {
   "It's darkest at the lower right, and gets lighter towards the upper left.": "सबसे dark नीचे right में है, और ऊपर left की तरफ़ light होता जाता है।",
   "Now the ball sits on the table.": "अब ball table पर रखी हुई लगती है।",
   "That thin dark line under it makes all the difference.": "नीचे की वो पतली dark line ही सारा फ़र्क़ लाती है।",
-  "Put a flat shadow on the table, to the right of the ball.": "Table पर एक flat shadow बनाओ, ball के right में।",
+  "Now a flat oval on the table. It starts under the ball and goes right. That's the shadow.": "अब table पर एक flat oval। Ball के नीचे से शुरू होकर right में जाता है। वही shadow है।",
   "Fill in the rest of that shadow, and let it fade to the right.": "बाक़ी shadow भी भर दो, और right की तरफ़ उसको हल्का होने दो।",
   "The shadow lies flat on the table, and runs to the right.": "Shadow table पर flat पड़ी है, और right की तरफ़ जाती है।",
   "Now one very dark line, right under the ball.": "अब एक बहुत dark line, ball के ठीक नीचे।",

@@ -3,34 +3,11 @@
 // Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/notice.ts [times] [only]      needs SARVAM_API_KEY, about ₹0.30 a page
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
-import { clearer } from "../src/lib/camera.ts";
 import { DRAWINGS } from "../src/lib/lessons.ts";
+import { asSent, cell, draw, flip, O, photo, reference } from "./notice-pages.ts";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const { notice } = await import("../src/server/sarvam.ts");
 const DIR = "lab/out/notice"; mkdirSync(DIR, { recursive: true });
-const N = 640, svg = (s: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}">${s}</svg>`);
-const white = () => sharp({ create: { width: N, height: N, channels: 3, background: "#fff" } });
-/** One step from the lesson's own strip. Row 1 has only its new lines. */
-const cell = async (id: string, step: number, row = 0) => sharp(await sharp(`public/lessons/${id}.webp`).extract({ left: step * 560, top: row * 560, width: 560, height: 560 }).flatten({ background: "#fff" }).toBuffer()).resize(N, N).png().toBuffer();
-const reference = async (id: string, step: number) => { const d = DRAWINGS.find((x) => x.id === id)!, all = await cell(id, step); if (!step || d.stages[step].tidy) return all;
-  const pale = await sharp(all).linear(0.3, 178).png().toBuffer(); return sharp(pale).composite([{ input: await cell(id, step, 1), blend: "multiply" }]).png().toBuffer(); };
-/** Puts a drawing on a sheet under a lamp. `ink`: how hard they pressed. */
-const photo = async (art: Buffer, ink = 1.7, turn = -4) => {
-  const page = await sharp(art).greyscale().linear(ink, 255 - 255 * ink).toColourspace("srgb").png().toBuffer();
-  const sheet = await sharp({ create: { width: 900, height: 700, channels: 3, background: "#fff" } }).composite([{ input: page, left: 130, top: 30 }]).png().toBuffer();
-  const turned = await sharp(sheet).rotate(turn, { background: "#5b4636" }).png().toBuffer(), tilted = await sharp(turned).resize(1280, 800, { fit: "contain", background: "#5b4636" }).png().toBuffer();
-  const lamp = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><defs><radialGradient id="g" cx="0.3" cy="0.2" r="1"><stop offset="0" stop-color="#f4ece2"/><stop offset="1" stop-color="#b9ada0"/></radialGradient></defs><rect width="1280" height="800" fill="url(#g)"/></svg>`);
-  const lit = await sharp(tilted).composite([{ input: lamp, blend: "multiply" }]).png().toBuffer(); // sharp resizes before it composites, so this is two steps
-  return sharp(lit).blur(0.7).resize(960).jpeg({ quality: 85 }).toBuffer();
-};
-/** What the app does to every photo before it is compared. */
-const asSent = async (paper: Buffer) => {
-  const { data, info } = await sharp(paper).removeAlpha().raw().toBuffer({ resolveWithObject: true }); clearer(data, info.channels);
-  return sharp(data, { raw: info }).jpeg({ quality: 85 }).toBuffer();
-};
-const draw = (s: string, w = 2.5, grey = "#8a8a8a") => async () => white().composite([{ input: svg(`<g fill="none" stroke="${grey}" stroke-width="${w}" stroke-linecap="round">${s}</g>`) }]).png().toBuffer();
-const O = (x: number, y: number, a: number, b = a) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/><ellipse cx="${x + 2}" cy="${y - 1}" rx="${a + 2}" ry="${b - 2}" opacity=".6"/>`;
-const flip = (id: string, s: number) => async () => sharp(await cell(id, s)).flop().png().toBuffer();
 type Case = { name: string; id: string; step: number; art: () => Promise<Buffer>; /** Any of these counts as seeing it. None: a good page, so nothing should be said unasked. */ sees: string[] };
 const good: Case[] = DRAWINGS.flatMap((d) => d.stages.map((_, i) => ({ name: `good ${d.id} ${i + 1}`, id: d.id, step: i, art: () => cell(d.id, i), sees: [] })));
 const flawed: Case[] = [

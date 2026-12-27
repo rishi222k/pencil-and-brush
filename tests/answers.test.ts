@@ -34,11 +34,11 @@ test("something is in the way: something new each time, and as soon as the page 
 });
 const lit = (light: "glare" | "dark"): Photo => ({ ...more, light, note: "Fill the upper left side." });
 test("a lamp shines back from the page: it says so, corrects nothing it can't see, and tells them once the light is better", () => {
-  const r = act({ voice: ok, shows: (_, t) => (t < 30_000 ? lit("glare") : more), says: [ask(12)], seconds: 70 });
+  const r = act({ voice: ok, shows: (_, t) => (t < 30_000 ? lit("glare") : more), says: [ask(20)], seconds: 70 });
   expect(excuses(r)).toEqual(["glare", "tilt"]); expect(r.spoken.map((l) => l.text)).not.toContain("Fill the upper left side."); expect(told(r)).toBeGreaterThan(30_000); expect(told(r)).toBeLessThan(45_000);
 });
 test("poor light that stays: said once, and asking again gets an answer all the same", () => {
-  const r = act({ voice: ok, shows: () => lit("dark"), says: [12, 25].map(ask), seconds: 110 }); expect(excuses(r)).toEqual(["dark", "tilt"]); expect(r.since(25).map((l) => l.text)).toContain("Fill the upper left side.");
+  const r = act({ voice: ok, shows: () => lit("dark"), says: [20, 33].map(ask), seconds: 110 }); expect(excuses(r)).toEqual(["dark", "tilt"]); expect(r.since(33).map((l) => l.text)).toContain("Fill the upper left side.");
   expect(excuses(act({ voice: ok, shows: () => lit("glare"), seconds: 180 }))).toEqual(["glare"]); // nobody asked: once in a lesson
 });
 test("light on the pencil looks like a hand that never rests: they still hear what is missing", () => {
