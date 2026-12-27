@@ -42,20 +42,21 @@ function latency(average: number | null, slowest: number | null) {
   return average === null ? "No timings yet" : `Average ${average} ms · Slowest ${slowest} ms`;
 }
 
-/** What works in their drawing, and one thing to try. The words are never about them, only about what is on the page. */
+/** What works in their drawing, what to work on, and roughly how close it is. The words are never about them, only about what is on the page. */
 function LookingBack({ s }: { s: LessonState }) {
   const { t, read, code } = useLetters(s.lang), { after } = s; if (!after) return null;
   if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none">{t.lookingBack}</p>;
   const row = "flex gap-3 text-lg leading-snug text-pretty";
   return (
     <section className="space-y-5 rounded-3xl bg-card p-5" aria-live="polite">
+      {after.back.match !== null && <div><p className="font-heading text-2xl font-medium">{t.match.replace("%", String(after.back.match))}</p><p className="text-muted-foreground">{t.guess}</p></div>}
       <div className="space-y-2.5">
         <h2 className="text-muted-foreground">{t.working}</h2>
         <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
       </div>
       <div className="space-y-2.5">
         <h2 className="text-muted-foreground">{t.nextTime}</h2>
-        <p className={row} lang={code}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-peach text-peach-foreground"><PencilIcon className="size-3.5" /></span>{read(after.said.next)}</p>
+        <ul className="space-y-2.5" lang={code}>{after.said.next.map((n) => <li key={n} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-peach text-peach-foreground"><PencilIcon className="size-3.5" /></span>{read(n)}</li>)}</ul>
       </div>
     </section>
   );

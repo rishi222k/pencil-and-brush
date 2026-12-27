@@ -11,7 +11,9 @@ const BUTTONS = {
   /** Beside the four greys, on a step that is shaded. */
   howDark: "How dark",
   /** Above the few lines about a finished drawing. */
-  working: "What's working", nextTime: "One thing to try", lookingBack: "Looking at your drawing",
+  working: "What's working", nextTime: "What to work on", lookingBack: "Looking at your drawing",
+  /** A guess from one photo, so it says so. */
+  match: "About %% like the picture", guess: "A rough guess from one photo",
 };
 type Copy = {
   step: string; wait: string; noMic: string; noCamera: string;

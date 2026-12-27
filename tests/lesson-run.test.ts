@@ -46,7 +46,7 @@ class Socket {
 }
 
 let room: Room, saved: string | null;
-const track = { stop: vi.fn(), getSettings: () => ({ facingMode: "environment" }) };
+const track = { enabled: true, stop: vi.fn(), getSettings: () => ({ facingMode: "environment" }) };
 const media = vi.fn(async ({ audio }: { audio: unknown }) => ({
   getVideoTracks: () => [track], getAudioTracks: () => audio ? [track] : [], getTracks: () => [track],
 }));
@@ -85,17 +85,16 @@ afterEach(() => { room.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 test.each(DRAWINGS)("$title goes from the first picture to saved progress on two agreeing looks per step", async (drawing) => {
   await start(drawing);
   const steps = drawing.stages.length;
-  for (let step = 0; step < steps; step++) {
-    await wait(12_000);
-    expect(room.get()).toMatchObject({ screen: "lesson", step, ready: true }); // it says how to go on, and waits
-    room.next();
+  for (let step = 0; step < steps; step++) { // nobody taps or says anything
+    expect(room.get()).toMatchObject({ screen: "lesson", step });
+    for (let t = 0; t < 40 && room.get().screen === "lesson" && room.get().step === step; t++) await wait(500);
   }
   expect(room.get()).toMatchObject({ screen: "done", step: steps, trial: {
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
   expect(vi.mocked(post).mock.calls).toEqual([
     ...drawing.stages.flatMap((_, step) => [{}, { notice: true, sure: true }].map((more) => ["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, ...more }, expect.any(AbortSignal)])),
-    ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }, expect.any(AbortSignal)], // one more look, at the finished page
+    ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo", seen: `step ${steps - 1}` }, expect.any(AbortSignal)], // one more look, at the finished page, next to the picture they followed
   ]);
   expect(track.stop).toHaveBeenCalled();
   expect(socket().readyState).toBe(3);
@@ -119,7 +118,7 @@ test("it corrects what is on the page without being asked, once, and says when t
   expect(told().slice(0, 2)).toEqual([tip, better]); expect(told().filter(t => t === tip)).toHaveLength(1);
   // An answer we cannot read is left out, and the look itself still counts.
   room.next(); vi.mocked(post).mockResolvedValue({ ...clear, remark: { about: "size", tip: { bad: 1 } } }); await wait(12_000);
-  expect(room.get()).toMatchObject({ step: 1, ready: true });
+  expect(room.get().step).toBeGreaterThan(1);
 });
 
 test("a late microphone grant is released when the learner leaves, even if a new lesson is open", async () => {
@@ -153,7 +152,9 @@ test("an iPhone on silent still plays the voice, and the mic is only opened in a
   await room.toggleMic();
   expect(audioSession.type).toBe("auto");
   finish();
-  expect(audioSession.type).toBe("playback");
+  expect(audioSession.type).toBe("auto"); expect(track.enabled).toBe(false); // it hears nothing any more, but stays open while we still talk, or the voice would change how loud it is
+  await wait(3000);
+  expect(audioSession.type).toBe("playback"); track.enabled = true;
   await room.start(DRAWINGS[0], "en-IN", "environment");
   expect(audioSession.type).toBe("auto");
   media.mockRejectedValueOnce(new Error("mic denied"));
@@ -178,7 +179,7 @@ test("a denied microphone leaves the camera working and denied video still permi
   expect(Object.keys(store.get()!.done)).toEqual(DRAWINGS.slice(0, 2).map((d) => d.id));
 });
 
-const advice = { good: ["The shadow touches the pear."], next: "Keep the bright spot white." };
+const advice = { good: ["The shadow touches the pear."], next: ["Keep the bright spot white."], match: 70 };
 test("finishing stops the devices immediately, and what it said about the drawing is not kept", async () => {
   await start();
   vi.mocked(post).mockResolvedValueOnce({ back: advice, said: advice });
@@ -336,7 +337,7 @@ test("the report counts checks that return over prepared speech and a learner in
   const delayed = () => new Promise((resolve) => setTimeout(() => resolve(clear), 10));
   vi.mocked(post).mockImplementationOnce(delayed).mockImplementationOnce(delayed);
   await start();
-  room.check(); await wait(15);
+  room.check(); room.repeat(); await wait(15);
   room.check(); interrupt(); await wait(15);
   expect(finish()).toMatchObject({ pagesDuringSpeech: 1, pagesDuringListening: 1, vision: { successful: 2, averageMs: 10 } });
 });

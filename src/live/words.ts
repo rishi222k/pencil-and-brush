@@ -2,21 +2,18 @@ import type { Clip, Slip } from "./decide.ts";
 import type { Pt } from "./page.ts";
 /** Every sentence the app can say on its own. Written once in English, checked by a person, then voiced ahead of time in each language. */
 export const LINES: Record<Exclude<Clip, "step" | "help" | "end">, string> = {
-  fine: "This is coming along well. Keep going.",
+  fine: "That looks good.",
   hand: "I can't see the whole drawing right now. Move your hand away for a second.",
   "not-sure": "I can't tell yet. Draw a little more and I'll look again.",
   "nothing-yet": "There's nothing on the page for this step yet. No rush.",
   offline: "I can't hear you right now, but I can still see your page. Keep drawing.",
   marks: "I can see your marks. Add as many as you like, then say next.",
-  looking: "One second, let me look.",
+  looking: "One second.",
   "no-look": "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.",
   tilt: "It's still not clear. Tilt the page a little, or move the light to one side.",
   glare: "Light is bouncing off your page, so I can't see that part. Tilt it a little.",
   dark: "It's a bit dark for me here. A lamp at one side would help.",
   lost: "Sorry, I lost that. Ask me again.",
-  ready: "Say next when you're ready.",
-  enough: "That's enough for this step. Say next when you're ready.",
-  "ready-last": "That was the last step. Say next when you want to finish.",
   back: "Sure, let's go back.",
   wait: "Take your time.",
   here: "I'm here, and I can see your page.",

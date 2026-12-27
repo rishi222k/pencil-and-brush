@@ -169,7 +169,7 @@ test("only Sarvam is ever asked, whatever other keys this computer has", async (
 
 test("the look at a finished drawing: the model only answers yes, partly or no, and our own sentences say it, in their language too", async () => {
   const end = { lesson: "box", paper: views.paper, lang: "hi-IN" }, say = (view: string, ...p: string[]) => { box = { view, ...Object.fromEntries(p.map((x, i) => [`point${i + 1}`, x])) }; };
-  say("clear", "yes", "no", "yes", "partly"); const r = await send(after, end), { points } = AFTER.box; expect(r.json.back).toEqual({ good: [points[0].good, points[2].good], next: points[1].next }); expect(r.json.said).toEqual({ good: [HINDI[points[0].good], HINDI[points[2].good]], next: HINDI[points[1].next] });
+  say("clear", "yes", "no", "yes", "partly"); const r = await send(after, end), { points } = AFTER.box; expect(r.json.back).toEqual({ good: [points[0].good, points[2].good], next: [points[1].next, points[3].next], match: 60 }); expect(r.json.said).toEqual({ good: [HINDI[points[0].good], HINDI[points[2].good]], next: [HINDI[points[1].next], HINDI[points[3].next]], match: 60 });
   const { messages } = JSON.parse(seen[0].body); expect(messages[0].content.filter((c: { type: string }) => c.type === "image_url")).toHaveLength(1); for (const p of points) expect(messages[0].content[0].text).toContain(p.ask);
   for (const view of ["covered", "nothing_yet"]) { say(view, "no", "no", "no", "no"); expect((await send(after, end)).json).toEqual({ back: null }); } // nothing to see, so nothing to say
   say("clear", "yes", "great", "yes", "yes"); expect((await send(after, end)).status).toBe(502); seen = []; ip++; pass = newPass(); // six in a minute is all one person gets

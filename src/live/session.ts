@@ -23,7 +23,7 @@ export type Body = {
   hush: () => void;
   send: (m: Up) => void;
   /** Take a photo and compare it. Then call `looked`. Only needed when a vision model leads. */
-  look?: (id: number, step: number, more: { notice?: true; sure?: true; open?: string }) => void;
+  look?: (id: number, step: number, more: { asked?: true; notice?: true; sure?: true; open?: string }) => void;
   cancelLook?: (timedOut: boolean) => void;
   heard?: (text: string) => void;
   /** The words we were saying last, as they were spoken. */
@@ -54,19 +54,22 @@ const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\bstep before\b|\b(?:pi(
 const THROUGH = /(?<!\bnot |n't )\b(?:done|finished|completed|next)\b/i;
 /** Calling us, and nothing more. */
 const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
+/** Thanking us is not asking to go on, though Prism often takes it for that. */
+const THANKS = /^(?:(?:ok|okay|oh|great|nice|cool|अच्छा|ओके|achh?a) )?(?:thanks|thank you|थैंक यू|थैंक्स|शुक्रिया|धन्यवाद|shukriya|dhanyavaa?d)(?: so much| a lot| very much)?$/i;
 /** A direct request for feedback needs a fresh photo, even if classified as a general question. */
 const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|kaisa ban raha hai|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
   const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
+  if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
   if (FEEDBACK.test(plain)) return { wants: "check", sure: 1 };
   const sure = certain(wants, p, whole), back = BACK.test(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
   return back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5)) ? { wants: "back", sure: 0.95 } : { wants, sure };
 }
-/** Still not sure, and they clearly said something whole to us. Saying nothing would leave them waiting. A look or an answer is always safe, and only being sure moves the lesson. */
+/** Still not sure, and they clearly said something whole to us. Saying nothing would leave them waiting. A look or an answer is always safe, and only being sure moves the lesson. "Okay" or "right" is said to nobody in particular, so then we look and keep quiet. */
 export function otherwise(words: string, wants: string, whole: number): Wants {
-  if (wants === "nothing" || whole <= 0.35) return "nothing"; if (wants === "next" || wants === "check") return "check"; if (wants === "repeat") return wants; return words.trim().split(/\s+/).length > 2 || (wants === "question" && /[?？]\s*$/.test(words)) ? "question" : "nothing";
+  if (wants === "nothing" || whole <= 0.35) return "nothing"; const few = words.trim().split(/\s+/).length < 3; if (wants === "next" || wants === "check") return few && !/[?？]\s*$/.test(words) ? "maybe" : "check"; if (wants === "repeat") return wants; return !few || (wants === "question" && /[?？]\s*$/.test(words)) ? "question" : "nothing";
 }
 
 /** One lesson, from first line to last. It turns what is seen and heard into facts for the decider, and carries out what it decides. */
@@ -90,7 +93,7 @@ export class Session {
   private act(acts: Act[], was: Mind) {
     const { body, lesson } = this, about = { lesson: lesson.id };
     for (const a of acts) {
-      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.notice && { notice: a.notice }), ...(a.sure && { sure: a.sure }), ...(a.open && { open: a.open }) });
+      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.asked && { asked: a.asked }), ...(a.notice && { notice: a.notice }), ...(a.sure && { sure: a.sure }), ...(a.open && { open: a.open }) });
       if (a.do === "hush") { body.hush(); if (this.live !== null) body.send({ t: "hush" }); this.live = null; }
       if (a.do === "show") body.show(a.step, a.step > was.step ? this.ended(was) : null);
       if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, a.line ? [a.line] : this.sentences(a.clip, a.step, a.slip), a.slip); }
@@ -124,7 +127,7 @@ export class Session {
   wire(up: boolean) { if (!up) { this.parts = []; this.forget(); this.live = null; this.held = null; } this.tell({ t: "wire", up }); }
   down(m: Down) {
     if (m.t === "heard") {
-      this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 1500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
+      this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); }
     if (m.t === "judged") {

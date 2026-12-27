@@ -1,25 +1,33 @@
 import { expect, test } from "vitest";
 import { DRAWINGS } from "@/lib/lessons";
-import { after, AFTER, AFTER_LINES, BEGUN } from "@/live/after";
+import { ABSENT, after, AFTER, AFTER_LINES, BEGUN } from "@/live/after";
 import { HINDI } from "@/live/says";
+import { SHAPE } from "@/live/shape";
 
 const yes = (id: string) => AFTER[id].points.map(() => "yes");
 test("every drawing has its own few points, and a step further for when they are all there", () => {
   expect(Object.keys(AFTER)).toEqual(DRAWINGS.map((d) => d.id)); for (const [id, a] of Object.entries(AFTER)) { expect(a.points.length, id).toBeGreaterThanOrEqual(4); expect(a.points.length, id).toBeLessThanOrEqual(5); }
 });
-test("it says up to three things that work, and only one to try", () => {
-  const { points, more } = AFTER.pear;
-  expect(after("pear", yes("pear"))).toEqual({ good: points.slice(0, 3).map((p) => p.good), next: more });
-  expect(after("pear", ["yes", "no", "yes", "no"])).toEqual({ good: [points[0].good, points[2].good], next: points[1].next }); // the one that helps most comes first
-  expect(after("pear", ["partly", "yes", "no", "yes"])).toEqual({ good: [points[1].good, points[3].good], next: points[2].next }); // what isn't there comes before what is only weak
-  expect(after("pear", ["partly", "yes", "yes", "yes"])!.next).toBe(points[0].next);
+test("it says everything that works and everything that needs work, and nothing that it did not see", () => {
+  const { points, more } = AFTER.pear, all = points.length, no = (n: number) => points.map((_, i) => (i === n ? "no" : i === 0 ? "partly" : "yes"));
+  expect(after("pear", yes("pear"))).toEqual({ good: points.map((p) => p.good), next: [more], match: 90 });
+  expect(after("pear", no(3))).toEqual({ good: points.filter((_, i) => i && i !== 3).map((p) => p.good), next: [points[3].next, points[0].next], match: Math.round(((all - 1.5) / all) * 10) * 10 }); // what isn't there comes before what is only weak
 });
-test("a page where none of it is there yet still begins with something true and kind", () => { expect(after("ball", ["no", "no", "partly", "no"])).toEqual({ good: [BEGUN], next: AFTER.ball.points[0].next }); });
+test("a page where little of it is there begins with something kind, says what to do, and shows no number", () => {
+  expect(after("ball", ["no", "no", "partly", "no", "no"])).toEqual({ good: [BEGUN], next: [0, 1, 3, 4, 2].map((i) => AFTER.ball.points[i].next), match: null });
+});
+test("a part that was never drawn is not criticised for how it looks", () => { const { points } = AFTER.eye; expect(after("eye", ["yes", "yes", "yes", "yes", "absent"])).toEqual({ good: points.slice(0, 4).map((p) => p.good), next: [ABSENT], match: 80 }); });
+test("the Box is measured, and a crooked one is never called solid, whatever the model makes of it", () => {
+  const { points } = AFTER.box, even = after("box", yes("box"), [])!, off = after("box", yes("box"), ["top", "flat"])!;
+  expect(even.good).toEqual(points.map((p) => p.good)); expect(even.match).toBe(90); // never "just like the picture" from one photo
+  expect(off.next).toEqual([SHAPE.top.tip, SHAPE.flat.tip]); expect(off.good).toEqual(points.slice(1).map((p) => p.good)); expect(off.match).toBeLessThan(70);
+  expect(after("box", yes("box"), null)).toEqual(after("box", yes("box"))); // no corners to be found, so the model's word has to do
+});
 test("an answer that doesn't fit the drawing says nothing at all", () => { expect(after("pear", ["yes"])).toBeNull(); expect(after("nope", ["yes"])).toBeNull(); });
-test("the words are about the page and what to do: never a score, a verdict on the person, or a scolding", () => {
+test("the words are about the page and what to do: never a verdict on the person, or a scolding", () => {
   for (const s of AFTER_LINES) {
     expect(HINDI[s], s).toBeTruthy(); expect(s.split(" ").length, s).toBeLessThanOrEqual(19); expect(HINDI[s].length, HINDI[s]).toBeLessThanOrEqual(130);
     expect(s).not.toMatch(/\?|!|\d|score|grade|marks?\b|correct|wrong|mistake|bad|fail|poor|should have|didn't|perfect|amazing|talent|you are|you're/i);
   }
-  for (const a of Object.values(AFTER)) for (const n of [...a.points.map((p) => p.next), a.more]) expect(n).toMatch(/^Next time, /); // something to do, not something they did
+  for (const a of Object.values(AFTER)) for (const p of a.points) expect(p.next.split(/[.] /).length, p.next).toBe(2); // what we see, and then what to do about it
 });

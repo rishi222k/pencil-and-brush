@@ -38,42 +38,56 @@ describe("a vision model leads", () => {
     // One whose sound never comes gives up and says so, so it cannot block the lesson or leave them waiting.
     on({ t: "voice", on: false }, 16_500); on({ t: "meant", wants: "question", words: "how dark?" }, 17_000); on({ t: "tick" }, 17_000 + RULES.giveUp + 50); expect(m.saying?.clip).toBe("lost");
   });
-  it("a good drawing: something kind, then how to go on, once, and then it waits for them, whatever the device measured", () => {
+  it("a good drawing: says that the step is there, and goes on to the next by itself, whatever the device measured", () => {
     const r = play(() => ({ there: true }), Array.from({ length: 600 }, (_, i) => [i * 200, fooled] as [number, Fact]), 120_000);
-    expect(r.m.step).toBe(0); expect(r.shows).toHaveLength(1); expect(r.tells).toHaveLength(1); expect(r.tells[0].act).toMatchObject({ note: "note 0", step: 0 }); expect(r.tells[0].at).toBeLessThan(10_000);
-    expect(r.clips.map((c) => c.what)).toEqual(["step", "enough"]); // never "your hand is over it", never the wrong slip
+    expect(r.shows.map((x) => (x.act as { step: number }).step)).toEqual([0, 1, 2]); expect(notes(r)).toEqual(["note 0", "note 1", "note 2"]); expect(r.tells[0].at).toBeLessThan(10_000); expect(r.shows[1].at - r.tells[0].at).toBeLessThan(6000);
+    expect(r.clips.map((c) => c.what)).toEqual(["step", "step", "step", "end"]); // never "say next", never "your hand is over it", never the wrong slip
   });
-  it("only they move the lesson on, and only they end it", () => {
-    const r = play(() => ({ there: true }), [[20_000, { t: "next" }], ...says(50_000, "next")], 120_000); expect(r.m.step).toBe(2); expect(r.shows.map((x) => x.at)).toEqual([0, 20_000, 50_000]);
-    expect(r.clips.map((c) => c.what)).toEqual(["step", "enough", "step", "enough", "step", "ready-last"]); expect(play(() => ({ there: true }), [[2000, { t: "next" }], [4000, { t: "next" }], ...says(9000, "next")]).clips).toContainEqual({ at: 9000, what: "end" });
+  it("a step that is not finished stays until they say next, and they can always go on sooner", () => {
+    const r = play(() => ({ there: false }), [[20_000, { t: "next" }], ...says(50_000, "next")], 120_000); expect(r.m.step).toBe(2); expect(r.shows.map((x) => x.at)).toEqual([0, 20_000, 50_000]);
+    expect(r.clips.map((c) => c.what)).toEqual(["step", "step", "step"]); expect(play(() => ({ there: true }), [[2000, { t: "next" }], [4000, { t: "next" }], ...says(9000, "next")]).clips).toContainEqual({ at: 9000, what: "end" });
   });
-  it("said while it was praising: next is next, and how to go on is not said any more", () => {
-    let at = 0; play(() => ({ there: true })).tells.forEach((t) => { at = t.at; }); const r = play(() => ({ there: true }), [[at + 500, { t: "voice", on: true }], [at + 900, { t: "voice", on: false }], [at + 1200, { t: "meant", wants: "next", words: "next" }]], at + 5000);
+  it("said while it was praising: next is next, and only once", () => {
+    const at = play(() => ({ there: true })).tells[0].at, r = play(() => ({ there: true }), [[at + 500, { t: "voice", on: true }], [at + 900, { t: "voice", on: false }], [at + 1200, { t: "meant", wants: "next", words: "next" }]], at + 5000);
     expect(r.m.step).toBe(1); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]);
+  });
+  it("goes on only when their hand has come to rest, and not while they still talk", () => {
+    const draws = play((_, step) => ({ there: !step }), [[9000, { t: "hand", moving: true }], [16_000, { t: "hand", moving: false }]], 40_000); expect(draws.tells[0].at).toBeLessThan(9000); expect(draws.shows[1].at).toBeGreaterThanOrEqual(16_000 + RULES.ease);
+    const talks = play((_, step) => ({ there: !step }), [[9000, { t: "voice", on: true }], [20_000, { t: "voice", on: false }]], 40_000); expect(talks.shows[1].at).toBeGreaterThan(20_000);
+    const asks = play((_, step) => ({ there: !step }), says(9500, "question"), 60_000); expect(asks.log.some((l) => l.act.do === "answer")).toBe(true); expect(asks.shows[1].at).toBeGreaterThanOrEqual(9500 + RULES.answered);
+  });
+  it("something to try on a step that is there: they get time for it, and are never held back by it", () => {
+    const r = play((_, step) => (step ? {} : { there: true, technique: "adjust", note: "Soften the edge." }), [], 60_000), told = r.tells[0].at; expect(notes(r)).toEqual(["Soften the edge."]);
+    expect(r.shows[1].at - told).toBeGreaterThanOrEqual(RULES.attempt); expect(r.shows[1].at - told).toBeLessThan(RULES.attempt + 6000); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]);
+  });
+  it("told once, and they leave it like that: it takes their word and goes on. A part that is not drawn yet is not left out like that", () => {
+    const what = (need: string, loose: number[] = [0]) => play((_, step) => (step ? {} : { done: 0.5, need, note: "Darker on the right." }), [], 90_000, loose);
+    const shade = what("more 0"); expect(notes(shade)).toEqual(["Darker on the right."]); expect(shade.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]); expect(what("add 1").m.step).toBe(0);
+  });
+  it("two looks that both see a finished step but not the same thing in it still count as two, and it says only that it looks good", () => {
+    let n = 0; const r = play((_, step) => (step ? {} : { there: true, technique: n % 2 ? "working" : "adjust", note: n++ % 2 ? "Soft fade." : "Hard edge." }), [], 30_000); expect(notes(r)).toEqual([]); expect(r.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]);
+  });
+  it("\"okay\" gets a quiet look: nothing is said about it, and a finished step goes on", () => {
+    const open = play(() => ({ there: false }), says(9000, "maybe"), 14_000); expect(open.looks.some((l) => l.at === 9000)).toBe(true); expect(open.clips).toHaveLength(1); expect(open.tells).toHaveLength(0);
+    const empty = play(() => ({ view: "nothing_yet", done: 0 }), [...says(9000, "maybe"), ...says(20_000, "maybe")], 40_000); expect(empty.clips).toHaveLength(1); expect(empty.tells).toHaveLength(0);
   });
   it("an unfinished drawing: waits quietly for as long as it takes", () => { const r = play(() => ({ there: false }), [], 120_000); expect(r.m.step).toBe(0); expect(r.tells).toHaveLength(0); expect(r.clips).toHaveLength(1); expect(r.looks.length).toBeLessThan(9); });
   it("one look is not enough to praise it, or to say something looks different", () => {
     let n = 0; expect(play(() => ({ there: n++ === 0 }), [], 12_000).tells).toHaveLength(0);
     n = 0; expect(play(() => ({ off: n++ === 0 ? "the eye" : null }), [], 60_000).tells).toHaveLength(0);
   });
-  it("two complete steps with conflicting observations are not agreement", () => {
-    let n = 0;
-    const r = play(() => ({ there: true, note: ++n % 2 ? "Soft fade." : "Hard edge." }), [], 12_000);
-    expect(r.looks.length).toBeGreaterThanOrEqual(2);
-    expect(notes(r)).toEqual([]);
-  });
-  it("after an optional tip, notices a real change once and doesn't repeat the next prompt", () => {
-    const r = play(t => t < 15_000 ? { there: true, technique: "adjust", note: "Soften the edge." }
-      : { there: true, technique: "working", note: "The grey fades gently now." }, [], 80_000);
+  it("after an optional tip, notices a real change once, and then goes on", () => {
+    const r = play((t, step) => step ? {} : t < 15_000 ? { there: true, technique: "adjust", note: "Soften the edge." }
+      : { there: true, technique: "working", note: "The grey fades gently now." }, [[13_000, { t: "hand", moving: true }], [15_000, { t: "hand", moving: false }]], 80_000);
     expect(notes(r)).toEqual(["Soften the edge.", "The grey fades gently now."]);
-    expect(r.clips.map(c => c.what)).toEqual(["step", "ready"]);
+    expect(r.clips.map(c => c.what)).toEqual(["step", "step"]);
     expect(r.looks.filter(x => x.at >= 15_000 && x.at < r.tells[1].at)).toHaveLength(2);
-    expect(r.m.step).toBe(0);
+    expect(r.m.step).toBe(1);
   });
-  it("the same part in another place twice: says so once, and not again", () => { const r = play(() => ({ off: "the eye", note: "Try the eye a little higher." }), [], 120_000); expect(r.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Try the eye a little higher."]); });
+  it("the same part in another place twice: says so once, and not again", () => { const r = play((_, step) => step ? {} : ({ off: "the eye", note: "Try the eye a little higher." }), [], 120_000); expect(r.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Try the eye a little higher."]); });
   it("while something never stops moving it speaks up late and once, and it lets them draw for a while before it says that the step is there", () => {
-    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play(() => ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(1); expect(off.tells[0].at).toBeGreaterThan(30_000); expect(off.looks.length).toBeLessThanOrEqual(7);
-    const good = play(() => ({ there: true }), busy, 60_000), rests = play(() => ({ there: true })); expect(good.tells).toHaveLength(1); expect(good.tells[0].at).toBeGreaterThan(rests.tells[0].at + RULES.patient / 2);
+    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play((_, step) => step ? {} : ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(1); expect(off.tells[0].at).toBeGreaterThan(30_000); expect(off.looks.length).toBeLessThanOrEqual(7);
+    const good = play((_, step) => ({ there: !step }), busy, 60_000), rests = play(() => ({ there: true })); expect(good.tells).toHaveLength(1); expect(good.tells[0].at).toBeGreaterThan(rests.tells[0].at + RULES.patient / 2);
   });
   it("part of the step is there and one thing is still missing: names it once, in a short rest, and not in the first seconds", () => {
     const r = play(() => ({ done: 0.5, need: "add 1", note: "Now the smaller circle." }), [], 120_000); expect(notes(r)).toEqual(["Now the smaller circle."]); expect(r.tells[0].at).toBeGreaterThanOrEqual(RULES.idle); expect(r.m.step).toBe(0);
@@ -85,16 +99,20 @@ describe("a vision model leads", () => {
     // The hand rests for one second in every three. That is long enough to be told about the next thing, and too short to be told about this one.
     const hand = Array.from({ length: 40 }, (_, i) => [[i * 3000, { t: "hand", moving: true }], [i * 3000 + 2000, { t: "hand", moving: false }]] as [number, Fact][]).flat();
     expect(play(() => ({ done: 0.75, need: "more 1" }), hand, 100_000).tells).toHaveLength(0); expect(play(() => ({ done: 0.5, need: "add 1" }), hand, 100_000).tells).toHaveLength(1);
-    expect(play(() => ({ done: 0.75, need: "more 1" }), hand.filter((f) => f[0] < 39_000), 100_000).tells).toHaveLength(1);
+    expect(play((_, step) => step ? {} : ({ done: 0.75, need: "more 1" }), hand.filter((f) => f[0] < 39_000), 100_000).tells).toHaveLength(1);
   });
-  it("asked if it is right: says it is looking, takes a new photo, and answers from that", () => {
-    const r = play((t) => ({ there: t > 9000, note: t > 9000 ? "Those curves flow nicely." : "old" }), ask(10_000), 18_000);
-    expect(r.clips[1]).toEqual({ at: 10_000, what: "looking" }); expect(r.looks.some((l) => l.at === 10_000)).toBe(true);
-    expect(r.tells[0].act).toMatchObject({ note: "Those curves flow nicely." }); expect(r.tells[0].at).toBeLessThan(12_300); expect(r.clips.at(-1)!.what).toBe("enough"); expect(r.m.step).toBe(0); // hearing that it is there is not asking to go on
+  it("asked if it is right: takes a new photo without a word, answers from that, and goes on", () => {
+    const r = play((t, step) => ({ there: !step && t > 9000, note: t > 9000 ? "Those curves flow nicely." : "old" }), ask(10_000), 18_000);
+    expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]); expect(r.looks.find((l) => l.at === 10_000)!.act).toMatchObject({ asked: true }); expect(r.looks.some((l) => l.at === 10_000)).toBe(true);
+    expect(r.tells[0].act).toMatchObject({ note: "Those curves flow nicely." }); expect(r.tells[0].at).toBeLessThan(12_300); expect(r.m.step).toBe(1);
+  });
+  it("a look they asked for that takes long: one second, once, however often they ask", () => {
+    let [m] = begin(3, 0, { sees: true }); const said: string[] = [], go = (f: Fact, t: number) => { const [n, a] = decide(m, f, t); m = n; for (const x of a) if (x.do === "play") { said.push(x.clip); [m] = decide(m, { t: "said", id: x.id }, t); } };
+    for (let t = 3000; t < 26_000; t += 50) { if (t % 7000 === 0) go({ t: "meant", wants: "check", words: "like this?", tapped: true }, t); go({ t: "tick" }, t); } expect(said.filter((c) => c === "looking")).toHaveLength(1);
   });
   it("asked while something covers the drawing, while the page is empty, and when the look fails or never comes back", () => {
     const second = (s: Sees) => play(() => s, ask(10_000), 22_000).clips.map((c) => c.what).slice(1);
-    expect(second({ view: "covered" })).toEqual(["looking", "hand"]); expect(second({ view: "nothing_yet", done: 0 })).toEqual(["looking", "nothing-yet"]); expect(second("fails")).toEqual(["looking", "no-look"]); expect(second("never")).toEqual(["looking", "no-look"]);
+    expect(second({ view: "covered" })).toEqual(["hand"]); expect(second({ view: "nothing_yet", done: 0 })).toEqual(["nothing-yet"]); expect(second("fails")).toEqual(["no-look"]); expect(second("never")).toEqual(["looking", "no-look"]);
   });
   it("asked, and one photo says a part is off: looks again before saying so", () => {
     let n = 0; const once = play((t) => (t < 9000 ? { there: false } : n++ === 0 ? { off: "the eye", note: "Move the eye." } : { there: true, note: "Those curves flow nicely." }), ask(10_000), 14_000);
@@ -106,30 +124,31 @@ describe("a vision model leads", () => {
   });
   it("talked over while it looks: stops, and a late answer never talks over them", () => {
     const r = play(() => ({ there: false, note: "late" }), [...ask(10_000), [10_300, { t: "voice", on: true }], [14_000, { t: "voice", on: false }], [14_200, { t: "meant", wants: "question", words: "where is the tail?" }]], 24_000);
-    expect(r.log.some((l) => l.act.do === "hush" && l.at === 10_300)).toBe(true); expect(r.tells).toHaveLength(0); expect(r.log.find((l) => l.act.do === "answer")!.act).toMatchObject({ words: "where is the tail?", view: "clear", noticed: "late" });
+    expect(r.tells).toHaveLength(0); expect(r.log.find((l) => l.act.do === "answer")!.act).toMatchObject({ words: "where is the tail?", view: "clear", noticed: "late" });
   });
   it("a photo of the last step says nothing about this one", () => { let [m] = begin(3, 0, { sees: true }); [m] = decide(m, { t: "tick" }, 4100); const id = m.looking!.id; [m] = decide(m, { t: "next" }, 4200); [m] = decide(m, { t: "looked", id, view: "clear", there: true, done: 1, off: null, note: "x" }, 4300); expect(m).toMatchObject({ step: 1, agree: 0, glance: null }); });
-  it("with no connection for its voice, a good look still gets an answer, and how to go on", () => { const r = play(() => ({ there: true }), [[100, { t: "wire", up: false }], ...ask(3500)], 9000); expect(r.clips.map((c) => c.what).slice(-2)).toEqual(["fine", "enough"]); expect(r.m.step).toBe(0); });
+  it("with no connection for its voice, a good look still gets an answer, and it goes on", () => { const r = play((_, step) => ({ there: !step }), [[100, { t: "wire", up: false }], ...ask(3500)], 9000); expect(r.clips.map((c) => c.what).slice(-2)).toEqual(["fine", "step"]); expect(r.m.step).toBe(1); });
   it("with no connection for its voice, it still says exactly what it saw, and not that it cannot tell", () => {
     for (const there of [true, false]) { const r = play(() => ({ there, done: 0.5, off: null, note: "Draw the smaller circle on top." }), [[100, { t: "wire", up: false }], ...ask(3500)], 9000), said = r.log.filter((l) => l.act.do === "play" && l.act.clip === (there ? "fine" : "not-sure")); expect(said[0].act).toMatchObject({ line: "Draw the smaller circle on top." }); expect(r.tells).toHaveLength(0); }
   });
   it("on shading it never brings up a difference by itself", () => { expect(play(() => ({ off: "the scales" }), [], 60_000, [0]).tells).toHaveLength(0); });
   it("in shading: one suggestion, then it is theirs to judge, and it never asks for more a second time", () => {
-    const lighter = (): Sees => ({ there: false, done: 0.33, note: "Press harder on the top fin." }), twice = play(lighter, [...ask(8000, "like this?"), ...ask(20_000, "like this?")], 26_000, [0]);
-    expect(twice.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Press harder on the top fin."]); expect(twice.clips.at(-1)!.what).toBe("marks"); expect(twice.m.step).toBe(0);
+    const lighter = (_: number, step: number): Sees => step ? {} : ({ there: false, done: 0.33, note: "Press harder on the top fin." }), twice = play(lighter, [...ask(8000, "like this?"), ...ask(20_000, "like this?")], 26_000, [0]);
+    expect(twice.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Press harder on the top fin."]); expect(twice.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]); expect(twice.m.step).toBe(1);
   });
-  it("in shading with nothing drawn yet, and on lines, asking twice gets the same honest answer twice", () => {
-    for (const [done, loose] of [[0, [0]], [0.6, []]] as [number, number[]][]) { const r = play(() => ({ done, note: "Press harder." }), [...ask(8000), ...ask(20_000)], 30_000, loose); expect(notes(r)).toEqual(["Press harder.", "Press harder."]); expect(r.m.step).toBe(0); }
+  it("with nothing drawn yet, and with half of the lines, asking twice gets the same honest answer twice", () => {
+    for (const [done, loose] of [[0, [0]], [0.4, []]] as [number, number[]][]) { const r = play(() => ({ done, note: "Press harder." }), [...ask(8000), ...ask(20_000)], 30_000, loose); expect(notes(r)).toEqual(["Press harder.", "Press harder."]); expect(r.m.step).toBe(0); }
   });
   it("going back: the step before comes back at once, and it does not praise or push them there", () => {
     for (const back of [says(30_000, "back"), [[30_000, { t: "back" }]] as [number, Fact][]]) {
-      const r = play(() => ({ there: true }), [[8000, { t: "next" }], ...back, [80_000, { t: "next" }]], 100_000); expect(r.shows.map((x) => [(x.act as { step: number }).step, x.at])).toEqual([[0, 0], [1, 8000], [0, 30_000], [1, 80_000]]);
+      const r = play((_, step) => ({ there: !step }), [[8000, { t: "next" }], ...back, [80_000, { t: "next" }]], 100_000); expect(r.shows.map((x) => [(x.act as { step: number }).step, x.at]).slice(0, 4)).toEqual([[0, 0], [1, 8000], [0, 30_000], [1, 80_000]]);
       expect(r.clips.filter((c) => c.at >= 30_000 && c.at < 80_000).map((c) => c.what)).toEqual(["back"]); expect(r.tells.filter((t) => t.at >= 30_000 && t.at < 80_000)).toHaveLength(0);
     }
   });
   it("back on a step where something is still missing, it helps there again", () => {
-    const r = play((t, step) => (step === 0 && t > 20_000 && t < 60_000 ? { done: 0.5, need: "add 1", note: "Now the smaller circle." } : { there: true }), [[8000, { t: "next" }], [20_000, { t: "back" }]], 90_000);
-    expect(r.m.step).toBe(0); expect(notes(r).slice(-2)).toEqual(["Now the smaller circle.", "note 0"]); expect(r.clips.at(-1)!.what).toBe("enough");
+    const r = play((t, step) => (step ? {} : t > 20_000 && t < 60_000 ? { done: 0.5, need: "add 1", note: "Now the smaller circle." } : { there: true }), [[4000, { t: "next" }], [20_000, { t: "back" }]], 90_000);
+    expect(notes(r)).toEqual(["Now the smaller circle.", "note 0"]);
+    const drew = play((_, step) => ({ there: !step }), [[8000, { t: "next" }], [20_000, { t: "back" }], [30_000, { t: "hand", moving: true }], [36_000, { t: "hand", moving: false }]], 60_000); expect(drew.m.step).toBe(1); // they changed what they came back for
   });
   it("there is nothing before the first step, so back says that step again", () => { const r = play(() => ({}), says(10_000, "back"), 14_000); expect(r.m.step).toBe(0); expect(r.shows).toHaveLength(1); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]); });
   it("a photo of the step they left says nothing about the one they went back to", () => { let [m] = begin(3, 0, { sees: true }); [m] = decide(m, { t: "next" }, 1000); [m] = decide(m, { t: "said", id: m.saying!.id }, 3000); [m] = decide(m, { t: "tick" }, 5100); const id = m.looking!.id; [m] = decide(m, { t: "back" }, 5200); [m] = decide(m, { t: "looked", id, view: "clear", there: false, done: 0, off: null, note: "x" }, 5300); expect(m).toMatchObject({ step: 0, glance: null, again: true }); });
@@ -142,21 +161,21 @@ describe("a vision model leads", () => {
     const old = play((t) => (t > 20_000 ? { view: "covered" } : {}), says(24_000, "there"), 30_000); expect(old.clips[1].what).toBe("hand"); expect(old.clips[1].at).toBeGreaterThan(24_000); expect(old.clips[1].at).toBeLessThan(25_000);
   });
   it("a hand over the page does not undo what was seen before it, and is never praised as if it were seen", () => {
-    let n = 0; const r = play(() => (n++ === 1 ? { view: "covered", note: "hand" } : { there: true })); expect(notes(r)).toEqual(["note 0"]); expect(r.looks.filter((l) => l.at < r.tells[0].at)).toHaveLength(3); n = 0; expect(play(() => (n++ < 2 ? { there: true, note: "seen" } : { view: "covered", note: "hand" }), [[500, { t: "hand", moving: true }]]).tells.some((t) => (t.act as { note: string }).note === "hand")).toBe(false);
+    let n = 0; const r = play(() => (n++ === 1 ? { view: "covered", note: "hand" } : { there: true })); expect(notes(r)[0]).toBe("note 0"); expect(r.looks.filter((l) => l.at < r.tells[0].at)).toHaveLength(3); n = 0; expect(play(() => (n++ < 2 ? { there: true, note: "seen" } : { view: "covered", note: "hand" }), [[500, { t: "hand", moving: true }]]).tells.some((t) => (t.act as { note: string }).note === "hand")).toBe(false);
   });
   it("never takes more than 15 photos a minute, even when the hand starts and stops all the time", () => {
     const r = play(() => ({ there: false }), Array.from({ length: 80 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 60_000); expect(r.looks.length).toBeLessThanOrEqual(15);
   });
-  it("20,000 random facts: one voice at a time, never over a person, and never a step they did not ask for", () => {
+  it("20,000 random facts: one voice at a time, never over a person, and a step at a time", () => {
     let seed = 11; const r = () => ((seed = (seed * 48271) % 2147483647) / 2147483647), pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
     for (let run = 0; run < 40; run++) {
       let [m] = begin(5, 0, { sees: true, loose: [3] }), now = 0, talking = false, step = 0;
       for (let i = 0; i < 500; i++) {
         now += Math.floor(r() * 900); const id = m.looking?.id ?? 0;
-        const f = pick<() => Fact>([() => ({ t: "tick" }), () => ({ t: "voice", on: !talking }), () => ({ t: "hand", moving: r() > 0.5 }), () => ({ t: "meant", wants: pick(["check", "question", "next", "back", "wait", "there", "repeat", "nothing"]), words: "x" }), () => ({ t: "looked", id, view: pick(["clear", "clear", "covered", "nothing_yet"]), there: r() > 0.5, done: r(), off: pick([null, "a", "b"]), need: pick([null, "add 0", "more 1"]), note: "n", remark: pick([null, { about: "size", tip: "t", good: "g", claim: "c" }, { about: "nothing", tip: "", good: "", claim: "" }]), fixed: pick([null, "f"]) }), () => ({ t: "back" }), () => ({ t: "unseen", id }), () => ({ t: "said", id: m.saying?.id ?? 0 }), () => ({ t: "wire", up: r() > 0.3 })])();
+        const f = pick<() => Fact>([() => ({ t: "tick" }), () => ({ t: "voice", on: !talking }), () => ({ t: "hand", moving: r() > 0.5 }), () => ({ t: "meant", wants: pick(["check", "question", "next", "back", "wait", "there", "repeat", "maybe", "nothing"]), words: "x" }), () => ({ t: "looked", id, view: pick(["clear", "clear", "covered", "nothing_yet"]), there: r() > 0.5, done: r(), off: pick([null, "a", "b"]), need: pick([null, "add 0", "more 1"]), note: "n", remark: pick([null, { about: "size", tip: "t", good: "g", claim: "c" }, { about: "nothing", tip: "", good: "", claim: "" }]), fixed: pick([null, "f"]) }), () => ({ t: "back" }), () => ({ t: "unseen", id }), () => ({ t: "said", id: m.saying?.id ?? 0 }), () => ({ t: "wire", up: r() > 0.3 })])();
         if (f.t === "voice") talking = f.on; const old = m, [n, acts] = decide(m, f, now); m = n;
         let speaking = f.t === "said" || f.t === "wire" || now - (old.saying?.since ?? now) > RULES.giveUp ? null : (old.saying?.id ?? null);
-        for (const a of acts) { if (a.do === "hush") speaking = null; if (a.do === "play" || a.do === "answer" || a.do === "tell") { expect(speaking).toBeNull(); expect(talking && f.t !== "next" && f.t !== "back").toBe(false); speaking = a.id; } if (a.do === "show") { const w = f.t === "meant" ? f.wants : f.t; expect(a.step).toBe(w === "next" ? step + 1 : w === "back" ? step - 1 : -9); step = a.step; } }
+        for (const a of acts) { if (a.do === "hush") speaking = null; if (a.do === "play" || a.do === "answer" || a.do === "tell") { expect(speaking).toBeNull(); expect(talking && f.t !== "next" && f.t !== "back").toBe(false); speaking = a.id; } if (a.do === "show") { const w = f.t === "meant" ? f.wants : f.t; if (w !== "next" && w !== "back") expect(old.kind).toBe(true); expect(a.step).toBe(w === "back" ? step - 1 : step + 1); step = a.step; } }
         expect(m.step).toBe(step);
       }
     }
@@ -183,11 +202,11 @@ describe("someone beside you: speaks up by itself about your page, and rarely", 
     expect(r.tells).toHaveLength(0); expect(r.looks.length).toBeLessThanOrEqual(36);
   });
   it("whatever it sees, two things a step at most, and well apart", () => {
-    const kinds = ["size", "shape", "place", "joins"], r = play((t) => ({ remark: other(kinds[Math.floor(t / 30_000) % 4]), off: t > 60_000 ? "the eye" : null, note: "authored" }), [], 240_000);
+    const kinds = ["size", "shape", "place", "joins"], r = play((t, step) => step ? {} : ({ remark: other(kinds[Math.floor(t / 30_000) % 4]), off: t > 60_000 ? "the eye" : null, note: "authored" }), [], 240_000);
     expect(r.tells).toHaveLength(2); expect(r.tells[1].at - r.tells[0].at).toBeGreaterThanOrEqual(RULES.space);
   });
   it("the same slip seen in both ways is brought up once, in the words about this page", () => {
-    expect(notes(play(() => ({ off: "the small circle", note: "Move it up a little.", remark: other("place") }), [], 120_000))).toEqual(["About place."]);
+    expect(notes(play((_, step) => step ? {} : ({ off: "the small circle", note: "Move it up a little.", remark: other("place") }), [], 120_000))).toEqual(["About place."]);
   });
   it("they changed it: says so once, after two looks", () => {
     const r = play((t) => (t < 20_000 ? { remark: size } : { remark: none, fixed: "The top circle is smaller now." }), [], 120_000);
@@ -195,22 +214,22 @@ describe("someone beside you: speaks up by itself about your page, and rarely", 
     expect(r.looks.find((l) => l.at > r.tells[0].at)!.act).toMatchObject({ open: "seal.size" });
     let n = 0; expect(notes(play((t) => (t < 20_000 ? { remark: size } : { remark: none, fixed: n++ ? null : "Smaller now." }), [], 60_000))).toEqual([size.tip]);
   });
-  it("the change also finished the step: one sentence for both, and then how to go on", () => {
-    const r = play((t) => (t < 20_000 ? { remark: size } : { there: true, remark: good, fixed: "The top circle is smaller now." }), [], 60_000); expect(notes(r)).toEqual([size.tip, "The top circle is smaller now."]); expect(r.clips.map((c) => c.what)).toEqual(["step", "enough"]);
+  it("the change also finished the step: one sentence for both, and then the next step", () => {
+    const r = play((t, step) => (step ? {} : t < 20_000 ? { remark: size } : { there: true, remark: good, fixed: "The top circle is smaller now." }), [], 60_000); expect(notes(r)).toEqual([size.tip, "The top circle is smaller now."]); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]);
   });
   it("not in the first seconds, not over them, and not after they asked for a moment", () => {
     const r = play(() => ({ remark: size }), says(7000, "wait"), 60_000); expect(r.tells[0].at).toBeGreaterThanOrEqual(7000 + RULES.hold);
     const talks = play(() => ({ remark: size }), [[5000, { t: "voice", on: true }]], 40_000); expect(talks.tells).toHaveLength(0);
   });
-  it("the step is there: names what works on this page, with the one thing to try, and then waits", () => {
-    expect(notes(play(() => ({ there: true, remark: good }), [], 60_000))).toEqual([good.good]);
-    const both = play(() => ({ there: true, remark: { ...size, good: good.good } }), [], 120_000); expect(notes(both)).toEqual([`${good.good} ${size.tip}`]); expect(both.clips.map((c) => c.what)).toEqual(["step", "ready"]);
+  it("the step is there: says so in our own words, or what works on this page with the one thing to try", () => {
+    expect(notes(play((_, step) => ({ there: !step, remark: good }), [], 60_000))).toEqual(["note 0"]);
+    const both = play((_, step) => step ? {} : ({ there: true, remark: { ...size, good: good.good } }), [], 120_000); expect(notes(both)).toEqual([`${good.good} ${size.tip}`]); expect(both.clips.map((c) => c.what)).toEqual(["step", "step"]);
   });
   it("does not praise a page while what it just mentioned is still so, and not for ever either", () => {
-    const r = play((t) => ({ there: t > 14_000, remark: t < 14_000 ? size : good, fixed: null }), [], 120_000); expect(notes(r)).toEqual([size.tip, good.good]); expect(r.tells[1].at - r.tells[0].at).toBeGreaterThanOrEqual(RULES.open);
+    const r = play((t, step) => step ? {} : ({ there: t > 14_000, remark: t < 14_000 ? size : good, fixed: null }), [], 120_000); expect(notes(r)).toEqual([size.tip, "note 0"]); expect(r.tells[1].at - r.tells[0].at).toBeGreaterThanOrEqual(RULES.open);
   });
   it("a step that is done gets no second correction right after a first one", () => {
-    const r = play((t) => (t < 14_000 ? { remark: size } : { there: true, technique: "adjust", note: "Press lighter.", remark: none, fixed: "Better." }), [], 60_000); expect(notes(r)).toEqual([size.tip, "Better."]); expect(r.clips.map((c) => c.what)).toEqual(["step", "enough"]);
+    const r = play((t, step) => (step ? {} : t < 14_000 ? { remark: size } : { there: true, technique: "adjust", note: "Press lighter.", remark: none, fixed: "Better." }), [], 60_000); expect(notes(r)).toEqual([size.tip, "Better."]); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]);
   });
   it("asked, it answers at once from one new look, also about something it said before", () => {
     const r = play(() => ({ note: "Now the smaller circle.", remark: { ...size, good: good.good } }), ask(30_000), 36_000); expect(notes(r)).toEqual([size.tip, `${good.good} ${size.tip}`]);
@@ -222,8 +241,6 @@ describe("someone beside you: speaks up by itself about your page, and rarely", 
     const r = play((t, step) => (step === 0 ? { remark: size } : { remark: none }), [[7000, { t: "next" }]], 60_000); expect(r.tells).toHaveLength(0);
   });
   it("asks for this closer look only when it can still be of use", () => {
-    const r = play(() => ({ there: true, remark: good }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 120_000);
-    expect(r.looks.filter((l) => l.at > r.tells[0].at).some((l) => (l.act as { notice?: true }).notice)).toBe(false);
     const all = play(() => ({ remark: none }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 60_000).looks; expect(all.filter((l) => (l.act as { notice?: true }).notice).length).toBeLessThanOrEqual(60_000 / RULES.notice + 1);
   });
   it("only pays for the closer questions whose answer it could use", () => {
@@ -233,20 +250,14 @@ describe("someone beside you: speaks up by itself about your page, and rarely", 
     expect(more(closer(r)[0]).sure).toBeUndefined(); expect(more(closer(r)[1]).sure).toBe(true); expect(closer(r)[1].at).toBeLessThan(told); // the first only says what stands out, and nothing is said before the second has made sure
     expect(closer(r).filter((l) => l.at > told && l.at < told + RULES.space - RULES.notice)).toHaveLength(0); // no second correction could be said yet
     const open = r.looks.filter((l) => more(l).open).map((l) => l.at); expect(open.length).toBeGreaterThan(1); open.slice(1).forEach((at, i) => expect(at - open[i]).toBeGreaterThanOrEqual(RULES.notice));
-    const done = play(() => ({ there: true, remark: good }), Array.from({ length: 160 }, (_, i) => [i * 750, { t: "hand", moving: i % 2 === 0 }] as [number, Fact]), 120_000), after = done.looks.filter((l) => l.at > done.tells[0].at + 2000).map((l) => l.at);
-    after.slice(1).forEach((at, i) => expect(at - after[i]).toBeGreaterThanOrEqual(RULES.after)); // the step is done and they know it
-    expect(more(play(() => ({ there: true, remark: good }), ask(60_000), 70_000).looks.find((l) => l.at === 60_000)!)).toMatchObject({ notice: true, sure: true }); // asked, it always looks properly
-  });
-  it("says that it is enough only when it has nothing left to suggest", () => {
-    const what = (o: Exclude<Sees, string>) => play(() => ({ there: true, ...o }), [], 40_000).clips.at(-1)!.what;
-    expect(what({ technique: "working", note: "It fades softly." })).toBe("enough"); expect(what({ technique: "adjust", note: "Press lighter." })).toBe("ready"); expect(what({ remark: size })).toBe("ready");
+    expect(more(play(() => ({ remark: good }), ask(60_000), 70_000).looks.find((l) => l.at === 60_000)!)).toMatchObject({ notice: true, sure: true }); // asked, it always looks properly
   });
   it("laying the grid over the picture says once what it is for, and never talks over them", () => {
     const r = play(() => ({}), [[9000, { t: "grid" }]], 12_000); expect(r.clips.at(-1)).toEqual({ at: 9000, what: "grid" });
     expect(play(() => ({}), [[8000, { t: "voice", on: true }], [9000, { t: "grid" }]], 12_000).clips.map((c) => c.what)).not.toContain("grid");
   });
   it("a look without a remark changes nothing: the written sentences carry on", () => {
-    expect(notes(play(() => ({ there: true, remark: null })))).toEqual(["note 0"]);
+    expect(notes(play((_, step) => ({ there: !step, remark: null })))).toEqual(["note 0"]);
   });
 });
 

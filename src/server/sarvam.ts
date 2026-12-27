@@ -7,6 +7,7 @@ import type { Drawing, Stage } from "@/lib/lessons";
 import { AFTER } from "@/live/after";
 import { says, subject } from "@/live/says";
 import { LIVE, type Near } from "@/live/books";
+import { boxShape, CORNERS, SHAPE, type Corners } from "../live/shape";
 import { GRID, ABOUT, NOTICE_KEYS, noticing, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
 import { friendly, ours, toTranslate } from "./lines";
@@ -151,24 +152,34 @@ Return JSON:
 }
 
 export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string; technique?: "working" | "adjust" };
-const SAW = ["yes", "partly", "no"];
+const SAW = ["yes", "partly", "no", "absent"];
 /**
  * A look at the finished page. The model only answers a few plain questions about it, and never words anything itself.
  * What is said comes from sentences a person wrote, in src/live/after.ts. If the page isn't in view, nothing is said about it.
  */
-export async function lookBack(drawing: Drawing, paper: string, grid = false): Promise<{ view: Look["view"]; found: string[] }> {
-  const points = AFTER[drawing.id].points, keys = points.map((_, i) => `point${i + 1}`), one = { type: "string", enum: SAW };
+export async function lookBack(drawing: Drawing, paper: string, grid = false, /** The picture they followed. Next to it, the model is far more honest about theirs. */ picture?: string): Promise<{ view: Look["view"]; found: string[]; /** What was measured, for the one drawing that is. */ lines?: (keyof typeof SHAPE)[] | null }> {
+  const lines = drawing.id === "box" ? measured(paper).catch(() => null) : null;
+  const points = AFTER[drawing.id].points, keys = points.map((_, i) => `point${i + 1}`), one = { type: "string", enum: SAW }, text = { type: "string" };
   try {
-    const o = await glance<Record<string, string>>(`This is a photo of a page where someone has sketched ${drawing.subject}, in pencil, freehand. The camera may be at any angle, on any table. Look only at the pencil on the paper. Ignore the table and its shadows.
+    const o = await glance<Record<string, string>>(`${picture ? `Image 1 is the picture someone followed. Image 2 is a photo of their own page, where they have sketched ${drawing.subject}` : `This is a photo of a page where someone has sketched ${drawing.subject}`}, in pencil, freehand. The camera may be at any angle, on any table. Look only at the pencil on their paper. Ignore the table and its shadows.
 First, view: "covered" if something hides the drawing or the page is not in the photo, "nothing_yet" if the page is empty, otherwise "clear".
-Then, for each of these, say how far it is true of the drawing on the page:
+Then, for each point below, first say in at most 12 words what you really see at that spot on their page, good or bad (see1, see2 and so on). Then say how far the point is true of their drawing:
 ${points.map((p, i) => `- point${i + 1}: ${p.ask}`).join("\n")}
-Say "yes" if anyone would see it straight away, "partly" if it is there but weak, or only true of some of the drawing, and "no" if it isn't there. This is a beginner's sketch, so wobbly lines and an uneven size are fine. Answer only from what you can see, never from what such a drawing usually has.${grid ? GRID : ""}`, paper, { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, one])) }, 8000);
+Say "yes" only if it is plainly so${picture ? ", about as clear as in image 1" : ""}, "partly" if it is there but weak, uneven, or only true of some of the drawing, "no" if it isn't so, and "absent" if the thing it is about is not drawn on their page at all. Be honest: they want to know what to work on, and false praise helps nobody. Shaky lines and another size are fine. Answer only from what you can see on their page, never from what such a drawing usually has${picture ? " or from image 1" : ""}.${grid ? GRID : ""}`, picture ? [picture, paper] : paper, { view: LOOK.properties.view, ...Object.fromEntries(keys.flatMap((k, i) => [[`see${i + 1}`, text], [k, one]])) }, 9000);
     const found = keys.map((k) => o[k]); if (!LOOK.properties.view.enum.includes(o.view) || found.some((f) => !SAW.includes(f))) throw new Error("shape");
-    return { view: o.view as Look["view"], found };
+    return { view: o.view as Look["view"], found, ...(lines && { lines: await lines }) };
   } catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(502, "The answer could not be read"); }
 }
 
+
+/** Where the corners of their box really are, and what does not hold together. Null when they can't be made out. */
+export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | null> {
+  const size = { type: "number" }, { default: sharp } = await import("sharp"), { width = 0, height = 0 } = await sharp(Buffer.from(paper.slice(paper.indexOf(",") + 1), "base64"), { limitInputPixels: 4_000_000 }).metadata();
+  const o = await glance<Record<string, number>>(`This is a photo of a beginner's pencil drawing of a box, seen from a corner and a little from above. The top is a four-sided shape with a left, a back, a right and a front corner. Three lines go down from the left, front and right corners. Give the spot of each corner as it is really drawn, not where it should be. Bottom corners are where the three lines going down end. x and y from 0 to 1000, left to right and top to bottom.`, paper, Object.fromEntries(CORNERS.flatMap((c) => [[`${c}_x`, size], [`${c}_y`, size]])), 4000);
+  return boxShape(Object.fromEntries(CORNERS.map((c) => [c, [(o[`${c}_x`] * width) / 1000, (o[`${c}_y`] * height) / 1000]])) as Corners);
+}
+/** The Box is measured in the step that draws its lines. */
+const boxed = (d: Drawing, step: number) => d.id === "box" && step === 0;
 
 /** What someone beside them would notice on this page. Whether and when it is said is decided on the device, never here. */
 export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean }): Promise<Remark> {
@@ -182,8 +193,15 @@ export async function notice(b: { seen: string; paper: string; drawing: Drawing;
   const [theirs, ours] = await Promise.all([ask([...claims, ...(good ? [good] : [])], b.paper), ask(claims, b.seen)]), one = tips.find((_, i) => theirs[i] === "yes" && ours[i] !== "yes");
   return { ...(one ? { ...one, claim: seal(one.claim) } : { about: "nothing", tip: "", claim: "" }), good: theirs[tips.length] === "yes" ? good : "" };
 }
+/** The same for the lines of the Box, from its corners. `part` is what it is about, because nobody should hear about sides they have not drawn yet. */
+async function noticedBox(paper: string): Promise<Remark & { part?: number }> {
+  const [first] = (await measured(paper)) ?? []; if (!first) return { about: "nothing", tip: "", claim: "", good: "" };
+  const { part, tip, claim } = SHAPE[first]; return { about: "shape", tip, claim: seal(claim), good: "", part };
+}
 /** What is better now, if what we last mentioned has changed. Null if it hasn't, or we can't tell. */
 export async function mended(drawing: Drawing, claim: string, paper: string, grid = false) {
+  const was = (Object.keys(SHAPE) as (keyof typeof SHAPE)[]).find((k) => SHAPE[k].claim === claim);
+  if (was) { const now = await measured(paper); return now && !now.some((k) => SHAPE[k].part === SHAPE[was].part) ? SHAPE[was].fixed : null; }
   const o = await glance<{ so: string; now: string }>(mending(drawing, claim) + (grid ? GRID : ""), paper, MEND_KEYS, 4000);
   return o.so === "no" && typeof o.now === "string" && o.now.trim() ? o.now.trim().slice(0, 120) : null;
 }
@@ -193,14 +211,14 @@ const PATIENCE = 3500;
 /** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
 export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; open: unknown; grid?: boolean }) {
   const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
-  const [remark, fixed] = await Promise.all([b.notice ? or(notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid)) : undefined]);
+  const [remark, fixed] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox(b.paper) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid)) : undefined]);
   return { remark, fixed };
 }
 
 /** Asks Gemma one small thing about a photo, or about a picture and a photo. */
 async function glance<T>(text: string, images: string | string[], properties: Record<string, object>, ms: number) {
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
-    model: "gemma4", temperature: 0.1, max_tokens: 400, response_format: { type: "json_schema", json_schema: { name: "glance", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } },
+    model: "gemma4", temperature: 0.1, max_tokens: 500, response_format: { type: "json_schema", json_schema: { name: "glance", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } },
     messages: [{ role: "user", content: [{ type: "text", text }, ...[images].flat().map((url) => ({ type: "image_url", image_url: { url } }))] }],
   }, ms);
   return JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as T;

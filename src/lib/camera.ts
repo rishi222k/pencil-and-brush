@@ -69,6 +69,13 @@ export class LessonMic {
     }
   }
 
+  /** Hears nothing from now on, but stays open. Phones and computers change how loud they play the moment a microphone closes, and we are still talking. */
+  deafen() {
+    if (this.track) this.track.enabled = false;
+    this.stopListening?.();
+    this.stopListening = undefined;
+  }
+
   close() {
     this.track?.removeEventListener?.("ended", this.ended);
     this.track?.stop();

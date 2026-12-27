@@ -24,7 +24,7 @@ import { Wire } from "./wire.ts";
 import { always } from "./words.ts";
 
 const WHERE = "I can't see your whole page yet. Keep all four corners in view, with something darker around it.";
-const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", ready: "right", enough: "right", grid: "say", "ready-last": "right", back: "small", wait: "say", here: "say" };
+const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", grid: "say", back: "small", wait: "say", here: "say" };
 const MISSED = "I couldn't answer just then. Ask me again.";
 /** An answer that says we are about to look. The model that words it cannot look, so then the app does. */
 const PROMISE = /\b(?:let me|i'll|i will|i can)\b[^.?!]{0,30}\b(?:look|check|see)\b|देख(?:ती|ता|ते) (?:हूँ|हूं|हैं)|देखने दो|देख लेती/i;
@@ -92,8 +92,8 @@ export class Beside {
     }
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
-      look: (id, step, more) => void this.compare(id, step, run, more),
-      cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, echoed: () => this.notes?.add("heard itself"),
+      look: (id, step, { asked, ...more }) => { if (asked) this.set({ eye: "looking" }); void this.compare(id, step, run, more); },
+      cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (this.state.eye === "looking") this.set({ eye: "small" }); if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, echoed: () => this.notes?.add("heard itself"),
       send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told, have: store.get()?.pencils } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
@@ -109,7 +109,7 @@ export class Beside {
     this.set({ status: this.eyes || this.sees ? "watching" : "idle" });
     const tick = setInterval(() => {
       const s = this.saying; if (s && !s.more && !this.sound?.busy) { this.saying = null; this.session?.said(s.id); this.set({ talking: false }); this.fold(2200); }
-      this.notes?.tick(); const m = this.session?.mind, ready = m?.offer === "made" && !m.again; if (ready !== this.state.ready) this.set({ ready });
+      this.notes?.tick(); const m = this.session?.mind, ready = !!m?.kind && !m.again; if (ready !== this.state.ready) this.set({ ready });
       if (!this.eyes) this.session?.tell({ t: "tick" }); if (!this.saying && this.session?.settled) this.wire?.quiet();
     }, 50); this.undo.push(() => clearInterval(tick));
     if (hears) void this.listen(stream!, run);
@@ -263,7 +263,7 @@ export class Beside {
       if (clip === "step") { if (first) this.put("app", first); this.set({ task: line, ...(this.state.eye === "right" ? {} : { eye: first ? "say" as const : "small" as const }) }); if (again) { this.put("app", line); this.strokes(null); } return; }
       if (clip === "back") { this.put("app", first); return this.set({ task: line, eye: "small" }); }
       const spot = this.spot?.note && sentences[0].endsWith(this.spot.note) && this.spot.highlight ? this.spot : null;
-      const cue = clip === "ready" || clip === "enough" || clip === "ready-last" || clip === "grid";
+      const cue = clip === "grid";
       if (clip !== "looking") this.put("app", line, cue);
       this.set({ line, eye: spot || (cue && this.state.eye === "fix") ? "fix" : EYE[clip] });
       if (spot) this.strokes(spot.part); else if (clip === "wait" && HOW.test(this.asked)) this.strokes(null);
@@ -284,22 +284,26 @@ export class Beside {
 
   private over() {
     const { drawing, step } = this.state; this.sound?.chime(); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, this.lies).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
-    store.set(finish(store.get() ?? fresh(), drawing)); this.notes?.now("finished"); this.mic.close();
+    store.set(finish(store.get() ?? fresh(), drawing)); this.notes?.now("finished"); this.mic.deafen();
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
-    this.state.stream?.getTracks().forEach((t) => t.stop());
+    this.state.stream?.getVideoTracks().forEach((t) => t.stop());
     const trial = this.trial?.finish(drawing.id, this.state.lang, camera);
     this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, after: paper ? "looking" : null, line: this.state.lang === "en-IN" ? drawing.done : "" });
     const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, paper ? 40_000 : 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentences
-    if (paper) void this.lookedBack(paper, run);
+    void (paper ? this.lookedBack(paper, run) : Promise.resolve()).then(() => this.spokeLast(run));
   }
-  /** After the last sentence: one thing that works in their drawing, and one to try next time. The screen shows a little more. */
+  /** Waits until nothing is being said any more. */
+  private async silence(gone: () => boolean) { while (!gone() && (this.saying || this.sound?.busy)) await new Promise((ok) => setTimeout(ok, 100)); }
+  /** Only now the microphone closes. It has heard nothing since the drawing was finished. */
+  private async spokeLast(run: number) { const gone = () => run !== this.run; await this.silence(gone); if (!gone()) this.mic.close(); }
+  /** After the last sentence: one thing that works in their drawing, and the first thing to work on. The screen shows all of it. */
   private async lookedBack(paper: string, run: number) {
-    const { drawing, lang } = this.state, voices = this.voices, gone = () => run !== this.run || this.state.screen !== "done", after = await lookBack(drawing, lang, paper, this.state.grid); if (gone()) return;
+    const { drawing, lang } = this.state, voices = this.voices, gone = () => run !== this.run || this.state.screen !== "done", after = await lookBack(drawing, lang, paper, this.state.grid, this.pages.at(-1)?.image); if (gone()) return;
     this.film?.note("after", after?.back ?? {}); this.set({ after }); if (!after || !voices) return;
     try {
-      const all = await Promise.all([after.back.good[0], after.back.next].map((s) => voices.get(s)));
-      while (!gone() && (this.saying || this.sound?.busy)) await new Promise((ok) => setTimeout(ok, 100)); if (gone()) return;
+      const all = await Promise.all([after.back.good[0], after.back.next[0]].map((s) => voices.get(s)));
+      await this.silence(gone); if (gone()) return;
       this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound));
     } catch { /* the words are on the screen */ }
   }

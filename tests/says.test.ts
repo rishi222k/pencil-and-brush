@@ -11,7 +11,7 @@ import { answering, LANGUAGE, LINES } from "@/live/words";
 // Wording is judged by ear. These only keep out the mistakes we have already heard.
 const lines = Object.values(SAYS).flatMap((s) => s.flatMap((x) => [...x.good, ...x.parts.flatMap((p) => [p.add, p.more, p.fix])]));
 test("every part of every step has its own words, in the same order as the parts the model looks for", () => {
-  for (const [id, steps] of Object.entries(SAYS)) { expect(steps).toHaveLength(LIVE[id].parts.length); steps.forEach((s, i) => { expect(s.parts).toHaveLength(LIVE[id].parts[i].length); expect(s.good.length).toBeGreaterThan(1); }); }
+  for (const [id, steps] of Object.entries(SAYS)) { expect(steps).toHaveLength(LIVE[id].parts.length); steps.forEach((s, i) => { expect(s.parts).toHaveLength(LIVE[id].parts[i].length); expect(s.good.length).toBeGreaterThan(0); }); }
 });
 test("the sentence always matches the decision", () => {
   expect(SAYS.shell[0].good).toContain(says("shell", 0, ["there", "there", "there"], true));

@@ -1,7 +1,7 @@
 {
- "This is coming along well. Keep going.": {
-  "said": "बढ़िया जा रहा है, बनाते रहो।",
-  "file": "5595c9d61724.mp3"
+ "That looks good.": {
+  "said": "अच्छा लग रहा है।",
+  "file": "a24774f02047.mp3"
  },
  "I can't see the whole drawing right now. Move your hand away for a second.": {
   "said": "पूरी drawing नहीं दिख रही। एक second हाथ हटाओ।",
@@ -23,9 +23,9 @@
   "said": "हाँ, marks दिख रहे हैं। जितने चाहो बनाओ, फिर next बोलो।",
   "file": "2b00ab5760c0.mp3"
  },
- "One second, let me look.": {
-  "said": "एक second, देखने दो।",
-  "file": "ce7d7a3d7fe9.mp3"
+ "One second.": {
+  "said": "एक second.",
+  "file": "6c0ea8e549e8.mp3"
  },
  "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
   "said": "अभी ठीक से नहीं दिख रहा। बनाते रहो, दिखते ही बता दूँगी।",
@@ -46,18 +46,6 @@
  "Sorry, I lost that. Ask me again.": {
   "said": "Sorry, वो छूट गया। फिर से पूछो।",
   "file": "4655a868dcff.mp3"
- },
- "Say next when you're ready.": {
-  "said": "Ready हो तो next बोलो।",
-  "file": "fe7ed953fd34.mp3"
- },
- "That's enough for this step. Say next when you're ready.": {
-  "said": "इस step में इतना काफ़ी है। Ready हो तो next बोलो।",
-  "file": "675e92884a1a.mp3"
- },
- "That was the last step. Say next when you want to finish.": {
-  "said": "ये last step था। हो गया तो next बोलो।",
-  "file": "e33d13b35fa6.mp3"
  },
  "Sure, let's go back.": {
   "said": "ठीक है, पीछे चलते हैं।",
@@ -179,9 +167,9 @@
   "said": "Last step, table पर shadow. वो right में गिरती है, और जहाँ box को छूती है वहाँ सबसे dark.",
   "file": "d35540b56273.mp3"
  },
- "And that's your box. Three shades, and it looks like you could pick it up.": {
-  "said": "बस, बन गया तुम्हारा box. तीन shades, और लगता है हाथ में उठा लो।",
-  "file": "599a3d5d0c76.mp3"
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "Box बन गया। अब इसको उठाकर थोड़ा दूर से देखो।",
+  "file": "d46d0ab6569d.mp3"
  },
  "Draw a light plus, as tall as it is wide. Then one big circle through its four ends, with room on the right for a shadow.": {
   "said": "हल्का plus बनाओ, जितना ऊँचा उतना चौड़ा। फिर चारों सिरों से होता हुआ एक बड़ा circle. Right में shadow की जगह छोड़ दो।",
@@ -315,33 +303,33 @@
   "said": "तुम्हारी सारी तिरछी lines एक ही तरफ़ झुकी हैं।",
   "file": "d0d0311e55ff.mp3"
  },
- "Next time, look at the last line before you draw the next one. They'll start to lean together.": {
-  "said": "अगली बार नई line बनाने से पहले पिछली वाली को देख लो। सब एक साथ झुकने लगेंगी।",
-  "file": "bcf3dd7ebed6.mp3"
+ "The slanted lines lean different ways. Look at the last one before you draw the next.": {
+  "said": "तिरछी lines अलग-अलग तरफ़ झुकी हैं। नई line से पहले पिछली वाली को देख लो।",
+  "file": "78b244d83918.mp3"
  },
  "Your lines are smooth, each one in a single stroke.": {
   "said": "Lines smooth हैं, हर एक सिर्फ़ एक stroke में।",
   "file": "7b70d87e2ba2.mp3"
  },
- "Next time, go a little faster. A quick line comes out smoother than a slow one.": {
-  "said": "अगली बार थोड़ा तेज़ चलो। तेज़ line धीरे वाली से ज़्यादा smooth आती है।",
-  "file": "90577195c498.mp3"
+ "Some lines are made of short pieces. Go a little faster, in one stroke.": {
+  "said": "कुछ lines टुकड़ों में बनी हैं। थोड़ा तेज़ चलो, एक ही stroke में।",
+  "file": "144b448bedc4.mp3"
  },
  "Your circles close up, and they look round.": {
   "said": "Circles पूरे बंद हैं, और round दिखते हैं।",
   "file": "b05724164760.mp3"
  },
- "Next time, keep your hand moving past the start of the circle, so the ends meet.": {
-  "said": "अगली बार circle जहाँ से शुरू हुआ, हाथ उससे थोड़ा आगे तक घुमाओ, ताकि दोनों ends मिल जाएँ।",
-  "file": "db8c60c9256f.mp3"
+ "Some circles stay open or look flat. Keep your hand moving past the start, so the ends meet.": {
+  "said": "कुछ circles खुले या चपटे हैं। हाथ को शुरू वाली जगह से थोड़ा आगे तक घुमाओ, ताकि दोनों सिरे मिलें।",
+  "file": "3b733874f463.mp3"
  },
  "Your ovals belong together. Same lean, same size.": {
   "said": "सारे ovals एक जैसे लगते हैं। Same झुकाव, same size.",
   "file": "e021cfffb216.mp3"
  },
- "Next time, draw two faint lines first, and let the ovals sit between them.": {
-  "said": "अगली बार पहले दो हल्की lines खींच लो, और ovals उनके बीच में बनाओ।",
-  "file": "b30f192c7143.mp3"
+ "The ovals lean different ways. Draw two faint lines first, and fit the ovals between them.": {
+  "said": "Ovals अलग-अलग तरफ़ झुके हैं। पहले दो हल्की lines खींचो, और ovals उनके बीच में बनाओ।",
+  "file": "1f73aa0c6ce0.mp3"
  },
  "Next time, try the same page a little faster.": {
   "said": "अगली बार यही page थोड़ा तेज़ बनाकर देखो।",
@@ -351,33 +339,33 @@
   "said": "Box में ऊपर का हिस्सा और दोनों sides दिख रही हैं, इसीलिए ठोस लगता है।",
   "file": "299ec54e93cd.mp3"
  },
- "Next time, make the diamond on the box flatter. The box will sit down better.": {
-  "said": "अगली बार box वाला diamond थोड़ा और flat बनाओ। Box ज़्यादा जमकर बैठेगा।",
-  "file": "7f0d25f66693.mp3"
+ "The box looks a bit flat. Make its diamond wide and low, so the top shows.": {
+  "said": "Box थोड़ा चपटा लगता है। उसका diamond चौड़ा और flat बनाओ, ताकि ऊपर का हिस्सा दिखे।",
+  "file": "677878cc2185.mp3"
  },
  "The bottom of your cylinder is curved, and that makes it round.": {
   "said": "Cylinder का नीचे वाला हिस्सा curved है, इसीलिए round लगता है।",
   "file": "4e3d8bf53257.mp3"
  },
- "Next time, bend the bottom of the cylinder like the front of its oval.": {
-  "said": "अगली बार cylinder को नीचे से वैसे ही मोड़ो, जैसे oval सामने से मुड़ता है।",
-  "file": "84b938216cf2.mp3"
+ "The bottom of the cylinder is too straight. Bend it like the front of its oval.": {
+  "said": "Cylinder का नीचे वाला हिस्सा ज़्यादा सीधा है। उसको oval के सामने वाले हिस्से जैसा मोड़ो।",
+  "file": "049fd1f65b86.mp3"
  },
  "Your cone comes up to one clear point.": {
   "said": "Cone एक साफ़ point पर जाकर मिलता है।",
   "file": "583111fa4982.mp3"
  },
- "Next time, begin at the tip of the cone, and draw both sides down from there.": {
-  "said": "अगली बार cone की tip से शुरू करो, और वहीं से दोनों sides नीचे लाओ।",
-  "file": "cf3460697050.mp3"
+ "The sides of the cone don't meet in one point. Draw both down from the tip.": {
+  "said": "Cone की दोनों sides एक point पर नहीं मिलतीं। Tip से शुरू करो, और दोनों lines वहीं से नीचे लाओ।",
+  "file": "8a50a76420bc.mp3"
  },
- "Two sides and one edge between them. Your pyramid stands up nicely.": {
-  "said": "दो sides, और बीच में एक edge. Pyramid अच्छे से खड़ा है।",
-  "file": "e1cc1853e998.mp3"
+ "The pyramid shows two sides, so it looks solid.": {
+  "said": "Pyramid की दो sides दिखती हैं, इसलिए वो ठोस लगता है।",
+  "file": "b2a7602c981b.mp3"
  },
- "Next time, start all three lines of the pyramid at the same point.": {
-  "said": "अगली बार pyramid की तीनों lines एक ही point से शुरू करो।",
-  "file": "1c06b02a5746.mp3"
+ "The pyramid looks flat. Start all three lines at the same point, so both sides show.": {
+  "said": "Pyramid चपटा लगता है। तीनों lines एक ही point से शुरू करो, ताकि दोनों sides दिखें।",
+  "file": "3c7383776c77.mp3"
  },
  "Next time, try one of them lying on its side.": {
   "said": "अगली बार इनमें से एक को लिटाकर बनाओ।",
@@ -387,105 +375,105 @@
   "said": "सारी lines dot पर आकर मिलती हैं, इसीलिए page में depth दिखती है।",
   "file": "9e7c19bd1182.mp3"
  },
- "Next time, start each line on the dot, and pull it out to the corner.": {
-  "said": "अगली बार हर line dot से शुरू करो, और corner तक खींच लो।",
-  "file": "a28b498e9e2c.mp3"
+ "Some light lines don't reach the dot. Start each one there, and pull it out to the corner.": {
+  "said": "कुछ हल्की lines dot तक नहीं पहुँचतीं। हर line dot से शुरू करो, और corner तक ले जाओ।",
+  "file": "b82f6b29f47a.mp3"
  },
  "The two lower boxes show a front, a top and a side.": {
   "said": "नीचे वाले दोनों boxes में सामने का हिस्सा, ऊपर का हिस्सा और एक side, तीनों दिखते हैं।",
   "file": "e5f6d3435ef1.mp3"
  },
- "Next time, keep the back lines level and upright, just like the front ones.": {
-  "said": "अगली बार पीछे वाली lines भी सामने वाली जैसी ही रखो, एकदम सीधी।",
-  "file": "b2730cfc1358.mp3"
+ "The lower boxes don't show all three sides. Keep the back lines level and upright, like the front ones.": {
+  "said": "नीचे वाले boxes की तीनों sides नहीं दिखतीं। पीछे की lines भी सामने वाली जैसी सीधी रखो।",
+  "file": "4a0cd4fad700.mp3"
  },
  "Two squares below the line and one above it, so each box looks different.": {
   "said": "दो squares line के नीचे, एक ऊपर, इसीलिए हर box अलग दिखता है।",
   "file": "f7c33840a0be.mp3"
  },
- "Next time, give the squares more room, so the lines to the dot get longer.": {
-  "said": "अगली बार squares को थोड़ा दूर-दूर रखो, ताकि dot तक lines लंबी हों।",
-  "file": "5e8ea6fac1e9.mp3"
+ "One of the three squares isn't there yet. Two go below the line, and one above it.": {
+  "said": "तीन में से एक square अभी नहीं बना। दो line के नीचे आते हैं, और एक ऊपर।",
+  "file": "8c5ccbd506d2.mp3"
  },
  "Your long line runs level, and that keeps the whole page steady.": {
   "said": "लंबी line एकदम सीधी है, इसी से पूरा page जमा हुआ लगता है।",
   "file": "49eb88cbb2c1.mp3"
  },
- "Next time, draw the long line in one go, and look at where it ends.": {
-  "said": "अगली बार लंबी line एक ही बार में खींचो, और नज़र उसके end पर रखो।",
-  "file": "c94df3ed43bf.mp3"
+ "The long line is tilted. Draw it in one go, and look at where it ends.": {
+  "said": "लंबी line टेढ़ी है। उसको एक बार में खींचो, और नज़र वहाँ रखो जहाँ वो ख़त्म होती है।",
+  "file": "b338aae8939e.mp3"
  },
  "Next time, move the dot to one side, and watch the boxes turn.": {
   "said": "अगली बार dot को थोड़ा side में रखो, और देखो boxes कैसे घूमते हैं।",
   "file": "656a4751d9af.mp3"
  },
- "Your dark box is really dark. Most people stop too early there.": {
-  "said": "Dark वाला box सच में dark है। ज़्यादातर लोग वहाँ जल्दी रुक जाते हैं।",
-  "file": "5af70ca793a6.mp3"
+ "The last box is really dark.": {
+  "said": "Last box सच में dark है।",
+  "file": "b4ecd2b7cd68.mp3"
  },
- "Next time, add one more layer in the last box. It makes the others look lighter.": {
-  "said": "अगली बार last box में एक layer और डालो। उससे बाक़ी boxes ज़्यादा light लगेंगे।",
-  "file": "c9b504710ae4.mp3"
+ "The last box could be darker. Add layers until it's nearly black.": {
+  "said": "Last box और dark हो सकता है। Layers डालते रहो, जब तक वो लगभग black न हो जाए।",
+  "file": "d584b848a2ca.mp3"
  },
  "You can tell all four boxes apart straight away.": {
   "said": "चारों boxes देखते ही अलग-अलग दिखते हैं।",
   "file": "ebfb83944613.mp3"
  },
- "Next time, leave a bigger jump between the two middle boxes.": {
-  "said": "अगली बार बीच वाले दो boxes में ज़्यादा फ़र्क़ रखो।",
-  "file": "f3ba8bfddc86.mp3"
+ "Two of the shades look almost the same. Leave a bigger jump between the middle boxes.": {
+  "said": "दो shades लगभग एक जैसे हैं। बीच वाले दो boxes में ज़्यादा फ़र्क़ रखो।",
+  "file": "401dcc35d0de.mp3"
  },
  "The strip goes from light to dark with no hard step.": {
   "said": "Strip light से dark जाती है, और कहीं झटका नहीं दिखता।",
   "file": "46fce5e941b3.mp3"
  },
- "Next time, overlap your strokes more in the strip, so the change is slower.": {
-  "said": "अगली बार strip में strokes को एक-दूसरे के ऊपर ज़्यादा चढ़ाओ, ताकि change धीरे-धीरे हो।",
-  "file": "8588b2452004.mp3"
+ "The strip jumps from light to dark. Overlap your strokes more, so it changes slowly.": {
+  "said": "Strip एकदम से light से dark हो जाती है। Strokes को एक-दूसरे पर ज़्यादा चढ़ाओ, ताकि धीरे-धीरे बदले।",
+  "file": "c20c26f7cac3.mp3"
  },
  "The grey inside each box is even.": {
   "said": "हर box के अंदर grey एक जैसा है।",
   "file": "ebece5760477.mp3"
  },
- "Next time, keep your strokes closer together, so less paper shows between them.": {
-  "said": "अगली बार strokes और पास-पास रखो, ताकि बीच में कम paper दिखे।",
-  "file": "17e5275e2ff7.mp3"
+ "There are gaps in the grey. Keep your strokes closer together, so less paper shows.": {
+  "said": "Grey के बीच में gaps हैं। Strokes और पास-पास रखो, ताकि कम paper दिखे।",
+  "file": "ddbb9e064ecf.mp3"
  },
  "Next time, try six boxes in place of four.": {
   "said": "अगली बार चार की जगह छह boxes बनाकर देखो।",
   "file": "7300a8e61783.mp3"
  },
- "It looks like a box straight away, with a top and two sides.": {
-  "said": "देखते ही box लगता है, ऊपर का हिस्सा और दो sides, सब दिखते हैं।",
-  "file": "227305edc04d.mp3"
+ "The box shows its top and two sides.": {
+  "said": "Box में ऊपर का हिस्सा और दोनों sides दिखती हैं।",
+  "file": "8d59e5eed0e2.mp3"
  },
- "Next time, keep the three lines down about the same length. That makes it stand straight.": {
-  "said": "अगली बार नीचे जाने वाली तीनों lines लगभग बराबर रखो। उससे box सीधा खड़ा लगेगा।",
-  "file": "c325d7bbc9b0.mp3"
+ "The box looks a bit flat. Draw a wide, low diamond, and three lines straight down from it.": {
+  "said": "Box थोड़ा चपटा लगता है। चौड़ा, flat diamond बनाओ, और उससे तीन lines सीधी नीचे लाओ।",
+  "file": "f467b4043872.mp3"
  },
  "Three clear shades, so it's easy to see where the light is.": {
   "said": "तीन अलग shades हैं, तो light किधर है, साफ़ दिखता है।",
   "file": "ae7f09eba8fb.mp3"
  },
- "Next time, make the right side a lot darker than the left. That jump makes it look solid.": {
-  "said": "अगली बार right side को left से काफ़ी dark करो। उसी फ़र्क़ से box ठोस लगता है।",
-  "file": "ac0973b155cd.mp3"
+ "The two sides are almost the same grey. Make the right side a lot darker.": {
+  "said": "दोनों sides का grey लगभग एक जैसा है। Right side को काफ़ी ज़्यादा dark करो।",
+  "file": "71158c12f130.mp3"
  },
  "The shadow touches the box, so it sits on the table.": {
   "said": "Shadow box को छू रही है, इसलिए वो table पर टिका लगता है।",
   "file": "6534e68b30ab.mp3"
  },
- "Next time, start the shadow right at the bottom edge of the box. That puts it on the table.": {
-  "said": "अगली बार shadow box के नीचे वाले edge से ही शुरू करो। उससे वो table पर टिका लगेगा।",
-  "file": "dc8fffea47bf.mp3"
+ "The shadow doesn't touch the box. Start it right at the bottom edge.": {
+  "said": "Shadow box को छू नहीं रही। उसको box के नीचे वाले edge से ही शुरू करो।",
+  "file": "dca0c20be725.mp3"
  },
  "Your shading stops neatly at the edges.": {
   "said": "Shading edges पर ही रुकती है, बाहर नहीं जाती।",
   "file": "8af2391f79d5.mp3"
  },
- "Next time, turn the page and shade along the edge, not across it.": {
-  "said": "अगली बार page घुमा लो, और edge के साथ-साथ shade करो, उसके पार नहीं।",
-  "file": "b8103372d88d.mp3"
+ "The shading runs over the edges. Turn the page, and shade along the edge.": {
+  "said": "Shading edges से बाहर जा रही है। Page घुमा लो, और edge के साथ-साथ shade करो।",
+  "file": "39e0c1d8e0b4.mp3"
  },
  "Next time, try a tall box, with the same light.": {
   "said": "अगली बार एक लंबा, खड़ा box बनाओ, light यही रखना।",
@@ -495,33 +483,41 @@
   "said": "Shading धीरे-धीरे बदलती है, और इसी से ये round लगता है।",
   "file": "a437af73ee4c.mp3"
  },
- "Next time, add a middle layer between the dark side and the light side, so the change is softer.": {
-  "said": "अगली बार dark side और light side के बीच में एक और layer डालो, ताकि change soft लगे।",
-  "file": "04f0b420c32e.mp3"
+ "The shading jumps from dark to light. Add a middle layer, so it changes slowly.": {
+  "said": "Shading एकदम से dark से light हो जाती है। बीच में एक layer और डालो, ताकि धीरे-धीरे बदले।",
+  "file": "1cd94586a480.mp3"
  },
  "That dark line under the ball puts it on the table.": {
   "said": "Ball के नीचे की dark line उसको table पर बिठा देती है।",
   "file": "d21c49d49378.mp3"
  },
- "Next time, go darker right where the ball touches the table. One thin, dark line is enough.": {
-  "said": "अगली बार जहाँ ball table को छूती है, ठीक वहाँ और dark करो। एक पतली dark line काफ़ी है।",
-  "file": "15b91af5663e.mp3"
+ "The shadow is too light under the ball. Go darker right where it touches the table.": {
+  "said": "Ball के नीचे shadow बहुत light है। जहाँ वो table को छूती है, ठीक वहाँ और dark करो।",
+  "file": "91d39e7afcd7.mp3"
  },
  "You kept the bright spot white.": {
   "said": "चमक वाली जगह white छोड़ी है, और वो दिखती है।",
   "file": "61eb3d565b0d.mp3"
  },
- "Next time, keep a small spot white at the upper left. Or lift it out with an eraser.": {
-  "said": "अगली बार ऊपर left में एक छोटा spot white छोड़ दो। या eraser से निकाल लो।",
-  "file": "86f4c1c7fda9.mp3"
+ "The bright spot got lost in the grey. Keep it white, or lift it out with an eraser.": {
+  "said": "चमक वाली जगह grey में छुप गई। उसको white रखो, या eraser से निकाल लो।",
+  "file": "03b753a5cbda.mp3"
  },
- "That's a nice round shape to build on.": {
-  "said": "Shape अच्छी round है, इस पर आगे का काम आसान हो जाता है।",
-  "file": "2487fab26b99.mp3"
+ "The ball is nicely round.": {
+  "said": "Ball अच्छी round बनी है।",
+  "file": "66508ae421e2.mp3"
  },
- "Next time, turn the page and look at the circle upside down. The flat bits show up straight away.": {
-  "said": "अगली बार page उल्टा करके circle को देखो। जहाँ flat है, वो तुरंत दिख जाएगा।",
-  "file": "8d231e3dea1c.mp3"
+ "The ball isn't quite round yet. Turn the page upside down, and the flat bits show up.": {
+  "said": "Ball अभी पूरी round नहीं है। Page उल्टा करके देखो, जहाँ flat है वो दिख जाएगा।",
+  "file": "5e24b6095e5b.mp3"
+ },
+ "The grey is smooth, with hardly any gaps.": {
+  "said": "Grey smooth है, बीच में gaps लगभग नहीं हैं।",
+  "file": "1ee173b6a29a.mp3"
+ },
+ "The shading looks scratchy. Use light strokes close together, in two or three layers.": {
+  "said": "Shading थोड़ी खुरदरी लगती है। हल्के strokes पास-पास रखो, दो-तीन layers में।",
+  "file": "c496abea8ec1.mp3"
  },
  "Next time, put an orange on the table, and draw that.": {
   "said": "अगली बार table पर एक संतरा रखो, और उसको देखकर बनाओ।",
@@ -531,25 +527,21 @@
   "said": "Shape आ गई है। ऊपर से पतली, नीचे से चौड़ी।",
   "file": "7bc9c01d201f.mp3"
  },
- "Next time, make the neck a bit narrower than feels right. That's what gives it away.": {
-  "said": "अगली बार neck को जितना ठीक लगे, उससे थोड़ा और पतला रखो। पहचान उसी से होती है।",
-  "file": "d762c0b99453.mp3"
+ "The neck is too wide. Make it narrower than feels right.": {
+  "said": "Neck ज़्यादा चौड़ी है। जितना ठीक लगे, उससे भी थोड़ी पतली बनाओ।",
+  "file": "574609daab0b.mp3"
  },
  "The grey fades slowly from right to left, so it looks round.": {
   "said": "Grey right से left धीरे-धीरे हल्का होता है, इसलिए round लगता है।",
   "file": "e3ffdb0a54a0.mp3"
  },
- "Your darkest dark is right under it, and that's what makes it sit.": {
-  "said": "सबसे dark जगह ठीक इसके नीचे है, और उसी से ये टिका हुआ लगता है।",
-  "file": "67a9e07b56a2.mp3"
+ "The darkest part is right under the pear, so it sits on the table.": {
+  "said": "सबसे dark हिस्सा ठीक pear के नीचे है, इसलिए वो table पर टिका लगता है।",
+  "file": "c7ef0c065c11.mp3"
  },
- "Next time, go darker right under it, where it touches the table. One thin, dark line is enough.": {
-  "said": "अगली बार इसके ठीक नीचे, जहाँ table को छूता है, और dark करो। एक पतली dark line काफ़ी है।",
-  "file": "869c7f7777ef.mp3"
- },
- "Next time, keep a small spot white on the left. Or lift it out with an eraser.": {
-  "said": "अगली बार left में एक छोटा spot white छोड़ दो। या eraser से निकाल लो।",
-  "file": "fb3340092afc.mp3"
+ "The shadow is too light under the pear. Go darker right where it touches the table.": {
+  "said": "Pear के नीचे shadow बहुत light है। जहाँ वो table को छूता है, ठीक वहाँ और dark करो।",
+  "file": "ff05a1219c92.mp3"
  },
  "Next time, put a real one on the table, and draw that.": {
   "said": "अगली बार असली वाला table पर रखो, और उसको देखकर बनाओ।",
@@ -559,33 +551,41 @@
   "said": "बीच वाली line एक smooth curve है, और पूरी drawing उसी पर टिकी है।",
   "file": "085e651e52fb.mp3"
  },
- "Next time, draw the middle line in one sweep. Try it in the air first.": {
-  "said": "अगली बार बीच वाली line एक ही बार में खींचो। पहले हवा में घुमाकर देख लो।",
-  "file": "04df7b3f6a96.mp3"
+ "The middle line bends in small angles. Draw it in one sweep, and try it in the air first.": {
+  "said": "बीच की line झटकों में मुड़ती है। उसको एक ही बार में खींचो, पहले हवा में try कर लो।",
+  "file": "10cce81f33c4.mp3"
  },
  "Your strokes run out from the middle line, the way a real one grows.": {
   "said": "Strokes बीच वाली line से बाहर जाते हैं, जैसे असली में होता है।",
   "file": "ce9d83ca395b.mp3"
  },
- "Next time, slant the strokes more towards the tip, and never straight out.": {
-  "said": "अगली बार strokes को tip की तरफ़ ज़्यादा तिरछा रखो, सीधे बाहर नहीं।",
-  "file": "8d1d07e00951.mp3"
+ "The strokes go straight out. Slant them more towards the tip.": {
+  "said": "Strokes सीधे बाहर जा रहे हैं। उनको tip की तरफ़ ज़्यादा तिरछा करो।",
+  "file": "1d0c62a9dcca.mp3"
  },
  "The dark bands stand out, and give it a pattern.": {
   "said": "Dark bands अलग से दिखते हैं, और उनसे pattern बनता है।",
   "file": "ee81745bd119.mp3"
  },
- "Next time, press harder in the bands, so they stand out from the rest.": {
-  "said": "अगली बार bands में ज़्यादा दबाओ, ताकि वो बाक़ी से अलग दिखें।",
-  "file": "2fb40980223c.mp3"
+ "The dark bands hardly show. Press harder there, so they stand out.": {
+  "said": "Dark bands मुश्किल से दिखते हैं। वहाँ ज़्यादा दबाओ, ताकि वो अलग दिखें।",
+  "file": "e6134ee3d76a.mp3"
  },
  "It's darker near the middle line, so it has some depth.": {
   "said": "बीच वाली line के पास ज़्यादा dark है, इसलिए depth दिखती है।",
   "file": "f683dfaeef59.mp3"
  },
- "Next time, add a second layer close to the middle line. The edges can stay light.": {
-  "said": "अगली बार बीच वाली line के पास दूसरी layer डालो। Edges light ही रहने दो।",
-  "file": "4297701ca325.mp3"
+ "The middle is as light as the edges. Add a second layer close to the middle line.": {
+  "said": "बीच का हिस्सा edges जितना ही light है। बीच वाली line के पास एक layer और डालो।",
+  "file": "af280ad9bbc7.mp3"
+ },
+ "A few thin gaps in the edge make it look like a real feather.": {
+  "said": "Edge में थोड़े पतले gaps हैं, इसलिए ये असली feather लगता है।",
+  "file": "e4aeb8df8a29.mp3"
+ },
+ "The edge is very smooth. Cut in two or three thin gaps, where a real feather splits.": {
+  "said": "Edge बहुत सीधा-साफ़ है। दो-तीन पतले gaps बनाओ, जैसे असली feather में होते हैं।",
+  "file": "178828734300.mp3"
  },
  "Next time, try one that bends the other way.": {
   "said": "अगली बार एक ऐसा बनाओ जो दूसरी तरफ़ मुड़ता हो।",
@@ -595,33 +595,41 @@
   "said": "Tip साफ़ दिखती है, और body बड़ी और round है।",
   "file": "d87d028711b8.mp3"
  },
- "Next time, start with a bigger oval. The rest gets easier with more room.": {
-  "said": "अगली बार बड़े oval से शुरू करो। जगह ज़्यादा हो तो बाक़ी सब आसान हो जाता है।",
-  "file": "1b094b4df7ee.mp3"
+ "The body is small next to the tip. Start with a bigger oval.": {
+  "said": "Tip के सामने body छोटी है। शुरू में oval बड़ा बनाओ।",
+  "file": "e9e4e656c0ff.mp3"
  },
  "The opening is dark, so it looks deep.": {
   "said": "Opening dark है, इसलिए deep लगती है।",
   "file": "f2285e253f43.mp3"
  },
- "Next time, go nearly black deep inside the opening. It pulls the whole drawing together.": {
-  "said": "अगली बार opening के एकदम अंदर almost black करो। पूरी drawing उससे निखर जाती है।",
-  "file": "7c24eebed9bc.mp3"
+ "The opening is too light. Go nearly black deep inside it.": {
+  "said": "Opening बहुत light है। अंदर तक लगभग black करो।",
+  "file": "b14a227461db.mp3"
  },
  "The upper left stays bright, so it's easy to see where the light is.": {
   "said": "ऊपर left bright है, तो light किधर है, साफ़ दिखता है।",
   "file": "53b2ac20987e.mp3"
  },
- "Next time, leave more of the upper left white. Light needs some empty paper.": {
-  "said": "अगली बार ऊपर left में ज़्यादा जगह white छोड़ो। Light को थोड़ा ख़ाली paper चाहिए।",
-  "file": "e6dc59a9f4b1.mp3"
+ "Both sides are almost the same grey. Leave more of the upper left white.": {
+  "said": "दोनों तरफ़ grey लगभग एक जैसा है। ऊपर left में ज़्यादा जगह white छोड़ो।",
+  "file": "6a9f3738a17f.mp3"
  },
  "Your ribs bend with the body, and that makes it look round.": {
   "said": "Ribs body के साथ मुड़ती हैं, और इसी से वो round लगती है।",
   "file": "8a23a06bebfd.mp3"
  },
- "Next time, bend the ribs more near the sides. Straight ones make it look flat.": {
-  "said": "अगली बार sides के पास ribs को ज़्यादा मोड़ो। सीधी ribs से वो flat लगता है।",
-  "file": "0b83b7335c60.mp3"
+ "The ribs are too straight. Bend them more near the sides.": {
+  "said": "Ribs ज़्यादा सीधे हैं। Sides के पास उनको और मोड़ो।",
+  "file": "44b697a4065c.mp3"
+ },
+ "The rings get closer together towards the tip.": {
+  "said": "Rings tip की तरफ़ पास-पास होते जाते हैं।",
+  "file": "f916d8b5e154.mp3"
+ },
+ "The rings at the top are hard to see. Add three or four, closer together near the tip.": {
+  "said": "ऊपर के rings मुश्किल से दिखते हैं। तीन-चार और बनाओ, tip के पास थोड़े पास-पास।",
+  "file": "847eca5d57f0.mp3"
  },
  "Next time, try it bigger. There's more room for the small rings.": {
   "said": "अगली बार इसको बड़ा बनाओ। छोटी rings को ज़्यादा जगह मिलेगी।",
@@ -631,48 +639,92 @@
   "said": "पलक बड़े circle का ऊपर का हिस्सा ढक रही है, इसलिए नज़र शांत लगती है।",
   "file": "0cf27b6b91d8.mp3"
  },
- "Next time, tuck the top of the big circle under the lid. It looks surprised when it all shows.": {
-  "said": "अगली बार बड़े circle का ऊपर का हिस्सा पलक के नीचे छुपा दो। पूरा दिखे तो नज़र चौंकी हुई लगती है।",
-  "file": "aa0741b48ab1.mp3"
+ "The whole big circle shows, so the eye looks surprised. Tuck its top under the lid.": {
+  "said": "पूरा बड़ा circle दिख रहा है, इसलिए आँख चौंकी हुई लगती है। उसका ऊपर वाला हिस्सा lid के नीचे छुपाओ।",
+  "file": "f99e3cb73664.mp3"
  },
- "The centre is really dark, and that's where people look first.": {
-  "said": "बीच का हिस्सा सच में dark है, और सबकी नज़र पहले वहीं जाती है।",
-  "file": "5cc0928c06e2.mp3"
+ "The centre is really dark, so it stands out.": {
+  "said": "बीच का हिस्सा सच में dark है, इसलिए वो अलग दिखता है।",
+  "file": "018a5155a8b1.mp3"
  },
- "Next time, go darker in the centre. Three layers work better than one hard one.": {
-  "said": "अगली बार बीच में और dark करो। एक बार ज़ोर से दबाने से तीन हल्की layers अच्छी।",
-  "file": "ee3db37546f5.mp3"
+ "The centre is too light. Add two more layers, until it's nearly black.": {
+  "said": "बीच का हिस्सा बहुत light है। दो layers और डालो, जब तक लगभग black न हो जाए।",
+  "file": "d1ce1f41455a.mp3"
  },
- "That little white spot brings it to life.": {
-  "said": "वो छोटा white spot इसमें जान डाल देता है।",
-  "file": "c2de7267079e.mp3"
+ "The little window is clean and white, so the eye shines.": {
+  "said": "छोटी window साफ़ white है, इसलिए आँख चमकती है।",
+  "file": "4ae60fdee577.mp3"
  },
- "Next time, keep the little window completely white. It's the brightest spot on the page.": {
-  "said": "अगली बार छोटी window को पूरा white छोड़ो। Page पर सबसे bright जगह वही है।",
-  "file": "66f5be6063fb.mp3"
+ "The little window isn't white. Lift the grey out with an eraser.": {
+  "said": "छोटी window white नहीं है। Eraser से grey निकाल लो।",
+  "file": "ba41f6bdfd0d.mp3"
  },
  "The skin fades out softly into the paper.": {
   "said": "Skin की shading धीरे-धीरे paper में घुल जाती है।",
   "file": "3f905a51d831.mp3"
  },
- "Next time, let the shading on the skin fade out slowly, with lighter and lighter strokes.": {
-  "said": "अगली बार skin की shading को धीरे-धीरे हल्का होने दो, strokes को और light करते जाओ।",
-  "file": "a9210906220a.mp3"
+ "The shading on the skin ends suddenly. Fade it out with lighter and lighter strokes.": {
+  "said": "Skin की shading एकदम से रुक जाती है। Strokes हल्के, और हल्के करते जाओ, ताकि वो धीरे-धीरे ख़त्म हो।",
+  "file": "23ded1be2eec.mp3"
  },
  "Your lashes curve, and get thin at the tip.": {
   "said": "Lashes मुड़ी हुई हैं, और tip पर पतली हो जाती हैं।",
   "file": "627cad59e981.mp3"
  },
- "Next time, flick each lash quickly and lift off. Slow ones come out thick.": {
-  "said": "अगली बार हर lash तेज़ झटके से बनाओ और pencil उठा लो। धीरे वाली मोटी आती है।",
-  "file": "2322cc379dec.mp3"
+ "The lashes are thick at the ends. Flick each one quickly, and lift off.": {
+  "said": "Lashes सिरे पर मोटी हैं। हर एक को झट से खींचो, और pencil उठा लो।",
+  "file": "cd8a33bf48de.mp3"
  },
  "Next time, draw the other one beside it.": {
   "said": "अगली बार बगल में दूसरी वाली भी बनाओ।",
   "file": "2990ffade6fe.mp3"
  },
- "You got a drawing onto paper. That's how everyone starts.": {
-  "said": "Drawing paper पर आ गई। सब ऐसे ही शुरू करते हैं।",
-  "file": "f7cf8c06973f.mp3"
+ "Your drawing is on paper now, and that's a real start.": {
+  "said": "Drawing paper पर आ गई, और यही असली शुरुआत है।",
+  "file": "c1ed1b7cca24.mp3"
+ },
+ "Some parts aren't drawn yet. You can go back a step and add them.": {
+  "said": "कुछ हिस्से अभी नहीं बने। एक step पीछे जाकर उनको बना सकते हो।",
+  "file": "da47bcc0f9db.mp3"
+ },
+ "The top is a bit lopsided. Draw the sides across from each other at the same slant.": {
+  "said": "ऊपर का हिस्सा थोड़ा टेढ़ा है। आमने-सामने वाली sides को एक जैसा तिरछा रखो।",
+  "file": "73fd90fcac2e.mp3"
+ },
+ "The top looks even now.": {
+  "said": "अब ऊपर का हिस्सा बराबर लग रहा है।",
+  "file": "c48a9f4b31dc.mp3"
+ },
+ "The three lines down don't match yet. Start each one at a corner, and go straight down.": {
+  "said": "नीचे जाने वाली तीनों lines मेल नहीं खातीं। हर एक को corner से शुरू करो, और सीधा नीचे लाओ।",
+  "file": "129154190d1c.mp3"
+ },
+ "All three lines go straight down now.": {
+  "said": "अब तीनों lines सीधी नीचे जा रही हैं।",
+  "file": "34c6305e7ee5.mp3"
+ },
+ "The box is leaning to one side. Draw the three lines straight down.": {
+  "said": "Box एक तरफ़ झुक रहा है। तीनों lines को सीधा नीचे खींचो।",
+  "file": "04e85f6412f2.mp3"
+ },
+ "The box stands straight now.": {
+  "said": "अब box सीधा खड़ा है।",
+  "file": "ca2437a2e847.mp3"
+ },
+ "The middle line stops early. Bring it down a little lower than the other two.": {
+  "said": "बीच की line जल्दी रुक जाती है। उसको बाक़ी दोनों से थोड़ा और नीचे लाओ।",
+  "file": "efbfb6b57f9f.mp3"
+ },
+ "The middle line comes down far enough now.": {
+  "said": "अब बीच की line ठीक नीचे तक आती है।",
+  "file": "b892ddfbea5c.mp3"
+ },
+ "The bottom is almost flat. Let it dip in the middle, just like the front of the top.": {
+  "said": "नीचे का हिस्सा लगभग flat है। बीच में थोड़ा नीचे झुकाओ, जैसे ऊपर वाले हिस्से का सामना है।",
+  "file": "caae0d7abb56.mp3"
+ },
+ "The bottom matches the top now.": {
+  "said": "अब नीचे का हिस्सा ऊपर से मेल खाता है।",
+  "file": "3f5874c1742d.mp3"
  }
 }
