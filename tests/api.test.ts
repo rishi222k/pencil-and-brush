@@ -20,17 +20,18 @@ import { liveTrouble, WATCH } from "@/server/spend";
 type Seen = { path: string; headers: Record<string, unknown>; body: string };
 let looked = "";
 let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
-const replies: Record<string, object | ((s: Seen) => object)> = {
+// A Map, so an address can only ever find a reply we put in, and not something every object is born with.
+const replies = new Map<string, object | ((s: Seen) => object)>(Object.entries({
   "/translate": { translated_text: "अनुवाद" }, "/text-to-speech": { audios: ["UklG"] }, "/speech-to-text": { transcript: "next" },
-  "/v2/chat/completions": (s) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? looked : " Look at the rim. " } }] }),
+  "/v2/chat/completions": (s: Seen) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? looked : " Look at the rim. " } }] }),
   "/v2/systemone": { answers: { intent: { choice: "next", probabilities: { next: 0.8 } } } },
   "/v1/live/sessions": { session: { id: "live_1" }, transport: { type: "webrtc", sdp: "v=0 answer" } },
-};
+}));
 beforeAll(async () => {
   server = createServer((q, r) => {
     const parts: Buffer[] = []; q.on("data", (d) => parts.push(d)).on("end", () => {
       const s = { path: q.url!, headers: q.headers, body: Buffer.concat(parts).toString() }; seen.push(s);
-      const a = replies[q.url!]; r.writeHead(fail || (q.url!.startsWith("/v1/live") ? 201 : 200), { "content-type": "application/json" }).end(JSON.stringify(typeof a === "function" ? a(s) : a));
+      const a = replies.get(q.url!); r.writeHead(fail || (q.url!.startsWith("/v1/live") ? 201 : 200), { "content-type": "application/json" }).end(JSON.stringify(typeof a === "function" ? a(s) : a));
     });
   });
   await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
