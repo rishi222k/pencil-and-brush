@@ -282,7 +282,7 @@ function say(words: string, wants: string, lang?: "hi-IN" | "en-IN") {
   for (let i = 0; i < 12; i++) mic(new Float32Array(320));
   expect(socket().sent.at(-1)).toEqual({ t: "pause" });
   socket().receive({ t: "heard", text: words });
-  expect(socket().sent.at(-1)).toMatchObject({ t: "judge", id: words });
+  expect(socket().sent.filter(m => m.t !== "page").at(-1)).toMatchObject({ t: "judge", id: words }); // a photo of the page may follow it
   const judged = { t: "judged" as const, id: words, wants, whole: 1, sure: 1, ...(lang && { lang, asked: true }) };
   socket().receive(judged);
   return judged;
@@ -415,4 +415,19 @@ test("the talk keeps every line: the same words twice, and the step when they as
   expect(room.get().talk.filter((x) => x.who === "you")).toEqual([{ who: "you", text: "Next", step: 0 }, { who: "you", text: "Next", step: 1 }]);
   say("Say that again?", "repeat"); await wait();
   expect(room.get().talk.at(-1)).toEqual({ who: "app", text: DRAWINGS[0].stages[2].say, step: 2 });
+});
+
+test("their page goes along with what they say, and a question about it is answered from that photo", async () => {
+  await start();
+  const pages = () => socket().sent.filter(m => m.t === "page"), last = () => socket().sent.filter(m => m.t === "answer").at(-1);
+  const ask = (words: string, more = {}) => { interrupt(); for (let i = 0; i < 12; i++) mic(new Float32Array(320)); socket().receive({ t: "heard", text: words }); socket().receive({ t: "judged", id: words, wants: "question", whole: 1, sure: 1, ...more }); };
+  ask("I am left-handed", { wants: "nothing", part: false, about: true }); ask("Please pass the tea", { wants: "nothing" });
+  ask("Why does my ear look weird?", { part: true });
+  expect(last()).toMatchObject({ look: true, past: { facts: ["I am left-handed"] } }); expect(JSON.stringify(last())).not.toContain("tea");
+  expect(pages()).toHaveLength(3); // one for each thing they said, and none more for the answer
+  expect(pages().map(m => "seen" in m)).toEqual([true, false, false]); // the picture of the step goes up once
+  ask("Which pencil should I use?"); expect(last()).not.toHaveProperty("look");
+  room.next(); ask("Is my left ear okay?", { part: true }); expect(pages().at(-1)).toMatchObject({ step: 1, seen: "step 1" });
+  ask("And this?", { part: true }); expect(pages()).toHaveLength(6); // two words: only sent because it is needed
+  finish();
 });

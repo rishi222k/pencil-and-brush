@@ -182,3 +182,22 @@ it("lets a photo from before the change arrive, but never to confirm a remark", 
   expect(state().hint!.n).toBe(1);
   expect(state().glance!.id).toBe(id);
 });
+
+const mine = (words: string, part?: boolean) => ({ t: "meant", wants: "question", words, ...(part !== undefined && { part }) } as const);
+const looks = (acts: ReturnType<ReturnType<typeof lesson>["at"]>) => acts.find((a) => a.do === "answer")?.look;
+it("looks at the page to answer about one part of it, and for what they ask right after", () => {
+  const l = lesson();
+  expect(looks(l.at(5000, mine("Where do the ears go?")))).toBeUndefined();
+  l.at(7000, { t: "said", id: l.state().id });
+  expect(looks(l.at(9000, { t: "meant", wants: "check", words: "Is my left ear okay?", part: true }))).toBe(true);
+  l.at(12000, { t: "said", id: l.state().id });
+  expect(looks(l.at(14000, mine("How do I fix that?")))).toBe(true);
+  l.at(17000, { t: "said", id: l.state().id });
+  expect(looks(l.at(19000, mine("Which pencil should I use?", false)))).toBeUndefined(); // about something else
+  l.at(22000, { t: "said", id: l.state().id });
+  expect(looks(l.at(14000 + RULES.follow, mine("Where do the ears go?")))).toBeUndefined(); // that talk is over
+});
+it("still checks the whole step when they ask how it is going, and can't look without a camera", () => {
+  const l = lesson(); expect(l.at(5000, check).some((a) => a.do === "look")).toBe(true);
+  const [blind] = begin(3, 0); expect(decide(blind, mine("Is my left ear okay?", true), 5000)[1].some((a) => a.do === "answer" && a.look)).toBe(false);
+});

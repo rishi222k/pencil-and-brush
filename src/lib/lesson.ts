@@ -12,7 +12,7 @@ import { isEcho, Voice } from "./voice";
 /** What is connected. `talk` is where the open connection for live talking is, when there is one. */
 export type Services = { sarvam: boolean; talk?: string };
 /** One turn in the talk between them and the app. */
-export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean };
+export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean; /** They told us something about themselves, so it is remembered all lesson. */ keep?: true; /** Meant for someone else in the room. */ aside?: true };
 export type LessonState = {
   drawing: Drawing;
   screen: "start" | "lesson" | "done";

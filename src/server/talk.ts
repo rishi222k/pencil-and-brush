@@ -6,7 +6,9 @@
 import { WebSocket } from "ws";
 import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
-import { answering, CANNOT_TELL, differs, LANGUAGE, look, untagged, VIEW } from "../live/words.ts";
+import type { Past } from "../live/memory.ts";
+import { misfit, SIZING, sizing } from "../live/size.ts";
+import { answering, asked, CANNOT_TELL, CLOSE_TO, differs, LANGUAGE, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { friendly, ours, toTranslate } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
@@ -14,7 +16,8 @@ import { TIPS_IN } from "./tips.ts";
 import { aboutPage, meaning } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
 import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
-import { PRICE } from "../lib/prices.ts";
+import { CALL, PRICE } from "../lib/prices.ts";
+import { GRID } from "./notice.ts";
 import { VOICE } from "./voice.ts";
 import type { Lang } from "../lib/languages.ts";
 
@@ -30,6 +33,8 @@ export const QUESTIONS = {
     there: 'Calling the helper, or asking whether it can see or hear them, such as "hello?", "can you see it now?" or "दिख रहा है?"',
     nothing: 'Nothing: talking to someone else, or only thinking aloud, such as "oh, I see"',
   } },
+  part: { type: "noul", instructions: "Are they asking about a particular part or problem in their own drawing, so that someone would have to look at their page to answer? Such as \"why does my ear look weird\", \"is the left side okay\", \"how do I fix this line\" or \"मेरा circle टेढ़ा क्यों है\". Not when they ask how the whole drawing is going, how to draw something, or about pencils." },
+  about: { type: "noul", instructions: "Are they telling the helper a lasting fact about themselves, what they have or how they like to be helped, such as \"I'm left-handed\", \"I only have an HB pencil\", \"I'm drawing this for my mother\" or \"please talk less\"? Not a question, and not how the drawing is going." },
   tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
 /** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
@@ -47,9 +52,22 @@ const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", 
 const CALLS = 40;
 /** Times in a minute someone may cut us off mid-sentence. Each one opens a new voice connection to Sarvam. */
 const CUTS = 30;
+/** Milliseconds an answer about their page waits for the sizes, once the rest of it is there. */
+const MEASURE = 400;
+/** Sarvam takes about 40 calls at once and then says to come back in a second. */
+const BUSY = 1000;
 /** What came in, or nothing if it is not one of our messages. A strange message must never stop the server for everyone else. */
 const read = (d: unknown) => { try { const m = JSON.parse(String(d)); return m && typeof m === "object" ? m : null; } catch { return null; } };
 const words = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+
+/** What the page remembers of the talk, cut to size. */
+const remembered = (v: unknown): Past => {
+  const p = (v && typeof v === "object" ? v : {}) as Record<string, unknown>, list = (x: unknown, most: number) => (Array.isArray(x) ? x.slice(-most) : []), lines = (x: unknown, most: number) => list(x, most).map((t) => words(t, 160)).filter(Boolean);
+  return { turns: list(p.turns, 8).map((t) => ({ you: t?.you === true, text: words(t?.text, 160) })).filter((t) => t.text), facts: lines(p.facts, 6), earlier: lines(p.earlier, 4) };
+};
+/** The largest photo of a page we take, in letters. */
+export const PAGE_SIZE = 400_000;
+const jpeg = (v: unknown) => (typeof v === "string" && v.length <= PAGE_SIZE && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : "");
 
 /** `pay` counts rupees, and says no when a limit is reached. Then the connection ends, and the lesson goes on with its recorded sentences. */
 export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true) {
@@ -58,6 +76,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
   let voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
   let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], cuts: number[] = [], over = false, sound = 0;
+  /** Their page when they last said something, and the picture of the step it belongs to. */
+  let page = "", picture = { of: "", image: "" };
   // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
   let pending = 0, complete = false;
   const settle = () => {
@@ -129,6 +149,21 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (mine !== turn) return; if (!all.trim()) throw new Error("nothing to say"); send(tidy(held)); say({ t: "words", id, text: tidy(all.trim()) }); complete = true; settle();
   };
 
+  const gemma = async (more: object, content: unknown, rupees: number) => (await (await post("/v2/chat/completions", { model: "gemma4", temperature: 0.1, max_tokens: 250, ...more, messages: [{ role: "user", content }] }, rupees)).json() as { choices: { message: { content: string } }[] }).choices[0].message.content;
+  const see = async (properties: object, text: string, images: string[]) => JSON.parse(await gemma({ response_format: { type: "json_schema", json_schema: { name: "seen", strict: true, schema: { type: "object", additionalProperties: false, required: Object.keys(properties), properties } } } },
+    [...images.map((url) => ({ type: "image_url", image_url: { url } })), { type: "text", text }], CALL.notice)) as Record<string, unknown>;
+  /** Gemma looks at the very part they ask about, and only what it says to them is spoken. Meanwhile it also measures that part, because it can't judge a size by eye. An answer never fails or waits long for that. */
+  const regard = async (text: string, measure: string[], images: string[]) => {
+    const look = () => see(REGARDING, text, images), looked = look().catch(async (e: Error) => { if (!e.message.startsWith("429")) throw e; await new Promise((ok) => setTimeout(ok, BUSY)); return look(); });
+    const size = Promise.all(measure.map((m) => see(SIZING, m, images))).then(misfit).catch(() => undefined), { say: s, differs } = await looked;
+    let what = s; if (differs !== "absent") {
+      let late: ReturnType<typeof setTimeout>; const off = await Promise.race([size, new Promise<undefined>((ok) => { late = setTimeout(() => ok(undefined), MEASURE); })]), measured = off || (off === "" && differs === "size" && CLOSE_TO); clearTimeout(late!);
+      if (measured) what = lang === "en-IN" ? measured : await gemma({}, retell(measured, LANGUAGE[lang], lang), PRICE.answer);
+    }
+    if (typeof what !== "string" || !what.trim()) throw new Error("nothing to say");
+    return lang === "en-IN" ? untagged(what.trim().slice(0, 300)) : what.trim().slice(0, 300);
+  };
+
   const hear = (d: unknown, bin: boolean) => {
     if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) { ears.send(b); sound += b.length; if (sound >= 5 * SECOND) try { listened(); } catch { /* the connection is already closing */ } } return; }
     const m: Up | null = read(d); if (!m) return;
@@ -136,6 +171,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (m.t === "hush") {
       if (!speaking) return; // nothing to cut off
       const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
+    if (m.t === "page") { page = jpeg(m.paper); if (m.seen !== undefined) picture = { of: `${m.lesson} ${m.step}`, image: jpeg(m.seen) }; return; } // kept here until the next one, and sent nowhere unless they ask about it
     const book = drawing(m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) { if (m.t === "judge" || m.t === "tell" || m.t === "answer") trouble(m.t === "judge" ? "judge" : "speak", "not a step we know"); return; } // the page may be older or newer than this server, and it must not wait for ever
     const id = words(m.id, 400);
     if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
@@ -145,7 +181,11 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
       // "Please speak in Hindi" and no more: say the step again in Hindi.
       const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
-      say({ t: "judged", id, whole: a.done.noul, ...(again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1)), ...(other && { lang: to }), ...(asked && { asked: true }) });
+      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), part = a.part?.noul > 0.4, fact = a.about?.noul > 0.7;
+      // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.
+      if (part && (what.wants === "check" || what.wants === "question")) what.sure = Math.max(what.sure, (p.check ?? 0) + (p.question ?? 0));
+      if (what.wants !== "check" && what.wants !== "question") page = "";
+      say({ t: "judged", id, whole: a.done.noul, ...what, ...(part ? { part } : fact && { part: false, about: true }), ...(other && { lang: to }), ...(asked && { asked: true }) });
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
@@ -153,11 +193,13 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       return void speak(id, "", "", own || (async () => friendly((await (await post("/translate", toTranslate(note, to), note.length * (PRICE.translatedLetter - PRICE.letter))).json() as { translated_text: string }).translated_text, to)));
     }
     if (m.t === "answer") {
+      const paper = m.look === true && picture.of === `${m.lesson} ${m.step}` && picture.image ? page : "", ago = remembered(m.past), question = words(m.words, 400); page = "";
+      if (paper) { const asks = asked(ago, question), grid = m.grid === true ? GRID : ""; return void speak(id, "", "", () => regard(regarding({ subject: book.subject, asks, language: LANGUAGE[lang], lang }) + grid, sizing(book.subject, step.say, asks).map((x) => x + grid), [picture.image, paper])); }
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have), TIPS_IN[lang as Lang]), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), words(m.words, 400));
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), asked(ago, question));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
