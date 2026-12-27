@@ -104,6 +104,13 @@ describe("a vision model leads", () => {
     const seen = (bad: number) => { let at = 0, i = 0; return play((t, step) => { if (step) return {}; if (i++ < 2) { at = t; return { there: true }; } return t > at && i <= 2 + bad ? { need: "add 1" } : { there: true }; }, [[8000, { t: "hand", moving: true }], [12_000, { t: "hand", moving: false }], [13_000, { t: "hand", moving: true }], [16_000, { t: "hand", moving: false }]], 60_000); };
     expect(seen(1).shows[1].at).toBeLessThanOrEqual(seen(9).shows[1]?.at ?? 60_000); expect(seen(60).m.step).toBe(0);
   });
+  it("asked while the page is hidden: looks often at first, and then takes it easy", () => {
+    const r = play(() => ({ view: "covered" }), [[500, { t: "hand", moving: true }], ...ask(3000)], 90_000), between = (a: number, b: number) => r.looks.filter((l) => l.at >= a && l.at < b).length;
+    expect(between(3000, 23_000)).toBeGreaterThan(4); expect(between(40_000, 80_000)).toBeLessThanOrEqual(5);
+  });
+  it("a sentence whose sound never ends doesn't hold up the lesson for ever", () => {
+    let [m] = begin(3, 0, { sees: true }); for (let t = 50; t <= RULES.longest + 200; t += 50) [m] = decide(m, { t: "tick" }, t); expect(m.saying).toBe(null);
+  });
   it("something to try on a step that is there: they get time for it, and are never held back by it", () => {
     const r = play((_, step) => (step ? {} : { there: true, technique: "adjust", note: "Soften the edge." }), [], 60_000), told = r.tells[0].at; expect(notes(r)).toEqual(["Soften the edge."]);
     expect(r.shows[1].at - told).toBeGreaterThanOrEqual(RULES.attempt); expect(r.shows[1].at - told).toBeLessThan(RULES.attempt + 6000); expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]);

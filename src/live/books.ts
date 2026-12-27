@@ -150,6 +150,6 @@ export type Lines = { all: Pt[][]; add: Pt[][] }[];
 export const looks = (lesson: unknown, step: unknown) => (typeof lesson === "string" && Object.hasOwn(LIVE, lesson) && LIVE[lesson].near?.[Number(step)] ? 3 : 1);
 /** How many questions one photo asks the vision model, and what they cost. Noticing something takes one more. Making sure of it takes two: is it so on their page, and is it so in the picture they follow. Whether something has changed takes one. */
 export const asking = (lesson: unknown, step: unknown, more: { notice?: unknown; sure?: unknown; open?: unknown } = {}) => {
-  const n = looks(lesson, step), notice = more.notice === true ? 1 : 0, sure = (notice && more.sure === true ? 2 : 0) + (more.open ? 1 : 0);
+  const n = looks(lesson, step), notice = more.notice !== true ? 0 : lesson === "box" && Number(step) === 0 ? /* and one more, to measure its lines */ 2 : 1, sure = (notice && more.sure === true ? 2 : 0) + (more.open ? 1 : 0);
   return { calls: n + notice + sure, extra: notice + sure, rupees: n * CALL.step + notice * CALL.notice + sure * CALL.sure };
 };

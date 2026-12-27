@@ -81,7 +81,9 @@ export class Beside {
     const [lines, pages] = await loading; if (gone()) return;
     this.lines = lines; this.pages = pages;
     this.film = record(stream, this.services.talk, sound, screen); if (this.film) { const f = this.film; f.note("lesson", { id: drawing.id, lang, camera: stream?.getVideoTracks()[0]?.label, lies: guess }); this.undo.push(() => f.stop()); }
-    navigator.wakeLock?.request("screen").then((l) => { if (gone()) void l.release(); else this.undo.push(() => void l.release()); }, () => {});
+    // The browser lets the screen sleep again as soon as they switch to another app, so ask once more when they come back.
+    let awake: WakeLockSentinel | undefined; const stay = () => { if (document.visibilityState === "visible") navigator.wakeLock?.request("screen").then((l) => { if (gone()) void l.release(); else awake = l; }, () => {}); };
+    stay(); document.addEventListener("visibilitychange", stay); this.undo.push(() => { document.removeEventListener("visibilitychange", stay); void awake?.release(); });
 
     const books = LIVE[drawing.id], now = () => performance.now();
     this.sees = !!stream && this.services.sarvam && !!books.parts;

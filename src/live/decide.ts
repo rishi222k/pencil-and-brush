@@ -173,7 +173,7 @@ function due(m: Mind): boolean {
   if (m.kind && !m.again && !m.refining && !m.open && !m.asked && m.owed === null && !m.stirred) return since >= RULES.after; // the step is done and they know it
   // There are marks, but none match the step. Find out what they drew even if the hand has stopped.
   if (m.glance?.view === "clear" && !m.glance.done && !m.light && !slow(m) && !m.kind && m.noticedAt < m.begunAt && spaced(m)) return since >= RULES.again;
-  return (pending(m) || mending(m)) && since >= RULES.again || m.owed !== null && since >= (m.stirred || m.misses ? RULES.again : RULES.busy) || m.agree === 1 && m.glance?.view === "clear" && since >= RULES.again || still && m.same === 1 && since >= RULES.again || /* the last photo showed it finished and this one didn't */ !m.kind && !m.agree && m.lately.at(-2) && since >= RULES.look || still && m.stirred && since >= RULES.look || m.moving && since >= (m.glance?.view === "clear" && m.glance.done > 0.6 ? RULES.nearly : RULES.busy) || since >= RULES.idle;
+  return (pending(m) || mending(m)) && since >= RULES.again || m.owed !== null && since >= ((m.stirred || m.misses) && m.now - m.owed < RULES.recent ? RULES.again : /* the page is still hidden, so there is no hurry any more */ RULES.busy) || m.agree === 1 && m.glance?.view === "clear" && since >= RULES.again || still && m.same === 1 && since >= RULES.again || /* the last photo showed it finished and this one didn't */ !m.kind && !m.agree && m.lately.at(-2) && since >= RULES.look || still && m.stirred && since >= RULES.look || m.moving && since >= (m.glance?.view === "clear" && m.glance.done > 0.6 ? RULES.nearly : RULES.busy) || since >= RULES.idle;
 }
 /** The step is there. Says so in a few plain words, or the one thing to change first. */
 function praise(was: Mind, note: string, tip = worth(was)): [Mind, Act[]] {
@@ -305,7 +305,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   if (f.t === "page") {
     const same = f.slip && m.page.slip?.line === f.slip.line; m = { ...m, page: { done: f.done, slip: f.slip, sure: f.sure, hidden: f.hidden, drawing: f.drawing }, slipAt: f.slip ? (same ? m.slipAt : now) : null, restAt: f.drawing ? null : (m.restAt ?? now) };
   }
-  if (m.saying && live(m.saying) && m.saying.sounds && now - m.saying.since > RULES.longest) m = { ...m, saying: null, spokeAt: now }; // one that never ended must not block us
+  if (m.saying && now - m.saying.since > RULES.longest) m = { ...m, saying: null, spokeAt: now }; // one that never ended must not block us
   if (m.saying && live(m.saying) && !m.saying.sounds && now - m.saying.since > (m.saying.note ? RULES.mute : RULES.giveUp)) return unsaid(m, m.saying); // and one that never came must not leave them waiting
   if (m.looking && now - m.looking.at > (slow(m) ? RULES.later : RULES.late)) m = { ...m, looking: null, misses: m.misses + 1 }; // a look that never came back
   // If they said something more after asking, first find out what it was.

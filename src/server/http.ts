@@ -15,13 +15,15 @@ const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 /** A network is one internet address. A school, an office or a hostel may share it, so each minute it gets this many times what one visitor gets. */
 const NETWORK = 3;
 
+/** Questions about the photo of the finished drawing. The lines of the Box are measured in a second one. */
+const lastLooks = (b: Body) => (b.lesson === "box" ? 2 : 1);
 /** Roughly what one call costs in rupees. */
 const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   say: (b) => Math.min(600, typeof b.text === "string" ? b.text.length : 0) * (b.lang && b.lang !== "en-IN" ? PRICE.translatedLetter : PRICE.letter),
   hear: () => PRICE.clip,
   check: (b) => (b.live === true ? asking(b.lesson, b.step, b).rupees : PRICE.look),
   ask: () => PRICE.answer,
-  after: () => PRICE.look,
+  after: (b) => PRICE.look * lastLooks(b),
 };
 /** The most rupees an hour. A long, very talkative lesson counts as about 45. */
 const SPEND: Most = { visitor: 100, network: 200, all: 300 };
@@ -82,6 +84,7 @@ function charge(name: string, body: Body, who: Who) {
     }
     take(asked(calls - extra, Infinity)); // the lesson itself is never held back here, only counted
   }
+  if (name === "after") take([{ key: "minute:photos", amount: lastLooks(body), most: Infinity, ms: MINUTE }]);
   const cost = RUPEES[name]?.(body) ?? 0; if (!cost) return () => {};
   const full = pay(cost, who); if (full) throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); return () => give(inRupees(cost, who));
 }
