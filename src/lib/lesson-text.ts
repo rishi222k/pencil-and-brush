@@ -109,7 +109,7 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
 };
 export function howTo(d: Drawing, step: number, lang: Lang, have: Pencil[] = []) {
   const usual = d.stages[step].how, how = HOW[lang]?.[d.id]?.[step] ?? usual; if (!how) return how;
-  return { pencil: pencilTip(how, usual?.tone, have, lang), hand: how.hand };
+  return { pencil: pencilTip(how, usual, have, lang), hand: how.hand };
 }
 export function lessonText(lang: Lang) { return { ...words[lang], ...BUTTONS }; }
 export function instruction(d: Drawing, step: number, lang: Lang, spoken: string) {

@@ -35,7 +35,7 @@ There is no score. When you finish, you see your drawing next to the picture you
 
 ## What Sarvam does
 
-Everything the app sees, hears, understands and says goes through Sarvam. There is no other AI service in it, and one key runs it all. The four live lessons use six Sarvam products.
+Everything the app sees, hears, understands and says goes through Sarvam. There is no other AI service in it, and one key runs it all. The live lessons use six Sarvam products.
 
 | Product | What it does |
 | --- | --- |
@@ -153,4 +153,4 @@ The separate local development option `?record` saves media and session notes to
 
 **2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
 
-Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw all four lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself.
+Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw whole lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself.
