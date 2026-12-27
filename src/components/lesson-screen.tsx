@@ -41,18 +41,20 @@ function How({ s, have }: { s: LessonState; have: Pencil[] }) {
   );
 }
 
-/** Both sides of the talk, newest at the bottom. What they say shows at once, so they know it was heard. */
+/** Both sides of the talk, newest at the bottom. What they say shows at once, so they know it was heard. The box keeps one size all through: older words scroll away under its top edge. */
 function Talk({ s }: { s: LessonState }) {
   const box = useRef<HTMLDivElement>(null), { t, read } = useLetters(s.lang), last = s.talk.findLastIndex((x) => x.who === "app");
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [s.talk]);
   return (
-    <div ref={box} role="log" aria-label="What was said" tabIndex={0} className="hidden min-h-0 flex-1 flex-col overflow-y-auto rounded-3xl bg-card p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:flex">
-      {s.talk.length ? <ol className="mt-auto space-y-3">
-        {s.talk.map((x, i) => <li key={i}>
-          {x.step !== s.talk[i - 1]?.step && <p className="pb-2 text-sm text-muted-foreground">{t.step} {x.step + 1}</p>}
-          <p className={x.who === "you" ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 text-pretty" : `max-w-[92%] text-lg leading-snug text-pretty ${i === last ? "" : "text-muted-foreground"}`}>{read(x.text)}</p>
-        </li>)}
-      </ol> : <p className="mt-auto text-muted-foreground text-pretty">{t.hint}</p>}
+    <div className="hidden h-(--talk-h) shrink-0 overflow-hidden rounded-3xl bg-card has-focus-visible:ring-3 has-focus-visible:ring-ring md:block">
+      <div ref={box} role="log" aria-label="What was said" tabIndex={0} className="flex h-full flex-col overflow-y-auto overscroll-contain mask-[linear-gradient(to_bottom,transparent,black_1.25rem)] px-5 py-4 outline-none">
+        {s.talk.length ? <ol className="mt-auto space-y-3">
+          {s.talk.map((x, i) => <li key={i}>
+            {x.step !== s.talk[i - 1]?.step && <p className="pb-2 text-sm text-muted-foreground">{t.step} {x.step + 1}</p>}
+            <p className={x.who === "you" ? "ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-secondary px-4 py-2 text-pretty" : `max-w-[92%] text-lg leading-snug text-pretty ${i === last ? "" : "text-muted-foreground"}`}>{read(x.text)}</p>
+          </li>)}
+        </ol> : <p className="my-auto text-muted-foreground text-pretty">{t.hint}</p>}
+      </div>
     </div>
   );
 }
@@ -114,16 +116,18 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
       </section>
       <section className="flex shrink-0 flex-col gap-2.5 px-6 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] short:gap-2 md:min-h-0 md:gap-4 md:p-0" aria-label="What to do">
         {camera && <div className={`hidden shrink-0 transition-[height] md:block ${panel(open)}`} style={height}>{!open && <div className="h-full pl-[calc(var(--small-w)+1rem)]"><Seeing s={s} act={act} /></div>}</div>}
-        <div className="shrink-0 space-y-1">
-          <div className="flex items-center gap-3">
-            <p className="mr-auto font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
-            {tone && <HowDark tone={tone} label={t.howDark} />}
-            {!waiting && <LettersSwitch lang={s.lang} />}
-            {!camera && <Button variant="secondary" size="icon" className="hidden size-11 md:inline-flex" onClick={act.stop} aria-label={t.stop}><X /></Button>}
+        <div className="flex shrink-0 flex-col gap-2.5 short:gap-2 md:my-auto md:gap-5">
+          <div className="space-y-1 md:space-y-2">
+            <div className="flex items-center gap-3">
+              <p className="mr-auto font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
+              {tone && <HowDark tone={tone} label={t.howDark} />}
+              {!waiting && <LettersSwitch lang={s.lang} />}
+              {!camera && <Button variant="secondary" size="icon" className="hidden size-11 md:inline-flex" onClick={act.stop} aria-label={t.stop}><X /></Button>}
+            </div>
+            <p className={`min-h-[2lh] md:min-h-[3lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[clamp(1.625rem,3.9dvh,2.25rem)]" : "text-xl leading-snug md:text-[clamp(1.375rem,3.4dvh,1.875rem)]"}`} aria-live="polite">{(!waiting && read(instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
           </div>
-          <p className={`min-h-[2lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[1.75rem]" : "text-xl leading-snug md:text-2xl"}`} aria-live="polite">{(!waiting && read(instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
+          {!waiting && <div className={fresh ? "hidden md:block" : ""}><How s={s} have={have} /></div>}
         </div>
-        {!waiting && <div className={`shrink-0 ${fresh ? "hidden md:block" : ""}`}><How s={s} have={have} /></div>}
         {fresh && <div className="md:hidden"><Latest s={s} /></div>}
         <Talk s={s} />
         {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{read(permissionNote(s.note, s.lang))}</p>}
