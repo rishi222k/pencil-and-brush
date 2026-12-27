@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { readTrial, summarize } from "../lab/report.ts";
+import { looks } from "@/live/books";
 import { Trial } from "@/live/trial";
 
 afterEach(() => vi.useRealTimers());
@@ -65,6 +66,17 @@ test("price a five-minute rehearsal with camera, submitted audio, intent, answer
   const run = readTrial(t.finish("pear", "en-IN", "environment"));
   expect(summarize([run])).toMatchObject({ estimatedInr: 5.76, estimatedInrPerMinute: 1.15, cameraAtCurrentRatesInr: 4.5 });
   expect(summarize([run, run, run]).estimatedInr).toBe(17.28);
+});
+
+test("a check that looks closer is priced as every look it makes, and older downloads still work", () => {
+  vi.useFakeTimers();
+  const t = new Trial();
+  for (const step of [5, 6]) { t.checking(step, looks("eye", step)); t.checked(step, true, false, false); }
+  const file = t.finish("eye", "en-IN", "environment");
+  expect(file.vision).toMatchObject({ started: 2, looks: 4 });
+  expect(summarize([readTrial(file)])).toMatchObject({ checks: 2, estimatedInr: 0.6, cameraAtCurrentRatesInr: 0.6 });
+  expect(summarize([readTrial({ ...file, vision: { ...file.vision, looks: undefined } })])).toMatchObject({ checks: 2, cameraAtCurrentRatesInr: 0.3 });
+  expect(() => readTrial({ ...file, vision: { ...file.vision, looks: 1 } })).toThrow();
 });
 
 test("reject inconsistent counts and negative or malformed measurements", () => {

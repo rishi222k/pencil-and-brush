@@ -22,7 +22,8 @@ export function readTrial(input: unknown) {
     || !["none", "unknown", "environment", "user"].includes(r.camera) || !Array.isArray(r.replies)) throw Error("Unknown lesson or report format");
   const started = count(v.started), valid = count(v.successful), failed = count(v.failed);
   const timedOut = count(v.timedOut), abandoned = count(v.abandoned);
-  if (started !== valid + failed + timedOut + abandoned) throw Error("Camera counts disagree");
+  const looks = v.looks === undefined ? started : count(v.looks); // older downloads did not count them
+  if (started !== valid + failed + timedOut + abandoned || looks < started) throw Error("Camera counts disagree");
   const average = valid ? count(v.averageMs) : null, slowest = valid ? count(v.slowestMs) : null;
   if (average !== null && slowest !== null && average > slowest) throw Error("Invalid camera timings");
   if (!valid && (v.averageMs !== null || v.slowestMs !== null)) throw Error("Unexpected camera timings");
@@ -36,9 +37,9 @@ export function readTrial(input: unknown) {
   if (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0) throw Error("Invalid estimate");
   return {
     lesson: drawing.title, lang: r.lang, camera: r.camera, seconds: count(r.durationSeconds),
-    started, valid, failed, timedOut, abandoned, average, slowest, queued, unanswered,
+    started, looks, valid, failed, timedOut, abandoned, average, slowest, queued, unanswered,
     interruptions: count(r.interruptions), drops: count(r.drops), connectionFailures: count(r.connectionFailures),
-    duringTutor: count(r.pagesDuringSpeech), duringLearner: count(r.pagesDuringListening), cost,
+    duringApp: count(r.pagesDuringSpeech), duringLearner: count(r.pagesDuringListening), cost,
   };
 }
 
@@ -58,13 +59,13 @@ export function summarize(runs: Run[]) {
     // The downloads contain rounded means. Weight by completed checks, not file count.
     cameraMeanMs: valid ? Math.round(sum(r => (r.average ?? 0) * r.valid) / valid) : null,
     cameraMaxMs: valid ? runs.reduce((m, r) => Math.max(m, r.slowest ?? 0), 0) : null,
-    duringTutor: sum(r => r.duringTutor), duringLearner: sum(r => r.duringLearner),
+    duringApp: sum(r => r.duringApp), duringLearner: sum(r => r.duringLearner),
     answers: n, unanswered: sum(r => r.unanswered),
     replyMedianMs: n ? Math.round((times[mid] + times[Math.floor((n - 1) / 2)]) / 2) : null,
     replyMaxMs: times.at(-1) ?? null,
     interruptions: sum(r => r.interruptions), drops: sum(r => r.drops), connectionFailures: sum(r => r.connectionFailures),
     estimatedInr: round(cost), estimatedInrPerMinute: seconds ? round(cost * 60 / seconds) : null,
-    cameraAtCurrentRatesInr: round(checks * PRICE.look),
+    cameraAtCurrentRatesInr: round(sum(r => r.looks) * PRICE.look),
   };
 }
 

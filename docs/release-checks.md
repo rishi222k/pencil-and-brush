@@ -37,7 +37,7 @@ Substitute the actual file paths. [The analyser](../lab/report.ts) reads local J
 
 ### Estimate credit use
 
-`estimatedInr` sums the estimates saved by the app. `estimatedInrPerMinute` divides by the total time in minutes. `cameraAtCurrentRatesInr` prices the started comparisons again using [the current project rates](../src/lib/prices.ts). The camera estimate is already part of the session total. Adding it again would double count it.
+`estimatedInr` sums the estimates saved by the app. `estimatedInrPerMinute` divides by the total time in minutes. `cameraAtCurrentRatesInr` prices the camera looks again using [the current project rates](../src/lib/prices.ts). Most checks are one look, and the Eye's last step makes three. Downloads from before looks were counted are priced at one look for each check. The camera estimate is already part of the session total. Adding it again would double count it.
 
 For example, with the current assumptions, a five-minute lesson might use the following. These are illustrative inputs.
 
@@ -57,7 +57,7 @@ At that usage, three rehearsals would cost about ₹17.28. Recorded clips need n
 Copy this table into private notes. Use **pass**, **fail** or **untested** in each cell. Start with Pear in the chosen language. Ask the speaker to use natural phrasing.
 
 1. Ask where the shadow goes. Check whether the answer is relevant, understandable and in the selected language.
-2. Interrupt the answer with a new question. Confirm playback stops and the new question gets an answer. Listen for the tutor answering its own speaker.
+2. Interrupt the answer with a new question. Confirm playback stops and the new question gets an answer. Listen for the app answering its own speaker.
 3. Say “next” once and “go back” once. Each command should move one step. A question or camera check should leave the step alone.
 4. Compare the instructions and spoken words. For each non-English language, switch from English letters to its own script and back. Check readability and clipping on a small phone. Buttons stay in English by design.
 
