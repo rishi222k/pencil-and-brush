@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, Pencil, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPass } from "@/lib/api";
@@ -14,7 +14,7 @@ import type { Drawing } from "@/lib/lessons";
 import { fresh, store, type Progress } from "@/lib/progress";
 import { Home, Welcome } from "./home";
 import { LessonScreen } from "./lesson-screen";
-import { Letters, useLetters } from "./letters";
+import { Letters, LettersSwitch, useLetters } from "./letters";
 import { SetupPicture } from "./sketch";
 import { Step } from "./step";
 
@@ -37,18 +37,46 @@ function latency(average: number | null, slowest: number | null) {
   return average === null ? "No timings yet" : `Average ${average} ms · Slowest ${slowest} ms`;
 }
 
-function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void }) {
+function Feedback({ s, revisit }: { s: LessonState; revisit: (step: number) => void }) {
+  const { after } = s, { t, read, code } = useLetters(s.lang);
+  if (!after) return null;
+  if (typeof after === "string") return (
+    <p role="status" lang={code} className="text-muted-foreground">
+      {after === "looking" ? `${t.looking}…` : after === "unseen" ? t.reframe : t.noReview}
+    </p>
+  );
+  const { good, next, step } = after.said;
+  return (
+    <section aria-label="Drawing feedback" className="space-y-4 rounded-3xl bg-card p-5 text-pretty">
+      {good.length > 0 && <div className="space-y-2">
+        <h2 lang={code} className="flex items-center gap-2 font-medium"><Check className="size-5 text-forest" strokeWidth={2.5} aria-hidden />{t.working}</h2>
+        <ul className="space-y-2 pl-7 text-lg leading-snug" lang={code}>{good.map(line => <li key={line}>{read(line)}</li>)}</ul>
+      </div>}
+      {next && <div className={good.length ? "border-t pt-4" : ""}>
+        <h2 lang={code} className="flex items-center gap-2 font-medium"><Pencil className="size-5 text-peach-foreground" aria-hidden />{t.nextTime}</h2>
+        <p className="mt-2 pl-7 text-lg leading-snug" lang={code}>{read(next)}</p>
+        {step !== null && step !== s.drawing.stages.length - 1 && <Button variant="link" className="mt-1 -mb-2 ml-7 h-11 px-0 text-base underline" onClick={() => revisit(step)}>
+          <RotateCcw />Try step {step + 1} again
+        </Button>}
+      </div>}
+    </section>
+  );
+}
+
+function Done({ s, progress, onHome, revisit }: { s: LessonState; progress: Progress; onHome: () => void; revisit: (step: number) => void }) {
   const after = afterwards(s.drawing, progress, s.lang), { t, read, code } = useLetters(s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 md:max-w-2xl">
-      <div className="space-y-8">
+      <div className="space-y-5">
         <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
           <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
-          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl object-cover ${s.facing ? "-scale-x-100" : ""}`} />}
+          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
-        <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
-        {after && <p className="text-lg text-muted-foreground" lang={code}>{read(after)}</p>}
-        {s.trial && <details className="rounded-2xl bg-card p-4">
+        {s.lang !== "en-IN" && <div className="flex justify-end"><LettersSwitch lang={s.lang} /></div>}
+        <p className="font-heading text-2xl leading-tight font-medium text-balance md:text-3xl" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
+        {s.after && <div aria-live="polite"><Feedback s={s} revisit={revisit} /></div>}
+        {after && <p className="text-muted-foreground" lang={code}>{read(after)}</p>}
+        {s.trial && s.after !== "looking" && <details className="rounded-2xl bg-card p-4">
           <summary className="cursor-pointer font-medium">Live test results</summary>
           <div className="my-3 space-y-3 text-sm">
             <div>
@@ -71,7 +99,7 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
       </div>
       <div className="space-y-2">
         <Button className="h-14 w-full text-lg" onClick={onHome}>{t.home}</Button>
-        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onBack}>{t.reopen}</Button>
+        <Button variant="secondary" className="h-14 w-full text-lg" onClick={() => revisit(s.drawing.stages.length - 1)}>{t.reopen}</Button>
       </div>
     </main>
   );
@@ -117,7 +145,7 @@ export function DrawingApp({ services }: { services: Services }) {
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : progress === null ? <Welcome /> : <Home progress={progress} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} />;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} revisit={(step) => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, step); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

@@ -4,13 +4,14 @@ import { capture, openCamera, photo, watchHands, type PhoneCamera } from "./came
 import type { Lang } from "./languages";
 import { DRAWINGS, type Drawing } from "./lessons";
 import { stepPicture } from "./picture";
+import { lookBack, spokenReview, type ReviewResult } from "./look-back";
 import { finish, fresh, store } from "./progress";
 import { isEcho, Voice } from "./voice";
 
 /** What is connected. `talk` is where the open connection for live talking is, when there is one. */
 export type Services = { sarvam: boolean; talk?: string };
 /** One turn in the talk between them and the app. */
-export type Said = { who: "you" | "app"; text: string; step: number };
+export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean };
 export type LessonState = {
   drawing: Drawing;
   screen: "start" | "lesson" | "done";
@@ -51,9 +52,10 @@ export type LessonState = {
   seen: string | null;
   /** The finished paper. */
   shot: string | null;
+  after: "looking" | ReviewResult | null;
   trial?: import("../live/trial").TrialReport;
 };
-const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, seen: null, shot: null, big: false, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
+const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, seen: null, shot: null, after: null, big: false, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
 
 type Eye = LessonState["eye"];
 
@@ -148,6 +150,17 @@ export class Lesson {
       this.stopWatching();
       this.state.stream?.getTracks().forEach((t) => t.stop());
       this.release(false);
+      if (shot && this.services.sarvam) {
+        const run = this.run;
+        this.set({ after: "looking" });
+        void lookBack(drawing, lang, shot).then(after => {
+          if (run !== this.run || this.state.screen !== "done") return;
+          this.set({ after });
+          if (typeof after !== "string") for (const line of spokenReview(after)) {
+            void this.voice?.say(line, lang, () => {}).catch(() => {});
+          }
+        });
+      }
       return;
     }
     const s = drawing.stages[step], page = this.pages[step], run = this.run, speaks = this.services.sarvam && !!this.voice;
@@ -184,18 +197,18 @@ export class Lesson {
         shot.width = page.width; shot.height = page.height;
         ctx.putImageData(new ImageData(page.data, page.width, page.height), 0, 0);
       }
-      const r = await post<{ view: string; matches: boolean; note: string; x: number; y: number }>("check", { lesson: drawing.id, step, seen, paper: shot.toDataURL("image/jpeg", 0.85) });
+      const r = await post<{ view: string; there: boolean; note: string; part: number | null }>("check", { lesson: drawing.id, step, seen, paper: shot.toDataURL("image/jpeg", 0.85), live: true });
       if (stale()) return;
       if (r.view !== "clear") {
         this.set({ view: r.view === "covered" ? "covered" : "nothing_yet" });
         if (auto) return;
         return this.announce(r.view === "covered" ? "I can't see the drawing. Lift your hand for a second." : "I don't see any lines yet. Take your time.");
       }
-      this.set({ view: "clear", ...(r.matches && { ready: true }) });
-      if (auto && r.matches && this.lastNote) { this.lastNote = ""; return this.announce("That's it. Say next when you're ready.", "right"); }
-      if (auto && (r.matches || r.note === this.lastNote)) return;
-      if (r.matches) { this.lastNote = ""; return this.announce(`${r.note} Say next when you're ready.`, "right"); } // only they move the lesson on
-      this.lastNote = r.note; this.strokes();
+      if (typeof r.there !== "boolean" || !r.note) throw new Error("Invalid page check");
+      this.set({ view: "clear", ready: r.there });
+      if (auto && (r.note === this.lastNote || (r.there && !this.lastNote))) return;
+      if (r.there && r.part === null) { this.lastNote = ""; return this.announce(r.note, "right"); }
+      this.lastNote = r.note; this.set({ show: { part: r.part, n: this.state.show.n + 1 } });
       this.announce(r.note, "fix");
     } catch {
       if (!stale() && !auto) this.set({ note: "I couldn't look just then. Try again, or tap Next." });

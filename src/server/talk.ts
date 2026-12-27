@@ -19,7 +19,7 @@ import type { Lang } from "../lib/languages.ts";
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
   wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: {
-    check: 'Asking whether the drawing is right so far, or showing what they just did, such as "like this?" or "how about now?" The words may be misheard, such as "Gmail like this"',
+    check: 'Asking for feedback on their work so far, including "How am I doing?", "How is my shading?", "What can I improve?", "कैसा बन रहा है?", "like this?" or "how about now?" The words may be misheard, such as "Gmail like this"',
     question: 'Asking how, where or what to draw, such as "how do I draw this?", or saying that something went wrong, such as "I pressed too hard"',
     next: "Asking to move on, saying next or next step, or saying they are finished or have already done it",
     back: 'Asking to return to the step before, or saying the helper moved on too early, such as "go back", "I wasn\'t done yet" or "पीछे चलिए"',

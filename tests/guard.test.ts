@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connection } from "next/server";
+import { POST as review } from "@/app/api/after/route";
 import { POST as ask } from "@/app/api/ask/route";
 import { POST as check } from "@/app/api/check/route";
 import { POST as hear } from "@/app/api/hear/route";
@@ -40,11 +41,11 @@ const spend = async (who: ReturnType<typeof visitor>, times: number) => { let ok
 test("a script with no browser is refused before anything is spent", async () => {
   const mine = newPass();
   for (const headers of [{}, { "x-pass": mine }, { origin: "https://evil.example", "x-pass": mine }, { origin: "null", "x-pass": mine }, { origin: SITE, "sec-fetch-site": "cross-site", "x-pass": mine }] as Record<string, string>[])
-    for (const h of [say, hear, ask, check, pass]) expect((await send(h, long, headers)).status).toBe(403);
+    for (const h of [say, hear, ask, review, check, pass]) expect((await send(h, long, headers)).status).toBe(403);
   expect(calls).toEqual([]);
 });
 test("claiming to be our page is not enough without a pass", async () => {
-  for (const h of [say, hear, ask, check]) expect((await send(h, long, { origin: SITE })).status).toBe(401);
+  for (const h of [say, hear, ask, review, check]) expect((await send(h, long, { origin: SITE })).status).toBe(401);
   expect(calls).toEqual([]);
 });
 test("a script without a pass can't use up its neighbours' turns", async () => {

@@ -42,9 +42,13 @@ const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\bstep before\b|\b(?:pi(
 const THROUGH = /(?<!\bnot |n't )\b(?:done|finished|completed|next)\b/i;
 /** Calling us, and nothing more. */
 const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
+/** A direct request for feedback needs a fresh photo, even if classified as a general question. */
+const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|kaisa ban raha hai|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
-  if (CALL.test(words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim())) return { wants: "there", sure: 1 };
+  const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  if (CALL.test(plain)) return { wants: "there", sure: 1 };
+  if (FEEDBACK.test(plain)) return { wants: "check", sure: 1 };
   const sure = certain(wants, p, whole), back = BACK.test(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
   return back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5)) ? { wants: "back", sure: 0.95 } : { wants, sure };
 }

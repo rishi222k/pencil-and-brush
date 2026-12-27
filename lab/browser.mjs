@@ -64,12 +64,18 @@ async function visit(t, viewport, devices = "camera", speed = true) {
   }, devices);
 
   // Requests never reach a paid route. Hold or fail the next photo on demand.
-  const network = { next: null, connected: Promise.withResolvers() };
+  const network = { next: null, review: null, connected: Promise.withResolvers() };
   await page.route("**/*", async route => {
     const request = route.request(), url = new URL(request.url());
     if (url.origin !== origin) return route.abort();
     if (!url.pathname.startsWith("/api/")) return route.continue();
     if (url.pathname === "/api/pass") return route.fulfill({ json: { pass: (Date.now() + 3600000).toString(36) + ".temporary" } });
+    if (url.pathname === "/api/after") {
+      if (!request.postDataJSON().paper?.startsWith("data:image")) errors.push("Missing final photo");
+      return route.fulfill({ json: network.review ?? { back: null } });
+    }
+    // New feedback has no recording. The text and navigation must survive a speech outage.
+    if (url.pathname === "/api/say") return route.fulfill({ status: 503, json: { error: "Voice off" } });
     if (url.pathname === "/api/check") {
       const b = request.postDataJSON();
       if (!b.live || !b.seen?.startsWith("data:image") || !b.paper?.startsWith("data:image")) errors.push("Missing camera or step picture");
@@ -162,6 +168,32 @@ for (const view of [phone, laptop]) {
     assert.equal(await page.locator("ol button").filter({ hasText: ", drawn" }).count(), 4);
   });
 }
+
+test("feedback survives voice loss and opens the step that teaches the suggested change", async t => {
+  const { page, network } = await visit(t, phone);
+  await open(page, "Pear", true);
+  const tip = "The circles are nearly the same size. Try a smaller circle on top.";
+  network.next = route => route.fulfill({ json: { view: "clear", there: true, done: 1, off: null, note: tip, part: 1 } });
+  await look(page);
+  await page.getByText(tip).filter({ visible: true }).waitFor();
+  await button(page, "Look again").waitFor();
+  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: "Try a middle layer.", step: 3 };
+  network.review = { back: review, said: review };
+  await finish(page, 5);
+  const feedback = page.getByRole("region", { name: "Drawing feedback" });
+  await feedback.getByText(review.good[0]).waitFor();
+  await feedback.getByText(review.next).waitFor();
+  assert.equal(await page.getByAltText("Your drawing").evaluate(img => getComputedStyle(img).objectFit), "contain");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await button(page, "Try step 4 again").click();
+  await atStep(page, 4);
+  assert.equal(await feedback.count(), 0);
+  await button(page, "Next").click();
+  network.review = null;
+  await button(page, "Finish").click();
+  await page.getByText(/couldn't get a clear view/).waitFor();
+  assert.equal(await feedback.count(), 0);
+});
 
 test("a failed check can be retried and a delayed reply cannot advance the next step", async t => {
   const { page, network } = await visit(t, phone);

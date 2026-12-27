@@ -53,10 +53,12 @@ function Talk({ s }: { s: LessonState }) {
   );
 }
 
-/** On a phone there is room for the last thing said. It takes the place of the pencil tip while it matters. */
+/** Keep the observation on the phone when the voice follows it with "Say next". */
 function Latest({ s }: { s: LessonState }) {
-  const x = s.talk.at(-1)!, text = useLetters(s.lang).read(x.text);
-  return <p className={`line-clamp-3 min-h-17 content-center text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${text}”` : text}</p>;
+  const last = s.talk.at(-1)!, previous = s.talk.at(-2);
+  const x = last.cue && previous?.step === s.step && previous.who === "app" ? previous : last;
+  const text = useLetters(s.lang).read(x.text);
+  return <p key={text} aria-live="polite" className={`max-h-[4lh] min-h-17 content-center overflow-y-auto text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${text}”` : text}</p>;
 }
 
 /** What the camera makes of the page, in a few words, and the switches that belong to it. */
@@ -85,7 +87,7 @@ export function LessonScreen({ s, canLook, act }: { s: LessonState; canLook: boo
   if (ahead !== null && ahead !== s.step) setAhead(null); // a new step always shows itself
   const { drawing } = s, steps = drawing.stages.length, last = s.step === steps - 1, end = ahead === s.step;
   const waiting = s.status === "connecting", camera = !!s.stream || waiting, open = isOpen(s), look = !!s.seen && !!s.stream && canLook;
-  const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || (s.eye !== "small" && s.eye !== "glance"));
+  const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || latest.cue || (s.eye !== "small" && s.eye !== "glance"));
   const height = { height: open ? "var(--open-h)" : "var(--small-h)" };
   return (
     <main lang={code} data-camera={camera} className="lesson relative flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[minmax(0,1fr)_var(--side)] md:gap-6 md:p-4 md:pr-6">

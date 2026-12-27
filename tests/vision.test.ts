@@ -56,6 +56,20 @@ describe("a vision model leads", () => {
     let n = 0; expect(play(() => ({ there: n++ === 0 }), [], 12_000).tells).toHaveLength(0);
     n = 0; expect(play(() => ({ off: n++ === 0 ? "the eye" : null }), [], 60_000).tells).toHaveLength(0);
   });
+  it("two complete steps with conflicting observations are not agreement", () => {
+    let n = 0;
+    const r = play(() => ({ there: true, note: ++n % 2 ? "Soft fade." : "Hard edge." }), [], 12_000);
+    expect(r.looks.length).toBeGreaterThanOrEqual(2);
+    expect(notes(r)).toEqual([]);
+  });
+  it("after an optional tip, notices a real change once and doesn't repeat the next prompt", () => {
+    const r = play(t => t < 15_000 ? { there: true, technique: "adjust", note: "Soften the edge." }
+      : { there: true, technique: "working", note: "The grey fades gently now." }, [], 80_000);
+    expect(notes(r)).toEqual(["Soften the edge.", "The grey fades gently now."]);
+    expect(r.clips.map(c => c.what)).toEqual(["step", "ready"]);
+    expect(r.looks.filter(x => x.at >= 15_000 && x.at < r.tells[1].at)).toHaveLength(2);
+    expect(r.m.step).toBe(0);
+  });
   it("the same part in another place twice: says so once, and not again", () => { const r = play(() => ({ off: "the eye", note: "Try the eye a little higher." }), [], 120_000); expect(r.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Try the eye a little higher."]); });
   it("while the hand never rests it does not speak up, and it lets them draw for a while before it says that the step is there", () => {
     const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play(() => ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(0); expect(off.looks.length).toBeLessThanOrEqual(7);

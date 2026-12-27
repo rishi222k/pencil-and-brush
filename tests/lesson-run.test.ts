@@ -93,7 +93,8 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
   expect(vi.mocked(post).mock.calls).toEqual(
-    drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }]))
+    [...drawing.stages.flatMap((_, step) => Array(2).fill(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }])),
+      ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo" }]]
   );
   expect(track.stop).toHaveBeenCalled();
   expect(socket().readyState).toBe(3);
@@ -113,7 +114,68 @@ test("a denied microphone leaves the camera working and denied video still permi
   await start(DRAWINGS[1]);
   expect(room.get()).toMatchObject({ stream: null, mic: null, status: "idle" });
   expect(finish()).toMatchObject({ camera: "none", vision: { started: 0 } });
+  expect(room.get()).toMatchObject({ shot: null, after: null });
+  expect(vi.mocked(post).mock.calls.filter(([name]) => name === "after")).toHaveLength(1);
   expect(Object.keys(store.get()!.done)).toEqual(["pear", "feather"]);
+});
+
+const advice = { good: ["The shadow touches the pear."], next: "Keep the bright spot white.", step: 3 };
+test("finishing stops the devices immediately and counts the final look without saving the review", async () => {
+  await start();
+  vi.mocked(post).mockResolvedValueOnce({ back: advice, said: advice });
+  finish();
+  expect(room.get()).toMatchObject({ after: "looking", screen: "done" });
+  expect(track.stop).toHaveBeenCalled();
+  await wait(200);
+  expect(room.get()).toMatchObject({ after: { said: advice }, trial: { vision: { successful: 1, looks: 1 } } });
+  expect(JSON.stringify([room.get().trial, saved])).not.toMatch(/private photo|shadow touches|bright spot/);
+  const { drawing, lang } = room.get();
+  await room.start(drawing, lang, "environment", advice.step);
+  expect(room.get()).toMatchObject({ screen: "lesson", step: 3, after: null, shot: null });
+});
+
+test("an obscured drawing, a failed review and a late reply never block finishing or leak into another lesson", async () => {
+  for (const [response, result] of [[{ back: null }, "unseen"], [{}, "failed"]] as const) {
+    await start();
+    vi.mocked(post).mockResolvedValueOnce(response);
+    finish(); await wait();
+    expect(room.get()).toMatchObject({ screen: "done", after: result });
+  }
+  await start();
+  let release!: (r: unknown) => void;
+  vi.mocked(post).mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+  finish(); await wait(10_001);
+  expect(room.get()).toMatchObject({ after: "timeout", trial: { vision: { timedOut: 1 } } });
+  await start();
+  vi.mocked(post).mockImplementationOnce(() => new Promise(resolve => { release = resolve; }));
+  finish();
+  await start(DRAWINGS[1]);
+  release({ back: advice, said: advice }); await wait();
+  expect(room.get()).toMatchObject({ screen: "lesson", step: 0, after: null, shot: null });
+});
+
+test("a refinement points at the relevant strokes without keeping the learner on that step", async () => {
+  await start();
+  const note = "The circles are nearly the same size. Try a smaller circle on top.";
+  vi.mocked(post).mockResolvedValueOnce({ ...clear, part: 1, technique: "adjust", note });
+  room.check(); await wait(200);
+  const message = socket().sent.find(m => m.t === "tell");
+  if (message?.t !== "tell") throw Error("No feedback");
+  expect(message.note).toBe(note);
+  socket().receive({ t: "words", id: message.id, text: note });
+  socket().receive({ t: "spoken", id: message.id });
+  await wait(300);
+  expect(room.get()).toMatchObject({ eye: "fix", ready: true, step: 0, show: { part: 1 } });
+  const improved = "The smaller circle overlaps the big one.";
+  vi.mocked(post).mockResolvedValueOnce({ ...clear, technique: "working", note: improved });
+  room.check(); await wait(200);
+  const reply = socket().sent.at(-1);
+  if (reply?.t !== "tell") throw Error("No second look");
+  expect(reply.note).toBe(improved);
+  socket().receive({ t: "words", id: reply.id, text: improved });
+  expect(room.get()).toMatchObject({ eye: "right", show: { part: null }, line: improved, step: 0 });
+  room.next();
+  expect(room.get()).toMatchObject({ step: 1, show: { part: null } });
 });
 
 test("slow, lost and malformed checks leave the lesson usable and cannot replace a later answer", async () => {
