@@ -1,6 +1,7 @@
 import { post } from "./api";
 import { straighten } from "./paper";
-import { capture, openCamera, photo, watchHands, type PhoneCamera } from "./camera";
+import { capture, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, photo, watchHands, type PhoneCamera } from "./camera";
+import { hasRecordings } from "../live/voices";
 import type { Lang } from "./languages";
 import { DRAWINGS, type Drawing } from "./lessons";
 import { lookBack, type LookBack } from "./look-back";
@@ -11,7 +12,7 @@ import { isEcho, Voice } from "./voice";
 /** What is connected. `talk` is where the open connection for live talking is, when there is one. */
 export type Services = { sarvam: boolean; talk?: string };
 /** One turn in the talk between them and the app. */
-export type Said = { who: "you" | "app"; text: string; step: number };
+export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean };
 export type LessonState = {
   drawing: Drawing;
   screen: "start" | "lesson" | "done";
@@ -37,7 +38,7 @@ export type LessonState = {
   /** A quiet message from the app. */
   note: string;
   status: "idle" | "connecting" | "watching" | "checking";
-  /** "steps" without a key: the pictures and the words, and nobody looking. */
+  /** Without a key the app can still play recorded steps. */
   mode: "sarvam" | "steps";
   lang: Lang;
   stream: MediaStream | null;
@@ -46,8 +47,13 @@ export type LessonState = {
   /** The page is upside down to the camera, so the picture is shown turned round, the way the learner sees it. */
   half?: boolean;
   torch: boolean | null;
+  /** A light grid over the picture, and on their paper if they like, to get the sizes and places right. */
+  grid: boolean;
   /** Whether the app can hear the learner. Null without a microphone. */
   mic: boolean | null;
+  micPending?: boolean;
+  micError?: string;
+  micLimit?: boolean;
   /** What the paper is compared with: the picture of this step. */
   seen: string | null;
   /** The finished paper. */
@@ -56,7 +62,7 @@ export type LessonState = {
   after: LookBack | "looking" | null;
   trial?: import("../live/trial").TrialReport;
 };
-const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, mic: null, seen: null, shot: null, after: null, big: false, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
+const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, grid: false, mic: null, micPending: false, micLimit: false, micError: "", seen: null, shot: null, after: null, big: false, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
 
 type Eye = LessonState["eye"];
 
@@ -65,6 +71,7 @@ export class Lesson {
   private state = START;
   private listeners = new Set<() => void>();
   private voice: Voice | null = null;
+  private mic = new LessonMic(p => this.set(p));
   private stopWatching = () => {};
   private video: HTMLVideoElement | null = null;
   private run = 0;
@@ -87,19 +94,21 @@ export class Lesson {
     if (v && this.state.stream) { v.srcObject = this.state.stream; void v.play().catch(() => {}); }
   };
 
-  async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0) {
+  async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0, useMic = true) {
     this.release(); this.pages = [];
     const run = ++this.run;
     const mode: LessonState["mode"] = this.services.sarvam ? "sarvam" : "steps";
-    this.voice = new Voice();
-    this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", note: "Allow the camera so I can see" });
-    if (this.services.sarvam) this.voice.prepare(drawing.stages[0].say, lang).catch(() => {}); // ready by the time the camera is
+    const listen = this.services.sarvam && useMic;
+    this.mic = new LessonMic(p => this.set(p));
+    this.voice = this.services.sarvam ? new Voice() : hasRecordings(lang) ? new Voice(lang) : null;
+    this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", note: listen ? "Allow the camera and microphone to draw and talk." : "Allow the camera so I can see" });
+    this.voice?.prepare(drawing.stages[from].say, lang).catch(() => {});
 
     const pages = Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []);
-    const media = await openCamera(camera, mode === "steps" ? false : { echoCancellation: true, noiseSuppression: true }, () => run !== this.run);
+    const media = await openCamera(camera, listen ? MIC_OPTIONS : false, () => run !== this.run);
     if (!media) return;
     const { stream, torch, mic, note, front, phone } = media;
-    this.set({ stream, torch, note, mic, facing: !phone && front, half: phone && front }); this.attach(this.video);
+    this.set({ stream, torch, note: note.replace(NO_MIC, "").trim(), mic, facing: !phone && front, half: phone && front }); this.attach(this.video);
     const pictures = await pages; if (run !== this.run) return;
     this.pages = pictures;
     navigator.wakeLock?.request("screen").catch(() => {});
@@ -112,7 +121,12 @@ export class Lesson {
   private sense() {
     const { stream } = this.state; this.stopWatching(); if (!stream) return;
     if (this.video) this.stopWatching = watchHands(this.video, () => void this.check("auto"));
-    if (stream.getAudioTracks().length) this.voice?.listen(stream, (wav) => void this.heard(wav));
+    if (stream.getAudioTracks().length) this.listen(stream);
+  }
+  private listen(stream: MediaStream) {
+    const voice = this.voice!;
+    voice.listen(stream, (wav) => void this.heard(wav));
+    this.mic.attach(stream, () => voice.disconnectMic());
   }
 
   /** Puts words on screen. What to draw goes under the picture. Everything else goes in the live window. */
@@ -130,7 +144,7 @@ export class Lesson {
   /** Says something aloud and shows it as it starts, so the words and the voice arrive together. */
   private speak(text: string, eye: Eye | "task", freshMs?: number) {
     const me = ++this.saying, { lang } = this.state;
-    if (!this.services.sarvam || !this.voice) return this.show(text, eye, true);
+    if (!this.voice) return this.show(text, eye, true);
     if (lang === "en-IN" && eye !== "task" && !freshMs) this.show(text, eye);
     this.voice.say(text, lang, (line) => { this.show(line, eye); this.set({ talking: true }); }, freshMs)
       .catch(() => { if (me === this.saying) { this.show(text, eye); this.set({ note: "I lost my voice for a moment. The words are still here." }); } })
@@ -154,7 +168,7 @@ export class Lesson {
       this.release(false);
       return;
     }
-    const s = drawing.stages[step], page = this.pages[step], run = this.run, speaks = this.services.sarvam && !!this.voice;
+    const s = drawing.stages[step], page = this.pages[step], run = this.run, speaks = !!this.voice;
     // The words change with the picture. In another language they arrive a moment later, already translated.
     this.set({ step, screen: "lesson", ready: false, show: { part: null, n: this.state.show.n + 1 }, task: speaks && lang !== "en-IN" ? "" : s.say, eye: "small", ...(page && { seen: page.image }) }); this.lastLook = performance.now();
     const here = (task: string) => { if (run === this.run && this.state.step === step) this.set({ task }); };
@@ -166,7 +180,7 @@ export class Lesson {
   back = () => { this.voice?.chime(); this.set({ note: "" }); this.go(Math.max(0, this.state.step - 1)); };
   /** The learner moves on by themselves. */
   next = () => { this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1); };
-  repeat = () => { this.strokes(); this.announce(this.state.drawing.stages[this.state.step].say, "task"); };
+  repeat = () => { this.voice?.unlock(); this.strokes(); this.announce(this.state.drawing.stages[this.state.step].say, "task"); };
   /** Plays the strokes on the drawing once more. */
   private strokes() { this.set({ show: { part: null, n: this.state.show.n + 1 } }); }
 
@@ -188,18 +202,18 @@ export class Lesson {
         shot.width = page.width; shot.height = page.height;
         ctx.putImageData(new ImageData(page.data, page.width, page.height), 0, 0);
       }
-      const r = await post<{ view: string; matches: boolean; note: string; x: number; y: number }>("check", { lesson: drawing.id, step, seen, paper: shot.toDataURL("image/jpeg", 0.85) });
+      const r = await post<{ view: string; there: boolean; note: string; part: number | null }>("check", { lesson: drawing.id, step, seen, paper: shot.toDataURL("image/jpeg", 0.85), live: true });
       if (stale()) return;
       if (r.view !== "clear") {
         this.set({ view: r.view === "covered" ? "covered" : "nothing_yet" });
         if (auto) return;
         return this.announce(r.view === "covered" ? "I can't see the drawing. Lift your hand for a second." : "I don't see any lines yet. Take your time.");
       }
-      this.set({ view: "clear", ...(r.matches && { ready: true }) });
-      if (auto && r.matches && this.lastNote) { this.lastNote = ""; return this.announce("That's it. Say next when you're ready.", "right"); }
-      if (auto && (r.matches || r.note === this.lastNote)) return;
-      if (r.matches) { this.lastNote = ""; return this.announce(`${r.note} Say next when you're ready.`, "right"); } // only they move the lesson on
-      this.lastNote = r.note; this.strokes();
+      if (typeof r.there !== "boolean" || !r.note) throw new Error("Invalid page check");
+      this.set({ view: "clear", ready: r.there });
+      if (auto && (r.note === this.lastNote || (r.there && !this.lastNote))) return;
+      if (r.there && r.part === null) { this.lastNote = ""; return this.announce(r.note, "right"); }
+      this.lastNote = r.note; this.set({ show: { part: r.part, n: this.state.show.n + 1 } });
       this.announce(r.note, "fix");
     } catch {
       if (!stale() && !auto) this.set({ note: "I couldn't look just then. Try again, or tap Next." });
@@ -229,6 +243,7 @@ export class Lesson {
     } catch { if (run === this.run) { this.voice?.resume(); this.set({ note: "I didn't catch that. The buttons still work." }); } }
   }
 
+  toggleGrid = () => this.set({ grid: !this.state.grid });
   toggleTorch = async () => {
     const on = !this.state.torch;
     try { await this.state.stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }); this.set({ torch: on }); } catch { this.set({ torch: null }); }
@@ -237,11 +252,14 @@ export class Lesson {
   /** Opens the camera to see their paper bigger, or makes it small again. */
   toggleEye = () => this.set({ big: !this.state.big });
   toggleMic = () => {
-    const on = !this.state.mic; this.state.stream?.getAudioTracks().forEach((t) => { t.enabled = on; }); this.set({ mic: on });
+    if (!this.services.sarvam) return;
+    this.voice?.unlock();
+    const run = this.run;
+    return this.mic.toggle(() => this.run !== run || this.state.screen !== "lesson", async stream => this.listen(stream));
   };
 
   private release(voiceToo = true) {
-    clearTimeout(this.folding); this.stopWatching();
+    clearTimeout(this.folding); this.stopWatching(); this.mic.close();
     this.state.stream?.getTracks().forEach((t) => t.stop()); this.set({ stream: null });
     if (voiceToo) { this.voice?.close(); this.voice = null; }
   }

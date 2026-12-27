@@ -1,7 +1,7 @@
 {
- "This is coming along well. Keep going.": {
-  "said": "ரொம்ப நல்லா வருது. அப்படியே தொடர்ந்து வரைங்க.",
-  "file": "aac1605f7329.mp3"
+ "That looks good.": {
+  "said": "ரொம்ப நல்லா இருக்கு.",
+  "file": "ae53ef03bfc0.mp3"
  },
  "I can't see the whole drawing right now. Move your hand away for a second.": {
   "said": "இப்போ முழு drawing-உம் தெரியல. ஒரு second உங்க கைய கொஞ்சம் தள்ளி வைங்க.",
@@ -23,21 +23,29 @@
   "said": "உங்க marks எனக்கு தெரியுது. உங்களுக்கு பிடிச்ச அளவுக்கு சேர்த்துட்டு, next சொல்லுங்க.",
   "file": "ee36143a9f61.mp3"
  },
- "One second, let me look.": {
-  "said": "ஒரு second, நான் பாக்குறேன்.",
-  "file": "2325f8b0d04e.mp3"
+ "One second.": {
+  "said": "ஒரு second இருங்க.",
+  "file": "149fd75e1f46.mp3"
  },
- "I didn't get a clear look. Ask me once more.": {
-  "said": "எனக்கு சரியா தெரியல. மறுபடியும் கேளுங்க.",
-  "file": "7d9418cbbb79.mp3"
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "இன்னும் சரியா தெரியலங்க. தொடர்ந்து வரைங்க, கொஞ்சம் தெளிவா தெரியுறப்போ சொல்றேன்.",
+  "file": "bc0fd4cf95d1.mp3"
  },
- "Say next when you're ready.": {
-  "said": "ரெடியா இருந்தா next சொல்லுங்க.",
-  "file": "f5ddd1110fd2.mp3"
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "இன்னும் சரியா தெரியல. page-அ கொஞ்சம் tilt பண்ணுங்க, இல்லனா light-அ ஒரு side நகர்த்துங்க.",
+  "file": "0ba2d156a7f2.mp3"
  },
- "That was the last step. Say next when you want to finish.": {
-  "said": "அதுதான் last step. முடிச்சிடணும்னா next சொல்லுங்க.",
-  "file": "ff97cb93b403.mp3"
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "page-ல light reflect ஆகுது, அதனால அந்த part தெரியல. page-அ கொஞ்சம் tilt பண்ணுங்க.",
+  "file": "2b4cb20b8b76.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "இங்க கொஞ்சம் dark-ஆ இருக்குங்க. ஒரு side-ல lamp வெச்சா நல்லா இருக்கும்.",
+  "file": "1d600341ffff.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "சாரி, அது மிஸ் ஆயிடுச்சு. மறுபடியும் கேளுங்க.",
+  "file": "16c4730d0278.mp3"
  },
  "Sure, let's go back.": {
   "said": "சரி, பின்னாடி போவோம்.",
@@ -50,6 +58,18 @@
  "I'm here, and I can see your page.": {
   "said": "நான் இங்கதான் இருக்கேன், உங்க page தெரியுது.",
   "file": "5ff109bf6739.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "Paper-ல அதே light line-ங்க போடுங்க. அப்புறம் ஒன்னு ஒன்னா square match பண்ணுங்க.",
+  "file": "d249ae831a9d.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "இதுக்கு paper-அ நேரா வெச்சுக்கோங்க, page-ல நிறைய use பண்ணுங்க.",
+  "file": "125bb4171d0e.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "இதுக்கு paper-அ side-ஆ திருப்பி வைங்க, page-ல நிறைய use பண்ணுங்க.",
+  "file": "6cd02d7e774f.mp3"
  },
  "Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.": {
   "said": "கை கொஞ்சம் சூடு பண்ணிக்கோங்க. மேல ஒரு row-வா slant lines வரைங்க, ஒவ்வொன்னும் ஒரே ஒரு quick stroke-ஆ இருக்கட்டும்.",
@@ -71,6 +91,46 @@
   "said": "கை சூடாயிடுச்சு. நீங்க போடுற ஒவ்வொரு sketch-உம் இந்த நாலுல இருந்து தான் வருது.",
   "file": "0c2e2dae00cd.mp3"
  },
+ "First a box, at the upper left. A flat diamond, three lines down, and join them below.": {
+  "said": "முதல்ல ஒரு box, top left side-ல இருக்கு. ஒரு flat diamond, மூணு line கீழே போட்டு, கீழ join பண்ணுங்க.",
+  "file": "e18779a1284e.mp3"
+ },
+ "Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.": {
+  "said": "அதுக்கு பக்கத்துல ஒரு cylinder, can மாதிரி. மேல ஒரு oval, ரெண்டு line கீழே, அப்புறம் கீழ ஒரு curve வரைங்க.",
+  "file": "0f2e4a24e2b1.mp3"
+ },
+ "Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.": {
+  "said": "அந்த box-க்கு கீழ ஒரு cone. ஒரு point-ல இருந்து ரெண்டு lines கீழ வரைங்க, tent மாதிரி, அத ஒரு curve வெச்சு join பண்ணுங்க.",
+  "file": "30f3bf209508.mp3"
+ },
+ "Last, a pyramid beside the cone. Three lines down from one point, and two to join them.": {
+  "said": "கடைசியா cone பக்கத்துல ஒரு pyramid. ஒரு point-ல இருந்து மூணு line கீழே, அப்புறம் அத join பண்ண ரெண்டு line வரைங்க.",
+  "file": "2a6c8b824c75.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "நாலு solid shapes, அதுவும் lines மட்டும் தான். ரூம்ல சுத்தி பாருங்க, எல்லா இடத்துலயும் இது இருக்கும்.",
+  "file": "e24c6d9d844f.mp3"
+ },
+ "One long line across the page, a little above the middle. Then a clear dot halfway along it.": {
+  "said": "page முழுக்க ஒரு long line போகுது, middle-க்கு கொஞ்சம் மேலே. அதுல பாதியில ஒரு clear dot வரைங்க.",
+  "file": "b2af42655573.mp3"
+ },
+ "Now three squares. Two under the line, left and right. The third above it, over the dot.": {
+  "said": "இப்போ மூணு squares இருக்கு. line-க்கு கீழ left அப்புறம் right-ல ரெண்டு இருக்கு. மூணாவது அதுக்கு மேல, dot-க்கு நேர்ல இருக்கு.",
+  "file": "c080acca161e.mp3"
+ },
+ "Light lines from the two lower squares to the dot. Then close each box, a little way along.": {
+  "said": "கீழ இருக்க ரெண்டு squares-ல இருந்து dot வரைக்கும் light lines போகுது. அப்புறம் கொஞ்சம் தூரம் போனதும் ஒவ்வொரு box-ஐயும் close பண்ணுங்க.",
+  "file": "b2f6f18715fa.mp3"
+ },
+ "Last step. The same for the top square, from its bottom corners. You see this box from below.": {
+  "said": "கடைசி step. அந்த top square-க்கும் அதே மாதிரி, அதோட bottom corners-ல இருந்து ஆரம்பிங்க. இந்த box-அ கீழ இருந்து பாக்குற மாதிரி இருக்கு.",
+  "file": "d4cf010cdf87.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "ஒரு dot, அப்புறம் மூணு flat square box-ஆ மாறிடுச்சு. இப்படித்தான் perspective வேலை செய்யுது.",
+  "file": "856b4741c1e2.mp3"
+ },
  "Draw a long box across the page, and split it into four with three lines.": {
   "said": "page முழுக்க ஒரு long box வரைங்க, அதுல மூணு line போட்டு நாலு part ஆக்குங்க.",
   "file": "bdc53e61c2d3.mp3"
@@ -91,9 +151,9 @@
   "said": "உங்களுக்கு தேவையான எல்லா shades-உம் இதுதான். shading-னா இத சரியான இடத்துல வைக்கிறது தான்.",
   "file": "e5c48bf311e0.mp3"
  },
- "Draw a flat diamond for the top. Then three lines straight down, and join them at the bottom.": {
-  "said": "மேல ஒரு flat diamond வரைங்க. அப்புறம் மூணு straight line கீழ வரைஞ்சு, கீழ ஒண்ணா join பண்ணுங்க.",
-  "file": "4f6a2a0de36d.mp3"
+ "Draw a light plus, half as tall as it is wide. Join its ends into a flat diamond, then three lines down, joined at the bottom.": {
+  "said": "ஒரு light plus வரைங்க, width-ல பாதி height-ஆ இருக்கட்டும். அதோட ends-அ சேர்த்து ஒரு flat diamond ஆக்குங்க. அப்புறம் straight-ஆ மூணு line கீழ வரைங்க, bottom-ல எல்லாம் join பண்ணுங்க.",
+  "file": "07876670359c.mp3"
  },
  "The light comes from the upper left, so the top stays white. Put a light grey on the left side.": {
   "said": "light மேல left-ல இருந்து வருது, அதனால மேல white-ஆ இருக்கும். left side-ல கொஞ்சம் light grey போடுங்க.",
@@ -107,13 +167,13 @@
   "said": "last step, table மேல இருக்குற shadow. அது right பக்கம் விழும், அப்புறம் box-அ தொடுற இடத்துல ரொம்ப dark-ஆ இருக்கும்.",
   "file": "4beafc1223c8.mp3"
  },
- "And that's your box. Three shades, and it looks like you could pick it up.": {
-  "said": "அதுதான் உங்க box. மூணு shade இருக்கு, பாக்க அப்படியே கையில தூக்கிடலாம் போல இருக்கு.",
-  "file": "aa4a0ec78d17.mp3"
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "உங்க box முடிஞ்சது. அத கொஞ்சம் மேல தூக்கிட்டு கொஞ்சம் தள்ளி இருந்து பாருங்க.",
+  "file": "d46e44b9a004.mp3"
  },
- "Draw one big circle, lightly. Leave some room on the right for a shadow.": {
-  "said": "ஒண்ணு பெரிய circle வரைங்க, கொஞ்சம் light-ஆ. right-ல shadow-க்கு கொஞ்சம் space விட்டுடுங்க.",
-  "file": "e0e6888ea151.mp3"
+ "Draw a light plus, as tall as it is wide. Then one big circle through its four ends, with room on the right for a shadow.": {
+  "said": "ஒரு light plus வரைங்க, height-உம் width-உம் சமமா இருக்கட்டும். அப்புறம் அதோட நாலு ends வழியா ஒரு big circle வரைங்க. right side-ல shadow-க்கு கொஞ்சம் space விடுங்க.",
+  "file": "6c6921b245c0.mp3"
  },
  "The light comes from the upper left. Put one even grey on the lower right, shaped like a thick moon.": {
   "said": "மேல left-ல இருந்து light வருது. கீழ right-ல ஒரு even ஆன grey போடுங்க, தடிமனான moon shape-ல.",
@@ -243,105 +303,177 @@
   "said": "உங்க எல்லா slanted lines-உம் ஒரே side-ல தான் சாய்ஞ்சிருக்கு.",
   "file": "8cfb3d23b183.mp3"
  },
- "Next time, look at the last line before you draw the next one. They'll start to lean together.": {
-  "said": "next time, அடுத்த line போடுறதுக்கு முன்னாடி கடைசி line-அ பாருங்க, அப்போ எல்லாமே ஒண்ணா சாய்ஞ்சு வரும்.",
-  "file": "4817ed3373df.mp3"
+ "The slanted lines lean different ways. Look at the last one before you draw the next.": {
+  "said": "சாய்வான lines வேற வேற பக்கம் போகுது. அடுத்த line வரைறதுக்கு முன்னாடி last ஒன்ன பாருங்க.",
+  "file": "662c91af4364.mp3"
  },
  "Your lines are smooth, each one in a single stroke.": {
   "said": "உங்க lines ரொம்ப smooth-ஆ இருக்கு, ஒவ்வொன்னும் ஒரே stroke-ல வந்திருக்கு.",
   "file": "46bd7b37da11.mp3"
  },
- "Next time, go a little faster. A quick line comes out smoother than a slow one.": {
-  "said": "next time, கொஞ்சம் வேகமா போடுங்க, மெதுவா போடுறதை விட வேகமா போட்டா line இன்னும் smooth-ஆ வரும்.",
-  "file": "df2060d9a80d.mp3"
+ "Some lines are made of short pieces. Go a little faster, in one stroke.": {
+  "said": "சில lines சின்ன சின்ன துண்டா இருக்கு. கொஞ்சம் வேகமா, ஒரே stroke-ல பண்ணுங்க.",
+  "file": "0488beadbe7f.mp3"
  },
  "Your circles close up, and they look round.": {
   "said": "உங்க circles நல்லா மூடியிருக்கு, பாக்க அப்படியே round-ஆ இருக்கு.",
   "file": "1803e380f0c9.mp3"
  },
- "Next time, keep your hand moving past the start of the circle, so the ends meet.": {
-  "said": "next time, circle ஆரம்பிக்கிற இடத்த தாண்டி கைய கொஞ்சம் நகர்த்தி போடுங்க, அப்போ ரெண்டு ends-உம் சேரும்.",
-  "file": "42cf3839a919.mp3"
+ "Some circles stay open or look flat. Keep your hand moving past the start, so the ends meet.": {
+  "said": "சில circles open-ஆ இல்ல flat-ஆ இருக்கு. start-அ தாண்டி கை நகர்ந்துட்டே இருக்கணும், அப்போதான் ரெண்டு ends-உம் சேரும்.",
+  "file": "b3ce922948d9.mp3"
  },
  "Your ovals belong together. Same lean, same size.": {
   "said": "உங்க ovals எல்லாம் ஒண்ணாவே இருக்குங்க. ஒரே மாதிரி சாயல், same size.",
   "file": "b3da79baba89.mp3"
  },
- "Next time, draw two faint lines first, and let the ovals sit between them.": {
-  "said": "next time, முதல்ல ரெண்டு faint line வரைங்க, அதுக்கு நடுவுல oval இருக்கட்டும்.",
-  "file": "89d53ea93abf.mp3"
+ "The ovals lean different ways. Draw two faint lines first, and fit the ovals between them.": {
+  "said": "ovals வேற வேற பக்கம் சாய்ஞ்சி இருக்கு. முதல்ல ரெண்டு light lines வரைங்க, அதுக்கு நடுவுல ovals-அ fit பண்ணுங்க.",
+  "file": "d5b7ed37441e.mp3"
  },
  "Next time, try the same page a little faster.": {
   "said": "next time, இதே page-ல கொஞ்சம் வேகமா try பண்ணுங்க.",
   "file": "b9ae27f1f656.mp3"
  },
- "Your dark box is really dark. Most people stop too early there.": {
-  "said": "உங்க dark box நிஜமாவே dark-ஆ இருக்கு. நிறைய பேர் அங்க சீக்கிரமே நின்னுடுவாங்க.",
-  "file": "a13dfc1d0cb0.mp3"
+ "Your box shows its top and two sides, so it looks solid.": {
+  "said": "உங்க box-ல மேல இருக்குறதும் ரெண்டு side-உம் தெரியுது, அதனால அது solid-ஆ இருக்கு.",
+  "file": "68c7ba2e31aa.mp3"
  },
- "Next time, add one more layer in the last box. It makes the others look lighter.": {
-  "said": "next time, கடைசி box-ல ஒரு layer extra சேருங்க. அப்போ மத்ததெல்லாம் light-ஆ தெரியும்.",
-  "file": "3028d0a0e415.mp3"
+ "The box looks a bit flat. Make its diamond wide and low, so the top shows.": {
+  "said": "box கொஞ்சம் flat-ஆ இருக்கு. அதோட diamond-அ அகலமா கீழ இருக்குற மாதிரி பண்ணுங்க, அப்போதான் top காட்டும்.",
+  "file": "c715ccea5d10.mp3"
+ },
+ "The bottom of your cylinder is curved, and that makes it round.": {
+  "said": "உங்க cylinder-ஓட கீழ இருக்குறது curve-ஆ இருக்கு, அதனால அது round-ஆ தெரியுது.",
+  "file": "afe1a3f4cc64.mp3"
+ },
+ "The bottom of the cylinder is too straight. Bend it like the front of its oval.": {
+  "said": "cylinder-ஓட bottom ரொம்ப straight-ஆ இருக்கு. அதோட oval front மாதிரி அத bend பண்ணுங்க.",
+  "file": "04151ee26caa.mp3"
+ },
+ "Your cone comes up to one clear point.": {
+  "said": "உங்க cone ஒரு தெளிவான point வரைக்கும் மேல வருது.",
+  "file": "fb6a44ae031b.mp3"
+ },
+ "The sides of the cone don't meet in one point. Draw both down from the tip.": {
+  "said": "cone-ஓட sides ஒரே point-ல சேரல. tip-ல இருந்து ரெண்டு பக்கமும் கீழ வரைங்க.",
+  "file": "bc1c879fec43.mp3"
+ },
+ "The pyramid shows two sides, so it looks solid.": {
+  "said": "Pyramid-ல ரெண்டு side தெரியுது, அதான் solid-ஆ இருக்கு.",
+  "file": "069221518c9e.mp3"
+ },
+ "The pyramid looks flat. Start all three lines at the same point, so both sides show.": {
+  "said": "pyramid flat-ஆ தெரியுது. மூணு lines-உம் ஒரே point-ல இருந்து start பண்ணுங்க, அப்போதான் ரெண்டு sides-உம் தெரியும்.",
+  "file": "5978d5006b18.mp3"
+ },
+ "Next time, try one of them lying on its side.": {
+  "said": "next time, அதுல ஒன்ன side-ல படுக்க வைக்கிற மாதிரி try பண்ணுங்க.",
+  "file": "4fa3c7f83bfa.mp3"
+ },
+ "Your lines all come together at the dot, so the page looks deep.": {
+  "said": "உங்க lines எல்லாமே அந்த dot-ல வந்து சேருது, அதனால page depth-ஆ இருக்கு.",
+  "file": "676ed2adbed4.mp3"
+ },
+ "Some light lines don't reach the dot. Start each one there, and pull it out to the corner.": {
+  "said": "சில light line dot வரைக்கும் போறதில்ல. ஒவ்வொன்னையும் அங்க இருந்து ஆரம்பிச்சு corner வரைக்கும் இழுத்து வரைங்க.",
+  "file": "fb3ce0ca301d.mp3"
+ },
+ "The two lower boxes show a front, a top and a side.": {
+  "said": "கீழ இருக்குற ரெண்டு boxes-லயும் front, top அப்புறம் ஒரு side தெரியுது.",
+  "file": "31e72aa93e1c.mp3"
+ },
+ "The lower boxes don't show all three sides. Keep the back lines level and upright, like the front ones.": {
+  "said": "கீழ இருக்குற boxes-ல மூணு sides-உம் தெரியல. பின்னாடி இருக்குற lines-உம் front lines மாதிரி level-ஆ upright-ஆ இருக்கணும்.",
+  "file": "2db70df07ca9.mp3"
+ },
+ "Two squares below the line and one above it, so each box looks different.": {
+  "said": "அந்த line-க்கு கீழ ரெண்டு squares, மேல ஒன்னு இருக்கு, அதனால ஒவ்வொரு box-உம் வேற மாதிரி இருக்கு.",
+  "file": "8cca6a2ee888.mp3"
+ },
+ "One of the three squares isn't there yet. Two go below the line, and one above it.": {
+  "said": "மூணு square-ல ஒன்னு இன்னும் வரல. ரெண்டு line-க்கு கீழ போகுது, ஒன்னு அதுக்கு மேல போகுது.",
+  "file": "0abcbe736292.mp3"
+ },
+ "Your long line runs level, and that keeps the whole page steady.": {
+  "said": "உங்க long line straight-ஆ போகுது, இதனால மொத்த page-உம் steady-ஆ இருக்கு.",
+  "file": "568544df5eb6.mp3"
+ },
+ "The long line is tilted. Draw it in one go, and look at where it ends.": {
+  "said": "நீளமான line கொஞ்சம் சாய்வா இருக்கு. அத ஒரே stroke-ல வரைங்க, அது எங்க முடியுதுன்னு பாருங்க.",
+  "file": "e4347d444644.mp3"
+ },
+ "Next time, move the dot to one side, and watch the boxes turn.": {
+  "said": "next time, அந்த dot-அ ஒரு side-க்கு மாத்திட்டு, boxes எப்படி மாறுதுன்னு பாருங்க.",
+  "file": "a0f5df01eebc.mp3"
+ },
+ "The last box is really dark.": {
+  "said": "Last box நிஜமாவே dark-ஆ இருக்கு.",
+  "file": "c9ebb655680c.mp3"
+ },
+ "The last box could be darker. Add layers until it's nearly black.": {
+  "said": "கடைசி box இன்னும் dark-ஆ இருக்கலாம். கிட்டத்தட்ட black ஆகுற வரைக்கும் layer போடுங்க.",
+  "file": "0631c7ce657f.mp3"
  },
  "You can tell all four boxes apart straight away.": {
   "said": "அந்த நாலு box-யும் பார்த்த உடனே ஈஸியா பிரிச்சு தெரியுது.",
   "file": "d553403e631f.mp3"
  },
- "Next time, leave a bigger jump between the two middle boxes.": {
-  "said": "next time, நடுவுல இருக்க ரெண்டு box-க்கும் நடுவுல கொஞ்சம் பெரிய gap விடுங்க.",
-  "file": "18238025c9e6.mp3"
+ "Two of the shades look almost the same. Leave a bigger jump between the middle boxes.": {
+  "said": "ரெண்டு shade பாக்க ஒரே மாதிரி இருக்கு. நடுவுல இருக்க ரெண்டு box-க்கும் நடுவுல கொஞ்சம் gap விட்டு வரைங்க.",
+  "file": "ea7b52122f30.mp3"
  },
  "The strip goes from light to dark with no hard step.": {
   "said": "அந்த strip light-ல இருந்து dark-க்கு போகுது, எந்த hard step-உம் இல்ல.",
   "file": "e112b13b873b.mp3"
  },
- "Next time, overlap your strokes more in the strip, so the change is slower.": {
-  "said": "next time, அந்த strip-ல உங்க strokes-அ இன்னும் கொஞ்சம் overlap பண்ணுங்க, அப்போ change slow-ஆ வரும்.",
-  "file": "d65d44c74a71.mp3"
+ "The strip jumps from light to dark. Overlap your strokes more, so it changes slowly.": {
+  "said": "அந்த strip light-ல இருந்து dark-க்கு அப்படியே குதிக்குது. உங்க stroke-அ கொஞ்சம் overlap பண்ணுங்க, அப்பதான் மெதுவா மாறும்.",
+  "file": "55a2016588c5.mp3"
  },
  "The grey inside each box is even.": {
   "said": "ஒவ்வொரு box-க்கு உள்ளேயும் grey ஒரே மாதிரி இருக்கு.",
   "file": "5c8e4deb48a4.mp3"
  },
- "Next time, keep your strokes closer together, so less paper shows between them.": {
-  "said": "next time, உங்க strokes-அ இன்னும் கொஞ்சம் நெருக்கமா வைங்க, அப்போ அதுக்கு நடுவுல paper கம்மியா தெரியும்.",
-  "file": "7ad3c3289fc0.mp3"
+ "There are gaps in the grey. Keep your strokes closer together, so less paper shows.": {
+  "said": "அந்த grey-ல gap இருக்கு. உங்க stroke-அ கொஞ்சம் நெருக்கமா வரைங்க, அப்பதான் paper அதிகம் வெளிய தெரியாது.",
+  "file": "304fd6c368c0.mp3"
  },
  "Next time, try six boxes in place of four.": {
   "said": "next time, நாலுக்கு பதிலா ஆறு box போட்டு பாருங்க.",
   "file": "a19d802c3efa.mp3"
  },
- "It looks like a box straight away, with a top and two sides.": {
-  "said": "பாத்த உடனே அது ஒரு box மாதிரி தெரியுது, top-உம் ரெண்டு side-உம் நல்லா தெரியுது.",
-  "file": "53c614ac5477.mp3"
+ "The box shows its top and two sides.": {
+  "said": "அந்த box-ஓட top-உம் ரெண்டு side-உம் தெரியுது.",
+  "file": "c4cdbf364350.mp3"
  },
- "Next time, keep the three lines down about the same length. That makes it stand straight.": {
-  "said": "next time, அந்த மூணு lines-உம் கீழ ஒரே length-ல இருக்குற மாதிரி பாத்துக்கோங்க. அப்போதான் அது straight-ஆ நிக்கும்.",
-  "file": "7c8c58e35f6e.mp3"
+ "The box looks a bit flat. Draw a wide, low diamond, and three lines straight down from it.": {
+  "said": "அந்த box கொஞ்சம் flat-ஆ தெரியுது. ஒரு அகலமான, low-ஆன diamond வரைங்க, அதுல இருந்து மூணு line நேரா கீழ கொண்டு போங்க.",
+  "file": "ef9eb2837c22.mp3"
  },
  "Three clear shades, so it's easy to see where the light is.": {
   "said": "மூணு clear shades இருந்தா, light எங்க இருக்குனு பாக்க ஈஸியா இருக்கும்.",
   "file": "466b513d5b07.mp3"
  },
- "Next time, make the right side a lot darker than the left. That jump makes it look solid.": {
-  "said": "next time, left side-அ விட right side ரொம்ப dark-ஆ பண்ணுங்க. அந்த jump-னால அது solid-ஆ தெரியும்.",
-  "file": "1990820c20bc.mp3"
+ "The two sides are almost the same grey. Make the right side a lot darker.": {
+  "said": "ரெண்டு side-உம் ஒரே grey-ல இருக்கு. right side-அ இன்னும் கொஞ்சம் dark ஆக்குங்க.",
+  "file": "eaad24762cde.mp3"
  },
  "The shadow touches the box, so it sits on the table.": {
   "said": "shadow அந்த box-அ தொடுது, அதனால அது table மேல இருக்கு.",
   "file": "a0d4ea8451c4.mp3"
  },
- "Next time, start the shadow right at the bottom edge of the box. That puts it on the table.": {
-  "said": "next time, shadow-வ box-ஓட bottom edge-ல இருந்தே ஆரம்பிங்க. அப்போ அது table மேல சரியா நிக்கும்.",
-  "file": "54272179172c.mp3"
+ "The shadow doesn't touch the box. Start it right at the bottom edge.": {
+  "said": "அந்த shadow box-அ தொடல. அத box-ஓட bottom edge-ல இருந்தே ஆரம்பிங்க.",
+  "file": "9dbc93daeba1.mp3"
  },
  "Your shading stops neatly at the edges.": {
   "said": "உங்க shading edges-ல கரெக்டா நிக்குது.",
   "file": "bcf48bf232e6.mp3"
  },
- "Next time, turn the page and shade along the edge, not across it.": {
-  "said": "next time, page-அ திருப்பி, edge வழியா shade பண்ணுங்க, அதுக்கு குறுக்கா பண்ணாதீங்க.",
-  "file": "096d18e3dbb3.mp3"
+ "The shading runs over the edges. Turn the page, and shade along the edge.": {
+  "said": "அந்த shading edge-அ தாண்டி போகுது. page-அ திருப்பி, அந்த edge-லயே shade பண்ணுங்க.",
+  "file": "9450d3f4636d.mp3"
  },
  "Next time, try a tall box, with the same light.": {
   "said": "next time, அதே light-ல ஒரு உயரமான box போட்டு பாருங்க.",
@@ -351,33 +483,41 @@
   "said": "shading கொஞ்சம் கொஞ்சமா மாறுது, அதான் அதை round-ஆ காட்டுது.",
   "file": "805b2adf6b77.mp3"
  },
- "Next time, add a middle layer between the dark side and the light side, so the change is softer.": {
-  "said": "next time, dark side-க்கும் light side-க்கும் நடுவுல ஒரு middle layer சேருங்க, அப்போ change soft-ஆ இருக்கும்.",
-  "file": "655df3356047.mp3"
+ "The shading jumps from dark to light. Add a middle layer, so it changes slowly.": {
+  "said": "அந்த shading dark-ல இருந்து light-க்கு அப்படியே குதிக்குது. நடுவுல ஒரு layer சேர்த்து விடுங்க, அப்பதான் மெதுவா மாறும்.",
+  "file": "c9631a2db739.mp3"
  },
  "That dark line under the ball puts it on the table.": {
   "said": "அந்த ball-க்கு கீழ இருக்குற dark line, அத table மேல வச்சுருக்கு.",
   "file": "8f2fd61a4535.mp3"
  },
- "Next time, go darker right where the ball touches the table. One thin, dark line is enough.": {
-  "said": "next time, ball table-அ தொடுற இடத்துல மட்டும் இன்னும் dark பண்ணுங்க. ஒரு மெலிசான dark line இருந்தாலே போதும்.",
-  "file": "392861c29639.mp3"
+ "The shadow is too light under the ball. Go darker right where it touches the table.": {
+  "said": "அந்த ball-க்கு கீழ shadow ரொம்ப light-ஆ இருக்கு. அது table-அ தொடுற இடத்துல மட்டும் இன்னும் dark ஆக்குங்க.",
+  "file": "dc94f1f0e6b7.mp3"
  },
  "You kept the bright spot white.": {
   "said": "அந்த bright spot-அ white-ஆவே வச்சிருக்கீங்க.",
   "file": "cfe6a7a7cffc.mp3"
  },
- "Next time, keep a small spot white at the upper left. Or lift it out with an eraser.": {
-  "said": "next time, upper left-ல ஒரு சின்ன spot white-ஆ வச்சுக்கோங்க. இல்லன்னா eraser-ஆல எடுத்துடுங்க.",
-  "file": "7d9775eb71e4.mp3"
+ "The bright spot got lost in the grey. Keep it white, or lift it out with an eraser.": {
+  "said": "அந்த bright spot grey-ல மறைஞ்சிடுச்சு. அத white-ஆவே வைங்க, இல்லனா eraser-ல எடுத்துடுங்க.",
+  "file": "624c5396a3b7.mp3"
  },
- "That's a nice round shape to build on.": {
-  "said": "அது மேல build பண்றதுக்கு ஒரு நல்ல round shape-ஆ இருக்கு.",
-  "file": "59bf4b40d235.mp3"
+ "The ball is nicely round.": {
+  "said": "Ball நல்லா round-ஆ இருக்கு.",
+  "file": "577bb3ae5b40.mp3"
  },
- "Next time, turn the page and look at the circle upside down. The flat bits show up straight away.": {
-  "said": "next time, page-அ திருப்பி circle-அ தலைகீழா பாருங்க. அந்த flat parts எல்லாம் உடனே தெரிஞ்சிடும்.",
-  "file": "91dd625bdab5.mp3"
+ "The ball isn't quite round yet. Turn the page upside down, and the flat bits show up.": {
+  "said": "Ball இன்னும் முழுசா round-ஆ வரல. Page-அ தலைகீழா திருப்பி பாருங்க, அந்த flat இடங்கள் நல்லா தெரியும்.",
+  "file": "3b755f3f9127.mp3"
+ },
+ "The grey is smooth, with hardly any gaps.": {
+  "said": "Grey ரொம்ப smooth-ஆ இருக்கு, நடுவுல gaps-ஏ இல்ல.",
+  "file": "18ccd5a7c022.mp3"
+ },
+ "The shading looks scratchy. Use light strokes close together, in two or three layers.": {
+  "said": "Shading கொஞ்சம் scratchy-ஆ இருக்கு. Light strokes-அ பக்கத்துல பக்கத்துல ரெண்டு மூணு layers-ஆ போடுங்க.",
+  "file": "afa320a00e87.mp3"
  },
  "Next time, put an orange on the table, and draw that.": {
   "said": "next time, table மேல ஒரு orange வச்சு, அத draw பண்ணுங்க.",
@@ -387,25 +527,21 @@
   "said": "shape வந்துடுச்சு. top-ல narrow-ஆ, bottom-ல wide-ஆ இருக்கு.",
   "file": "45eb8daaff0f.mp3"
  },
- "Next time, make the neck a bit narrower than feels right. That's what gives it away.": {
-  "said": "Next time, neck-அ நீங்க நினைக்கிறத விட கொஞ்சம் narrow-ஆ வரைங்க. அதுலதான் pear-னு தெரியும்.",
-  "file": "98c9157265c3.mp3"
+ "The neck is too wide. Make it narrower than feels right.": {
+  "said": "Neck ரொம்ப அகலமா இருக்கு. உங்களுக்கு சரியா படுறத விட இன்னும் கொஞ்சம் குறுகலா ஆக்குங்க.",
+  "file": "5d98bd7a41fe.mp3"
  },
  "The grey fades slowly from right to left, so it looks round.": {
   "said": "grey right-ல இருந்து left பக்கம் மெதுவா fade ஆகுது, அதான் அது round-ஆ தெரியுது.",
   "file": "2fb250cd9b46.mp3"
  },
- "Your darkest dark is right under it, and that's what makes it sit.": {
-  "said": "உங்க darkest dark அதுக்கு கீழேயே இருக்கு, அதனாலதான் அது கரெக்டா உட்கார்ந்த மாதிரி தெரியுது.",
-  "file": "7d515d0f5d3e.mp3"
+ "The darkest part is right under the pear, so it sits on the table.": {
+  "said": "Pear-க்கு கீழேயே darkest part இருக்கு, அதான் table மேல உக்காந்துருக்கு.",
+  "file": "1c90bf7aba57.mp3"
  },
- "Next time, go darker right under it, where it touches the table. One thin, dark line is enough.": {
-  "said": "next time, அது table-அ தொடுற இடத்துக்கு கீழ இன்னும் dark பண்ணுங்க. ஒரு சின்ன thin dark line போட்டாலே போதும்.",
-  "file": "46486b940822.mp3"
- },
- "Next time, keep a small spot white on the left. Or lift it out with an eraser.": {
-  "said": "next time, left-ல ஒரு சின்ன spot white-ஆ வச்சுக்கோங்க. இல்லன்னா eraser-ஆல எடுத்துடுங்க.",
-  "file": "8f6d382339bd.mp3"
+ "The shadow is too light under the pear. Go darker right where it touches the table.": {
+  "said": "Pear-க்கு கீழ shadow ரொம்ப light-ஆ இருக்கு. அது table-ல தொடுற இடத்துல மட்டும் இன்னும் dark பண்ணுங்க.",
+  "file": "89cfa9b08e76.mp3"
  },
  "Next time, put a real one on the table, and draw that.": {
   "said": "next time, table மேல ஒன்னு வச்சு, அதைப் பார்த்து வரைங்க.",
@@ -415,33 +551,41 @@
   "said": "நடுவுல இருக்குற line ஒரு smooth curve, அதுதான் மொத்த drawing-உம் தாங்குது.",
   "file": "17491e6213a0.mp3"
  },
- "Next time, draw the middle line in one sweep. Try it in the air first.": {
-  "said": "next time, நடுவுல இருக்குற line-அ ஒரே stroke-ல வரைங்க. முதல்ல காத்துல try பண்ணி பாருங்க.",
-  "file": "3ed003be3a88.mp3"
+ "The middle line bends in small angles. Draw it in one sweep, and try it in the air first.": {
+  "said": "Middle line சின்ன சின்ன angles-ல வளைஞ்சு போகுது. அத ஒரே stroke-ல வரைங்க, முதல்ல காத்துல try பண்ணி பாருங்க.",
+  "file": "817570193107.mp3"
  },
  "Your strokes run out from the middle line, the way a real one grows.": {
   "said": "உங்க strokes நடுவுல இருக்குற line-ல இருந்து வெளிய வருது, ஒரு real-ஆனது வளருற மாதிரி.",
   "file": "9f391fda1850.mp3"
  },
- "Next time, slant the strokes more towards the tip, and never straight out.": {
-  "said": "next time, strokes-அ tip-அ நோக்கி இன்னும் கொஞ்சம் slant பண்ணுங்க, straight-ஆ வெளிய வரக்கூடாது.",
-  "file": "b87c8a7637b3.mp3"
+ "The strokes go straight out. Slant them more towards the tip.": {
+  "said": "Strokes நேரா வெளிய போகுது. அத tip-ஐ நோக்கி இன்னும் கொஞ்சம் slant பண்ணுங்க.",
+  "file": "ae2094cedda0.mp3"
  },
  "The dark bands stand out, and give it a pattern.": {
   "said": "dark bands நல்லா தனித்து நிக்குது, அதுக்கு ஒரு pattern கொடுக்குது.",
   "file": "bebeb8cdd7df.mp3"
  },
- "Next time, press harder in the bands, so they stand out from the rest.": {
-  "said": "next time, அந்த bands-ல இன்னும் கொஞ்சம் அழுத்தி வரைங்க, அப்போதான் மத்தத விட தனித்து தெரியும்.",
-  "file": "ce7deaba2ad5.mp3"
+ "The dark bands hardly show. Press harder there, so they stand out.": {
+  "said": "Dark bands கஷ்டம்தான் தெரியுது. அங்க இன்னும் கொஞ்சம் அழுத்தி வரைங்க, அப்போ நல்லா எடுப்பா தெரியும்.",
+  "file": "008625b8a397.mp3"
  },
  "It's darker near the middle line, so it has some depth.": {
   "said": "நடுவுல இருக்குற line பக்கத்துல dark-ஆ இருக்கு, அதனால கொஞ்சம் depth இருக்கு.",
   "file": "9d6b97704136.mp3"
  },
- "Next time, add a second layer close to the middle line. The edges can stay light.": {
-  "said": "next time, நடுவுல இருக்குற line பக்கத்துல இன்னொரு layer சேர்த்து வரைங்க. edges-அ light-ஆவே விட்டுடலாம்.",
-  "file": "5b25e867025f.mp3"
+ "The middle is as light as the edges. Add a second layer close to the middle line.": {
+  "said": "Middle-உம் edges-உம் ஒரே மாதிரி light-ஆ இருக்கு. Middle line பக்கத்துல இன்னொரு layer-அ போடுங்க.",
+  "file": "77e2ce12cabd.mp3"
+ },
+ "A few thin gaps in the edge make it look like a real feather.": {
+  "said": "Edge-ல இருக்குற சில மெல்லிய gaps-னால இது நிஜமான feather மாதிரி தெரியுது.",
+  "file": "35ff0ddaefdf.mp3"
+ },
+ "The edge is very smooth. Cut in two or three thin gaps, where a real feather splits.": {
+  "said": "Edge ரொம்ப smooth-ஆ இருக்கு. நிஜமான feather பிரியுற மாதிரி ரெண்டு மூணு மெல்லிய gaps-ஆ cut பண்ணுங்க.",
+  "file": "a127e35bc4c2.mp3"
  },
  "Next time, try one that bends the other way.": {
   "said": "next time, வேற பக்கம் வளைஞ்ச மாதிரி ஒன்னு try பண்ணி பாருங்க.",
@@ -451,33 +595,41 @@
   "said": "இதுல ஒரு தெளிவான tip இருக்கு, அப்புறம் ஒரு பெரிய round body இருக்கு.",
   "file": "f65efe4d653f.mp3"
  },
- "Next time, start with a bigger oval. The rest gets easier with more room.": {
-  "said": "next time, ஒரு பெரிய oval-ல இருந்து ஆரம்பிங்க. நிறைய space இருந்தா மத்ததெல்லாம் ஈஸியா வரும்.",
-  "file": "e879f03cf5e5.mp3"
+ "The body is small next to the tip. Start with a bigger oval.": {
+  "said": "Tip-க்கு பக்கத்துல body சின்னதா இருக்கு. முதல்ல ஒரு பெரிய oval வரைங்க.",
+  "file": "0a6df9dcba52.mp3"
  },
  "The opening is dark, so it looks deep.": {
   "said": "அந்த opening dark-ஆ இருக்கு, அதனால அது ரொம்ப deep-ஆ தெரியுது.",
   "file": "c10cdc3640ba.mp3"
  },
- "Next time, go nearly black deep inside the opening. It pulls the whole drawing together.": {
-  "said": "next time, opening-க்கு உள்ள side-ல கிட்டத்தட்ட black பண்ணுங்க. இது மொத்த drawing-ஐயும் ஒண்ணா கொண்டு வரும்.",
-  "file": "9ec5ee8a1487.mp3"
+ "The opening is too light. Go nearly black deep inside it.": {
+  "said": "Opening ரொம்ப light-ஆ இருக்கு. உள்ள வரைக்கும் கிட்டத்தட்ட black பண்ணுங்க.",
+  "file": "e5c530226651.mp3"
  },
  "The upper left stays bright, so it's easy to see where the light is.": {
   "said": "மேல இருக்குற left bright-ஆ இருக்கு, அதனால light எங்க இருக்குன்னு பாக்க ஈசியா இருக்கு.",
   "file": "72a25e85ba58.mp3"
  },
- "Next time, leave more of the upper left white. Light needs some empty paper.": {
-  "said": "அடுத்த தடவ, மேல இருக்குற left-ல இன்னும் கொஞ்சம் white விட்டுடுங்க. light-க்கு கொஞ்சம் empty paper தேவைப்படுது.",
-  "file": "fc2da5c13697.mp3"
+ "Both sides are almost the same grey. Leave more of the upper left white.": {
+  "said": "ரெண்டு side-உம் ஒரே grey-ஆ இருக்கு. மேல left-ல கொஞ்சம் white-ஆ விட்டுடுங்க.",
+  "file": "3e411b361e2a.mp3"
  },
  "Your ribs bend with the body, and that makes it look round.": {
   "said": "உங்க ribs body கூடவே வளைஞ்சு போகுது, அதனால அது round-ஆ தெரியுது.",
   "file": "e08ecb79fd75.mp3"
  },
- "Next time, bend the ribs more near the sides. Straight ones make it look flat.": {
-  "said": "அடுத்த தடவ, sides பக்கத்துல ribs-ஐ இன்னும் கொஞ்சம் வளைச்சு பண்ணுங்க. நேரா இருந்தா flat-ஆ தெரியுது.",
-  "file": "02d373f27f53.mp3"
+ "The ribs are too straight. Bend them more near the sides.": {
+  "said": "Ribs ரொம்ப straight-ஆ இருக்கு. Side-ல கொஞ்சம் வளைச்சு விடுங்க.",
+  "file": "8b877fe9e335.mp3"
+ },
+ "The rings get closer together towards the tip.": {
+  "said": "Tip-ஐ நோக்கி rings ஒண்ணுக்கொண்ணு நெருக்கமா வருது.",
+  "file": "4571e2e5b117.mp3"
+ },
+ "The rings at the top are hard to see. Add three or four, closer together near the tip.": {
+  "said": "மேல இருக்குற rings சரியா தெரியல. Tip பக்கத்துல மூணு நாலு நெருக்கமா சேத்து வரைங்க.",
+  "file": "f465dfd1ee45.mp3"
  },
  "Next time, try it bigger. There's more room for the small rings.": {
   "said": "next time, இத இன்னும் கொஞ்சம் பெருசா வரைங்க. சின்ன rings-க்கு நிறைய space கிடைக்கும்.",
@@ -487,48 +639,92 @@
   "said": "கண்ண lid அந்த பெரிய circle-ஓட மேல இருக்குற பகுதியை மூடுது, அதனால பாக்க அமைதியா இருக்கு.",
   "file": "20caaa2cba03.mp3"
  },
- "Next time, tuck the top of the big circle under the lid. It looks surprised when it all shows.": {
-  "said": "அடுத்த தடவ, அந்த பெரிய circle-ஓட மேல இருக்குற பகுதியை lid-க்கு கீழ tuck பண்ணுங்க. மொத்தமா வெளியே தெரிஞ்சா அது ஆச்சரியப்படுற மாதிரி தெரியுது.",
-  "file": "c2e4f6ee9868.mp3"
+ "The whole big circle shows, so the eye looks surprised. Tuck its top under the lid.": {
+  "said": "முழுசும் பெரிய circle தெரியுது, கண்ணு ஆச்சரியப்படுற மாதிரி இருக்கு. அதோட மேல இருக்குற பகுதியை lid-க்கு கீழ மறைச்சு விடுங்க.",
+  "file": "4879417618c3.mp3"
  },
- "The centre is really dark, and that's where people look first.": {
-  "said": "center நல்லா dark-ஆ இருக்கு, அங்கதான் எல்லாரும் முதல்ல பாக்குறாங்க.",
-  "file": "06031b2daa6c.mp3"
+ "The centre is really dark, so it stands out.": {
+  "said": "Centre-ல நல்லா dark-ஆ இருக்கு, அதான் தனியா நிக்கிற மாதிரி இருக்கு.",
+  "file": "6a6584c8c0e5.mp3"
  },
- "Next time, go darker in the centre. Three layers work better than one hard one.": {
-  "said": "next time, center-ல இன்னும் dark பண்ணுங்க. ஒரே ஒரு hard layer-அ விட மூணு layer நல்லா வேலை செய்யும்.",
-  "file": "42a1192912bc.mp3"
+ "The centre is too light. Add two more layers, until it's nearly black.": {
+  "said": "Centre ரொம்ப light-ஆ இருக்கு. கிட்டத்தட்ட black ஆகுற வரைக்கும் இன்னும் ரெண்டு layer சேருங்க.",
+  "file": "9355e6eefe86.mp3"
  },
- "That little white spot brings it to life.": {
-  "said": "அந்த சின்ன white spot அதோட உயிரையே கொண்டு வருது.",
-  "file": "98779126dfd1.mp3"
+ "The little window is clean and white, so the eye shines.": {
+  "said": "அந்த சின்ன window clean-ஆ white-ஆ இருக்கு, அதான் கண்ணு பளிச்சுனு இருக்கு.",
+  "file": "c8b41193491f.mp3"
  },
- "Next time, keep the little window completely white. It's the brightest spot on the page.": {
-  "said": "அடுத்த தடவ, அந்த சின்ன window-ஐ முழுசா white-ஆவே வெச்சுக்கோங்க. page-ல அதுதான் ரொம்ப bright-ஆன இடம்.",
-  "file": "8d91b5772599.mp3"
+ "The little window isn't white. Lift the grey out with an eraser.": {
+  "said": "அந்த சின்ன window white இல்ல. Eraser வச்சு grey-ஐ எடுத்துடுங்க.",
+  "file": "6ae8a5995f7d.mp3"
  },
  "The skin fades out softly into the paper.": {
   "said": "தோல் paper-ல மெதுவா கலந்து போகுது.",
   "file": "dea6b1f29bfe.mp3"
  },
- "Next time, let the shading on the skin fade out slowly, with lighter and lighter strokes.": {
-  "said": "next time, skin மேல இருக்குற shading-அ கொஞ்சம் கொஞ்சமா light strokes-ஆ மாத்தி மெதுவா fade ஆக்குங்க.",
-  "file": "5ba9a85de3ee.mp3"
+ "The shading on the skin ends suddenly. Fade it out with lighter and lighter strokes.": {
+  "said": "Skin-ல இருக்குற shading திடீர்னு முடியுது. லேசான strokes வச்சு அது மெதுவா fade ஆக விடுங்க.",
+  "file": "a31b547c9954.mp3"
  },
  "Your lashes curve, and get thin at the tip.": {
   "said": "உங்க lashes curve ஆகி, tip-ல மெலிசா வருது.",
   "file": "b5aef66dae6c.mp3"
  },
- "Next time, flick each lash quickly and lift off. Slow ones come out thick.": {
-  "said": "next time, ஒவ்வொரு lash-யும் வேகமா flick பண்ணி lift off பண்ணுங்க. மெதுவா இருக்குறது தடிசா வரும்.",
-  "file": "2c6fe87fe436.mp3"
+ "The lashes are thick at the ends. Flick each one quickly, and lift off.": {
+  "said": "Lashes கடைசியில கொஞ்சம் தடிமனா இருக்கு. ஒவ்வொண்ணையும் வேகமா flick பண்ணிட்டு pencil-ஐ தூக்கிடுங்க.",
+  "file": "6e157a5f2e20.mp3"
  },
  "Next time, draw the other one beside it.": {
   "said": "அடுத்த தடவ, அதுக்கு பக்கத்துல இன்னொன்னும் வரைங்க.",
   "file": "d7ef2050c616.mp3"
  },
- "You got a drawing onto paper. That's how everyone starts.": {
-  "said": "பேப்பர்ல ஒரு drawing வந்திருக்கு, எல்லாரும் இப்படித்தான் ஆரம்பிப்பாங்க.",
-  "file": "d29ac3aa021a.mp3"
+ "Your drawing is on paper now, and that's a real start.": {
+  "said": "உங்க drawing இப்போ paper-ல இருக்கு, இதுதான் நிஜமான ஆரம்பம்.",
+  "file": "d5005a89f287.mp3"
+ },
+ "Some parts aren't drawn yet. You can go back a step and add them.": {
+  "said": "சில parts இன்னும் வரலங்க. ஒரு step பின்னாடி போய் அத add பண்ணுங்க.",
+  "file": "c3038685e030.mp3"
+ },
+ "The top is a bit lopsided. Draw the sides across from each other at the same slant.": {
+  "said": "மேல கொஞ்சம் சாய்வா இருக்கு. பக்கத்து side-அ ஒரே சாய்வுல வரைங்க.",
+  "file": "3faf96e2f183.mp3"
+ },
+ "The top looks even now.": {
+  "said": "இப்போ மேல சமமா இருக்கு.",
+  "file": "80eca0c6a29e.mp3"
+ },
+ "The three lines down don't match yet. Start each one at a corner, and go straight down.": {
+  "said": "கீழ போற மூணு lines இன்னும் match ஆகல. ஒவ்வொரு line-யும் corner-ல இருந்து ஆரம்பிச்சு நேரா கீழ கொண்டு போங்க.",
+  "file": "3477d9ffd27f.mp3"
+ },
+ "All three lines go straight down now.": {
+  "said": "இப்போ மூணு lines-உம் நேரா கீழ போகுது.",
+  "file": "5442223f92b1.mp3"
+ },
+ "The box is leaning to one side. Draw the three lines straight down.": {
+  "said": "Box ஒரு side-ல சாயுது. மூணு lines-யும் நேரா கீழ வரைங்க.",
+  "file": "80174f5f21a4.mp3"
+ },
+ "The box stands straight now.": {
+  "said": "இப்போ box நேரா நிக்குது.",
+  "file": "66a3ecde0518.mp3"
+ },
+ "The middle line stops early. Bring it down a little lower than the other two.": {
+  "said": "நடுவுல இருக்குற line சீக்கிரமே நின்னுடுது. அத மத்த ரெண்டுல விட கொஞ்சம் கீழ கொண்டு போங்க.",
+  "file": "85f1231ae819.mp3"
+ },
+ "The middle line comes down far enough now.": {
+  "said": "நடுவுல line நல்லா கீழே வருது.",
+  "file": "4cac945ad946.mp3"
+ },
+ "The bottom is almost flat. Let it dip in the middle, just like the front of the top.": {
+  "said": "கீழ கொஞ்சம் flat-ஆ இருக்கு, அதனால நடுவுல மட்டும் கொஞ்சம் உள்ள இறங்குங்க, மேல இருக்குற front மாதிரி.",
+  "file": "be332131b3ba.mp3"
+ },
+ "The bottom matches the top now.": {
+  "said": "இப்போ கீழயும் மேலையும் match ஆகுது பாருங்க.",
+  "file": "fa981c6ffc6b.mp3"
  }
 }

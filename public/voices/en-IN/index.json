@@ -1,534 +1,730 @@
 {
- "This is coming along well. Keep going.": {
-  "said": "This is coming along well. Keep going.",
-  "file": "47e716403d4e.mp3"
+ "That looks good.": {
+  "said": "That looks good.",
+  "file": "49c6a78f2bd5.mp3"
  },
  "I can't see the whole drawing right now. Move your hand away for a second.": {
   "said": "I can't see the whole drawing right now. Move your hand away for a second.",
-  "file": "80f82fa0f0e3.mp3"
+  "file": "83ea0fbd61da.mp3"
  },
  "I can't tell yet. Draw a little more and I'll look again.": {
   "said": "I can't tell yet. Draw a little more and I'll look again.",
-  "file": "6092d7db9909.mp3"
+  "file": "2b5d2c6d379a.mp3"
  },
  "There's nothing on the page for this step yet. No rush.": {
   "said": "There's nothing on the page for this step yet. No rush.",
-  "file": "a9b1fbe2ea11.mp3"
+  "file": "8964a45ffa78.mp3"
  },
  "I can't hear you right now, but I can still see your page. Keep drawing.": {
   "said": "I can't hear you right now, but I can still see your page. Keep drawing.",
-  "file": "ff1af7e3877a.mp3"
+  "file": "2e69692e867f.mp3"
  },
  "I can see your marks. Add as many as you like, then say next.": {
   "said": "I can see your marks. Add as many as you like, then say next.",
-  "file": "a88193551ce2.mp3"
+  "file": "a84bbd9f4fb4.mp3"
  },
- "One second, let me look.": {
-  "said": "One second, let me look.",
-  "file": "5f70243dd8a7.mp3"
+ "One second.": {
+  "said": "One second.",
+  "file": "26a7a31644f8.mp3"
  },
- "I didn't get a clear look. Ask me once more.": {
-  "said": "I didn't get a clear look. Ask me once more.",
-  "file": "6b945cd5cd46.mp3"
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.",
+  "file": "a00d2272e7ab.mp3"
  },
- "Say next when you're ready.": {
-  "said": "Say next when you're ready.",
-  "file": "534065612ce0.mp3"
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "It's still not clear. Tilt the page a little, or move the light to one side.",
+  "file": "1bd3037d6648.mp3"
  },
- "That was the last step. Say next when you want to finish.": {
-  "said": "That was the last step. Say next when you want to finish.",
-  "file": "e536edf29f82.mp3"
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "Light is bouncing off your page, so I can't see that part. Tilt it a little.",
+  "file": "62d28a9a7471.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "It's a bit dark for me here. A lamp at one side would help.",
+  "file": "8809b8c31497.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "Sorry, I lost that. Ask me again.",
+  "file": "e6467be9eb20.mp3"
  },
  "Sure, let's go back.": {
   "said": "Sure, let's go back.",
-  "file": "fe38978b7424.mp3"
+  "file": "7b3e5e9e648f.mp3"
  },
  "Take your time.": {
   "said": "Take your time.",
-  "file": "15fe2e41793e.mp3"
+  "file": "182e834dce38.mp3"
  },
  "I'm here, and I can see your page.": {
   "said": "I'm here, and I can see your page.",
-  "file": "36f4c1e4b00a.mp3"
+  "file": "6eb0c196fdb4.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "Draw the same light lines on your paper. Then match one square at a time.",
+  "file": "29e1cca6ea8d.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "Keep your paper upright for this one, and use most of the page.",
+  "file": "6d65892d60e2.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "Turn your paper sideways for this one, and use most of the page.",
+  "file": "e342b96889c7.mp3"
  },
  "Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.": {
   "said": "Let's warm up your hand. Draw a row of slanted lines across the top, each one a single quick stroke.",
-  "file": "69c39a419789.mp3"
+  "file": "cc445c22d5b1.mp3"
  },
  "Under that, a row of S curves. Press a little at the start, and lift off at the end.": {
   "said": "Under that, a row of S curves. Press a little at the start, and lift off at the end.",
-  "file": "4b368a8e6225.mp3"
+  "file": "e0a8d19afebe.mp3"
  },
  "Now a row of circles. Draw each one in one go, all about the same size.": {
   "said": "Now a row of circles. Draw each one in one go, all about the same size.",
-  "file": "2f20d58ddf19.mp3"
+  "file": "0b23dca22d65.mp3"
  },
  "Last row, ovals. Lean them all the same way.": {
   "said": "Last row, ovals. Lean them all the same way.",
-  "file": "01eeaf6fdaac.mp3"
+  "file": "15ea0422eb9f.mp3"
  },
  "That's your hand warmed up. Every sketch you make is built from these four.": {
   "said": "That's your hand warmed up. Every sketch you make is built from these four.",
-  "file": "4992c092f0f0.mp3"
+  "file": "a550296d6b8c.mp3"
+ },
+ "First a box, at the upper left. A flat diamond, three lines down, and join them below.": {
+  "said": "First a box, at the upper left. A flat diamond, three lines down, and join them below.",
+  "file": "f11b170a45f9.mp3"
+ },
+ "Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.": {
+  "said": "Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.",
+  "file": "f9fa3bb505ce.mp3"
+ },
+ "Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.": {
+  "said": "Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.",
+  "file": "f7521d1a1e06.mp3"
+ },
+ "Last, a pyramid beside the cone. Three lines down from one point, and two to join them.": {
+  "said": "Last, a pyramid beside the cone. Three lines down from one point, and two to join them.",
+  "file": "b20e454ab388.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.",
+  "file": "36c282923863.mp3"
+ },
+ "One long line across the page, a little above the middle. Then a clear dot halfway along it.": {
+  "said": "One long line across the page, a little above the middle. Then a clear dot halfway along it.",
+  "file": "2d73257e39f6.mp3"
+ },
+ "Now three squares. Two under the line, left and right. The third above it, over the dot.": {
+  "said": "Now three squares. Two under the line, left and right. The third above it, over the dot.",
+  "file": "4197c6d6d88b.mp3"
+ },
+ "Light lines from the two lower squares to the dot. Then close each box, a little way along.": {
+  "said": "Light lines from the two lower squares to the dot. Then close each box, a little way along.",
+  "file": "e246895b48a2.mp3"
+ },
+ "Last step. The same for the top square, from its bottom corners. You see this box from below.": {
+  "said": "Last step. The same for the top square, from its bottom corners. You see this box from below.",
+  "file": "ee2b19ca885a.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "One dot, and three flat squares turned into boxes. That's how perspective works.",
+  "file": "209da533c339.mp3"
  },
  "Draw a long box across the page, and split it into four with three lines.": {
   "said": "Draw a long box across the page, and split it into four with three lines.",
-  "file": "32679d8454d3.mp3"
+  "file": "4d0a0a1d438a.mp3"
  },
  "Fill the last box, on the right, as dark as your pencil goes. The first one stays white.": {
   "said": "Fill the last box, on the right, as dark as your pencil goes. The first one stays white.",
-  "file": "11a8d0787796.mp3"
+  "file": "c86d71fcf69a.mp3"
  },
  "Now the two in between. A light grey, then a darker one.": {
   "said": "Now the two in between. A light grey, then a darker one.",
-  "file": "65d4c6ae1b28.mp3"
+  "file": "bc23781f9cc0.mp3"
  },
  "Last step. Under the boxes, shade one long strip that slowly goes from white to dark.": {
   "said": "Last step. Under the boxes, shade one long strip that slowly goes from white to dark.",
-  "file": "7f2d89efb5cb.mp3"
+  "file": "af4e9205f64a.mp3"
  },
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "Those are all the shades you need. Shading is only putting them in the right places.",
-  "file": "a8113517cde8.mp3"
+  "file": "df2d307977cf.mp3"
  },
- "Draw a flat diamond for the top. Then three lines straight down, and join them at the bottom.": {
-  "said": "Draw a flat diamond for the top. Then three lines straight down, and join them at the bottom.",
-  "file": "3bf90ef8d8bd.mp3"
+ "Draw a light plus, half as tall as it is wide. Join its ends into a flat diamond, then three lines down, joined at the bottom.": {
+  "said": "Draw a light plus, half as tall as it is wide. Join its ends into a flat diamond, then three lines down, joined at the bottom.",
+  "file": "952eec4ea5ce.mp3"
  },
  "The light comes from the upper left, so the top stays white. Put a light grey on the left side.": {
   "said": "The light comes from the upper left, so the top stays white. Put a light grey on the left side.",
-  "file": "642456e9b1a7.mp3"
+  "file": "457769b0ee07.mp3"
  },
  "Now the right side, much darker. Keep the edge between the two sides sharp.": {
   "said": "Now the right side, much darker. Keep the edge between the two sides sharp.",
-  "file": "4487a0281f52.mp3"
+  "file": "f359f8995c80.mp3"
  },
  "Last step, the shadow on the table. It falls to the right, and it's darkest where it touches the box.": {
   "said": "Last step, the shadow on the table. It falls to the right, and it's darkest where it touches the box.",
-  "file": "25cb011e0e3f.mp3"
+  "file": "c0192f40b16d.mp3"
  },
- "And that's your box. Three shades, and it looks like you could pick it up.": {
-  "said": "And that's your box. Three shades, and it looks like you could pick it up.",
-  "file": "c54aef72c925.mp3"
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "That's your box done. Hold it up and look at it from a little further away.",
+  "file": "92d0b27b519f.mp3"
  },
- "Draw one big circle, lightly. Leave some room on the right for a shadow.": {
-  "said": "Draw one big circle, lightly. Leave some room on the right for a shadow.",
-  "file": "de6621659beb.mp3"
+ "Draw a light plus, as tall as it is wide. Then one big circle through its four ends, with room on the right for a shadow.": {
+  "said": "Draw a light plus, as tall as it is wide. Then one big circle through its four ends, with room on the right for a shadow.",
+  "file": "3f25c5617251.mp3"
  },
  "The light comes from the upper left. Put one even grey on the lower right, shaped like a thick moon.": {
   "said": "The light comes from the upper left. Put one even grey on the lower right, shaped like a thick moon.",
-  "file": "cc483e4925e9.mp3"
+  "file": "2343b96afe47.mp3"
  },
  "Now make it round. Go across in soft layers, lighter and lighter, and leave one spot white.": {
   "said": "Now make it round. Go across in soft layers, lighter and lighter, and leave one spot white.",
-  "file": "a52170732cf4.mp3"
+  "file": "955dcd6ca0b0.mp3"
  },
  "Last step. Put a shadow on the table, to the right, and go darkest right under the ball.": {
   "said": "Last step. Put a shadow on the table, to the right, and go darkest right under the ball.",
-  "file": "19838807aa51.mp3"
+  "file": "d64226187b87.mp3"
  },
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "And that's your ball. Hold it up and look at it from a little further away.",
-  "file": "1cec7687db1f.mp3"
+  "file": "3d42db23bb6e.mp3"
  },
  "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.": {
   "said": "Start very lightly. Draw a big circle near the bottom, and a smaller one on top that overlaps it.",
-  "file": "ed56b5bbac8c.mp3"
+  "file": "3635edda4680.mp3"
  },
  "Now draw one outline around both circles. Let it curve in at the neck, and give it a short stem.": {
   "said": "Now draw one outline around both circles. Let it curve in at the neck, and give it a short stem.",
-  "file": "1d3c6ec6837a.mp3"
+  "file": "30166d8c08ce.mp3"
  },
  "Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.": {
   "said": "Time to shade. The light is at the upper left, so put one even grey down the right side, and on the table.",
-  "file": "25bdeda54e59.mp3"
+  "file": "c5b4fcf9bcaf.mp3"
  },
  "Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.": {
   "said": "Now make it round. Carry the grey across in soft layers, lighter and lighter, and leave one spot white.",
-  "file": "f62c0e5d117e.mp3"
+  "file": "cdf2b1a7fafd.mp3"
  },
  "Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.": {
   "said": "Last step, the darkest parts. Press harder right under the pear, low on its right side, and on the stem.",
-  "file": "59254928759a.mp3"
+  "file": "5d24bca15505.mp3"
  },
  "And that's your pear. Hold it up and look at it from a little further away.": {
   "said": "And that's your pear. Hold it up and look at it from a little further away.",
-  "file": "ce961fa78191.mp3"
+  "file": "5d9cae64b4c6.mp3"
  },
  "Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.": {
   "said": "Start very lightly. Draw one long curve up to the right, then a long leaf shape around most of it.",
-  "file": "0b02f843f732.mp3"
+  "file": "800ea0df4f13.mp3"
  },
  "Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.": {
   "said": "Now the real edge. Follow the leaf shape, and cut in a few thin gaps where the feather has split.",
-  "file": "29bb97825dc0.mp3"
+  "file": "92d880a562b6.mp3"
  },
  "Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.": {
   "said": "Fill it with quick strokes. Start each one at the middle line, sweep out to the edge, and lift off.",
-  "file": "4ba0b4a49312.mp3"
+  "file": "df3d61eddb39.mp3"
  },
  "Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.": {
   "said": "Add a second layer. Shorter strokes this time, close to the middle line, so it gets darker there.",
-  "file": "44cc3f98cdee.mp3"
+  "file": "243dcdc8a31b.mp3"
  },
  "Last step. Add a few dark bands across it, darken the tip, and put some loose fluff at the bottom.": {
   "said": "Last step. Add a few dark bands across it, darken the tip, and put some loose fluff at the bottom.",
-  "file": "de3a6d8733ca.mp3"
+  "file": "94e44a8cb521.mp3"
  },
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "And that's your feather. Hold it up and look at it from a little further away.",
-  "file": "fa23296b4dee.mp3"
+  "file": "3e5ef69ac894.mp3"
  },
  "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.": {
   "said": "Start very lightly. Draw one big oval for the body, a cone going up to the tip, and a smaller oval for the opening.",
-  "file": "0a9d2c4d898e.mp3"
+  "file": "609eb1a4135a.mp3"
  },
  "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.": {
   "said": "Now draw the real outline over those shapes. Then add a few slanted lines across the top, for the rings.",
-  "file": "010d74da53f9.mp3"
+  "file": "ce1c255f90ca.mp3"
  },
  "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.": {
   "said": "Next, the ribs. Draw curved lines down the shell, and let them bend with its shape.",
-  "file": "1d33af792869.mp3"
+  "file": "cf8a0506a004.mp3"
  },
  "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.": {
   "said": "Time to shade. Use one even grey on the lower right of the body, inside the opening, and on the table.",
-  "file": "71e86162164a.mp3"
+  "file": "c3b6ebd35844.mp3"
  },
  "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.": {
   "said": "Now let's make it look round. Go darker in soft layers towards the lower right, and leave the upper left bright.",
-  "file": "d84d32a25c13.mp3"
+  "file": "722f276b6497.mp3"
  },
  "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.": {
   "said": "Last step, the darkest parts. Go deep inside the opening, between the rings, and right under the shell.",
-  "file": "250fef66e0e6.mp3"
+  "file": "eaa45617ba0a.mp3"
  },
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "And that's your shell. Hold it up and look at it from a little further away.",
-  "file": "ad6902b73d12.mp3"
+  "file": "c98fcdf59762.mp3"
  },
  "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.": {
   "said": "Start very lightly. Draw a line across and a line down the middle, then a wide lemon shape over them.",
-  "file": "091afd02d24f.mp3"
+  "file": "04ba2943e18c.mp3"
  },
  "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.": {
   "said": "Draw a big circle in the middle, its top tucked under the lid. Then a small one inside, and a tiny window for the light.",
-  "file": "bc346c6b4d4a.mp3"
+  "file": "fa42c5d38e93.mp3"
  },
  "Now the lids. Draw a long fold above the eye, and a thin rim just below the eye. Then rub out the two straight lines.": {
   "said": "Now the lids. Draw a long fold above the eye, and a thin rim just below the eye. Then rub out the two straight lines.",
-  "file": "9bfa04859192.mp3"
+  "file": "f1645424df83.mp3"
  },
  "The white of the eye isn't really white. Shade both corners lightly, then a soft shadow under the top lid.": {
   "said": "The white of the eye isn't really white. Shade both corners lightly, then a soft shadow under the top lid.",
-  "file": "36ea01ac6e92.mp3"
+  "file": "46c03d5db085.mp3"
  },
  "Fill the small circle dark, but not the window. Then draw thin lines from the dark circle to the big one, and darken its edge.": {
   "said": "Fill the small circle dark, but not the window. Then draw thin lines from the dark circle to the big one, and darken its edge.",
-  "file": "dffbb342680a.mp3"
+  "file": "0e5f89732925.mp3"
  },
  "Shade the skin. Go darker along the fold and near the inner corner, and let the rest fade into the paper.": {
   "said": "Shade the skin. Go darker along the fold and near the inner corner, and let the rest fade into the paper.",
-  "file": "18c859f719d6.mp3"
+  "file": "dd4725cdb26b.mp3"
  },
  "Last step, the lashes. Start each one at the lid, curve it up and out, and lift off. Then short ones below.": {
   "said": "Last step, the lashes. Start each one at the lid, curve it up and out, and lift off. Then short ones below.",
-  "file": "245c29628bf2.mp3"
+  "file": "62aeac7f1357.mp3"
  },
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "And the eye is done. Hold it up and look at it from a little further away.",
-  "file": "e21d8f87c5ff.mp3"
+  "file": "855c49d6ea75.mp3"
  },
  "Your slanted lines all lean the same way.": {
   "said": "Your slanted lines all lean the same way.",
-  "file": "50383d5ee20f.mp3"
+  "file": "2233d888f29a.mp3"
  },
- "Next time, look at the last line before you draw the next one. They'll start to lean together.": {
-  "said": "Next time, look at the last line before you draw the next one. They'll start to lean together.",
-  "file": "1f7c20fc5b79.mp3"
+ "The slanted lines lean different ways. Look at the last one before you draw the next.": {
+  "said": "The slanted lines lean different ways. Look at the last one before you draw the next.",
+  "file": "793d8587cc43.mp3"
  },
  "Your lines are smooth, each one in a single stroke.": {
   "said": "Your lines are smooth, each one in a single stroke.",
-  "file": "d594d5f31b1a.mp3"
+  "file": "e07985351737.mp3"
  },
- "Next time, go a little faster. A quick line comes out smoother than a slow one.": {
-  "said": "Next time, go a little faster. A quick line comes out smoother than a slow one.",
-  "file": "c5450bcb6c1c.mp3"
+ "Some lines are made of short pieces. Go a little faster, in one stroke.": {
+  "said": "Some lines are made of short pieces. Go a little faster, in one stroke.",
+  "file": "f940f7ff7b34.mp3"
  },
  "Your circles close up, and they look round.": {
   "said": "Your circles close up, and they look round.",
-  "file": "6c13685887c7.mp3"
+  "file": "dee716925d91.mp3"
  },
- "Next time, keep your hand moving past the start of the circle, so the ends meet.": {
-  "said": "Next time, keep your hand moving past the start of the circle, so the ends meet.",
-  "file": "d587a484bf6b.mp3"
+ "Some circles stay open or look flat. Keep your hand moving past the start, so the ends meet.": {
+  "said": "Some circles stay open or look flat. Keep your hand moving past the start, so the ends meet.",
+  "file": "c186407d0116.mp3"
  },
  "Your ovals belong together. Same lean, same size.": {
   "said": "Your ovals belong together. Same lean, same size.",
-  "file": "742ee734bfb1.mp3"
+  "file": "1ca8165b13a2.mp3"
  },
- "Next time, draw two faint lines first, and let the ovals sit between them.": {
-  "said": "Next time, draw two faint lines first, and let the ovals sit between them.",
-  "file": "8df96183484b.mp3"
+ "The ovals lean different ways. Draw two faint lines first, and fit the ovals between them.": {
+  "said": "The ovals lean different ways. Draw two faint lines first, and fit the ovals between them.",
+  "file": "11837fc4f3de.mp3"
  },
  "Next time, try the same page a little faster.": {
   "said": "Next time, try the same page a little faster.",
-  "file": "e8a8bbac838b.mp3"
+  "file": "476ed74b7a0a.mp3"
  },
- "Your dark box is really dark. Most people stop too early there.": {
-  "said": "Your dark box is really dark. Most people stop too early there.",
-  "file": "747b17d438f3.mp3"
+ "Your box shows its top and two sides, so it looks solid.": {
+  "said": "Your box shows its top and two sides, so it looks solid.",
+  "file": "7b7658330763.mp3"
  },
- "Next time, add one more layer in the last box. It makes the others look lighter.": {
-  "said": "Next time, add one more layer in the last box. It makes the others look lighter.",
-  "file": "02e61fb2248b.mp3"
+ "The box looks a bit flat. Make its diamond wide and low, so the top shows.": {
+  "said": "The box looks a bit flat. Make its diamond wide and low, so the top shows.",
+  "file": "3507d9c8139a.mp3"
+ },
+ "The bottom of your cylinder is curved, and that makes it round.": {
+  "said": "The bottom of your cylinder is curved, and that makes it round.",
+  "file": "4ec61ca378f6.mp3"
+ },
+ "The bottom of the cylinder is too straight. Bend it like the front of its oval.": {
+  "said": "The bottom of the cylinder is too straight. Bend it like the front of its oval.",
+  "file": "6cc4610a7c71.mp3"
+ },
+ "Your cone comes up to one clear point.": {
+  "said": "Your cone comes up to one clear point.",
+  "file": "06608f9b204e.mp3"
+ },
+ "The sides of the cone don't meet in one point. Draw both down from the tip.": {
+  "said": "The sides of the cone don't meet in one point. Draw both down from the tip.",
+  "file": "c032ff20210f.mp3"
+ },
+ "The pyramid shows two sides, so it looks solid.": {
+  "said": "The pyramid shows two sides, so it looks solid.",
+  "file": "a809b89a0dbe.mp3"
+ },
+ "The pyramid looks flat. Start all three lines at the same point, so both sides show.": {
+  "said": "The pyramid looks flat. Start all three lines at the same point, so both sides show.",
+  "file": "addec6c3fb23.mp3"
+ },
+ "Next time, try one of them lying on its side.": {
+  "said": "Next time, try one of them lying on its side.",
+  "file": "7f4da1247846.mp3"
+ },
+ "Your lines all come together at the dot, so the page looks deep.": {
+  "said": "Your lines all come together at the dot, so the page looks deep.",
+  "file": "e843562ceeee.mp3"
+ },
+ "Some light lines don't reach the dot. Start each one there, and pull it out to the corner.": {
+  "said": "Some light lines don't reach the dot. Start each one there, and pull it out to the corner.",
+  "file": "686828e94ee6.mp3"
+ },
+ "The two lower boxes show a front, a top and a side.": {
+  "said": "The two lower boxes show a front, a top and a side.",
+  "file": "a1d0cab8b14c.mp3"
+ },
+ "The lower boxes don't show all three sides. Keep the back lines level and upright, like the front ones.": {
+  "said": "The lower boxes don't show all three sides. Keep the back lines level and upright, like the front ones.",
+  "file": "1bba194f1031.mp3"
+ },
+ "Two squares below the line and one above it, so each box looks different.": {
+  "said": "Two squares below the line and one above it, so each box looks different.",
+  "file": "e1b7f60ad7d9.mp3"
+ },
+ "One of the three squares isn't there yet. Two go below the line, and one above it.": {
+  "said": "One of the three squares isn't there yet. Two go below the line, and one above it.",
+  "file": "5e292f09f8df.mp3"
+ },
+ "Your long line runs level, and that keeps the whole page steady.": {
+  "said": "Your long line runs level, and that keeps the whole page steady.",
+  "file": "54f07c527c53.mp3"
+ },
+ "The long line is tilted. Draw it in one go, and look at where it ends.": {
+  "said": "The long line is tilted. Draw it in one go, and look at where it ends.",
+  "file": "a41ce97f40f3.mp3"
+ },
+ "Next time, move the dot to one side, and watch the boxes turn.": {
+  "said": "Next time, move the dot to one side, and watch the boxes turn.",
+  "file": "6b1ab9f4431e.mp3"
+ },
+ "The last box is really dark.": {
+  "said": "The last box is really dark.",
+  "file": "3e91aa476be2.mp3"
+ },
+ "The last box could be darker. Add layers until it's nearly black.": {
+  "said": "The last box could be darker. Add layers until it's nearly black.",
+  "file": "1b8514e2fe8d.mp3"
  },
  "You can tell all four boxes apart straight away.": {
   "said": "You can tell all four boxes apart straight away.",
-  "file": "ced46d274058.mp3"
+  "file": "3712e1db7313.mp3"
  },
- "Next time, leave a bigger jump between the two middle boxes.": {
-  "said": "Next time, leave a bigger jump between the two middle boxes.",
-  "file": "87ff55ace56b.mp3"
+ "Two of the shades look almost the same. Leave a bigger jump between the middle boxes.": {
+  "said": "Two of the shades look almost the same. Leave a bigger jump between the middle boxes.",
+  "file": "487403da264f.mp3"
  },
  "The strip goes from light to dark with no hard step.": {
   "said": "The strip goes from light to dark with no hard step.",
-  "file": "6b057352f503.mp3"
+  "file": "7beccc100fa5.mp3"
  },
- "Next time, overlap your strokes more in the strip, so the change is slower.": {
-  "said": "Next time, overlap your strokes more in the strip, so the change is slower.",
-  "file": "13a2c8b72fa6.mp3"
+ "The strip jumps from light to dark. Overlap your strokes more, so it changes slowly.": {
+  "said": "The strip jumps from light to dark. Overlap your strokes more, so it changes slowly.",
+  "file": "36edb735d82f.mp3"
  },
  "The grey inside each box is even.": {
   "said": "The grey inside each box is even.",
-  "file": "f08a24f61e7f.mp3"
+  "file": "dd04e4ea0f06.mp3"
  },
- "Next time, keep your strokes closer together, so less paper shows between them.": {
-  "said": "Next time, keep your strokes closer together, so less paper shows between them.",
-  "file": "eb2a49c8a509.mp3"
+ "There are gaps in the grey. Keep your strokes closer together, so less paper shows.": {
+  "said": "There are gaps in the grey. Keep your strokes closer together, so less paper shows.",
+  "file": "a172e8047fb6.mp3"
  },
  "Next time, try six boxes in place of four.": {
   "said": "Next time, try six boxes in place of four.",
-  "file": "c20377a1d2ce.mp3"
+  "file": "82cd51d04176.mp3"
  },
- "It looks like a box straight away, with a top and two sides.": {
-  "said": "It looks like a box straight away, with a top and two sides.",
-  "file": "e1ac64149fa3.mp3"
+ "The box shows its top and two sides.": {
+  "said": "The box shows its top and two sides.",
+  "file": "ce26fd47e32b.mp3"
  },
- "Next time, keep the three lines down about the same length. That makes it stand straight.": {
-  "said": "Next time, keep the three lines down about the same length. That makes it stand straight.",
-  "file": "4fcb7ef1eaf6.mp3"
+ "The box looks a bit flat. Draw a wide, low diamond, and three lines straight down from it.": {
+  "said": "The box looks a bit flat. Draw a wide, low diamond, and three lines straight down from it.",
+  "file": "4801c75a1641.mp3"
  },
  "Three clear shades, so it's easy to see where the light is.": {
   "said": "Three clear shades, so it's easy to see where the light is.",
-  "file": "d268426427cc.mp3"
+  "file": "d6fac7132ec8.mp3"
  },
- "Next time, make the right side a lot darker than the left. That jump makes it look solid.": {
-  "said": "Next time, make the right side a lot darker than the left. That jump makes it look solid.",
-  "file": "02d3a8ce0a31.mp3"
+ "The two sides are almost the same grey. Make the right side a lot darker.": {
+  "said": "The two sides are almost the same grey. Make the right side a lot darker.",
+  "file": "2fe1e439c61e.mp3"
  },
  "The shadow touches the box, so it sits on the table.": {
   "said": "The shadow touches the box, so it sits on the table.",
-  "file": "b92887569ca2.mp3"
+  "file": "d7e4597d38af.mp3"
  },
- "Next time, start the shadow right at the bottom edge of the box. That puts it on the table.": {
-  "said": "Next time, start the shadow right at the bottom edge of the box. That puts it on the table.",
-  "file": "67a589db23d2.mp3"
+ "The shadow doesn't touch the box. Start it right at the bottom edge.": {
+  "said": "The shadow doesn't touch the box. Start it right at the bottom edge.",
+  "file": "177efbea9b7d.mp3"
  },
  "Your shading stops neatly at the edges.": {
   "said": "Your shading stops neatly at the edges.",
-  "file": "8b5d61408cf5.mp3"
+  "file": "3b8de2360ab7.mp3"
  },
- "Next time, turn the page and shade along the edge, not across it.": {
-  "said": "Next time, turn the page and shade along the edge, not across it.",
-  "file": "ab952bf220f2.mp3"
+ "The shading runs over the edges. Turn the page, and shade along the edge.": {
+  "said": "The shading runs over the edges. Turn the page, and shade along the edge.",
+  "file": "34b116ee4594.mp3"
  },
  "Next time, try a tall box, with the same light.": {
   "said": "Next time, try a tall box, with the same light.",
-  "file": "8d406258ef7f.mp3"
+  "file": "5e74c3d91a20.mp3"
  },
  "The shading changes slowly, and that's what makes it round.": {
   "said": "The shading changes slowly, and that's what makes it round.",
-  "file": "f96879993674.mp3"
+  "file": "88001b28e284.mp3"
  },
- "Next time, add a middle layer between the dark side and the light side, so the change is softer.": {
-  "said": "Next time, add a middle layer between the dark side and the light side, so the change is softer.",
-  "file": "58e016c2053b.mp3"
+ "The shading jumps from dark to light. Add a middle layer, so it changes slowly.": {
+  "said": "The shading jumps from dark to light. Add a middle layer, so it changes slowly.",
+  "file": "7eab031dd79e.mp3"
  },
  "That dark line under the ball puts it on the table.": {
   "said": "That dark line under the ball puts it on the table.",
-  "file": "17fadb1ba4dc.mp3"
+  "file": "8ea25c7e9793.mp3"
  },
- "Next time, go darker right where the ball touches the table. One thin, dark line is enough.": {
-  "said": "Next time, go darker right where the ball touches the table. One thin, dark line is enough.",
-  "file": "4ba4ac86cef9.mp3"
+ "The shadow is too light under the ball. Go darker right where it touches the table.": {
+  "said": "The shadow is too light under the ball. Go darker right where it touches the table.",
+  "file": "b5475c5f4f02.mp3"
  },
  "You kept the bright spot white.": {
   "said": "You kept the bright spot white.",
-  "file": "28bf8dfb87d4.mp3"
+  "file": "1bb16d76b1bf.mp3"
  },
- "Next time, keep a small spot white at the upper left. Or lift it out with an eraser.": {
-  "said": "Next time, keep a small spot white at the upper left. Or lift it out with an eraser.",
-  "file": "9f89120b6164.mp3"
+ "The bright spot got lost in the grey. Keep it white, or lift it out with an eraser.": {
+  "said": "The bright spot got lost in the grey. Keep it white, or lift it out with an eraser.",
+  "file": "1ee5ccda7b8e.mp3"
  },
- "That's a nice round shape to build on.": {
-  "said": "That's a nice round shape to build on.",
-  "file": "3033f1c69b39.mp3"
+ "The ball is nicely round.": {
+  "said": "The ball is nicely round.",
+  "file": "bacb83cf1046.mp3"
  },
- "Next time, turn the page and look at the circle upside down. The flat bits show up straight away.": {
-  "said": "Next time, turn the page and look at the circle upside down. The flat bits show up straight away.",
-  "file": "59371ff3e72d.mp3"
+ "The ball isn't quite round yet. Turn the page upside down, and the flat bits show up.": {
+  "said": "The ball isn't quite round yet. Turn the page upside down, and the flat bits show up.",
+  "file": "75f1f71f51ba.mp3"
+ },
+ "The grey is smooth, with hardly any gaps.": {
+  "said": "The grey is smooth, with hardly any gaps.",
+  "file": "40abbdae3166.mp3"
+ },
+ "The shading looks scratchy. Use light strokes close together, in two or three layers.": {
+  "said": "The shading looks scratchy. Use light strokes close together, in two or three layers.",
+  "file": "0d65b4106643.mp3"
  },
  "Next time, put an orange on the table, and draw that.": {
   "said": "Next time, put an orange on the table, and draw that.",
-  "file": "2a05aacd9a79.mp3"
+  "file": "b551725d08fa.mp3"
  },
  "The shape is there. Narrow at the top, wide at the bottom.": {
   "said": "The shape is there. Narrow at the top, wide at the bottom.",
-  "file": "52536cd76860.mp3"
+  "file": "2ee34ba8bcd3.mp3"
  },
- "Next time, make the neck a bit narrower than feels right. That's what gives it away.": {
-  "said": "Next time, make the neck a bit narrower than feels right. That's what gives it away.",
-  "file": "d150b5e46458.mp3"
+ "The neck is too wide. Make it narrower than feels right.": {
+  "said": "The neck is too wide. Make it narrower than feels right.",
+  "file": "3780005c6d88.mp3"
  },
  "The grey fades slowly from right to left, so it looks round.": {
   "said": "The grey fades slowly from right to left, so it looks round.",
-  "file": "d3cd06731232.mp3"
+  "file": "bc4593a8d8eb.mp3"
  },
- "Your darkest dark is right under it, and that's what makes it sit.": {
-  "said": "Your darkest dark is right under it, and that's what makes it sit.",
-  "file": "ed2ec460d19f.mp3"
+ "The darkest part is right under the pear, so it sits on the table.": {
+  "said": "The darkest part is right under the pear, so it sits on the table.",
+  "file": "cc62e1370b85.mp3"
  },
- "Next time, go darker right under it, where it touches the table. One thin, dark line is enough.": {
-  "said": "Next time, go darker right under it, where it touches the table. One thin, dark line is enough.",
-  "file": "30f420a316f1.mp3"
- },
- "Next time, keep a small spot white on the left. Or lift it out with an eraser.": {
-  "said": "Next time, keep a small spot white on the left. Or lift it out with an eraser.",
-  "file": "08c287d2306e.mp3"
+ "The shadow is too light under the pear. Go darker right where it touches the table.": {
+  "said": "The shadow is too light under the pear. Go darker right where it touches the table.",
+  "file": "47933707de97.mp3"
  },
  "Next time, put a real one on the table, and draw that.": {
   "said": "Next time, put a real one on the table, and draw that.",
-  "file": "0c6120c6695b.mp3"
+  "file": "1221e222c4aa.mp3"
  },
  "The middle line is one smooth curve, and it carries the whole drawing.": {
   "said": "The middle line is one smooth curve, and it carries the whole drawing.",
-  "file": "19e2effd8ce9.mp3"
+  "file": "41d7f44d1010.mp3"
  },
- "Next time, draw the middle line in one sweep. Try it in the air first.": {
-  "said": "Next time, draw the middle line in one sweep. Try it in the air first.",
-  "file": "bcb00fe0017c.mp3"
+ "The middle line bends in small angles. Draw it in one sweep, and try it in the air first.": {
+  "said": "The middle line bends in small angles. Draw it in one sweep, and try it in the air first.",
+  "file": "2fa12b08caa1.mp3"
  },
  "Your strokes run out from the middle line, the way a real one grows.": {
   "said": "Your strokes run out from the middle line, the way a real one grows.",
-  "file": "01db16d623f5.mp3"
+  "file": "153476463cf3.mp3"
  },
- "Next time, slant the strokes more towards the tip, and never straight out.": {
-  "said": "Next time, slant the strokes more towards the tip, and never straight out.",
-  "file": "ef49bf00ba4a.mp3"
+ "The strokes go straight out. Slant them more towards the tip.": {
+  "said": "The strokes go straight out. Slant them more towards the tip.",
+  "file": "2d272ddd605c.mp3"
  },
  "The dark bands stand out, and give it a pattern.": {
   "said": "The dark bands stand out, and give it a pattern.",
-  "file": "5d48c1fd75a7.mp3"
+  "file": "6872056acf6d.mp3"
  },
- "Next time, press harder in the bands, so they stand out from the rest.": {
-  "said": "Next time, press harder in the bands, so they stand out from the rest.",
-  "file": "ced9232e1bcb.mp3"
+ "The dark bands hardly show. Press harder there, so they stand out.": {
+  "said": "The dark bands hardly show. Press harder there, so they stand out.",
+  "file": "42432c8b638c.mp3"
  },
  "It's darker near the middle line, so it has some depth.": {
   "said": "It's darker near the middle line, so it has some depth.",
-  "file": "2b4630a0f6f5.mp3"
+  "file": "de95a4440bc3.mp3"
  },
- "Next time, add a second layer close to the middle line. The edges can stay light.": {
-  "said": "Next time, add a second layer close to the middle line. The edges can stay light.",
-  "file": "f6f581c36217.mp3"
+ "The middle is as light as the edges. Add a second layer close to the middle line.": {
+  "said": "The middle is as light as the edges. Add a second layer close to the middle line.",
+  "file": "4d5e601644c1.mp3"
+ },
+ "A few thin gaps in the edge make it look like a real feather.": {
+  "said": "A few thin gaps in the edge make it look like a real feather.",
+  "file": "ebefca255f70.mp3"
+ },
+ "The edge is very smooth. Cut in two or three thin gaps, where a real feather splits.": {
+  "said": "The edge is very smooth. Cut in two or three thin gaps, where a real feather splits.",
+  "file": "30ab518c9a3b.mp3"
  },
  "Next time, try one that bends the other way.": {
   "said": "Next time, try one that bends the other way.",
-  "file": "8041ac00dbd1.mp3"
+  "file": "1433958aca63.mp3"
  },
  "It has a clear tip and a big round body.": {
   "said": "It has a clear tip and a big round body.",
-  "file": "5113e92ba9b4.mp3"
+  "file": "183331646c39.mp3"
  },
- "Next time, start with a bigger oval. The rest gets easier with more room.": {
-  "said": "Next time, start with a bigger oval. The rest gets easier with more room.",
-  "file": "3aeba9c05755.mp3"
+ "The body is small next to the tip. Start with a bigger oval.": {
+  "said": "The body is small next to the tip. Start with a bigger oval.",
+  "file": "efe613072412.mp3"
  },
  "The opening is dark, so it looks deep.": {
   "said": "The opening is dark, so it looks deep.",
-  "file": "5dacb980dabf.mp3"
+  "file": "6db8190229aa.mp3"
  },
- "Next time, go nearly black deep inside the opening. It pulls the whole drawing together.": {
-  "said": "Next time, go nearly black deep inside the opening. It pulls the whole drawing together.",
-  "file": "2d62427408ae.mp3"
+ "The opening is too light. Go nearly black deep inside it.": {
+  "said": "The opening is too light. Go nearly black deep inside it.",
+  "file": "6f36dd740fed.mp3"
  },
  "The upper left stays bright, so it's easy to see where the light is.": {
   "said": "The upper left stays bright, so it's easy to see where the light is.",
-  "file": "8dddc7d97428.mp3"
+  "file": "3b364b30f23f.mp3"
  },
- "Next time, leave more of the upper left white. Light needs some empty paper.": {
-  "said": "Next time, leave more of the upper left white. Light needs some empty paper.",
-  "file": "5b7ab7b43389.mp3"
+ "Both sides are almost the same grey. Leave more of the upper left white.": {
+  "said": "Both sides are almost the same grey. Leave more of the upper left white.",
+  "file": "4afd660eeb3d.mp3"
  },
  "Your ribs bend with the body, and that makes it look round.": {
   "said": "Your ribs bend with the body, and that makes it look round.",
-  "file": "1fd1003051a7.mp3"
+  "file": "d24c1654839a.mp3"
  },
- "Next time, bend the ribs more near the sides. Straight ones make it look flat.": {
-  "said": "Next time, bend the ribs more near the sides. Straight ones make it look flat.",
-  "file": "dfeb883a3b42.mp3"
+ "The ribs are too straight. Bend them more near the sides.": {
+  "said": "The ribs are too straight. Bend them more near the sides.",
+  "file": "1168035c9a08.mp3"
+ },
+ "The rings get closer together towards the tip.": {
+  "said": "The rings get closer together towards the tip.",
+  "file": "15471295429c.mp3"
+ },
+ "The rings at the top are hard to see. Add three or four, closer together near the tip.": {
+  "said": "The rings at the top are hard to see. Add three or four, closer together near the tip.",
+  "file": "9b822904074e.mp3"
  },
  "Next time, try it bigger. There's more room for the small rings.": {
   "said": "Next time, try it bigger. There's more room for the small rings.",
-  "file": "2dc5661104d2.mp3"
+  "file": "1e46fc22c144.mp3"
  },
  "The lid covers the top of the big circle, so it looks calm.": {
   "said": "The lid covers the top of the big circle, so it looks calm.",
-  "file": "cfc38e2dbacb.mp3"
+  "file": "ab3003e33d44.mp3"
  },
- "Next time, tuck the top of the big circle under the lid. It looks surprised when it all shows.": {
-  "said": "Next time, tuck the top of the big circle under the lid. It looks surprised when it all shows.",
-  "file": "8daceb4c44fe.mp3"
+ "The whole big circle shows, so the eye looks surprised. Tuck its top under the lid.": {
+  "said": "The whole big circle shows, so the eye looks surprised. Tuck its top under the lid.",
+  "file": "655fbfc37247.mp3"
  },
- "The centre is really dark, and that's where people look first.": {
-  "said": "The centre is really dark, and that's where people look first.",
-  "file": "4db36a4b5307.mp3"
+ "The centre is really dark, so it stands out.": {
+  "said": "The centre is really dark, so it stands out.",
+  "file": "6f8e2c1ad32d.mp3"
  },
- "Next time, go darker in the centre. Three layers work better than one hard one.": {
-  "said": "Next time, go darker in the centre. Three layers work better than one hard one.",
-  "file": "71b1518c99f0.mp3"
+ "The centre is too light. Add two more layers, until it's nearly black.": {
+  "said": "The centre is too light. Add two more layers, until it's nearly black.",
+  "file": "a57335d11f13.mp3"
  },
- "That little white spot brings it to life.": {
-  "said": "That little white spot brings it to life.",
-  "file": "21eda5bf0cb0.mp3"
+ "The little window is clean and white, so the eye shines.": {
+  "said": "The little window is clean and white, so the eye shines.",
+  "file": "9e91384edd87.mp3"
  },
- "Next time, keep the little window completely white. It's the brightest spot on the page.": {
-  "said": "Next time, keep the little window completely white. It's the brightest spot on the page.",
-  "file": "be70b2f092f3.mp3"
+ "The little window isn't white. Lift the grey out with an eraser.": {
+  "said": "The little window isn't white. Lift the grey out with an eraser.",
+  "file": "e3e419e5bca3.mp3"
  },
  "The skin fades out softly into the paper.": {
   "said": "The skin fades out softly into the paper.",
-  "file": "9aaf10637ef0.mp3"
+  "file": "f9bb41b86dee.mp3"
  },
- "Next time, let the shading on the skin fade out slowly, with lighter and lighter strokes.": {
-  "said": "Next time, let the shading on the skin fade out slowly, with lighter and lighter strokes.",
-  "file": "4f4257eca88e.mp3"
+ "The shading on the skin ends suddenly. Fade it out with lighter and lighter strokes.": {
+  "said": "The shading on the skin ends suddenly. Fade it out with lighter and lighter strokes.",
+  "file": "f75a092a0633.mp3"
  },
  "Your lashes curve, and get thin at the tip.": {
   "said": "Your lashes curve, and get thin at the tip.",
-  "file": "59b9c3f1ff9c.mp3"
+  "file": "2df207ebb2fa.mp3"
  },
- "Next time, flick each lash quickly and lift off. Slow ones come out thick.": {
-  "said": "Next time, flick each lash quickly and lift off. Slow ones come out thick.",
-  "file": "a48832abe19e.mp3"
+ "The lashes are thick at the ends. Flick each one quickly, and lift off.": {
+  "said": "The lashes are thick at the ends. Flick each one quickly, and lift off.",
+  "file": "1c60ee5b5ed7.mp3"
  },
  "Next time, draw the other one beside it.": {
   "said": "Next time, draw the other one beside it.",
-  "file": "6e44367aa90d.mp3"
+  "file": "067e85dcf654.mp3"
  },
- "You got a drawing onto paper. That's how everyone starts.": {
-  "said": "You got a drawing onto paper. That's how everyone starts.",
-  "file": "9c16271957a9.mp3"
+ "Your drawing is on paper now, and that's a real start.": {
+  "said": "Your drawing is on paper now, and that's a real start.",
+  "file": "b7d6f5d33574.mp3"
+ },
+ "Some parts aren't drawn yet. You can go back a step and add them.": {
+  "said": "Some parts aren't drawn yet. You can go back a step and add them.",
+  "file": "f715f881df54.mp3"
+ },
+ "The top is a bit lopsided. Draw the sides across from each other at the same slant.": {
+  "said": "The top is a bit lopsided. Draw the sides across from each other at the same slant.",
+  "file": "487f2061b52c.mp3"
+ },
+ "The top looks even now.": {
+  "said": "The top looks even now.",
+  "file": "7b62b146dacb.mp3"
+ },
+ "The three lines down don't match yet. Start each one at a corner, and go straight down.": {
+  "said": "The three lines down don't match yet. Start each one at a corner, and go straight down.",
+  "file": "c893e5e29f39.mp3"
+ },
+ "All three lines go straight down now.": {
+  "said": "All three lines go straight down now.",
+  "file": "0a86497e7092.mp3"
+ },
+ "The box is leaning to one side. Draw the three lines straight down.": {
+  "said": "The box is leaning to one side. Draw the three lines straight down.",
+  "file": "87c19a1047c0.mp3"
+ },
+ "The box stands straight now.": {
+  "said": "The box stands straight now.",
+  "file": "ca0c4a346fe9.mp3"
+ },
+ "The middle line stops early. Bring it down a little lower than the other two.": {
+  "said": "The middle line stops early. Bring it down a little lower than the other two.",
+  "file": "ed27d70ed61d.mp3"
+ },
+ "The middle line comes down far enough now.": {
+  "said": "The middle line comes down far enough now.",
+  "file": "c7d88000c7cb.mp3"
+ },
+ "The bottom is almost flat. Let it dip in the middle, just like the front of the top.": {
+  "said": "The bottom is almost flat. Let it dip in the middle, just like the front of the top.",
+  "file": "01462bd1bc8d.mp3"
+ },
+ "The bottom matches the top now.": {
+  "said": "The bottom matches the top now.",
+  "file": "b790b7887c93.mp3"
  }
 }

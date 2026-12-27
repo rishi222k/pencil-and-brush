@@ -9,14 +9,93 @@ export type PhoneCamera = "environment" | "user";
  */
 export const looksDown = (name: string, mac: boolean) => /desk view/i.test(name) || (mac ? !!name && !/facetime|macbook|imac|built-?in|display/i.test(name) : /phone|droidcam|iriun|camo\b/i.test(name));
 
+export const NO_MIC = "I can't hear you without the microphone. The buttons work.";
+export const MIC_OPTIONS = { echoCancellation: true, noiseSuppression: false, autoGainControl: true };
+
+/** An iPhone on silent mutes the voice unless the page asks for "playback", as a video would. That ends the microphone, so go back to "auto" before opening it. */
+export function audioMode(type: "playback" | "auto") {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = type;
+}
+
+/** Keep a separate mic-only grant independent of the camera. A late grant must never
+ * start a new recording after the learner has left the lesson. */
+export class LessonMic {
+  private track?: MediaStreamTrack;
+  private pending = false;
+  private stopListening?: () => void;
+  private ended = () => {};
+  constructor(private update: (state: { mic: boolean | null; micPending?: boolean; micError?: string }) => void) {}
+
+  attach(stream: MediaStream, stopListening: () => void) {
+    const track = stream.getAudioTracks()[0];
+    if (!track || track.readyState === "ended") {
+      stopListening();
+      this.update({ mic: null, micError: "Microphone disconnected. Tap Enable mic to reconnect." });
+      return;
+    }
+    this.track = track;
+    this.stopListening = stopListening;
+    this.ended = () => {
+      this.close();
+      this.update({ mic: null, micError: "Microphone disconnected. Tap Enable mic to reconnect." });
+    };
+    track.addEventListener?.("ended", this.ended);
+    this.update({ mic: true, micPending: false, micError: "" });
+  }
+
+  async toggle(gone: () => boolean, listen: (stream: MediaStream) => Promise<void>) {
+    if (this.pending || gone()) return;
+    if (this.track) {
+      this.track.enabled = !this.track.enabled;
+      this.update({ mic: this.track.enabled });
+      return;
+    }
+    this.pending = true;
+    this.update({ mic: null, micPending: true, micError: "" });
+    let stream: MediaStream | undefined;
+    audioMode("auto");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: false, audio: MIC_OPTIONS });
+      if (!gone()) await listen(stream);
+    } catch (e) {
+      if (!gone()) this.update({ mic: null, micError: e instanceof DOMException && e.name === "NotAllowedError"
+        ? "Allow Microphone in this site's browser settings, then tap Enable mic."
+        : "Microphone unavailable. Check your audio device and try again." });
+    } finally {
+      if (stream) for (const t of stream.getTracks()) if (t !== this.track) t.stop();
+      this.pending = false;
+      if (!gone() && !this.track) { audioMode("playback"); this.update({ mic: null, micPending: false }); }
+    }
+  }
+
+  /** Hears nothing from now on, but stays open. Phones and computers change how loud they play the moment a microphone closes, and we are still talking. */
+  deafen() {
+    if (this.track) this.track.enabled = false;
+    this.stopListening?.();
+    this.stopListening = undefined;
+  }
+
+  close() {
+    this.track?.removeEventListener?.("ended", this.ended);
+    this.track?.stop();
+    this.track = undefined;
+    this.stopListening?.();
+    this.stopListening = undefined;
+    audioMode("playback");
+  }
+}
+
 /** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
 export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
   const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
   const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
   let stream: MediaStream | null = null;
+  audioMode(audio ? "auto" : "playback");
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video, audio });
   } catch {
+    if (audio && !gone()) audioMode("playback");
     if (audio && !gone() && navigator.mediaDevices?.getUserMedia) {
       stream = await navigator.mediaDevices.getUserMedia({ video, audio: false }).catch(() => null);
     }
@@ -30,7 +109,7 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
   if (!stream) notes.push("I can't see without the camera, so tap Next after each part.");
   else {
     if (phone && actual && actual !== facingMode) notes.push(`I'm using the ${front ? "front" : "back"} camera. Check your paper is in view.`);
-    if (audio && !mic) notes.push("I can't hear you without the microphone. The buttons work.");
+    if (audio && !mic) notes.push(NO_MIC);
   }
   return { stream, phone, front, torch, mic, note: notes.join(" ") };
 }
@@ -39,6 +118,8 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
 export const PHOTO = 960;
 /** The same, for a step with a part too small to see from there. */
 export const CLOSE = 1280;
+/** And when the connection is slow. A smaller photo that arrives beats a sharp one that does not. */
+export const SMALL = 640;
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
 export function capture(video: HTMLVideoElement, lies = 0, most = PHOTO) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
@@ -55,10 +136,28 @@ export function clearer(px: Uint8ClampedArray | Uint8Array, n = 4, by = 1.35) {
   const k = Math.min(2.6, by * (215 / paper)), to = Uint8ClampedArray.from({ length: 256 }, (_, v) => 255 - (paper - v) * k);
   for (let i = 0; i < px.length; i += n) { px[i] = to[px[i]]; px[i + 1] = to[px[i + 1]]; px[i + 2] = to[px[i + 2]]; } return px;
 }
+/**
+ * Poor light, as the camera sees it: a page in the dark, or a bright patch where a lamp shines back from the paper and nothing can be seen.
+ * The model doesn't notice such a patch. It takes it for paper that is still empty, and asks for something that is already drawn.
+ */
+export function lightOf(px: Uint8ClampedArray | Uint8Array, w: number, h: number, n = 4): "dark" | "glare" | null {
+  const A = 32, B = 24, tiles = new Uint8Array(A * B), BURNT = 1, PAPER = 2, count = new Uint32Array(256); let all = 0;
+  for (let b = 0; b < B; b++) for (let a = 0; a < A; a++) {
+    let burnt = 0, of = 0, light = 0, colour = 0;
+    for (let y = (b * h / B) | 0; y < ((b + 1) * h / B | 0); y += 4) for (let x = (a * w / A) | 0; x < ((a + 1) * w / A | 0); x += 4) {
+      const i = (y * w + x) * n, r = px[i], g = px[i + 1], c = px[i + 2], v = (r * 3 + g * 6 + c) / 10, low = Math.min(r, g, c); count[v | 0]++; of++; light += v; colour += Math.max(r, g, c) - low; if (low >= 248) burnt++;
+    }
+    all += of; tiles[b * A + a] = burnt > of * 0.7 ? BURNT : light > 110 * of && light < 244 * of && colour < 45 * of ? PAPER : 0;
+  }
+  let top = 255; for (let seen = 0; top > 0 && (seen += count[top]) < all * 0.1; ) top--; if (top < 80) return "dark"; // even the brightest tenth of the picture is dim
+  // Only a patch with ordinary paper around it counts. Paper that is bright all over still shows its lines.
+  let patch = 0, paper = 0; for (let i = 0; i < tiles.length; i++) { if (tiles[i] === PAPER) paper++; if (tiles[i] !== BURNT) continue; const a = i % A, b = i / A | 0; let near = 0; for (let y = Math.max(0, b - 4); y <= Math.min(B - 1, b + 4); y++) for (let x = Math.max(0, a - 4); x <= Math.min(A - 1, a + 4); x++) if (tiles[y * A + x] === PAPER) near++; if (near > 8) patch++; }
+  return patch >= 8 && paper > patch ? "glare" : null;
+}
 /** `toCompare` is for the photo a model compares with the picture. Without it, the photo stays as the camera took it, like the one kept at the end. */
 export function photo(video: HTMLVideoElement, lies = 0, toCompare = false, most = PHOTO) {
-  const c = capture(video, lies, most); if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
-  return { image: c.toDataURL("image/jpeg", 0.85), w: c.width, h: c.height };
+  const c = capture(video, lies, most); let light: ReturnType<typeof lightOf> = null; if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); light = lightOf(all.data, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
+  return { image: c.toDataURL("image/jpeg", most > SMALL ? 0.85 : 0.7), w: c.width, h: c.height, light };
 }
 
 /**

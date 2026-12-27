@@ -32,12 +32,14 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 The first visit opens with three short screens: what it does, a hello out loud in any of the 11 languages, and how it sees your page. **Start drawing** then goes straight to the first warm-up. **How it works**, under the catalog, opens them again.
 
-1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is four short warm-ups: lines, shades, a box and a ball. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
+1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is six short warm-ups: lines, solid shapes and perspective, all with lines only, then shades, a box and a ball. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow fills the screen. When a step begins, its new lines draw themselves, so you can see how they go. Tap **Replay** to watch that once more. Your paper stays live in a small picture, which you can tap to make bigger.
-5. When your hand rests, it takes a look. If something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange.
+5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange. It brings up at most two things a step by itself, and tells you when one got better.
 6. Say "next", "go back", "say that again", "is this right?", or ask anything. The lesson only moves when you say so.
+
+Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
 
 There is no score. When you finish, you see your drawing next to the picture you followed. It says up to three things that work in yours, one thing to try next time, and what could come next.
 
@@ -93,9 +95,9 @@ Evidence as of 27 December 2026. The results below come from different kinds of 
 | Evidence | What it establishes |
 | --- | --- |
 | [One Pear with a real pencil](docs/path.md#what-the-camera-can-and-cant-see) | Twenty minutes on paper, with a phone as the camera. It heard everything, but moved on too early twice and left some questions unanswered. Both are changed since, and not drawn again yet. |
-| [Whole lessons in our tests](tests/lesson-run.test.ts) | All 39 steps of the eight drawings can be finished with stand-ins for the camera, the voice and Sarvam. Lost connections, refused permissions, repeated commands, changing between English and Hindi and starting again are covered too. |
-| [The real vision model on pretend pages](docs/path.md#what-the-camera-can-and-cant-see) | At two tilts of the page it accepted all 46 finished steps of the four figures, noticed 44 of 46 steps that weren't drawn yet, and 19 of 22 parts we left out. Thin lines and the last layer of shading can fool it. |
-| [The look at a finished drawing](docs/path.md#after-a-drawing) | On our own pictures at two tilts, it saw 161 of 164 things that were there, and held back praise for 93 of 100 that weren't yet. Not tried on a real page yet. |
+| [Whole lessons in our tests](tests/lesson-run.test.ts) | All 47 steps of the ten drawings can be finished with stand-ins for the camera, the voice and Sarvam. Lost connections, refused permissions, repeated commands, changing between English and Hindi and starting again are covered too. |
+| [The real vision model on pretend pages](docs/path.md#what-the-camera-can-and-cant-see) | At two tilts of the page it accepted all 46 finished steps of the four figures, noticed 44 of 46 steps that weren't drawn yet, and 19 of 22 parts we left out. The two line-only warm-ups, Shapes and Perspective, got all 16, all 16 and all 18. Thin lines and the last layer of shading can fool it. |
+| [The look at a finished drawing](docs/path.md#after-a-drawing) | On our own pictures at two tilts, it saw 203 of 206 things that were there, and held back praise for 115 of 122 that weren't yet. Not tried on a real page yet. |
 | [Earlier voice trials](docs/lesson-trials.md) | Computer voices in 11 languages, on an earlier drawing. An answer was ready to play about 0.7 seconds after the question ended. |
 | Still to check | Shading 101, the Feather, the Shell and the Eye on real paper, different light, people fluent in each language, and a beginner finishing without help. |
 
@@ -109,12 +111,16 @@ cd pencil-and-brush
 npm ci
 ```
 
-For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private.
+For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private. On Vercel, the same server-side variable must be available to the deployment you test. For a branch preview, check the Preview environment and branch scope, then redeploy. Never put this key in client code.
+
+On the setup screen, **Test voice** plays a sample. **Test mic** checks input locally and stops as soon as it detects sound or after five seconds of listening. To talk during a lesson, leave **Let it hear me while I draw** ticked, or tap **Enable mic** later. If access was blocked, allow the microphone in your browser's site settings and try again. **Replay** also resumes audio after a browser pause.
 
 - **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
-- **Follow the pictures without a key** — run `npm run dev`. With no talk relay the app shows the steps, and can't look or talk.
+- **Follow the pictures without a key** — run `npm run dev`. Recorded instructions play in English, Hindi and Tamil. The camera stays on the device, and live conversation and page feedback are unavailable.
 - **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
-- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the eight whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
+- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the ten whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
+
+For a release, see [browser tests, cost estimates and the language checklist](docs/release-checks.md).
 
 ## Find your way around
 
@@ -131,6 +137,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 | `src/lib/pencils.ts` | The pencils someone can have, and which one a step's tip should name |
 | `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi, the way friends talk |
 | `src/server/lines/` | The same sentences in nine more languages, written by Sarvam 105B in that tone (`lab/lines.ts`) and read again by a second model (`lab/lines-check.ts`) |
+| `src/lib/tips/` | The pencil tips in those nine languages, written and read the same way. A page loads only the file for its own language |
 | `src/live/wire.ts`, `src/live/ears.ts` | Live speech connection, reconnection and local voice detection |
 | `src/lib/path.ts` | What comes next, said at the end of a drawing |
 | `src/lib/progress.ts` | What you have drawn and when, what to offer next, and your pencils |
@@ -148,7 +155,7 @@ Next.js, React, Tailwind and shadcn/ui, on Vercel.
 
 ## Where the drawings come from
 
-All eight are our own drawings, and nothing in them is traced or copied. Their steps roughly follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours. [docs/path.md](docs/path.md) names every lesson we learnt from.
+All ten are our own drawings, and nothing in them is traced or copied. Their steps roughly follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours. [docs/path.md](docs/path.md) names every lesson we learnt from.
 
 The first version of the app used drawings from E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks/74518) (1913), from Project Gutenberg, which is out of copyright in the US and in India. They are no longer in the app. Our tests still use them.
 
@@ -156,10 +163,12 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
 
+While a lesson runs, the app counts what goes wrong, such as a look that took too long, a lamp shining on the page or a question that got no answer. It sends those counts to our own server's log so we can fix them. A note has the drawing, the step, the language, how long things took, and the kind of phone and browser, such as "iPhone, Safari". It never has photos, sound or anything anyone said, and nothing in it says who drew. The server only keeps names from [its own list](src/server/note.ts) and numbers, whatever a browser sends.
+
 The separate local development option `?record` saves media and session notes to `lab/out/trial`. Use it only with permission from everyone involved. Keep recordings out of Git.
 
 ## Team
 
 **2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
 
-Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw whole lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself.
+Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw whole lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself. The corrections it now gives while you draw, in words about your own page and never more than two a step, are Prithvi's as well ([how they work](docs/while-you-draw.md)), with the technique tips, the mic controls and the [release checks](docs/release-checks.md).

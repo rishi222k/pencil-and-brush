@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, EyeOff, Flashlight, Mic, MicOff, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, EyeOff, Flashlight, Grid3x3, Mic, MicOff, RotateCcw, Volume2, X } from "lucide-react";
+import { hasRecordings } from "@/live/voices";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, instruction, permissionNote } from "@/lib/lesson-text";
@@ -10,6 +11,7 @@ import { Guide } from "./guide";
 import { Notch, Wave, isOpen, panel } from "./notch";
 import { HowDark } from "./pencils";
 import { Step } from "./step";
+import { useTips } from "./tips";
 
 const STATUS = { idle: "", connecting: "Getting ready", watching: "Watching you draw", checking: "Looking closely" };
 
@@ -25,14 +27,17 @@ function Finished({ s, on, onTap }: { s: LessonState; on: boolean; onTap: () => 
     <button type="button" onClick={onTap} aria-pressed={on} aria-label={on ? "Back to this step" : "See the finished drawing"}
       className={`${room(isOpen(s))} absolute ${CORNER[s.drawing.corner ?? "right"]} z-10 rounded-2xl text-center text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring`}>
       <Step drawing={s.drawing} step={on ? s.step : end} label="" className="size-18 rounded-2xl ring-1 ring-foreground/10 short:size-14 md:size-28" />
-      <span className="block pt-1 text-muted-foreground">{on ? t.thisStep : t.finished}</span>
+      <span className={`mx-auto mt-0.5 block w-fit rounded-full px-1.5 text-muted-foreground ${s.grid ? "bg-paper" : ""}`}>{on ? t.thisStep : t.finished}</span>
     </button>
   );
 }
 
+/** A box with two lines across and two down, like the grid in a phone's camera. The picture is a little taller than its card, so the box keeps to the part that is always in sight. It helps to see how big things are and where they go. */
+const GridLines = () => <svg aria-hidden viewBox="0 0 300 300" className="pointer-events-none absolute inset-[5.6%] size-[88.8%] text-foreground/30"><path d="M1 1H299V299H1ZM100 1V299M200 1V299M1 100H299M1 200H299" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" strokeWidth={1.25} /></svg>;
+
 /** Which pencil and how to move it, beside a close look at the texture it gives. */
 function How({ s, have }: { s: LessonState; have: Pencil[] }) {
-  const how = howTo(s.drawing, s.step, s.lang, have), n = s.drawing.stages.length, { read } = useLetters(s.lang); if (!how) return null;
+  const how = howTo(s.drawing, s.step, s.lang, have, useTips(s.lang)), n = s.drawing.stages.length, { read } = useLetters(s.lang); if (!how) return null;
   return (
     <div className="flex min-h-17 items-center gap-4 short:min-h-14 short:gap-3 short:text-sm">
       <span aria-hidden className="size-16 shrink-0 rounded-full bg-paper ring-1 ring-foreground/10 short:size-12 md:size-18" style={{ backgroundImage: `url(/lessons/${s.drawing.id}-close.webp)`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(s.step / (n - 1)) * 100}% 0` }} />
@@ -59,10 +64,23 @@ function Talk({ s }: { s: LessonState }) {
   );
 }
 
-/** On a phone there is room for the last thing said. It takes the place of the pencil tip while it matters. */
+/** Keep the observation on the phone when the voice follows it with "Say next". */
 function Latest({ s }: { s: LessonState }) {
-  const x = s.talk.at(-1)!, text = useLetters(s.lang).read(x.text);
-  return <p className={`line-clamp-3 min-h-17 content-center text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${text}”` : text}</p>;
+  const last = s.talk.at(-1)!, previous = s.talk.at(-2);
+  const x = last.cue && previous?.step === s.step && previous.who === "app" ? previous : last;
+  const text = useLetters(s.lang).read(x.text);
+  return <p key={text} aria-live="polite" className={`max-h-[4lh] min-h-17 content-center overflow-y-auto text-pretty short:min-h-14 ${x.who === "you" ? "text-muted-foreground" : "text-lg leading-snug short:text-base"}`}>{x.who === "you" ? `“${text}”` : text}</p>;
+}
+
+/** Whether it can hear them, always in sight. Off, or never allowed, is one tap away from on. */
+function MicSwitch({ s, onClick }: { s: LessonState; onClick: () => void }) {
+  if (s.mode !== "sarvam" || s.micLimit) return null;
+  return (
+    <Button variant="secondary" className="h-9 w-9 shrink-0 gap-1.5 px-0 text-sm md:w-30" onClick={onClick} disabled={s.micPending} aria-pressed={s.mic ?? false}>
+      {s.mic ? <Mic /> : <MicOff className="text-light" />}
+      <span className="sr-only md:not-sr-only">{s.micPending ? "Connecting" : s.mic === null ? "Enable mic" : s.mic ? "Mic on" : "Mic off"}</span>
+    </Button>
+  );
 }
 
 /** What the camera makes of the page, in a few words, and the switches that belong to it. */
@@ -72,7 +90,6 @@ function Seeing({ s, act }: { s: LessonState; act: LessonActions }) {
     <div className="flex h-full flex-col justify-between py-0.5">
       <p role="status" className="flex items-center gap-2.5 leading-snug">{lost && !looking && !s.talking ? <EyeOff className="size-5 shrink-0 text-light" aria-hidden /> : <Wave on={s.talking || looking} />}<span className="text-pretty">{looking ? t.looking : lost ? t.covered : s.view ? t.sees : ""}</span></p>
       <div className="flex gap-2">
-        {s.mic !== null && <Button variant="secondary" size="icon" className="size-11" onClick={act.toggleMic} aria-label="Microphone" aria-pressed={s.mic}>{s.mic ? <Mic /> : <MicOff />}</Button>}
         {s.torch !== null && <Button variant={s.torch ? "default" : "secondary"} size="icon" className="size-11" onClick={act.toggleTorch} aria-label="Light the paper" aria-pressed={s.torch}><Flashlight /></Button>}
         <Button variant="secondary" size="icon" className="size-11" onClick={act.stop} aria-label={t.stop}><X /></Button>
       </div>
@@ -82,7 +99,7 @@ function Seeing({ s, act }: { s: LessonState; act: LessonActions }) {
 
 export type LessonActions = {
   attach: (v: HTMLVideoElement | null) => void; toggleEye: () => void; toggleMic: () => void; stop: () => void; toggleTorch: () => void;
-  check: () => void; next: () => void; back: () => void; repeat: () => void;
+  check: () => void; next: () => void; back: () => void; repeat: () => void; toggleGrid: () => void;
 };
 
 /** The drawing they follow is the main thing. Beside it: what to do, and the talk. The camera is small, because it is there for the app. */
@@ -91,7 +108,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
   if (ahead !== null && ahead !== s.step) setAhead(null); // a new step always shows itself
   const { drawing } = s, steps = drawing.stages.length, last = s.step === steps - 1, end = ahead === s.step;
   const waiting = s.status === "connecting", camera = !!s.stream || waiting, open = isOpen(s), look = !!s.seen && !!s.stream && canLook;
-  const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || (s.eye !== "small" && s.eye !== "glance"));
+  const latest = s.talk.at(-1), fresh = !!latest && latest.step === s.step && (latest.who === "you" || latest.cue || (s.eye !== "small" && s.eye !== "glance"));
   const tone = waiting ? undefined : drawing.stages[s.step].how?.tone, height = { height: open ? "var(--open-h)" : "var(--small-h)" };
   return (
     <main lang={code} data-camera={camera} className="lesson relative flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[minmax(0,1fr)_var(--side)] md:gap-6 md:p-4 md:pr-6">
@@ -108,9 +125,11 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
           <div className="relative min-h-0 flex-1 [container-type:size]">
             <div className={`${room(open)} absolute top-1/2 left-1/2 aspect-square w-[min(100cqw,112cqh)] -translate-x-1/2 -translate-y-1/2`}>
               <Guide drawing={drawing} step={end ? steps - 1 : s.step} show={s.show} still={end || waiting} className="size-full" />
+              {s.grid && !waiting && <GridLines />}
             </div>
             <Finished s={s} on={end} onTap={() => setAhead(end ? null : s.step)} />
-            {!waiting && !end && <Button variant="secondary" className={`${room(open)} absolute bottom-0 ${drawing.corner === "left" ? "right-0" : "left-0"} h-11 gap-2 px-4 text-base short:w-11 short:px-0`} onClick={act.repeat}><RotateCcw /><span className="short:sr-only">{t.again}</span></Button>}
+            {!waiting && !end && <div className={`${room(open)} absolute bottom-0 ${drawing.corner === "left" ? "right-0 flex-row-reverse" : "left-0"} flex gap-2`}><Button variant="secondary" className="h-11 gap-2 px-4 text-base short:w-11 short:px-0" onClick={act.repeat}>{s.mode === "sarvam" || hasRecordings(s.lang) ? <Volume2 /> : <RotateCcw />}<span className="short:sr-only">{t.again}</span></Button>
+              <Button variant={s.grid ? "default" : "secondary"} className="h-11 w-11 gap-2 px-0 text-base md:w-auto md:px-4 short:w-11 short:px-0" onClick={act.toggleGrid} aria-pressed={s.grid}><Grid3x3 /><span className="sr-only md:not-sr-only short:sr-only">{t.grid}</span></Button></div>}
           </div>
         </div>
       </section>
@@ -122,6 +141,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
               <p className="mr-auto font-medium text-muted-foreground">{waiting ? "" : `${t.step} ${s.step + 1} ${s.lang === "en-IN" ? "of" : "/"} ${steps}`}</p>
               {tone && <HowDark tone={tone} label={t.howDark} />}
               {!waiting && <LettersSwitch lang={s.lang} />}
+              {!waiting && <MicSwitch s={s} onClick={act.toggleMic} />}
               {!camera && <Button variant="secondary" size="icon" className="hidden size-11 md:inline-flex" onClick={act.stop} aria-label={t.stop}><X /></Button>}
             </div>
             <p className={`min-h-[2lh] md:min-h-[3lh] font-heading font-medium text-pretty ${english ? "text-2xl leading-tight tracking-tight short:text-xl md:text-[clamp(1.625rem,3.9dvh,2.25rem)]" : "text-xl leading-snug md:text-[clamp(1.375rem,3.4dvh,1.875rem)]"}`} aria-live="polite">{(!waiting && read(instruction(drawing, s.step, s.lang, s.task))) || t.wait}</p>
@@ -129,11 +149,11 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
           {!waiting && <div className={`${fresh ? "hidden md:block" : ""} ${open ? "md:[@media(max-height:46rem)]:hidden" : ""}`}><How s={s} have={have} /></div>}
         </div>
         {fresh && <div className="md:hidden"><Latest s={s} /></div>}
-        {s.note && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{read(permissionNote(s.note, s.lang))}</p>}
+        {(s.micError || s.note) && <p role="status" className="shrink-0 text-muted-foreground short:text-sm">{s.micError || read(permissionNote(s.note, s.lang))}</p>}
         <Talk s={s} />
         <div className="flex shrink-0 gap-2">
           <Button variant="secondary" size="icon" className="size-14 [&_svg]:size-5" disabled={waiting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
-          {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.eye === "fix" ? t.recheck : t.check}</Button>}
+          {look && <Button variant={s.ready ? "secondary" : "default"} className="h-auto min-h-14 min-w-0 flex-1 px-3 text-lg whitespace-normal" disabled={s.status !== "watching"} onClick={act.check}>{s.status === "checking" ? t.looking : s.eye === "fix" ? t.recheck : t.check}</Button>}
           <Button variant={look && !s.ready ? "secondary" : "default"} className={`h-auto min-h-14 px-6 text-lg whitespace-normal ${look ? "" : "flex-1"}`} disabled={waiting} onClick={act.next}>{last ? t.finish : t.next}</Button>
         </div>
       </section>

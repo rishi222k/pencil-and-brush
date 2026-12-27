@@ -1,15 +1,17 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, Pencil as PencilIcon } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowLeft, Check, Mic, Pencil as PencilIcon, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPass } from "@/lib/api";
-import type { PhoneCamera } from "@/lib/camera";
+import { audioMode, MIC_OPTIONS, type PhoneCamera } from "@/lib/camera";
 import { instruction } from "@/lib/lesson-text";
 import { afterwards } from "@/lib/path";
 import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState, type Services } from "@/lib/lesson";
 import { Room } from "@/lib/room";
+import { Voice } from "@/lib/voice";
+import { hasRecordings } from "@/live/voices";
 import type { Drawing } from "@/lib/lessons";
 import { fresh, pick, store, type Progress } from "@/lib/progress";
 import { FirstTime } from "./first-time";
@@ -19,6 +21,7 @@ import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
 import { Tilting } from "./sketch";
 import { Step } from "./step";
+import { loadTips } from "./tips";
 
 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
 const Photo = ({ src, alt, className }: { src: string; alt: string; className: string }) => <img src={src} alt={alt} className={className} />;
@@ -39,20 +42,21 @@ function latency(average: number | null, slowest: number | null) {
   return average === null ? "No timings yet" : `Average ${average} ms · Slowest ${slowest} ms`;
 }
 
-/** What works in their drawing, and one thing to try. The words are never about them, only about what is on the page. */
+/** What works in their drawing, what to work on, and roughly how close it is. The words are never about them, only about what is on the page. */
 function LookingBack({ s }: { s: LessonState }) {
   const { t, read, code } = useLetters(s.lang), { after } = s; if (!after) return null;
   if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none">{t.lookingBack}</p>;
   const row = "flex gap-3 text-lg leading-snug text-pretty";
   return (
     <section className="space-y-5 rounded-3xl bg-card p-5" aria-live="polite">
+      {after.back.match !== null && <div><p className="font-heading text-2xl font-medium">{t.match.replace("%", String(after.back.match))}</p><p className="text-muted-foreground">{t.guess}</p></div>}
       <div className="space-y-2.5">
         <h2 className="text-muted-foreground">{t.working}</h2>
         <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
       </div>
       <div className="space-y-2.5">
         <h2 className="text-muted-foreground">{t.nextTime}</h2>
-        <p className={row} lang={code}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-peach text-peach-foreground"><PencilIcon className="size-3.5" /></span>{read(after.said.next)}</p>
+        <ul className="space-y-2.5" lang={code}>{after.said.next.map((n) => <li key={n} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-peach text-peach-foreground"><PencilIcon className="size-3.5" /></span>{read(n)}</li>)}</ul>
       </div>
     </section>
   );
@@ -62,10 +66,10 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
   const next = afterwards(progress, s.lang), { t, read, code } = useLetters(s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 md:max-w-2xl">
-      <div className="space-y-8">
+      <div className="space-y-5">
         <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
           <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
-          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl object-cover ${s.facing ? "-scale-x-100" : ""}`} />}
+          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
         <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
         <LookingBack s={s} />
@@ -99,6 +103,48 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
   );
 }
 
+/**
+ * Before they begin: does it sound right, and can it hear them? The microphone test stays on the device and ends by itself.
+ * What happens is said in one place that keeps its size, so nothing jumps.
+ */
+function SoundCheck({ lang, voices, usual }: { lang: Lang; voices: boolean; usual: string }) {
+  const now = useRef<{ kind: "voice" | "mic"; end: () => void } | null>(null), [busy, setBusy] = useState<"voice" | "mic" | null>(null), [says, setSays] = useState("");
+  useEffect(() => { const end = () => { now.current?.end(); now.current = null; }; addEventListener("pagehide", end); return () => { removeEventListener("pagehide", end); end(); }; }, []);
+  /** Starts one test, and gives back how it ends. Starting another, or tapping the same one again, ends the one before. */
+  const begin = (kind: "voice" | "mic", close: () => void) => {
+    const mine = { kind, end: close }; now.current = mine; setBusy(kind); setSays("");
+    return { gone: () => now.current !== mine, over: (text = "") => { if (now.current !== mine) return; now.current = null; close(); setBusy(null); setSays(text); } };
+  };
+  const stopped = (kind: "voice" | "mic") => { const was = now.current; was?.end(); now.current = null; setBusy(null); setSays(""); return was?.kind === kind; };
+  const voice = async () => {
+    if (stopped("voice")) return; audioMode("playback");
+    const v = new Voice(hasRecordings(lang) ? lang : undefined), t = begin("voice", () => v.close());
+    try { await v.say("Take your time.", lang, () => {}); t.over(); } catch { t.over("Couldn't play the voice. Check your sound and try again."); }
+  };
+  const mic = async () => {
+    if (stopped("mic")) return; audioMode("auto");
+    const ctx = new AudioContext(); let stream: MediaStream | undefined, timer: ReturnType<typeof setInterval> | undefined;
+    const t = begin("mic", () => { clearInterval(timer); stream?.getTracks().forEach((x) => x.stop()); void ctx.close().catch(() => {}); audioMode("playback"); });
+    setSays("Allow the microphone. This test stays on your device.");
+    try {
+      void ctx.resume().catch(() => {}); stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_OPTIONS, video: false });
+      if (t.gone()) { stream.getTracks().forEach((x) => x.stop()); return; }
+      const meter = ctx.createAnalyser(), samples = new Float32Array(1024); meter.fftSize = samples.length; ctx.createMediaStreamSource(stream).connect(meter);
+      setSays("Say a few words."); const end = performance.now() + 5000;
+      timer = setInterval(() => { meter.getFloatTimeDomainData(samples); if (samples.some((x) => Math.abs(x) > 0.02)) t.over("I can hear you."); else if (performance.now() >= end) t.over("I didn't hear anything. Check your microphone and try again."); }, 80);
+    } catch { t.over("I couldn't use the microphone. Check it in this site's browser settings."); }
+  };
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        {voices && <Button variant="secondary" className="h-12 text-base" onClick={() => void voice()}><Volume2 />{busy === "voice" ? "Stop" : "Test voice"}</Button>}
+        <Button variant="secondary" className="h-12 text-base" onClick={() => void mic()}><Mic />{busy === "mic" ? "Stop" : "Test mic"}</Button>
+      </div>
+      <p role="status" className="min-h-[2lh] text-sm text-muted-foreground">{says || usual}</p>
+    </div>
+  );
+}
+
 export function DrawingApp({ services }: { services: Services }) {
   const [lesson] = useState(() => new Room(services));
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
@@ -108,17 +154,19 @@ export function DrawingApp({ services }: { services: Services }) {
   const setLang = (l: Lang) => { setPicked(l); if (progress) store.set({ ...progress, lang: l }); };
   const [own, setOwn] = useState(false);
   const [camera, setCamera] = useState<PhoneCamera>("environment");
+  const [useMic, setUseMic] = useState(true);
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
   /** The first-time screens, opened again from the catalog. */
   const [tour, setTour] = useState(false);
   const across = camera === "user";
-  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera); };
+  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera, 0, useMic); };
   /** They have seen how it works, so it doesn't open by itself again. */
   const met = () => { store.set({ ...(progress ?? fresh()), lang }); setTour(false); };
   const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
+  useEffect(() => { void loadTips(lang); }, [lang]); // before a lesson starts, so its first tip is already in their language
   // Leaving the page must end the camera, the microphone and the open connection.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
@@ -129,10 +177,14 @@ export function DrawingApp({ services }: { services: Services }) {
         <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
           <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Show me your page</h1>
-          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Rest your phone above your paper, back camera down, so I can see the whole page."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span></p>
+          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Rest your phone above your paper, on a few books or a stand, back camera down. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup !== "settings" && setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
         </div>
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
+        <div className="space-y-3">
+          {services.sarvam && <label className="flex min-h-11 items-center gap-3 text-lg"><input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} className="size-5 accent-foreground" />Let it hear me while I draw</label>}
+          <SoundCheck key={lang} lang={lang} voices={services.sarvam || hasRecordings(lang)} usual={!services.sarvam ? "Live help isn't connected here. The steps are read out in English, Hindi and Tamil." : useMic ? "Your browser will ask for the camera and the microphone when you begin." : "It will still talk to you. Tap Enable mic during a step to talk back."} />
+        </div>
         <Pencils have={progress?.pencils ?? []} onChange={(pencils) => store.set({ ...(progress ?? fresh()), pencils })} />
         <div className="hidden pointer-coarse:block">
           <Choice id="camera" label="Camera for drawings" value={camera} options={{ environment: "Back camera", user: "Front camera" }} onChange={setCamera} />
@@ -140,7 +192,7 @@ export function DrawingApp({ services }: { services: Services }) {
       </div>
       <div className="space-y-4">
         <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
-        <p className="text-sm text-muted-foreground">{services.sarvam ? "While you draw, your camera and voice go to Sarvam so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
+        <p className="text-sm text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam so it can see and hear you. This app does not save them." : "Your camera and the mic test stay on this device."}</p>
       </div>
     </main>
   );
@@ -149,7 +201,7 @@ export function DrawingApp({ services }: { services: Services }) {
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={met} onStart={() => { met(); setReady(true); start(pick(progress ?? fresh())); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic); }} /></Letters>;
 
-  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
+  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

@@ -21,15 +21,15 @@ export class Trial {
   drops = 0;
   connectionFailures = 0;
   private pending: { id: number; at: number } | null = null;
-  private vision = { started: 0, successful: 0, failed: 0, timedOut: 0, abandoned: 0 };
+  private vision = { started: 0, looks: 0, successful: 0, failed: 0, timedOut: 0, abandoned: 0 };
   private checks: number[] = [];
   private rupees = 0;
 
   /** `looks` is how many times the model is asked for this one check. */
-  checking(id: number, looks = 1) {
-    this.vision.started++;
+  checking(id: number, looks = 1, rupees = PRICE.look * looks) {
+    this.vision.started++; this.vision.looks += looks;
     this.pending = { id, at: performance.now() };
-    this.rupees += PRICE.look * looks;
+    this.rupees += rupees;
   }
   checked(id: number, ok: boolean, speaking: boolean, listening: boolean) {
     if (this.pending?.id !== id) return;
@@ -52,7 +52,7 @@ export class Trial {
   sent(m: Up | ArrayBuffer, lang: Lang) {
     if (m instanceof ArrayBuffer) this.rupees += m.byteLength / 32_000 * PRICE.secondHeard;
     else if (m.t === "judge") this.rupees += PRICE.meaning;
-    else if (m.t === "answer" || (m.t === "tell" && !(m.plain && lang === "en-IN"))) this.rupees += PRICE.answer;
+    else if (m.t === "answer") this.rupees += PRICE.answer; else if (m.t === "tell" && lang !== "en-IN") this.rupees += m.note.length * (PRICE.translatedLetter - PRICE.letter);
   }
   spoken(letters: number) { this.rupees += letters * PRICE.letter; }
   prepared = (letters: number, lang: Lang) => { this.rupees += Math.min(600, letters) * (lang === "en-IN" ? PRICE.letter : PRICE.translatedLetter); };
