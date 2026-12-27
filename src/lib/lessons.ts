@@ -43,7 +43,7 @@ const sketch = (category: Category, difficulty: Difficulty, id: string, title: s
  * Every drawing in the app, in the order they are best learnt: Shading 101 first, then the figures, each from easy to hard. The steps are fixed, so everyone learns the same drawing the same way. Models only
  * watch, compare and speak. The pictures are our own, made by scripts/draw_*.py. The order of the steps is the one drawing lessons share,
  * such as Guptill's "Sketching and Rendering in Pencil" (1922): light shapes, outline, one even grey for the shadow side, soft layers,
- * darkest darks. Shading 101 is what comes before any of that: lines, shades, a shape with flat sides, and a round one.
+ * darkest darks. Shading 101 is what comes before any of that: lines, solid shapes and perspective with lines only, then shades, a shape with flat sides, and a round one.
  */
 export const DRAWINGS: Drawing[] = [
   { ...sketch("shading", "easy", "lines", "Lines", "Loose lines", "Slants, curves, circles and ovals. They loosen up your hand.", "a warm-up page of pencil lines in four rows: slanted lines, S curves, circles and ovals", [
@@ -52,6 +52,18 @@ export const DRAWINGS: Drawing[] = [
     ["Now a row of circles. Draw each one in one go, all about the same size.", "a row of circles under the curves", undefined, { pencil: "HB, light", hand: "Circle in the air first, then let the pencil down while you're still moving." }],
     ["Last row, ovals. Lean them all the same way.", "a row of tilted ovals at the bottom", undefined, { pencil: "HB, light", hand: "The same round movement, only flatter. Wobbly ones are fine." }],
   ], "That's your hand warmed up. Every sketch you make is built from these four."), corner: "low" },
+  sketch("shading", "easy", "shapes", "Shapes", "Solid shapes", "Box, cylinder, cone and pyramid. Almost anything you draw starts from these.", "a page of four solid shapes, drawn with lines only: a box, a cylinder, a cone and a pyramid", [
+    ["First a box, at the upper left. A flat diamond, three lines down, and join them below.", "a box at the upper left, with a flat diamond on top and two sides under it", undefined, { pencil: "HB, light", hand: "The diamond is flatter than you think. Lines go straight down." }],
+    ["Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.", "a cylinder to the right of the box, with an oval on top and a curved bottom", undefined, { pencil: "HB, light", hand: "Draw the oval in one go. The bottom curve bends just like the front of it." }],
+    ["Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.", "a cone under the box, with its point at the top and a curved bottom", undefined, { pencil: "HB, light", hand: "Round off the two bottom corners. Sharp ones make it look flat." }],
+    ["Last, a pyramid beside the cone. Three lines down from one point, and two to join them.", "a pyramid to the right of the cone, with its point at the top and two sides", undefined, { pencil: "HB, light", hand: "Keep the middle line a bit off centre, so one side is wider than the other." }],
+  ], "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere."),
+  sketch("shading", "easy", "perspective", "Perspective", "Near and far", "One line and one dot, and flat squares turn into boxes.", "a page about perspective, drawn with lines only: one long line with a dot on it, and three boxes whose edges all run to that dot", [
+    ["One long line across the page, a little above the middle. Then a clear dot halfway along it.", "one long level line across the page, with a dot in the middle of it", undefined, { pencil: "HB, light", hand: "Swing your whole arm for the long line. A ruler is fine too." }],
+    ["Now three squares. Two under the line, left and right. The third above it, over the dot.", "three squares: two under the line, on the left and on the right, and one above the line in the middle", undefined, { pencil: "HB, light", hand: "Sides straight up and down. About the same size is close enough." }],
+    ["Light lines from the two lower squares to the dot. Then close each box, a little way along.", "light lines from the two lower squares to the dot, closed at the back so that both look like boxes", undefined, { pencil: "HB, barely touching", hand: "Skip any line that would cross its own square. Watch the dot." }],
+    ["Last step. The same for the top square, from its bottom corners. You see this box from below.", "two light lines from the top square to the dot, closed by a short level line", undefined, { pencil: "HB, a little firmer", hand: "Level lines stay level. Then go over the edges you can see." }],
+  ], "One dot, and three flat squares turned into boxes. That's how perspective works."),
   { ...sketch("shading", "easy", "shades", "Shades", "Light to dark", "Four greys and a slow change. All shading is made of these.", "four small boxes in a row that go from white to very dark, with a long shaded strip under them", [
     ["Draw a long box across the page, and split it into four with three lines.", "a long box, split into four", undefined, { pencil: "HB, light", hand: "No ruler needed. A little crooked is fine." }],
     ["Fill the last box, on the right, as dark as your pencil goes. The first one stays white.", "the box on the right filled in very dark", true, { pencil: "4B, firm. Or press harder", hand: "Short strokes, close together, in two or three layers. One hard layer looks scratchy.", tone: [4, 4] }],

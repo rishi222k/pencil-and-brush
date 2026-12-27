@@ -44,7 +44,7 @@ describe("what you have drawn", () => {
 
 describe("drawings", () => {
   it("are only our own: the 1913 book, the mug and the practice lessons are gone, pictures too", () => {
-    expect(DRAWINGS.map((d) => d.id)).toEqual(["lines", "shades", "box", "ball", "pear", "feather", "shell", "eye"]);
+    expect(DRAWINGS.map((d) => d.id)).toEqual(["lines", "shapes", "perspective", "shades", "box", "ball", "pear", "feather", "shell", "eye"]);
     expect(readdirSync("public/lessons").sort()).toEqual(["large", ...DRAWINGS.flatMap((d) => [d.id + "-close.webp", d.id + ".webp"])].sort());
     expect(readdirSync("public/lessons/large").sort()).toEqual(DRAWINGS.flatMap((d) => d.stages.map((_, i) => `${d.id}-${i + 1}.webp`)).sort()); expect(readdirSync("public/guides").sort()).toEqual(DRAWINGS.map((d) => d.id + ".json").sort()); expect(existsSync("public/lines")).toBe(false);
     for (const id of ["fish", "owl", "mug", "kana"]) { expect(drawing(id)).toBeUndefined(); expect(() => stepOf({ lesson: id, step: 0 })).toThrow(); }

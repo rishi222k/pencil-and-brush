@@ -71,6 +71,46 @@
   "said": "கை சூடாயிடுச்சு. நீங்க போடுற ஒவ்வொரு sketch-உம் இந்த நாலுல இருந்து தான் வருது.",
   "file": "0c2e2dae00cd.mp3"
  },
+ "First a box, at the upper left. A flat diamond, three lines down, and join them below.": {
+  "said": "முதல்ல ஒரு box, top left side-ல இருக்கு. ஒரு flat diamond, மூணு line கீழே போட்டு, கீழ join பண்ணுங்க.",
+  "file": "e18779a1284e.mp3"
+ },
+ "Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.": {
+  "said": "அதுக்கு பக்கத்துல ஒரு cylinder, can மாதிரி. மேல ஒரு oval, ரெண்டு line கீழே, அப்புறம் கீழ ஒரு curve வரைங்க.",
+  "file": "0f2e4a24e2b1.mp3"
+ },
+ "Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.": {
+  "said": "அந்த box-க்கு கீழ ஒரு cone. ஒரு point-ல இருந்து ரெண்டு lines கீழ வரைங்க, tent மாதிரி, அத ஒரு curve வெச்சு join பண்ணுங்க.",
+  "file": "30f3bf209508.mp3"
+ },
+ "Last, a pyramid beside the cone. Three lines down from one point, and two to join them.": {
+  "said": "கடைசியா cone பக்கத்துல ஒரு pyramid. ஒரு point-ல இருந்து மூணு line கீழே, அப்புறம் அத join பண்ண ரெண்டு line வரைங்க.",
+  "file": "2a6c8b824c75.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "நாலு solid shapes, அதுவும் lines மட்டும் தான். ரூம்ல சுத்தி பாருங்க, எல்லா இடத்துலயும் இது இருக்கும்.",
+  "file": "e24c6d9d844f.mp3"
+ },
+ "One long line across the page, a little above the middle. Then a clear dot halfway along it.": {
+  "said": "page முழுக்க ஒரு long line போகுது, middle-க்கு கொஞ்சம் மேலே. அதுல பாதியில ஒரு clear dot வரைங்க.",
+  "file": "b2af42655573.mp3"
+ },
+ "Now three squares. Two under the line, left and right. The third above it, over the dot.": {
+  "said": "இப்போ மூணு squares இருக்கு. line-க்கு கீழ left அப்புறம் right-ல ரெண்டு இருக்கு. மூணாவது அதுக்கு மேல, dot-க்கு நேர்ல இருக்கு.",
+  "file": "c080acca161e.mp3"
+ },
+ "Light lines from the two lower squares to the dot. Then close each box, a little way along.": {
+  "said": "கீழ இருக்க ரெண்டு squares-ல இருந்து dot வரைக்கும் light lines போகுது. அப்புறம் கொஞ்சம் தூரம் போனதும் ஒவ்வொரு box-ஐயும் close பண்ணுங்க.",
+  "file": "b2f6f18715fa.mp3"
+ },
+ "Last step. The same for the top square, from its bottom corners. You see this box from below.": {
+  "said": "கடைசி step. அந்த top square-க்கும் அதே மாதிரி, அதோட bottom corners-ல இருந்து ஆரம்பிங்க. இந்த box-அ கீழ இருந்து பாக்குற மாதிரி இருக்கு.",
+  "file": "d4cf010cdf87.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "ஒரு dot, அப்புறம் மூணு flat square box-ஆ மாறிடுச்சு. இப்படித்தான் perspective வேலை செய்யுது.",
+  "file": "856b4741c1e2.mp3"
+ },
  "Draw a long box across the page, and split it into four with three lines.": {
   "said": "page முழுக்க ஒரு long box வரைங்க, அதுல மூணு line போட்டு நாலு part ஆக்குங்க.",
   "file": "bdc53e61c2d3.mp3"
@@ -274,6 +314,78 @@
  "Next time, try the same page a little faster.": {
   "said": "next time, இதே page-ல கொஞ்சம் வேகமா try பண்ணுங்க.",
   "file": "b9ae27f1f656.mp3"
+ },
+ "Your box shows its top and two sides, so it looks solid.": {
+  "said": "உங்க box-ல மேல இருக்குறதும் ரெண்டு side-உம் தெரியுது, அதனால அது solid-ஆ இருக்கு.",
+  "file": "68c7ba2e31aa.mp3"
+ },
+ "Next time, make the diamond on the box flatter. The box will sit down better.": {
+  "said": "next time, அந்த box மேல இருக்குற diamond-அ கொஞ்சம் flat-ஆ பண்ணுங்க. box நல்லா உக்காந்துக்கும்.",
+  "file": "3408ab2e2d1c.mp3"
+ },
+ "The bottom of your cylinder is curved, and that makes it round.": {
+  "said": "உங்க cylinder-ஓட கீழ இருக்குறது curve-ஆ இருக்கு, அதனால அது round-ஆ தெரியுது.",
+  "file": "afe1a3f4cc64.mp3"
+ },
+ "Next time, bend the bottom of the cylinder like the front of its oval.": {
+  "said": "next time, அந்த cylinder-ஓட கீழ இருக்குறத, அதோட oval front மாதிரி வளைச்சு பாருங்க.",
+  "file": "5457675340c7.mp3"
+ },
+ "Your cone comes up to one clear point.": {
+  "said": "உங்க cone ஒரு தெளிவான point வரைக்கும் மேல வருது.",
+  "file": "fb6a44ae031b.mp3"
+ },
+ "Next time, begin at the tip of the cone, and draw both sides down from there.": {
+  "said": "next time, அந்த cone-ஓட tip-ல ஆரம்பிச்சு, அங்க இருந்து ரெண்டு side-உம் கீழ வரைங்க.",
+  "file": "be802d44bcd9.mp3"
+ },
+ "Two sides and one edge between them. Your pyramid stands up nicely.": {
+  "said": "ரெண்டு side-உம் அதுக்கு நடுவுல ஒரு edge இருக்கு. உங்க pyramid நல்லா நிக்குது.",
+  "file": "46d593dc27ea.mp3"
+ },
+ "Next time, start all three lines of the pyramid at the same point.": {
+  "said": "next time, அந்த pyramid-ஓட மூணு line-உம் ஒரே point-ல இருந்து ஆரம்பிச்சு வரைங்க.",
+  "file": "914f6dc13256.mp3"
+ },
+ "Next time, try one of them lying on its side.": {
+  "said": "next time, அதுல ஒன்ன side-ல படுக்க வைக்கிற மாதிரி try பண்ணுங்க.",
+  "file": "4fa3c7f83bfa.mp3"
+ },
+ "Your lines all come together at the dot, so the page looks deep.": {
+  "said": "உங்க lines எல்லாமே அந்த dot-ல வந்து சேருது, அதனால page depth-ஆ இருக்கு.",
+  "file": "676ed2adbed4.mp3"
+ },
+ "Next time, start each line on the dot, and pull it out to the corner.": {
+  "said": "next time, ஒவ்வொரு line-யும் அந்த dot-ல ஆரம்பிச்சு corner வரைக்கும் இழுத்து போடுங்க.",
+  "file": "88ab97a60e38.mp3"
+ },
+ "The two lower boxes show a front, a top and a side.": {
+  "said": "கீழ இருக்குற ரெண்டு boxes-லயும் front, top அப்புறம் ஒரு side தெரியுது.",
+  "file": "31e72aa93e1c.mp3"
+ },
+ "Next time, keep the back lines level and upright, just like the front ones.": {
+  "said": "next time, back lines-யும் front lines மாதிரி level-ஆ straight-ஆ வைங்க.",
+  "file": "21a4384e00e9.mp3"
+ },
+ "Two squares below the line and one above it, so each box looks different.": {
+  "said": "அந்த line-க்கு கீழ ரெண்டு squares, மேல ஒன்னு இருக்கு, அதனால ஒவ்வொரு box-உம் வேற மாதிரி இருக்கு.",
+  "file": "8cca6a2ee888.mp3"
+ },
+ "Next time, give the squares more room, so the lines to the dot get longer.": {
+  "said": "next time, அந்த squares-க்கு கொஞ்சம் space குடுத்து, dot வரைக்கும் போற lines-அ நீளமா ஆக்குங்க.",
+  "file": "485bd5acc78a.mp3"
+ },
+ "Your long line runs level, and that keeps the whole page steady.": {
+  "said": "உங்க long line straight-ஆ போகுது, இதனால மொத்த page-உம் steady-ஆ இருக்கு.",
+  "file": "568544df5eb6.mp3"
+ },
+ "Next time, draw the long line in one go, and look at where it ends.": {
+  "said": "Next time, அந்த long line-அ ஒரே stroke-ல வரைங்க, அது எங்க முடியுதுன்னு பாருங்க.",
+  "file": "f46b3ebce6e9.mp3"
+ },
+ "Next time, move the dot to one side, and watch the boxes turn.": {
+  "said": "next time, அந்த dot-அ ஒரு side-க்கு மாத்திட்டு, boxes எப்படி மாறுதுன்னு பாருங்க.",
+  "file": "a0f5df01eebc.mp3"
  },
  "Your dark box is really dark. Most people stop too early there.": {
   "said": "உங்க dark box நிஜமாவே dark-ஆ இருக்கு. நிறைய பேர் அங்க சீக்கிரமே நின்னுடுவாங்க.",

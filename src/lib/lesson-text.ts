@@ -63,6 +63,16 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
     { pencil: "HB, हल्के हाथ से", hand: "हर S एक ही smooth stroke में। Pencil की tip नहीं, line का end देखो।" },
     { pencil: "HB, हल्के हाथ से", hand: "पहले हवा में घुमाओ, और घूमते-घूमते ही pencil नीचे रख दो।" },
     { pencil: "HB, हल्के हाथ से", hand: "वही गोल movement, बस थोड़ा flat. टेढ़े-मेढ़े भी चलेंगे।" },
+  ], shapes: [
+    { pencil: "HB, हल्के हाथ से", hand: "Diamond को थोड़ा और flat रखो। फिर lines सीधी नीचे।" },
+    { pencil: "HB, हल्के हाथ से", hand: "Oval एक ही बार में। नीचे वाला curve भी वैसा ही मुड़ता है।" },
+    { pencil: "HB, हल्के हाथ से", hand: "नीचे के दोनों corners थोड़े round रखो, नुकीले नहीं।" },
+    { pencil: "HB, हल्के हाथ से", hand: "बीच वाली line थोड़ा हटाकर। एक side चौड़ी दिखे, एक पतली।" },
+  ], perspective: [
+    { pencil: "HB, हल्के हाथ से", hand: "लंबी line के लिए पूरा हाथ घुमाओ। Scale से भी चलेगा।" },
+    { pencil: "HB, हल्के हाथ से", hand: "Sides एकदम सीधी। Size लगभग एक जैसा हो, बस।" },
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "जो line square के ऊपर से जाए, उसको छोड़ दो। Dot को देखते रहो।" },
+    { pencil: "HB, थोड़ा दबाकर", hand: "लेटी line लेटी रहे। फिर दिखने वाले edges दोबारा।" },
   ], shades: [
     { pencil: "HB, हल्के हाथ से", hand: "Scale की ज़रूरत नहीं। थोड़ा टेढ़ा भी चलेगा।" },
     { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "छोटी lines, एकदम पास-पास, दो-तीन layers में। एक ही बार में ज़ोर से करो तो खुरदरा लगता है।" },

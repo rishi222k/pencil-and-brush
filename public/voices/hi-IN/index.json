@@ -71,6 +71,46 @@
   "said": "बस, हाथ warm up हो गया। आगे हर sketch इन्हीं चार चीज़ों से बनता है।",
   "file": "92cb368bbc9b.mp3"
  },
+ "First a box, at the upper left. A flat diamond, three lines down, and join them below.": {
+  "said": "पहले एक box, ऊपर left में। Flat diamond, फिर तीन lines नीचे, और नीचे से जोड़ दो।",
+  "file": "b7c034931c8f.mp3"
+ },
+ "Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.": {
+  "said": "उसके बगल में cylinder, can जैसा। ऊपर oval, दो lines नीचे, और नीचे एक curve.",
+  "file": "2c155db04f40.mp3"
+ },
+ "Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.": {
+  "said": "Box के नीचे एक cone. एक point से दो lines नीचे लाओ, tent जैसे, और एक curve से जोड़ दो।",
+  "file": "8c24d683484d.mp3"
+ },
+ "Last, a pyramid beside the cone. Three lines down from one point, and two to join them.": {
+  "said": "आख़िर में pyramid, cone के बगल में। एक point से तीन lines नीचे, और दो उनको जोड़ने वाली।",
+  "file": "996d11ce4502.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "चार ठोस shapes, और वो भी सिर्फ़ lines से। कमरे में नज़र घुमाओ, हर जगह यही दिखेंगे।",
+  "file": "6e7bdf650492.mp3"
+ },
+ "One long line across the page, a little above the middle. Then a clear dot halfway along it.": {
+  "said": "Page के इस पार से उस पार एक लंबी line, बीच से थोड़ा ऊपर। फिर उस पर, बीच में, एक साफ़ dot.",
+  "file": "9bab04841ead.mp3"
+ },
+ "Now three squares. Two under the line, left and right. The third above it, over the dot.": {
+  "said": "अब तीन squares. दो line के नीचे, left और right में। तीसरा ऊपर, dot की सीध में।",
+  "file": "3b5e30cd50f0.mp3"
+ },
+ "Light lines from the two lower squares to the dot. Then close each box, a little way along.": {
+  "said": "नीचे वाले दोनों squares से dot तक हल्की lines. फिर थोड़ा आगे जाकर हर box को बंद कर दो।",
+  "file": "7bb06505ec65.mp3"
+ },
+ "Last step. The same for the top square, from its bottom corners. You see this box from below.": {
+  "said": "Last step. ऊपर वाले square के साथ भी वही, उसके नीचे के corners से। ये box नीचे से दिखता है।",
+  "file": "1d60e813a0bc.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "बस एक dot, और तीन flat squares boxes बन गए। Perspective ऐसे ही काम करता है।",
+  "file": "5683887da288.mp3"
+ },
  "Draw a long box across the page, and split it into four with three lines.": {
   "said": "Page पर एक लंबा box बनाओ, और तीन lines से उसको चार हिस्सों में बाँट दो।",
   "file": "ee1c9bbdc8fc.mp3"
@@ -274,6 +314,78 @@
  "Next time, try the same page a little faster.": {
   "said": "अगली बार यही page थोड़ा तेज़ बनाकर देखो।",
   "file": "70e1ecbcbe34.mp3"
+ },
+ "Your box shows its top and two sides, so it looks solid.": {
+  "said": "Box में ऊपर का हिस्सा और दोनों sides दिख रही हैं, इसीलिए ठोस लगता है।",
+  "file": "1158fe450486.mp3"
+ },
+ "Next time, make the diamond on the box flatter. The box will sit down better.": {
+  "said": "अगली बार box वाला diamond थोड़ा और flat बनाओ। Box ज़्यादा जमकर बैठेगा।",
+  "file": "a8f3b1e5c91b.mp3"
+ },
+ "The bottom of your cylinder is curved, and that makes it round.": {
+  "said": "Cylinder का नीचे वाला हिस्सा curved है, इसीलिए round लगता है।",
+  "file": "032cd050bf76.mp3"
+ },
+ "Next time, bend the bottom of the cylinder like the front of its oval.": {
+  "said": "अगली बार cylinder को नीचे से वैसे ही मोड़ो, जैसे oval सामने से मुड़ता है।",
+  "file": "cabd7206b178.mp3"
+ },
+ "Your cone comes up to one clear point.": {
+  "said": "Cone एक साफ़ point पर जाकर मिलता है।",
+  "file": "8e37be82db99.mp3"
+ },
+ "Next time, begin at the tip of the cone, and draw both sides down from there.": {
+  "said": "अगली बार cone की tip से शुरू करो, और वहीं से दोनों sides नीचे लाओ।",
+  "file": "e9030e5c4483.mp3"
+ },
+ "Two sides and one edge between them. Your pyramid stands up nicely.": {
+  "said": "दो sides, और बीच में एक edge. Pyramid अच्छे से खड़ा है।",
+  "file": "c3519af4857d.mp3"
+ },
+ "Next time, start all three lines of the pyramid at the same point.": {
+  "said": "अगली बार pyramid की तीनों lines एक ही point से शुरू करो।",
+  "file": "d5518b0fb3eb.mp3"
+ },
+ "Next time, try one of them lying on its side.": {
+  "said": "अगली बार इनमें से एक को लिटाकर बनाओ।",
+  "file": "59de0cadfc7f.mp3"
+ },
+ "Your lines all come together at the dot, so the page looks deep.": {
+  "said": "सारी lines dot पर आकर मिलती हैं, इसीलिए page में depth दिखती है।",
+  "file": "3bf0b29af253.mp3"
+ },
+ "Next time, start each line on the dot, and pull it out to the corner.": {
+  "said": "अगली बार हर line dot से शुरू करो, और corner तक खींच लो।",
+  "file": "d750442a06ac.mp3"
+ },
+ "The two lower boxes show a front, a top and a side.": {
+  "said": "नीचे वाले दोनों boxes में सामने का हिस्सा, ऊपर का हिस्सा और एक side, तीनों दिखते हैं।",
+  "file": "a88be78994ed.mp3"
+ },
+ "Next time, keep the back lines level and upright, just like the front ones.": {
+  "said": "अगली बार पीछे वाली lines भी सामने वाली जैसी ही रखो, एकदम सीधी।",
+  "file": "c7c3312384fe.mp3"
+ },
+ "Two squares below the line and one above it, so each box looks different.": {
+  "said": "दो squares line के नीचे, एक ऊपर, इसीलिए हर box अलग दिखता है।",
+  "file": "50ed8285afc6.mp3"
+ },
+ "Next time, give the squares more room, so the lines to the dot get longer.": {
+  "said": "अगली बार squares को थोड़ा दूर-दूर रखो, ताकि dot तक lines लंबी हों।",
+  "file": "dca7952e1114.mp3"
+ },
+ "Your long line runs level, and that keeps the whole page steady.": {
+  "said": "लंबी line एकदम सीधी है, इसी से पूरा page जमा हुआ लगता है।",
+  "file": "1b4a89cb5cd7.mp3"
+ },
+ "Next time, draw the long line in one go, and look at where it ends.": {
+  "said": "अगली बार लंबी line एक ही बार में खींचो, और नज़र उसके end पर रखो।",
+  "file": "95a01e1fc663.mp3"
+ },
+ "Next time, move the dot to one side, and watch the boxes turn.": {
+  "said": "अगली बार dot को थोड़ा side में रखो, और देखो boxes कैसे घूमते हैं।",
+  "file": "779637974fd0.mp3"
  },
  "Your dark box is really dark. Most people stop too early there.": {
   "said": "Dark वाला box सच में dark है। ज़्यादातर लोग वहाँ जल्दी रुक जाते हैं।",

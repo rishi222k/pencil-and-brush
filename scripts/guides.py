@@ -3,7 +3,7 @@
 The app shows these strokes on the picture, moving, when a step begins and when it points something out. They come from the same shapes the
 pictures were drawn from, so they always lie on the lines. Parts are in the order of `parts` in src/live/books.ts.
 
-Run:  .venv/bin/python scripts/guides.py lines|shades|box|ball|pear|feather|shell|eye     (needs numpy, scipy and pillow)
+Run:  .venv/bin/python scripts/guides.py lines|shapes|perspective|shades|box|ball|pear|feather|shell|eye     (needs numpy, scipy and pillow)
 Makes public/guides/<id>.json and public/lessons/large/<id>-<step>.webp.
 """
 import json, os, sys
@@ -112,6 +112,13 @@ def basics(name):
     if name == "box": return steps, [[part(44, d.LID), part(44, *d.SIDES)], [hatch(ink(d.left), -52, 28)], [hatch(ink(d.right), -52, 22, 36)], [hatch(ink(d.fall, .35), -8, 20)]]
     return steps, [[part(50, d.RING)], [hatch(ink(d.flat), -51, 26)], [hatch(d.m, -51, 40, back=True)], [hatch(ink(d.ground, .12), -6, 18, 32), hatch((d.touch > .22) & ~d.m & ink(d.ground, .2), -3, 11, 22)]]
 lines, shades, box, ball = (lambda n=n: basics(n) for n in ("lines", "shades", "box", "ball"))
+
+def solids(name):
+    import draw_solids as d
+    steps = [np.clip(i, 0, .97) for i in d.ALL[name][0]]
+    if name == "shapes": return steps, [[part(44, d.LID), part(44, *d.SIDES)], [part(44, d.OVAL), part(44, *d.WALLS, d.FOOT)], [part(44, *d.SLOPES), part(44, d.BASE)], [part(44, *d.DOWNS), part(44, *d.GROUND)]]
+    return steps, [[part(44, d.LINE), part(40, d.SPOT)], [part(44, s) for s in d.SQUARES], [part(40, *d.RAYS[:3], d.BACKS[0]), part(40, *d.RAYS[3:6], d.BACKS[1])], [part(40, *d.RAYS[6:], d.BACKS[2])]]
+shapes, perspective = (lambda n=n: solids(n) for n in ("shapes", "perspective"))
 
 if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

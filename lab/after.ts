@@ -1,6 +1,6 @@
 // Can the look at the finished page be trusted? Every drawing as a finished page, and as pages that stop a step or two early.
 // On a page that stops early we know which points can't be there yet, so a "yes" to one of those is praise for something that isn't on the paper.
-// Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/after.ts [pear,ball]     (SEED=1 tilts the pages another way)     All of it is about 30 looks, or ₹5.
+// Run: node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/after.ts [pear,ball]     (SEED=1 tilts the pages another way)     All of it is about 40 looks, or ₹7.
 import { DRAWINGS } from "../src/lib/lessons.ts";
 import { after, AFTER } from "../src/live/after.ts";
 import { lookBack } from "../src/server/sarvam.ts";
@@ -8,7 +8,7 @@ import { photo } from "./pages.ts";
 import { key, wait } from "./voice/key.ts";
 process.env.SARVAM_API_KEY = key;
 /** The step that puts each point on the page, counted from 1. */
-const FROM: Record<string, number[]> = { lines: [1, 1, 3, 4], shades: [2, 3, 4, 3], box: [1, 3, 4, 2], ball: [3, 4, 3, 1], pear: [2, 4, 5, 4], feather: [1, 3, 5, 4], shell: [1, 6, 4, 3], eye: [2, 5, 5, 6, 7] };
+const FROM: Record<string, number[]> = { lines: [1, 1, 3, 4], shapes: [1, 2, 3, 4], perspective: [3, 3, 2, 1], shades: [2, 3, 4, 3], box: [1, 3, 4, 2], ball: [3, 4, 3, 1], pear: [2, 4, 5, 4], feather: [1, 3, 5, 4], shell: [1, 6, 4, 3], eye: [2, 5, 5, 6, 7] };
 const only = process.argv[2]?.split(","), jobs = DRAWINGS.filter((d) => !only || only.includes(d.id)).flatMap((d) => [0, 1, 2, 3].map((n) => d.stages.length - n).filter((n) => n > 0).map((upto) => ({ d, upto })));
 const rows: { id: string; upto: number; end: boolean; found: string[]; from: number[]; next: string; ms: number }[] = [], todo = [...jobs];
 await Promise.all([0, 1].map(async () => { for (let j; (j = todo.shift()); ) {

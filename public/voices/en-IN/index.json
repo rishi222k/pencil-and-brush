@@ -71,6 +71,46 @@
   "said": "That's your hand warmed up. Every sketch you make is built from these four.",
   "file": "4992c092f0f0.mp3"
  },
+ "First a box, at the upper left. A flat diamond, three lines down, and join them below.": {
+  "said": "First a box, at the upper left. A flat diamond, three lines down, and join them below.",
+  "file": "a42589036820.mp3"
+ },
+ "Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.": {
+  "said": "Beside it, a cylinder, like a can. An oval on top, two lines down, and a curve at the bottom.",
+  "file": "e828bce53e8d.mp3"
+ },
+ "Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.": {
+  "said": "Under the box, a cone. Draw two lines down from one point, like a tent, and join them with a curve.",
+  "file": "e605d1c1684b.mp3"
+ },
+ "Last, a pyramid beside the cone. Three lines down from one point, and two to join them.": {
+  "said": "Last, a pyramid beside the cone. Three lines down from one point, and two to join them.",
+  "file": "61e58e5f4ce1.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.",
+  "file": "42faadb27cfc.mp3"
+ },
+ "One long line across the page, a little above the middle. Then a clear dot halfway along it.": {
+  "said": "One long line across the page, a little above the middle. Then a clear dot halfway along it.",
+  "file": "2b6c80d0bb06.mp3"
+ },
+ "Now three squares. Two under the line, left and right. The third above it, over the dot.": {
+  "said": "Now three squares. Two under the line, left and right. The third above it, over the dot.",
+  "file": "d1c0c9c4ca32.mp3"
+ },
+ "Light lines from the two lower squares to the dot. Then close each box, a little way along.": {
+  "said": "Light lines from the two lower squares to the dot. Then close each box, a little way along.",
+  "file": "a34b26fb9522.mp3"
+ },
+ "Last step. The same for the top square, from its bottom corners. You see this box from below.": {
+  "said": "Last step. The same for the top square, from its bottom corners. You see this box from below.",
+  "file": "5271bcbbaf4b.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "One dot, and three flat squares turned into boxes. That's how perspective works.",
+  "file": "ac55a674835b.mp3"
+ },
  "Draw a long box across the page, and split it into four with three lines.": {
   "said": "Draw a long box across the page, and split it into four with three lines.",
   "file": "32679d8454d3.mp3"
@@ -274,6 +314,78 @@
  "Next time, try the same page a little faster.": {
   "said": "Next time, try the same page a little faster.",
   "file": "e8a8bbac838b.mp3"
+ },
+ "Your box shows its top and two sides, so it looks solid.": {
+  "said": "Your box shows its top and two sides, so it looks solid.",
+  "file": "405f0af532b2.mp3"
+ },
+ "Next time, make the diamond on the box flatter. The box will sit down better.": {
+  "said": "Next time, make the diamond on the box flatter. The box will sit down better.",
+  "file": "4c84abe90d30.mp3"
+ },
+ "The bottom of your cylinder is curved, and that makes it round.": {
+  "said": "The bottom of your cylinder is curved, and that makes it round.",
+  "file": "de193227097b.mp3"
+ },
+ "Next time, bend the bottom of the cylinder like the front of its oval.": {
+  "said": "Next time, bend the bottom of the cylinder like the front of its oval.",
+  "file": "61bfe97cc2b4.mp3"
+ },
+ "Your cone comes up to one clear point.": {
+  "said": "Your cone comes up to one clear point.",
+  "file": "73cf2a485e91.mp3"
+ },
+ "Next time, begin at the tip of the cone, and draw both sides down from there.": {
+  "said": "Next time, begin at the tip of the cone, and draw both sides down from there.",
+  "file": "96dccf457e0d.mp3"
+ },
+ "Two sides and one edge between them. Your pyramid stands up nicely.": {
+  "said": "Two sides and one edge between them. Your pyramid stands up nicely.",
+  "file": "98b3e008ea95.mp3"
+ },
+ "Next time, start all three lines of the pyramid at the same point.": {
+  "said": "Next time, start all three lines of the pyramid at the same point.",
+  "file": "fbc7a152c602.mp3"
+ },
+ "Next time, try one of them lying on its side.": {
+  "said": "Next time, try one of them lying on its side.",
+  "file": "3031e5ff5d33.mp3"
+ },
+ "Your lines all come together at the dot, so the page looks deep.": {
+  "said": "Your lines all come together at the dot, so the page looks deep.",
+  "file": "07b723f62916.mp3"
+ },
+ "Next time, start each line on the dot, and pull it out to the corner.": {
+  "said": "Next time, start each line on the dot, and pull it out to the corner.",
+  "file": "04ab42577cef.mp3"
+ },
+ "The two lower boxes show a front, a top and a side.": {
+  "said": "The two lower boxes show a front, a top and a side.",
+  "file": "472b980c7b09.mp3"
+ },
+ "Next time, keep the back lines level and upright, just like the front ones.": {
+  "said": "Next time, keep the back lines level and upright, just like the front ones.",
+  "file": "685c07a9acdf.mp3"
+ },
+ "Two squares below the line and one above it, so each box looks different.": {
+  "said": "Two squares below the line and one above it, so each box looks different.",
+  "file": "86980cb25d10.mp3"
+ },
+ "Next time, give the squares more room, so the lines to the dot get longer.": {
+  "said": "Next time, give the squares more room, so the lines to the dot get longer.",
+  "file": "3e56d52fe80a.mp3"
+ },
+ "Your long line runs level, and that keeps the whole page steady.": {
+  "said": "Your long line runs level, and that keeps the whole page steady.",
+  "file": "705a11403057.mp3"
+ },
+ "Next time, draw the long line in one go, and look at where it ends.": {
+  "said": "Next time, draw the long line in one go, and look at where it ends.",
+  "file": "a55a3dba4fc3.mp3"
+ },
+ "Next time, move the dot to one side, and watch the boxes turn.": {
+  "said": "Next time, move the dot to one side, and watch the boxes turn.",
+  "file": "1a59492fc65a.mp3"
  },
  "Your dark box is really dark. Most people stop too early there.": {
   "said": "Your dark box is really dark. Most people stop too early there.",

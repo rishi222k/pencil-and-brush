@@ -12,6 +12,18 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
     { ask: "most of the circles close up and look roughly round", good: "Your circles close up, and they look round.", next: "Next time, keep your hand moving past the start of the circle, so the ends meet." },
     { ask: "the ovals in the bottom row are tilted the same way and about the same size", good: "Your ovals belong together. Same lean, same size.", next: "Next time, draw two faint lines first, and let the ovals sit between them." },
   ] },
+  shapes: { more: "Next time, try one of them lying on its side.", points: [
+    { ask: "the box at the upper left shows a flat top and two sides", good: "Your box shows its top and two sides, so it looks solid.", next: "Next time, make the diamond on the box flatter. The box will sit down better." },
+    { ask: "the bottom of the cylinder is a curve, not a straight line", good: "The bottom of your cylinder is curved, and that makes it round.", next: "Next time, bend the bottom of the cylinder like the front of its oval." },
+    { ask: "the two sides of the cone meet in one point at the top", good: "Your cone comes up to one clear point.", next: "Next time, begin at the tip of the cone, and draw both sides down from there." },
+    { ask: "the pyramid shows two sides, with an edge between them that comes down from its point", good: "Two sides and one edge between them. Your pyramid stands up nicely.", next: "Next time, start all three lines of the pyramid at the same point." },
+  ] },
+  perspective: { more: "Next time, move the dot to one side, and watch the boxes turn.", points: [
+    { ask: "the light lines from the squares all come together at the dot", good: "Your lines all come together at the dot, so the page looks deep.", next: "Next time, start each line on the dot, and pull it out to the corner." },
+    { ask: "each of the two lower boxes shows a front, a top and a side", good: "The two lower boxes show a front, a top and a side.", next: "Next time, keep the back lines level and upright, just like the front ones." },
+    { ask: "there are three squares, two under the long line and one above it", good: "Two squares below the line and one above it, so each box looks different.", next: "Next time, give the squares more room, so the lines to the dot get longer." },
+    { ask: "one long line runs across the page and is roughly level", good: "Your long line runs level, and that keeps the whole page steady.", next: "Next time, draw the long line in one go, and look at where it ends." },
+  ] },
   shades: { more: "Next time, try six boxes in place of four.", points: [
     { ask: "the last box in the row is very dark, nearly black", good: "Your dark box is really dark. Most people stop too early there.", next: "Next time, add one more layer in the last box. It makes the others look lighter." },
     { ask: "the four boxes are clearly four different shades: white, light grey, darker grey and nearly black", good: "You can tell all four boxes apart straight away.", next: "Next time, leave a bigger jump between the two middle boxes." },
