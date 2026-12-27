@@ -114,3 +114,71 @@ it("keeps background traffic bounded on a noisy camera and leaves room for a tap
   expect(count).toBeLessThanOrEqual(RULES.background);
   expect(at(60_000, { ...check, tapped: true })).toMatchObject([{ do: "look", sure: true }]);
 });
+
+/** Two circles on paper as the small camera frame sees them, with the phone moved by a share of the frame and turned by some degrees. */
+function sheet(moved = 0, turned = 0, mark = false) {
+  const g = new Uint8Array(96 * 96), a = turned * Math.PI / 180;
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+    const u = x + 0.5 - 48 - moved * 96, v = y + 0.5 - 48, X = u * Math.cos(a) + v * Math.sin(a), Y = v * Math.cos(a) - u * Math.sin(a);
+    const line = Math.min(Math.abs(Math.hypot(X, Y - 12) - 22), Math.abs(Math.hypot(X, Y + 18) - 12), mark ? Math.max(Math.abs(X - 34), Math.abs(Y) - 8) : 99);
+    g[y * 96 + x] = 200 - 110 * Math.max(0, Math.min(1, 1.3 - line));
+  }
+  return g;
+}
+
+it("tells a phone that moved a little from a new mark", () => {
+  const seen = (after: Uint8Array) => { const w = new PageChanges(); w.feed(sheet(), false, 0); return [100, 200, 300, 400].some((t) => w.feed(after, false, t)); };
+  for (const [moved, turned] of [[0.01, 0], [-0.02, 0], [0.05, 0], [0, 1], [0, -2], [0.03, 1]]) {
+    expect([moved, turned, seen(sheet(moved, turned))]).toEqual([moved, turned, false]);
+    expect([moved, turned, seen(sheet(moved, turned, true))]).toEqual([moved, turned, true]);
+  }
+});
+
+/** Seconds until a finished step moves on, when the page seems to change every so often. */
+function finishing(every: number, vision = 900, there = (_look: number) => true) {
+  let [mind] = begin(3, 0, { sees: true }), looks = 0; const later: [number, Fact][] = [[1000, { t: "said", id: mind.id }]];
+  for (let t = 0; t <= 120_000; t += 50) {
+    const facts: Fact[] = [{ t: "tick" }];
+    if (every && t && t % every === 0) facts.unshift({ t: "hand", moving: true });
+    if (every && t > 500 && t % every === 400) facts.unshift({ t: "hand", moving: false });
+    if (every && t > 500 && t % every === 600) facts.unshift(changed);
+    for (let i; (i = later.findIndex(([at]) => at <= t)) >= 0;) facts.unshift(later.splice(i, 1)[0][1]);
+    for (const f of facts) {
+      const [next, acts] = decide(mind, f, t); mind = next;
+      for (const a of acts) {
+        if (a.do === "play" || a.do === "tell") later.push([t + 1500, { t: "said", id: a.id }]);
+        if (a.do === "look") { const yes = there(looks++); later.push([t + vision, { t: "looked", id: a.id, view: "clear", there: yes, done: yes ? 1 : 0.5, off: null, note: "It is all there." }]); }
+      }
+    }
+    if (mind.step > 0) return t / 1000;
+  }
+  return Infinity;
+}
+
+it("moves on from a finished step although the page seems to change again and again", () => {
+  for (const vision of [400, 900, 3000, 5000]) for (const every of [0, 1000, 2000, 3000, 5000, 8000]) {
+    const s = finishing(every, vision); expect(s, `every ${every}, vision ${vision}`).toBeLessThan(45);
+  }
+  // Later photos still overrule the earlier ones.
+  expect(finishing(3000, 900, () => false)).toBe(Infinity);
+});
+
+it("still moves on after they left a suggestion as it is, although the page seems to change", () => {
+  const { at, state } = lesson(); let look: { at: number; id: number } | null = null;
+  for (let t = 1500; t < 120_000 && !state().step; t += 100) {
+    const acts: ReturnType<typeof at> = [...(t % 3000 ? [] : at(t, changed)), ...(look && t >= look.at + 900 ? at(t, { ...result(look.id), done: 0.8, off: "tip place", note: "The small circle sits a bit low." }) : []), ...at(t)];
+    if (look && t >= look.at + 900) look = null;
+    for (const a of acts) { if (a.do === "look") look = { at: t, id: a.id }; if (a.do === "tell" || a.do === "play") at(t + 50, { t: "said", id: a.id }); }
+  }
+  expect(state().step).toBe(1);
+});
+
+it("lets a photo from before the change arrive, but never to confirm a remark", () => {
+  const { at, state } = lesson(), remark = { about: "shape", tip: "Round out the flat base.", good: "", claim: "sealed" } as const;
+  at(1500, changed); at(2400, { ...result(state().id), remark });
+  at(6200, changed); const id = state().looking!.id; at(6300, changed);
+  expect(state().looking!.id).toBe(id);
+  at(7100, { ...result(id), remark });
+  expect(state().hint!.n).toBe(1);
+  expect(state().glance!.id).toBe(id);
+});

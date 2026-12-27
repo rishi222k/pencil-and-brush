@@ -192,6 +192,11 @@ const utter = (m: Mind, line: string, clip: Clip = "not-sure") => m.up && !m.hoa
 const works = (m: Mind) => m.good && m.now - m.good.at < RULES.recent ? m.good.line : "", join = (...all: string[]) => all.filter(Boolean).join(" ");
 /** Looks take long here, as they do on a weak connection. The next one gets more time, and a smaller photo. */
 export const slow = (m: Mind) => m.misses > 0 || m.took > RULES.late * 0.6;
+/** After a change, a remark that two photos agreed on needs one more. */
+const once = <T extends { n: number }>(r: T | null) => r && { ...r, n: Math.min(1, r.n) };
+/** A new mark gets a new photo at once, in place of one that is on its way. A photo taken for the last change is left to arrive, or one after another would be dropped and none would. */
+const sooner = (m: Mind) => !slow(m) && !m.moving && m.changedAt !== null && m.changedAt > m.reactedAt && m.now - m.reactedAt >= RULES.change && m.now - m.lookedAt >= RULES.confirm &&
+  m.looking?.at !== m.reactedAt && background(m).length < RULES.background;
 /** Whether it is time for another look. Nothing is said, so this may happen at any moment. */
 function due(m: Mind): boolean {
   if (m.looking || m.prepared) return false; const since = m.now - m.lookedAt, still = !m.moving && m.now - m.stillAt >= RULES.still;
@@ -290,10 +295,9 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   let m: Mind = { ...was, now };
   if (f.t === "changed") {
     if (!m.sees) return [m, []];
-    // Keep the last spoken correction to check whether it improved. Don't
-    // combine votes for different pages, or let an old result start speech.
-    m = { ...m, changedAt: now, prepared: null, glance: null, hint: null, good: null, same: 0, agree: 0, taken: false, again: m.again || m.kind,
-      open: m.open && { ...m.open, n: 0, fixed: "" }, light: null, stirred: true, looking: null };
+    // A phone in the hand can look like a changed page again and again. So what earlier photos agreed on stays until the next ones
+    // overrule it. Only a remark needs one more photo, because it may be about lines that are gone.
+    m = { ...m, changedAt: now, prepared: null, stirred: true, hint: once(m.hint), open: once(m.open), looking: m.prepared || sooner({ ...m, changedAt: now }) ? null : m.looking };
     if (m.asked) {
       // A learner may move the page into view as they ask. Refresh once,
       // without restarting the timeout on every stroke.
@@ -301,7 +305,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
         const [n, acts] = glanceAt(m, true);
         return [{ ...n, asked: { ...m.asked, id: n.id, retry: true } }, acts];
       }
-      return [{ ...m, asked: null, owed: now }, []];
+      return [{ ...m, looking: was.looking }, []]; // the second photo is the one they get an answer from
     }
     return led(m);
   }
@@ -347,6 +351,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
       const lately = f.view === "clear" ? [...m.lately, f.there].slice(-5) : m.lately, most = lately.filter(Boolean).length >= 3;
       const agree = f.view === "covered" ? m.agree : f.view === "clear" && f.there ? (changed ? 1 : Math.max(m.agree + 1, most ? 2 : 0)) : 0, doubt = f.view === "covered" ? m.doubt : f.view === "clear" && f.there ? 0 : m.doubt + 1;
       m = { ...m, light: f.light ?? null, ...(f.view !== "covered" && { blocked: 0 }), ...(m.owed !== null && f.view !== "covered" && (!f.light || f.there) && !m.asked && { owed: null, ...(now - m.owed < RULES.owe && { asked: { id: f.id, at: now } }) }), glance: { id: f.id, at: now, view: f.view, there: f.there, done: f.done, off: f.off, need: f.need ?? null, note: torn ? "" : f.note, technique: torn ? undefined : f.technique }, ...noticed(m, f, now), agree, lately, doubt, readyAt: agree >= 2 && m.agree < 2 && !m.kind ? now : m.readyAt, same: f.view !== "clear" || !need ? 0 : last === need ? m.same + 1 : 1, ...(m.again && f.view === "clear" && !f.there && { again: false, kind: false }) };
+      if (m.changedAt !== null && was.looking!.at < m.changedAt) m = { ...m, hint: once(m.hint), open: once(m.open) }; // taken before the page changed
     }
   }
   // Asked, and about to say that something looks different: take a second photo first. One look can be mistaken.
