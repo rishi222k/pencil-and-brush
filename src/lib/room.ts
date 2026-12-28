@@ -19,5 +19,5 @@ export class Room {
   }
   attach = (v: HTMLVideoElement | null) => { this.video = v; this.now.attach(v); };
   stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; back = () => { this.now.back(); }; repeat = () => { this.now.repeat(); };
-  toggleEye = () => this.now.toggleEye(); toggleMic = () => this.now.toggleMic(); toggleTorch = () => this.now.toggleTorch(); toggleGrid = () => this.now.toggleGrid();
+  loud = () => this.now.loud(); toggleMic = () => this.now.toggleMic(); toggleTorch = () => this.now.toggleTorch(); toggleGrid = () => this.now.toggleGrid();
 }

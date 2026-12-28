@@ -7,7 +7,7 @@ import { HELLO } from "@/lib/hello";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
 import { drawing } from "@/lib/lessons";
 import { inEnglish } from "@/lib/letters";
-import { Wave } from "./notch";
+import { Wave } from "./wave";
 import { Tilting } from "./sketch";
 import { Growing } from "./step";
 

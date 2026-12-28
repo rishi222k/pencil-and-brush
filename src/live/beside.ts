@@ -16,7 +16,7 @@ import { Hands } from "./hands.ts";
 import type { FromEyes, ToEyes } from "./look-worker.ts";
 import type { Recorder } from "./record.ts";
 import { record, shareScreen } from "./record.ts";
-import { Session, type Ended } from "./session.ts";
+import { isEcho, Session, type Ended } from "./session.ts";
 import { microphone, Sound, toRaw } from "./sound.ts";
 import { Voices } from "./voices.ts";
 import { Trial } from "./trial";
@@ -25,7 +25,13 @@ import { always } from "./words.ts";
 
 const WHERE = "I can't see your whole page yet. Keep all four corners in view, with something darker around it.";
 const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", grid: "say", back: "small", wait: "say", here: "say" };
+/** What each prepared sentence is about. Everything about their page is said with their page in front. */
+const ABOUT: Partial<Record<Clip, LessonState["about"]>> = { step: "step", back: "answer", help: "fix", offline: "answer", lost: "answer", wait: "answer", end: "answer", grid: "answer" };
 const MISSED = "I couldn't answer just then. Ask me again.";
+/** People stop for a moment in the middle of a sentence. Only after this long is it over for the screen. */
+const BREATH = 650;
+/** Finding out what they meant takes a second or two. If nothing came of it, the screen goes back to the drawing. */
+const WAITING = 5000;
 /** An answer that says we are about to look. The model that words it cannot look, so then the app does. */
 const PROMISE = /\b(?:let me|i'll|i will|i can)\b[^.?!]{0,30}\b(?:look|check|see)\b|देख(?:ती|ता|ते) (?:हूँ|हूं|हैं)|देखने दो|देख लेती/i;
 /** They asked how or where, or they are stuck, so the drawing shows the lines again. */
@@ -54,6 +60,16 @@ export class Beside {
   private set(p: Partial<LessonState>) { this.state = { ...this.state, ...p }; this.listeners.forEach((f) => f()); }
   /** Adds to the talk on the screen. What they say arrives in pieces, so a longer piece takes the place of the shorter one. */
   private put(who: Said["who"], text: string, cue = false) { const { talk, step } = this.state, last = talk.at(-1), more = who === "you" && last?.who === "you" && last.step === step && text.startsWith(last.text) && text !== last.text; if (text) this.set({ talk: [...(more ? talk.slice(0, -1) : talk), { who, text, step, ...(cue && { cue }) }].slice(-60) }); }
+  /** How loud each side is now, for the glow. Read on every frame, so it is not part of the state. */
+  loud = () => ({ you: this.state.hearing ? this.level : 0, app: this.state.talking ? this.sound?.loud() ?? 0 : 0 });
+  private level = 0; private breath: ReturnType<typeof setTimeout> | undefined; private before = "";
+  /** For the screen only: someone is talking, or has stopped. What it means for the lesson is decided elsewhere. */
+  private hears(on: boolean) {
+    clearTimeout(this.breath); if (on) { if (!this.state.hearing) { this.before = this.state.waiting ? this.state.you ?? "" : ""; this.set({ hearing: true, waiting: false, you: this.before }); } return; }
+    this.breath = setTimeout(() => { this.set({ hearing: false, waiting: !!this.state.you && !this.state.talking }); this.breath = setTimeout(() => this.set({ waiting: false }), WAITING); }, BREATH);
+  }
+  /** Something came of what they said, so nobody waits any more. */
+  private answered() { if (this.state.waiting) this.set({ waiting: false }); }
   /** Plays the strokes on the drawing: one part of the step, or all of it. */
   private strokes(part: number | null) { this.set({ show: { part, n: this.state.show.n + 1 } }); }
   attach = (v: HTMLVideoElement | null) => { this.video = v; if (v && this.state.stream) { v.srcObject = this.state.stream; void v.play().catch(() => {}); } };
@@ -93,14 +109,14 @@ export class Beside {
     }
     this.session = new Session({
       now, later: (ms, f) => { const t = setTimeout(f, ms); return () => clearTimeout(t); },
-      look: (id, step, { asked, ...more }) => { if (asked) this.set({ eye: "looking" }); void this.compare(id, step, run, more); },
+      look: (id, step, { asked, ...more }) => { if (asked) this.set({ eye: "looking", waiting: false }); void this.compare(id, step, run, more); },
       cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (this.state.eye === "looking") this.set({ eye: "small" }); if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, echoed: () => this.notes?.add("heard itself"),
       send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer") this.trial?.answering(m.id); this.wire?.send(m.t === "answer" ? { ...m, said: this.told, have: store.get()?.pencils } : m.t === "judge" ? { ...m, keep: this.keep } : m); },
       hush: () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
       play: (id, clip, sentences, slip) => void this.play(this.voices ?? voices, id, clip, sentences, slip),
       live: (id) => { this.telling = null; this.saying = { id, live: true, more: true }; this.sound?.begin(); },
-      heard: (t) => { this.film?.note("heard", { t }); this.asked = t; this.put("you", t); if (this.state.note === MISSED) this.set({ note: "" }); }, missed: () => { this.notes?.add("words not understood"); this.set({ note: MISSED }); },
+      heard: (t) => { this.film?.note("heard", { t }); this.asked = t; this.before = t; this.put("you", t); this.set({ you: t, ...(!this.state.hearing && !this.state.talking && { waiting: true }) }); if (this.state.note === MISSED) this.set({ note: "" }); }, missed: () => { this.notes?.add("words not understood"); this.set({ note: MISSED }); },
       over: () => this.over(),
     }, drawing, books.loose, this.sees, from);
     if (this.sees) this.watchHands();
@@ -142,7 +158,7 @@ export class Beside {
       this.spot = { note: r.note, highlight: !r.there || r.part !== null, part: r.part }; if (r.view !== this.state.view) this.set({ view: r.view });
       this.film?.note("looked", { ...r, step, lies, ms: Math.round(performance.now() - t) });
       if (this.state.show.part !== null && (!this.saying || this.session?.mind.asked?.id === id) && r.view === "clear" && r.part !== this.state.show.part) {
-        this.set({ eye: "small", show: { ...this.state.show, part: null } });
+        this.set({ eye: "small", fix: "", show: { ...this.state.show, part: null } });
       }
       this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark: remarkOf(r.remark), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }), ...(light && { light }) });
     } catch (e) {
@@ -179,7 +195,8 @@ export class Beside {
       sent: (m) => this.trial?.sent(m, this.state.lang),
       failed: () => { if (this.trial) this.trial.connectionFailures++; },
       down: (m) => {
-        if (m.t === "words") { this.trial?.spoken(m.text.length); this.words(m.id, m.text); }
+        if (m.t === "hearing") { if (this.state.hearing && !isEcho(m.text, this.spoken)) this.set({ you: `${this.before} ${m.text}`.trim() }); }
+        else if (m.t === "words") { this.trial?.spoken(m.text.length); this.words(m.id, m.text); }
         else if (m.t === "voice") this.voice = m.id;
         else if (m.t === "spoken" && this.saying?.live && m.id === String(this.saying.id)) this.saying.more = false;
         else if (m.t === "trouble" && (m.at === "speak" || m.at === "mouth")) this.lost();
@@ -189,6 +206,7 @@ export class Beside {
           if (m.t === "judged" && m.asked) this.keep = true;
           if (m.t === "judged" && m.lang && m.lang !== this.state.lang) this.goOnIn(m.lang);
           if (m.t === "judged") { this.trial?.understood(); finished("Prism understood"); }
+          if (m.t === "judged" && m.whole > 0.7 && (m.wants === "nothing" || m.wants === "maybe")) this.answered();
           if (m.t === "judged" && (m.wants === "check" || m.wants === "question")) this.notes?.asked();
           this.session?.down(m);
         }
@@ -199,14 +217,14 @@ export class Beside {
         if (!this.state.talking) {
           this.notes?.answered(); this.trial?.queued(this.voice); this.session?.sounds(this.saying.id);
           spoke("live reply", [{ what: "first sound queued", at: performance.now() }]);
-          this.set({ talking: true });
+          this.set({ talking: true, waiting: false, ...(this.voice !== this.worded && { aloud: "" }), about: !this.telling ? "answer" : this.telling.highlight ? "fix" : "page" });
         }
       },
       wire: (up) => { if (!up) { this.notes?.add("connection dropped"); this.lost(); if (this.trial) this.trial.drops++; } this.session?.wire(up); },
     });
     const pause = 200, ears = new Ears(pause), before: ArrayBuffer[] = [], stop = await microphone(stream, (x) => {
       if (gone() || !this.wire) return;
-      const was = ears.speaking, h = ears.hear(x, this.sound?.loud() ?? 0), raw = toRaw(x);
+      const was = ears.speaking, h = ears.hear(x, this.sound?.loud() ?? 0), raw = toRaw(x); this.level = ears.speaking ? Math.sqrt(x.reduce((e, v) => e + v * v, 0) / x.length) : 0; if (h) this.hears(h === "start");
       if (h === "start") { if (this.trial && this.state.talking) this.trial.interruptions++; this.session?.voice(true); before.splice(0).forEach((b) => this.wire?.send(b)); }
       if (was || h === "start") this.wire?.send(raw); else { before.push(raw); if (before.length > 15) before.shift(); } // the 300 ms before a word matter
       if (h === "pause") { const at = performance.now() - pause; this.trial?.paused(at); begin("you stopped talking", at); finished("sure that you had stopped"); this.session?.voice(false); }
@@ -254,7 +272,7 @@ export class Beside {
     this.film?.note("step", { step, ended }); this.notes?.at(step);
     const { drawing, lang } = this.state, s = drawing.stages[step], page = this.pages[step];
     if (ended) this.sound?.chime();
-    this.arrived = true; this.spot = null; this.set({ step, screen: "lesson", ready: false, show: { part: null, n: this.state.show.n + 1 }, note: ended ? "" : this.state.note, eye: ended && ended !== "moved" ? "right" : "small", line: "", task: lang === "en-IN" ? s.say : "", seen: page && (this.eyes || this.sees) ? page.image : null });
+    this.arrived = true; this.spot = null; this.set({ step, screen: "lesson", ready: false, show: { part: null, n: this.state.show.n + 1 }, note: ended ? "" : this.state.note, fix: "", aloud: "", waiting: false, eye: ended && ended !== "moved" ? "right" : "small", line: "", task: lang === "en-IN" ? s.say : "", seen: page && (this.eyes || this.sees) ? page.image : null });
     this.eyes?.postMessage({ t: "begin", old: this.lines[step - 1]?.all ?? [], add: this.lines[step]?.add ?? [], at: performance.now() / 1000 } satisfies ToEyes);
   }
   /** A step has just begun, so its strokes are already playing. */
@@ -263,22 +281,24 @@ export class Beside {
   private told = "";
   private async play(voices: Voices, id: number, clip: Clip, sentences: string[], slip?: Slip) {
     const me: { id: number; live: boolean; more: boolean } = (this.saying = { id, live: false, more: true }), gone = () => this.saying !== me, two = clip === "back" || (clip === "step" && sentences.length > 1), again = clip === "step" && !this.arrived, put = (line: string, first = "") => {
-      if (clip === "step") { if (first) this.put("app", first); this.set({ task: line, ...(this.state.eye === "right" ? {} : { eye: first ? "say" as const : "small" as const }) }); if (again) { this.put("app", line); this.strokes(null); } return; }
-      if (clip === "back") { this.put("app", first); return this.set({ task: line, eye: "small" }); }
+      if (clip === "step") { if (first) this.put("app", first); this.set({ task: line, about: first ? "page" : "step", aloud: first, ...(this.state.eye === "right" ? {} : { eye: first ? "say" as const : "small" as const }) }); if (again) { this.put("app", line); this.strokes(null); } return; }
+      if (clip === "back") { this.put("app", first); return this.set({ task: line, about: "answer", aloud: first, eye: "small" }); }
       const spot = this.spot?.note && sentences[0].endsWith(this.spot.note) && this.spot.highlight ? this.spot : null;
       const cue = clip === "grid";
       if (clip !== "looking") this.put("app", line, cue);
-      this.set({ line, eye: spot || (cue && this.state.eye === "fix") ? "fix" : EYE[clip] });
+      this.set({ line, aloud: line, about: spot ? "fix" : ABOUT[clip] ?? "page", ...(spot ? { fix: line } : clip === "fine" && { fix: "" }), eye: spot || (cue && this.state.eye === "fix") ? "fix" : EYE[clip] });
       if (spot) this.strokes(spot.part); else if (clip === "wait" && HOW.test(this.asked)) this.strokes(null);
     };
     if (clip === "step" || clip === "back") this.arrived = false; if (clip !== "looking") { this.told = sentences.at(-1)!; this.notes?.answered(); } clearTimeout(this.folding); this.film?.note("say", { clip, sentences, slip });
-    try { const all = await Promise.all(sentences.map((s) => voices.get(s))); if (gone()) return; if (two) put(all[1].said, all[0].said); else put(all.map((a) => a.said).join(" ")); this.spoken = all.map((a) => a.said).join(" "); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true }); }
+    try { const all = await Promise.all(sentences.map((s) => voices.get(s))); if (gone()) return; if (two) put(all[1].said, all[0].said); else put(all.map((a) => a.said).join(" ")); this.spoken = all.map((a) => a.said).join(" "); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true, waiting: false });
+      if (two) setTimeout(() => { if (!gone()) this.set({ about: "step", aloud: "", ...(this.state.eye === "say" && { eye: "small" as const }) }); }, (all[0].sound?.duration || 0) * 1000); } // the first sentence is about the paper, and the second about the drawing
     catch { if (gone()) return; if (two) put(sentences[1], sentences[0]); else put(sentences.join(" ")); this.set({ note: "I lost my voice for a moment. The words are still here." }); }
     me.more = false;
   }
   /** The same, in the words and the language it was spoken in, to know our own voice when the microphone hears it. */
   private spoken = "";
-  private words(id: string, text: string) { this.told = this.spoken = text; if (this.session?.mind.last === "answer" && PROMISE.test(text)) this.session.promised(); this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.put("app", text); this.set({ line: text, eye: t?.highlight ? "fix" : t ? "right" : "say" }); if (t ? t.highlight : HOW.test(this.asked)) this.strokes(t?.part ?? null); } }
+  private worded = "";
+  private words(id: string, text: string) { this.worded = id; this.told = this.spoken = text; if (this.session?.mind.last === "answer" && PROMISE.test(text)) this.session.promised(); this.film?.note("answer", { text }); if (this.saying?.live && id === String(this.saying.id)) { clearTimeout(this.folding); const t = this.telling; this.put("app", text); this.set({ line: text, aloud: text, ...(t && { fix: t.highlight ? text : "" }), eye: t?.highlight ? "fix" : t ? "right" : "say" }); if (t ? t.highlight : HOW.test(this.asked)) this.strokes(t?.part ?? null); } }
   /** An answer that failed must not leave the app waiting for it. */
   private lost(over = false) { const s = this.saying; if (!s?.live) return; this.notes?.add("voice lost"); this.saying = null; this.sound?.hush(); this.set({ talking: false, ...(this.state.eye === EYE.looking && { eye: "small" as const }) }); if (over) this.session?.said(s.id); else this.session?.failed(s.id); }
   /** This hour's talking is used up. The device still watches, and the recorded sentences still play. */
@@ -315,7 +335,6 @@ export class Beside {
   next = () => this.session?.tell({ t: "next" });
   back = () => this.session?.tell({ t: "back" });
   repeat = () => { this.sound?.unlock(); this.session?.tell({ t: "meant", wants: "repeat", words: "", tapped: true }); };
-  toggleEye = () => this.set({ big: !this.state.big });
   toggleMic = () => {
     const run = this.run;
     this.sound?.unlock();
@@ -328,9 +347,9 @@ export class Beside {
   toggleTorch = async () => { const on = !this.state.torch; try { await this.state.stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }); this.set({ torch: on }); } catch { this.set({ torch: null }); } };
   private release() {
     this.mic.close();
-    clearTimeout(this.folding); this.undo.splice(0).forEach((f) => f()); this.session?.stop(); this.session = null; this.film = null; this.saying = null; this.wire?.close(); this.wire = null; this.sound?.close(); this.sound = null;
+    clearTimeout(this.folding); clearTimeout(this.breath); this.undo.splice(0).forEach((f) => f()); this.session?.stop(); this.session = null; this.film = null; this.saying = null; this.wire?.close(); this.wire = null; this.sound?.close(); this.sound = null;
     this.trial = undefined;
-    this.state.stream?.getTracks().forEach((t) => t.stop()); this.set({ stream: null, talking: false });
+    this.state.stream?.getTracks().forEach((t) => t.stop()); this.set({ stream: null, talking: false, hearing: false, waiting: false, you: "" });
   }
   stop = () => { this.run++; this.release(); this.set({ ...Lesson.initial(), trial: undefined }); };
 }
