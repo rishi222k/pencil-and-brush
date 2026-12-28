@@ -33,7 +33,8 @@ async function request(path: string, body: FormData | object, signal: AbortSigna
   }
   if (!r.ok) {
     console.error("sarvam", path, r.status, (await r.text()).slice(0, 400));
-    throw new HttpError(r.status === 429 ? 429 : 502, `Sarvam returned ${r.status}`);
+    // 429 is "too many just now" and 402 is "no credits left". Both are a no that their page is not to blame for, and asking again at once would not help. The lesson hears both as a look that was turned away.
+    throw new HttpError(r.status === 429 || r.status === 402 ? 429 : 502, `Sarvam returned ${r.status}`);
   }
   return r;
 }

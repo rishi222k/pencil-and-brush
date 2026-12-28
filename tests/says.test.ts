@@ -71,3 +71,8 @@ test("praise made up on the spot never takes our own line to the translator with
   }
   expect(endsInOurs("Something new. And something newer.", "ta-IN")).toBeNull(); expect(endsInOurs(lines[0], "ta-IN")).toBeNull();
 });
+test("a part that is one closed shape says so, or the first lines of it are taken for the whole", () => {
+  // Hand, step 3. Two open lines where the thumb begins were taken for "a thumb on the left side of the palm, starting low" on 5 of 8 photos, and the lesson moved on.
+  // With both sides and the tip named, on none of 8, and the finished thumb still on 8 of 8.
+  expect(LIVE.hand.parts[2]).toEqual(["the whole thumb on the left side of the palm, starting low: a closed shape with both of its sides and a rounded tip"]);
+});
