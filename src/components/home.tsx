@@ -54,8 +54,8 @@ const LIMITS = { most: 10_000, pause: 1100, patience: 6000 };
 /** An answer never takes longer than this. After that, the plain words are enough. */
 const PATIENCE = 4500;
 
-/** One line where they say or type what they want to draw, and the drawing that is offered: ours at first, and then the one that fits. */
-function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang; live: boolean; onPick: (d: Drawing, step?: number) => void }) {
+/** The drawing that is offered. With `asks`, also a line where they say or type what they want to draw, and then the one that fits is offered. */
+function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang: Lang; live: boolean; asks: boolean; onPick: (d: Drawing, step?: number) => void }) {
   const t = pageText(lang), open = goingOn(progress), next = open?.drawing ?? pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
   const [wish, setWish] = useState(""), [asked, setAsked] = useState(""), [found, setFound] = useState<Found | null>(null), [says, setSays] = useState(""), [finding, setFinding] = useState(false);
   const box = useRef<HTMLInputElement>(null), turn = useRef<AbortController | null>(null);
@@ -79,10 +79,10 @@ function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang
     <div className="space-y-5">
       <h1 className="font-heading text-4xl leading-tight font-medium tracking-tight text-balance md:text-5xl">What do you want to draw today?</h1>
       <div className="space-y-3">
-        <form className="flex h-14 items-center gap-1 rounded-lg bg-card pr-1.5 pl-4 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring" onSubmit={(e) => { e.preventDefault(); void find(); }}>
+        {asks && <form className="flex h-14 items-center gap-1 rounded-lg bg-card pr-1.5 pl-4 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring" onSubmit={(e) => { e.preventDefault(); void find(); }}>
           <input ref={box} type="text" value={wish} maxLength={200} aria-label={BUTTONS.sayWish} placeholder={hint} enterKeyHint="search" autoComplete="off" onChange={(e) => { saying.cancel(); turn.current?.abort(); setFinding(false); setSays(""); setWish(e.target.value); }} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
           {(!live || (wish.trim() && wish.trim() !== asked)) ? <Go label={BUTTONS.find} busy={finding} /> : <MicButton saying={saying} label={BUTTONS.sayWish} />}
-        </form>
+        </form>}
         <div className="rounded-3xl bg-card" aria-busy={waiting}>
           <button type="button" onClick={() => onPick(d, going?.step)} className="group flex w-full items-center gap-4 rounded-3xl p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Growing key={d.id} drawing={d} className="size-32 shrink-0 rounded-2xl md:size-40" />
@@ -99,13 +99,13 @@ function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang
           </div>
         </div>
       </div>
-      <p role="status" className="sr-only">{saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (found ? `${above}: ${d.title}.${others.length ? ` ${t.also}: ${others.map((o) => o.title).join(", ")}.` : ""}` : "")}</p>
+      {asks && <p role="status" className="sr-only">{saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (found ? `${above}: ${d.title}.${others.length ? ` ${t.also}: ${others.map((o) => o.title).join(", ")}.` : ""}` : "")}</p>}
     </div>
   );
 }
 
-/** Everything at once: what they want to draw, with one suggestion, then the whole catalog by category. */
-export function Home({ progress, lang, own, live, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; onPick: (d: Drawing, step?: number) => void; onSetup: () => void; onHow: () => void }) {
+/** Everything at once: one suggestion, then the whole catalog by category. */
+export function Home({ progress, lang, own, live, asks, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; asks: boolean; onPick: (d: Drawing, step?: number) => void; onSetup: () => void; onHow: () => void }) {
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
@@ -113,7 +113,7 @@ export function Home({ progress, lang, own, live, onPick, onSetup, onHow }: { pr
         <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
       </header>
 
-      <Wish progress={progress} lang={lang} live={live} onPick={onPick} />
+      <Wish progress={progress} lang={lang} live={live} asks={asks} onPick={onPick} />
 
       {CATEGORIES.map((c) => <Category key={c.id} {...c} progress={progress} onPick={onPick} />)}
       <section className="grid items-center gap-6 rounded-3xl bg-forest/15 p-6 md:grid-cols-2 md:gap-10 md:p-10" aria-labelledby="how">

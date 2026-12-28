@@ -229,7 +229,7 @@ export function DrawingApp({ services }: { services: Services }) {
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : <>
-    <Home progress={progress ?? fresh()} lang={lang} own={own} live={services.sarvam} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
+    <Home progress={progress ?? fresh()} lang={lang} own={own} live={services.sarvam} asks={services.wish === true} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
