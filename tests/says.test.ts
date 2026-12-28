@@ -76,3 +76,7 @@ test("a part that is one closed shape says so, or the first lines of it are take
   // With both sides and the tip named, on none of 8, and the finished thumb still on 8 of 8.
   expect(LIVE.hand.parts[2]).toEqual(["the whole thumb on the left side of the palm, starting low: a closed shape with both of its sides and a rounded tip"]);
 });
+test("the shadow on the table is asked for as pencil on the paper, because the model is told to ignore the table and real shadows", () => {
+  // Shell, step 4. In two real runs a page without it was called finished.
+  const shadow = LIVE.shell.parts[3][2]; expect(shadow).toContain("drawn in pencil"); expect(shadow).toContain("outside the shell"); expect(shadow).toContain("bare"); expect(shadow).not.toContain("table");
+});
