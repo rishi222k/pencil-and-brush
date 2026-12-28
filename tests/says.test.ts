@@ -63,3 +63,8 @@ test("an answer is told what they are really asking, and an example from another
   const p = answering({ subject: "a shell", step: "x", done: null, seen: "", language: LANGUAGE["en-IN"], lang: "en-IN", simply: "Start with the big oval." });
   expect(p).toContain('word for word: "Start with the big oval."'); expect(p).toContain("not place"); expect(p).not.toContain("What do you mean"); expect(p).not.toContain("top edge");
 });
+test("a part that is one closed shape says so, or the first lines of it are taken for the whole", () => {
+  // Hand, step 3. Two open lines where the thumb begins were taken for "a thumb on the left side of the palm, starting low" on 5 of 8 photos, and the lesson moved on.
+  // With both sides and the tip named, on none of 8, and the finished thumb still on 8 of 8.
+  expect(LIVE.hand.parts[2]).toEqual(["the whole thumb on the left side of the palm, starting low: a closed shape with both of its sides and a rounded tip"]);
+});
