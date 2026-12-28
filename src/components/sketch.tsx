@@ -95,23 +95,22 @@ function Stand({ t, seen, step }: { t: number; seen: number; step: number }) {
     <path d={`M${lens}L${corner[0]}L${corner[3]}L${corner[2]}L${corner[1]}Z`} fill={`url(#${id})`} opacity={seen} />
     <g transform={page.m}><path d={`M${-W / 2 - 6} ${-H / 2 + k}V${-H / 2 - 6}H${-W / 2 + k}M${W / 2 - k} ${-H / 2 - 6}H${W / 2 + 6}V${-H / 2 + k}M${W / 2 + 6} ${H / 2 - k}V${H / 2 + 6}H${W / 2 - k}M${-W / 2 + k} ${H / 2 + 6}H${-W / 2 - 6}V${H / 2 - k}`} fill="none" className="stroke-light" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" opacity={seen} /></g>
     <Hand />
-    <path d="M288 170V70C288 40 266 34 240 42L198 51" fill="none" className="stroke-foreground" strokeLinecap="round" strokeWidth={8} />
+    <path d="M288 170V88C288 56 272 42.3 244 45.2L198 50" fill="none" className="stroke-foreground" strokeLinecap="round" strokeWidth={7} />
     <g strokeLinejoin="round">
       {[7, 0].map((y) => <g key={y} transform={`translate(0 ${y}) ${phone.m}`}><rect x={-w} y={-h / 2} width={w} height={h} rx={12} className={y ? "fill-island" : "fill-foreground"} /></g>)}
-      <g transform={phone.m}><g transform={`translate(${-w + 4} ${-h / 2 + 4}) scale(${(w - 8) / 70} ${(h - 8) / 138})`}><Held step={step} /></g><rect x={-8} y={-17} width={20} height={34} rx={6} className="fill-island" /></g>
+      <g transform={phone.m}><g transform={`translate(${-w + 4} ${-h / 2 + 4}) scale(${(w - 8) / 70} ${(h - 8) / 138})`}><Held step={step} /></g>{[-w - 5, -5].map((x) => <rect key={x} x={x} y={-13} width={10} height={26} rx={4} className="fill-island" />)}</g>
     </g>
   </>;
 }
 
-/** A hand with a pencil, partway through a line. */
+/** A hand holding a pencil the way you would: the finger on top, the thumb under it, and the other fingers tucked in below. */
 function Hand() {
-  return <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-    <path d="M288 249L262 228" className="stroke-[#c27f54]" strokeWidth={26} />
-    <path d="M309 266L284 246" className="stroke-foreground" strokeWidth={38} strokeLinecap="butt" /><path d="M289.5 250.5L282 244.5" className="stroke-light" strokeWidth={41} strokeLinecap="butt" />
-    <path d="M256 236L226 232" className="stroke-[#a9673f]" strokeWidth={13} /><path d="M252 226L218 222" className="stroke-[#a9673f]" strokeWidth={13} />
-    <path d="M264 224L244 212" className="stroke-[#c27f54]" strokeWidth={30} />
-    <path d="M201 214L252 152" className="stroke-light" strokeWidth={7} /><path d="M196 220L201 214" className="stroke-foreground" strokeWidth={3.5} />
-    <path d="M250 206Q232 190 214 199" className="stroke-[#c27f54]" strokeWidth={12} /><path d="M248 220Q232 222 217 211" className="stroke-[#c27f54]" strokeWidth={12} />
+  return <g strokeLinecap="round" strokeLinejoin="round">
+    <path d="M279 261L301 234L324 253L302 280Z" className="fill-foreground" /><path d="M276 258.5L298.5 231L305 236.5L282.5 264Z" className="fill-light" />
+    <path d="M214 214C220 206 232 200 246 204L262 224L236 226Z" className="fill-[#a9673f]" /><path d="M219 222C212 224 212 232 219 234C223 240 231 241 238 241C246 246 256 246 264 247L262 228Z" className="fill-[#a9673f]" /><path d="M219 234C225 235.5 232 236 238 241" fill="none" className="stroke-[#8f5531]" strokeWidth={1.4} />
+    <path d="M188 231.5L191.2 220L198.8 226Z" className="fill-[#f3d9b8]" /><path d="M188 231.5L189.5 226.2L193 229Z" className="fill-foreground stroke-foreground" strokeWidth={1.4} /><path d="M251 151L195 223" fill="none" className="stroke-light" strokeWidth={8.5} strokeLinecap="butt" /><circle cx={251} cy={151} r={4.25} className="fill-light" />
+    <path d="M297 235C293 224 287 212 277 203C268 195 257 187 245 185.5C239 185 234 187 229 190L209 203.5C203.5 207.5 207 215 213.5 213L233 205C240 206 245 212 250 218L279 257Z" className="fill-[#c27f54]" />
+    <path d="M213 213.5C209.5 218.5 213 224 219 225C228 226 236 230 243 237C252 246 265 253 278.5 257L272 226C262 219 252 216.5 242 214.5C235 213 229 209.5 223 208.5C218.5 208 215 210.5 213 213.5Z" className="fill-[#c27f54]" /><path d="M219 209C227 208 234 213 242 214.5C250 216 257 218 263 221.5" fill="none" className="stroke-[#a9673f]" strokeWidth={1.5} />
   </g>;
 }
 
