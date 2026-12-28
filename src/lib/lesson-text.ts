@@ -7,7 +7,7 @@ import { HINDI } from "../live/says";
 const BUTTONS = {
   check: "Take a look", recheck: "Look again", next: "Next", finish: "Finish", again: "Replay", back: "Back", stop: "Stop drawing", home: "All drawings", reopen: "Back to the last step",
   /** Under the small picture in the corner. */
-  finished: "Finished", thisStep: "This step", thisPart: "This part", live: "Live", grid: "Grid", light: "Light the paper", more: "More", howToHold: "How to hold the pencil",
+  /* the three pictures: how it will look at the end, what to draw now, and their page */ finished: "Final look", guide: "Guide", live: "Live", grid: "Grid", light: "Light the paper", more: "More", howToHold: "How to hold the pencil",
   /** Beside the four greys, on a step that is shaded. */
   howDark: "How dark",
   /** Above the few lines about a finished drawing. */

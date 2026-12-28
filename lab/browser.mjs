@@ -169,8 +169,8 @@ for (const view of [phone, laptop]) {
     for (const [name, steps] of LESSONS) {
       await open(page, name, name === LESSONS[0][0]);
       await more(page, "Replay");
-      await button(page, "See the finished drawing").click();
-      await button(page, "Back to this step").click();
+      await button(page, "See the final look").click();
+      await button(page, "Back to the guide").click();
       await page.waitForFunction(() => {
         const c = document.querySelector("canvas[data-guide]");
         const x = Object.assign(document.createElement("canvas"), { width: 110, height: 110 }).getContext("2d");

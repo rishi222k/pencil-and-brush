@@ -130,10 +130,10 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
       </header>
       <section ref={stage} className="stage" aria-label="The drawing"><div className="band"><div ref={left} className="spot" /><div ref={right} className="spot" /></div></section>
       {places && <>
-        <Card at={front === "drawing" ? places.drawing : front === "camera" ? places.right : places.left} front={front === "drawing"} name={s.show.part !== null && moment !== "step" ? t.thisPart : t.thisStep} label="Back to this step" onTap={front === "drawing" ? undefined : choose("drawing")} className="drawing">
+        <Card at={front === "drawing" ? places.drawing : front === "camera" ? places.right : places.left} front={front === "drawing"} name={t.guide} label="Back to the guide" onTap={front === "drawing" ? undefined : choose("drawing")} className="drawing">
           {!connecting && <div className="inside" data-close={s.show.part !== null && !s.grid}><Guide drawing={s.drawing} step={s.step} show={s.show} small={front !== "drawing"} wide={s.grid}>{s.grid && <GridLines />}</Guide></div>}
         </Card>
-        {!connecting && <Card at={front === "finished" ? places.drawing : places.left} front={front === "finished"} name={t.finished} label={front === "finished" ? "Make the finished drawing smaller" : "See the finished drawing"} onTap={choose(front === "finished" ? "drawing" : "finished")} className="finished"><div className="inside"><Whole drawing={s.drawing} /></div></Card>}
+        {!connecting && <Card at={front === "finished" ? places.drawing : places.left} front={front === "finished"} name={t.finished} label={front === "finished" ? "Make the final look smaller" : "See the final look"} onTap={choose(front === "finished" ? "drawing" : "finished")} className="finished"><div className="inside"><Whole drawing={s.drawing} /></div></Card>}
         {camera && <Camera s={s} at={front === "camera" ? places.camera : places.right} front={front === "camera"} looking={moment === "looking"} onTap={choose(front === "camera" ? "drawing" : "camera")} onShape={setRatio} act={act} />}
       </>}
       <Words text={words} spoken={s.talking && !scene.back && moment !== "looking"} back={!!scene.back} english={english} />
