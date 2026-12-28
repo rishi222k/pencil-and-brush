@@ -18,11 +18,5 @@ export function usePlaces(ratio: number) {
   return { main, stage, left, right, places };
 }
 
-/** The large words get smaller as they get longer, so their box never has to grow. Other scripts are wider than English. */
-export function sizeFor(text: string, english: boolean) {
-  const long = text.length * (english ? 1 : 1.2);
-  if (long < 118) return "text-[1.5rem]/[1.8125rem] min-[56rem]:text-[2.25rem]/[2.6875rem]";
-  if (long < 160) return "text-[1.25rem]/[1.5625rem] min-[56rem]:text-[1.875rem]/[2.375rem]";
-  if (long < 230) return "text-[1.0625rem]/[1.375rem] min-[56rem]:text-[1.5rem]/[2rem]";
-  return "text-base/5 min-[56rem]:text-xl/7";
-}
+/** The large words take the biggest of five sizes that fits their box, so the box never has to grow. How much fits depends on the script, so it is measured, not guessed. */
+export function fitWords(box: HTMLElement) { let i = 0; do box.dataset.size = String(i); while (box.scrollHeight > box.clientHeight + 1 && ++i < 5); }

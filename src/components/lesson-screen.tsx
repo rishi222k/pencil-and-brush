@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowLeft, Ellipsis, Eye, Flashlight, Grid3x3, Mic, MicOff, RotateCcw, Volume2, X } from "lucide-react";
 import { hasRecordings } from "@/live/voices";
@@ -12,7 +12,7 @@ import { Glow } from "./glow";
 import { LettersSwitch, useLetters } from "./letters";
 import { Guide, Whole } from "./guide";
 import { HowDark } from "./pencils";
-import { sizeFor, usePlaces, type Rect } from "./places";
+import { fitWords, usePlaces, type Rect } from "./places";
 import { useTips } from "./tips";
 
 /** A box with two lines across and two down, like the grid in a phone's camera. It helps to see how big things are and where they go. */
@@ -40,7 +40,7 @@ function More({ s, canLook, have, act }: { s: LessonState; canLook: boolean; hav
       <Dialog.Trigger render={<Button variant="ghost" size="icon" className="size-11 [&_svg]:size-6" aria-label={t.more} />}><Ellipsis /></Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/25 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-h-[85dvh] max-w-md space-y-3 overflow-y-auto rounded-[2rem] bg-card p-5 shadow-xl ring-1 ring-foreground/6 outline-none transition-[translate,opacity] duration-350 ease-panel data-ending-style:translate-y-6 data-ending-style:opacity-0 data-starting-style:translate-y-6 data-starting-style:opacity-0 motion-reduce:transition-none min-[56rem]:bottom-auto min-[56rem]:top-1/2 min-[56rem]:-translate-y-1/2">
+        <Dialog.Popup className="menu fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-h-[85dvh] max-w-md space-y-3 overflow-y-auto rounded-[2rem] bg-card p-5 shadow-xl ring-1 ring-foreground/6 outline-none transition-[translate,opacity] duration-350 ease-panel data-ending-style:translate-y-6 data-ending-style:opacity-0 data-starting-style:translate-y-6 data-starting-style:opacity-0 motion-reduce:transition-none min-[56rem]:bottom-auto min-[56rem]:top-1/2 min-[56rem]:-translate-y-1/2">
           <div className="flex items-center justify-between gap-3"><Dialog.Title className="font-medium">{t.step} {s.step + 1} {s.lang === "en-IN" ? "of" : "/"} {s.drawing.stages.length}</Dialog.Title><LettersSwitch lang={s.lang} /></div>
           <Dialog.Description className="leading-snug text-muted-foreground text-pretty">{t.hint}</Dialog.Description>
           <How s={s} have={have} />
@@ -84,8 +84,9 @@ function Camera({ s, at, front, looking, onTap, onShape, act }: { s: LessonState
 
 /** The one thing that matters now. While the app says it, the words light up as they are spoken. */
 function Words({ text, spoken, back, english }: { text: string; spoken: boolean; back: boolean; english: boolean }) {
-  const words = text.split(" ");
-  return <h1 aria-live="polite" data-spoken={spoken} data-back={back} className={`words ${sizeFor(text, english)} ${english ? "font-heading tracking-[-0.02em]" : "font-sans"}`}>{words.map((w, i) => <span key={`${text} ${i}`} style={{ animationDelay: `${(words.slice(0, i).join(" ").length / 14).toFixed(2)}s` }}>{w} </span>)}</h1>;
+  const words = text.split(" "), box = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => { const h = box.current!, fit = () => fitWords(h), seen = new ResizeObserver(fit); fit(); seen.observe(h); void document.fonts.ready.then(fit); return () => seen.disconnect(); }, [text, english]);
+  return <h1 ref={box} aria-live="polite" data-spoken={spoken} data-back={back} className={`words ${english ? "font-heading tracking-[-0.02em]" : "font-sans"}`}>{words.map((w, i) => <span key={`${text} ${i}`} style={{ animationDelay: `${(words.slice(0, i).join(" ").length / 14).toFixed(2)}s` }}>{w} </span>)}</h1>;
 }
 /** What they say, as they say it. Older lines move up and fade, so the newest is always in the same place. */
 function Yours({ text, on }: { text: string; on: boolean }) {

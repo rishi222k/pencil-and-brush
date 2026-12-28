@@ -35,8 +35,8 @@ The first visit opens with three short screens: what it does, a hello out loud i
 1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is six short warm-ups: lines, solid shapes and perspective, all with lines only, then shades, a box and a ball. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
-4. The drawing you follow fills the screen. When a step begins, its new lines draw themselves, so you can see how they go. Tap **Replay** to watch that once more. Your paper stays live in a small picture, which you can tap to make bigger.
-5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part draws itself again on the drawing, in orange. It brings up at most two things a step by itself, and tells you when one got better.
+4. The drawing you follow is the main thing on the screen. What to draw now is in blue and draws itself again and again, so you can see how it goes. Your paper stays live in a small picture. When you ask how it looks, your paper comes to the front. If something could change, that part of the drawing comes closer. A soft glow shows who is talking: warm for you, blue for the app. [The drawing screen](docs/drawing-screen.md) explains what shows when.
+5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part of the drawing comes closer and draws itself again. It brings up at most two things a step by itself, and tells you when one got better.
 6. Say "next", "go back", "say that again", "is this right?", or ask anything. The lesson only moves when you say so.
 
 Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
@@ -129,9 +129,10 @@ For a release, see [browser tests, cost estimates and the language checklist](do
 | `src/components/first-time.tsx` | The three screens of a first visit. Its hellos are in `src/lib/hello.ts`, recorded with Bulbul by `lab/hello.ts` |
 | `src/lib/letters.ts` | Writes any of the ten Indian languages in English letters, on the device. That is how the words appear at first, and one tap brings back the language's own script |
 | `src/lib/lesson.ts` | The step-by-step lesson, for when live talking isn't available |
-| `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, what to do, and what was said |
+| `src/lib/moment.ts` | What the drawing screen shows, and when. The only place that decides it ([explained here](docs/drawing-screen.md)) |
+| `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, your paper, what to do, and what was said |
 | `src/components/guide.tsx` | The drawing you follow, with the lines that draw themselves |
-| `src/components/notch.tsx` | The live picture of your paper |
+| `src/components/glow.tsx` | The glow that shows whose voice it is, and how loud |
 | `src/lib/lessons.ts` | Every drawing, and what is said at each step |
 | `src/live/after.ts` | What can be said about a finished drawing, and how our code picks from it |
 | `src/lib/pencils.ts` | The pencils someone can have, and which one a step's tip should name |

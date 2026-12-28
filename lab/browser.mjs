@@ -43,6 +43,8 @@ after(async () => {
 
 const phone = { width: 360, height: 740 }, laptop = { width: 1366, height: 768 };
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+/** What isn't needed all the time is in the menu. */
+const more = async (page, name) => { await button(page, "More").click(); await button(page, name).click(); await page.getByRole("dialog").waitFor({ state: "detached" }); };
 const atStep = (page, n) => page.locator(`[role="progressbar"][aria-valuenow="${n}"]`).waitFor();
 
 async function visit(t, viewport, devices = "camera", speed = true, site = origin) {
@@ -127,14 +129,14 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
 async function open(page, name, setup) {
   await page.locator("li button").filter({ has: page.getByText(name, { exact: true }) }).click();
   if (setup) await button(page, "Begin").click();
-  await button(page, "Replay").waitFor();
+  await button(page, "More").waitFor();
   if (await page.locator("video").count()) await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
   await atStep(page, 1);
 }
 
 async function look(page) {
   const response = page.waitForResponse(r => r.url() === origin + "/api/check");
-  await button(page, "Take a look").click();
+  await more(page, /^(Take a look|Look again)$/);
   return (await response).status();
 }
 
@@ -166,12 +168,15 @@ for (const view of [phone, laptop]) {
     const { page } = await visit(t, view);
     for (const [name, steps] of LESSONS) {
       await open(page, name, name === LESSONS[0][0]);
-      await button(page, "Replay").click();
+      await more(page, "Replay");
       await button(page, "See the finished drawing").click();
       await button(page, "Back to this step").click();
       await page.waitForFunction(() => {
         const c = document.querySelector("canvas[data-guide]");
-        return c && c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some(v => v > 0);
+        const x = Object.assign(document.createElement("canvas"), { width: 110, height: 110 }).getContext("2d");
+        if (!c?.dataset.guide) return false;
+        x.drawImage(c, 0, 0, 110, 110);
+        return x.getImageData(0, 0, 110, 110).data.some(v => v > 0);
       });
       assert.equal(await look(page), 200);
       await button(page, "Next").click();
@@ -196,7 +201,9 @@ test("a tip survives losing the voice, and the look at the finished drawing show
   network.next = route => route.fulfill({ json: { view: "clear", there: true, done: 1, off: null, note: tip, part: 1 } });
   await look(page);
   await page.getByText(tip).filter({ visible: true }).waitFor();
+  await button(page, "More").click();
   await button(page, "Look again").waitFor();
+  await button(page, "Close").click();
   const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: ["Try a middle layer.", "The shading runs over the edges."], match: 60 };
   network.review = { back: review, said: review };
   await finish(page, 5);
@@ -221,7 +228,7 @@ test("a failed check is tried again, and moving on drops the photo still on its 
   assert.equal(await look(page), 200);
   const pending = Promise.withResolvers();
   network.next = route => { pending.resolve(route); };
-  await button(page, "Take a look").click();
+  await more(page, "Take a look");
   const route = await pending.promise;
   const dropped = page.waitForEvent("requestfailed", r => r === route.request());
   await button(page, "Next").click();
@@ -253,7 +260,7 @@ test("without a server key the phone plays its recorded voice, tests the mic loc
   await button(page, "Begin").click();
   await page.waitForFunction(() => window.clipCount === 2);
   assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
-  await button(page, "Replay").click();
+  await more(page, "Replay");
   await page.waitForFunction(() => window.clipCount === 3);
   assert.deepEqual(await page.evaluate(() => window.requests), [{ video: false, audio: true }, { video: true, audio: false }]);
   await finish(page, 5);
@@ -285,10 +292,12 @@ test("voice reconnect, Hindi script switch and English preserve the step", async
   speak("Speak Hindi");
   await page.locator('main[lang="hi-Latn-IN"]').waitFor();
   const toggle = page.getByRole("button", { name: /letters$/ });
+  await button(page, "More").click();
   await toggle.click();
   await page.locator('main[lang="hi-IN"]').waitFor();
-  await page.waitForFunction(() => /[\u0900-\u097f]/.test(document.querySelector('p[aria-live="polite"]').textContent));
+  await page.waitForFunction(() => /[\u0900-\u097f]/.test(document.querySelector('h1[aria-live="polite"]').textContent));
   await toggle.click();
+  await page.keyboard.press("Escape");
   speak("Speak English");
   await page.locator('main[lang="en-IN"]').waitFor();
   await finish(page, 5);
@@ -298,7 +307,10 @@ test("voice reconnect, Hindi script switch and English preserve the step", async
 test("both permissions refused, no report without opt-in, reopen the last step", async t => {
   const { page } = await visit(t, laptop, "none", false);
   await open(page, "Pear", true);
+  await button(page, "More").click();
+  await button(page, "Replay").waitFor();
   assert.equal(await button(page, "Take a look").count(), 0);
+  await button(page, "Close").click();
   await finish(page, 5);
   assert.equal(await page.locator("details").count(), 0);
   await button(page, "Back to the last step").click();
