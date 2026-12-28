@@ -26,7 +26,7 @@ Its colour is whose turn it is. Its height is how loud the voice is.
 | State | When | What you see | Why |
 | --- | --- | --- | --- |
 | Your turn | Your voice is heard | Peach, rising from the mic and flowing out | Warm is the human in the room. It starts at the mic because your voice goes in there, and it rises as you get louder, so you can see that you are heard |
-| Thinking | You stopped, and it works out what you meant | Your peach sinks and blue takes over. One slow wave goes from the mic to one side, across to the other, and back, every three seconds. A small "Thinking" stands under your words | Your words are becoming an answer, and the turn passes from you to the app. A voice never moves like this wave, and a pause doesn't move at all, so it can't be taken for either. The word says it for anyone who isn't sure |
+| Thinking | You stopped, and it works out what you meant | Your peach sinks and blue takes over. One slow wave goes from the mic to one side, across to the other, and back, every three seconds. A small "Thinking..." stands under your words | Your words are becoming an answer, and the turn passes from you to the app. A voice never moves like this wave, and a pause doesn't move at all, so it can't be taken for either. The word says it for anyone who isn't sure |
 | Looking | You asked how it looks | Blue, low and still | It is busy for you, so it is the app's colour. It stays low because your page is what to watch now |
 | The app's turn | The app talks | Blue, coming in from the sides, as high as its voice is loud | It is the same blue as the lines it draws, so its voice and its drawing are one thing. It comes from the sides so it never seems to come from your mic |
 | Either of you | Quiet, and it can hear you | A little of both, low and almost still | Either of you can talk next. It is faint because now is the time to draw |
@@ -37,7 +37,8 @@ Its colour is whose turn it is. Its height is how loud the voice is.
 - With the mic off, the app can still look and talk, so blue can still appear. Peach can't.
 - When it can't see your page, the glow stays as it is, because that isn't about talking. The corners of the camera change instead.
 - Talking comes in within half a second. Everything else settles more slowly, and thinking is the slowest.
-- The word "Thinking" waits a third of a second, so a quick answer never makes it flash. With reduced motion there is no wave, and the word does the work.
+- In other languages it is what people say there when they need a moment, such as "Ek min..." in Hindi. It isn't a translation.
+- The word waits a third of a second, so a quick answer never makes it flash. With reduced motion there is no wave, and the word does the work.
 - On its way from peach to blue the glow goes through a light lilac. An even mix would be grey, and grey is for the mic.
 
 ## Moments

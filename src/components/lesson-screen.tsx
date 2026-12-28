@@ -96,7 +96,7 @@ function Yours({ text, on, thinks, thinking }: { text: string; on: boolean; thin
   const box = useRef<HTMLParagraphElement>(null), [up, setUp] = useState(0), [lines, setLines] = useState(0);
   useEffect(() => { const p = box.current!, line = parseFloat(getComputedStyle(p).lineHeight); setUp(Math.max(0, p.offsetHeight - line * 2)); setLines(text ? Math.min(2, Math.floor(p.offsetHeight / line)) : 0); }, [text]);
   return <><div data-on={on && !!text} className="yours"><p ref={box} style={{ transform: `translateY(${-up}px)` }}>{text.split(" ").map((w, i) => <span key={i}>{w} </span>)}</p></div>
-    <p className="thinking" data-on={thinks} data-lines={lines} aria-hidden={!thinks} role="status">{thinking}</p></>;
+    <p className="thinking" data-on={thinks} data-lines={lines} aria-hidden={!thinks} role="status">{thinking}<span aria-hidden><i>.</i><i>.</i><i>.</i></span></p></>;
 }
 
 export type LessonActions = {
