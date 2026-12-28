@@ -70,7 +70,13 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
       if (mode === "none" || (audio && mode !== "both" && !window.grantMic)) throw new DOMException("Refused", "NotAllowedError");
       const canvas = document.createElement("canvas");
       canvas.width = 640; canvas.height = 480;
-      canvas.getContext("2d").fillRect(0, 0, 640, 480);
+      const ctx = canvas.getContext("2d");
+      if (mode === "paper") ctx.fillStyle = "#dadada"; // a lit sheet for checks that need a visible mark
+      ctx.fillRect(0, 0, 640, 480);
+      if (mode === "paper") {
+        ctx.beginPath(); ctx.arc(339, 163, 45, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(320, 340, 98, 0, Math.PI * 2); ctx.stroke();
+      }
       const stream = video ? canvas.captureStream(8) : new MediaStream();
       if (video) stream.getVideoTracks()[0].getSettings = () => ({ facingMode: "environment" });
       if (audio) stream.addTrack(new AudioContext().createMediaStreamDestination().stream.getAudioTracks()[0]);
@@ -188,6 +194,30 @@ for (const view of [phone, laptop]) {
     for (const all of ["6 of 6 drawn", "4 of 4 drawn"]) assert.equal(await page.getByText(all).count(), 1);
   });
 }
+
+test("feedback preferences and a confirmed mark on the phone camera", async t => {
+  const { page, network } = await visit(t, phone, "paper");
+  await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click();
+  const mode = page.getByRole("combobox", { name: "Feedback while I draw" });
+  await mode.click();
+  await page.getByRole("option", { name: "Quiet", exact: true }).click();
+  await page.getByText("Guide me through the steps.", { exact: false }).waitFor();
+  await button(page, "Begin").click();
+  await button(page, "Replay").waitFor();
+  await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
+  const tip = "Slide the top circle down a little.";
+  network.next = route => route.fulfill({ json: { view: "clear", there: false, done: 0.6, off: null,
+    note: "", part: 1, remark: { about: "joins", tip, claim: "sample", good: "", region: 1, focus: { x: 0.53, y: 0.34 } } } });
+  await look(page);
+  const ring = page.locator("video + svg");
+  await ring.waitFor();
+  assert.equal(await ring.getAttribute("preserveAspectRatio"), "xMidYMid slice");
+  await button(page, "Show your paper bigger").click();
+  assert.equal(await ring.getAttribute("preserveAspectRatio"), "xMidYMid meet");
+  await button(page, "Next").click();
+  await ring.waitFor({ state: "detached" });
+  await atStep(page, 2);
+});
 
 test("a tip survives losing the voice, and the look at the finished drawing shows", async t => {
   const { page, network } = await visit(t, phone);

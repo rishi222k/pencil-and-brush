@@ -69,6 +69,7 @@ const cases: Case[] = [
 const [, , times = "1", set = "all", only = ""] = process.argv, asking = set === "sizes" ? sizes : set === "fresh" ? fresh : [...cases, ...sizes, ...fresh], server = new WebSocketServer({ port: 0, host: "127.0.0.1" }); server.on("connection", (w, q) => talk(w, q.url!.slice(1), process.env.SARVAM_API_KEY!)); await new Promise((ok) => server.once("listening", ok));
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms)), sounds: number[] = [], heard: number[] = []; let right = 0, all = 0;
 for (const c of asking.filter((x) => x.asks.includes(only))) for (let k = 0; k < +times; k++) {
+  (globalThis as { drawingPhotos?: unknown[] }).drawingPhotos?.splice(0); // the app keeps to 35 of these photo questions a minute, and this run waits by itself
   const paper = `data:image/jpeg;base64,${(await sharp(await asSent(await photo(await c.art(), [1.7, 1.2, 2.3][k % 3], [-4, 7, -11][k % 3]))).resize(768).jpeg({ quality: 85 }).toBuffer()).toString("base64")}`;
   const seen = `data:image/jpeg;base64,${(await sharp(await reference(c.id, c.step)).resize(512).jpeg({ quality: 85 }).toBuffer()).toString("base64")}`;
   const w = new WebSocket(`ws://127.0.0.1:${(server.address() as { port: number }).port}/${c.lang ?? "en-IN"}`), got: Down[] = []; let first = 0; w.on("message", (d, bin) => { if (bin) first ||= performance.now(); else got.push(JSON.parse(String(d))); });

@@ -15,27 +15,44 @@ OpenAI describes [continuous audio and video input](https://openai.com/index/int
 ## Why these limits exist
 
 - Normal movement settles after 300 ms. A candidate page must persist for at least 180 ms. The 100 ms sampling interval adds scheduling delay. The ordinary periodic checks remain available if local detection misses a stroke.
-- A settled change can trigger a look even while the learner is talking. Space these reactions by 4.6 seconds and allow a second photo from 1.1 seconds after the first capture when a tip or fix needs confirmation. The existing quiet periods, two unsolicited corrections per step and 25-second spacing still apply.
+- A settled change can trigger a look even while the learner is talking. Reactions normally need 4.6 seconds between them, or 2.7 seconds near completion, during Intensive coaching or when the learner may need help. A confirmation can start 1.1 seconds after the previous capture. These are scheduling intervals. Network time, synthesis and playback come on top.
 - Only one camera check is active at a time. Start at most one speculative check per five seconds. Discard an unfinished one after 2.5 seconds. A successful, clear photo can survive a longer sentence for up to eight seconds if the page stays still. Movement, a different intent, a new utterance, changing steps or a dropped connection cancels reuse.
 - Reserve space for explicit checks by limiting automatic and speculative work to 14 requests per rolling minute across steps. The server still enforces its own rate and spend limits. Looking early can spend credits even if the learner changes their mind.
 - A verified correction can retain one supporting photo in browser memory for up to a minute, cleared on step change or exit. A subsequent check of that same signed observation can send the earlier and current photos together, in order, to Sarvam. A change of orientation or grid, expiry or a large payload falls back to the current photo alone. The budget includes the extra image. The opt-in timing report contains counts and durations only.
+
+## Choosing how much help to give
+
+In setup or settings, **Feedback while I draw** applies for this visit. Quiet keeps instructions, camera warnings, step transitions and requested checks. Balanced is the default with up to two extra tips per step, normally 25 seconds apart. Intensive allows four, normally 14 seconds apart. A real interruption during a tip lengthens the gap by 12 seconds for 45 seconds. Two unsuccessful adjustments can shorten the gap by four seconds. Direct questions bypass the gap. A part that is still missing is no tip: it is mentioned once per part, also when the tips are used up, and Quiet gives one such reminder in a step.
+
+- A 16-second pause without progress, two small clusters of lifted marks within 30 seconds or two distinct edits where a recheck confirms the same problem can prompt a closer look. Lighting and erasing can look alike. The coach only speaks from the drawing. An uncertain comparison never counts as a failed attempt.
+- Gemma describes one part in the current step and the same part on the learner's sheet. Two looks at different parts cannot confirm each other. A single distinctive feature can justify reshaping advice. Naming a different subject still requires independent identification and agreement across photos.
+- A ring on the camera view marks a correction when the comparison and the photo-only check locate the same mark within 9% of the image in normalised coordinates. For a question about a part, the point must fall inside or very close to the independently located outline. The ring clears on movement, a step change or after 6.5 seconds. It can be off-screen in the cropped view. Tap the camera to see the entire sheet.
+- A spoken check can reuse a verified clear observation up to 2.5 seconds old on a still page. A tap requests a new photo. A part question takes priority over background work. If the page changes while that answer is pending, it gets one refresh, and so does a check of the whole step. After that the answer is given, because someone who draws on without a pause would never hear it. A sentence they can already hear is never cut off by a new mark. A general pencil question continues through a stroke.
+- A slow check uses the visual indicator. The relay removes common English and Hinglish promises before synthesis. A reply consisting only of a promise triggers an actual check. Verified sentences can go to the voice separately. Once interrupted, old requests are aborted and late replies are ignored.
+- At the end the model describes specific details in the final photo. The first strength and practice suggestion can use those words when they agree with the corresponding rubric verdict. Missing or unclear details keep the existing translated advice and measured box corrections take precedence. The score still comes from the rubric.
+
+### Testing on paper
+
+Try the first pear step with correctly overlapping circles and then a visible gap. Test both a steady stand and a handheld phone. Ask about one circle, change it while the answer is pending and interrupt with “ruko”. Check the mark on the small and enlarged camera views. Repeat in Quiet using the check button. At the end compare the feedback with the visible shading. The look back only uses sentences a person wrote. Test in English and Hindi, and include one covered view so silence or a camera instruction can be the right result.
 
 ## Moving on, and standing by what it said
 
 From [what a first-time tester ran into](https://github.com/rishi222k/pencil-and-brush/issues/50) on 27 December:
 
-- **A shaking phone isn't a hand.** The lesson waits for the hand to rest, but a phone held in the hand moves the whole picture, so the hand never seemed to. [Hands](../src/live/hands.ts) now lines up each frame with the one before and counts only what moved apart from the phone.
-- **It goes on when the hand has rested for 2.5 seconds.** In a film of someone drawing, the longest pause in the middle of a step was 2 seconds. If they draw on, the step stays, and after 20 seconds it tells them once how to go on.
+- **A shaking phone isn't a hand.** The lesson waits for the hand to rest, but a phone held in the hand moves the whole picture, so the hand never seemed to. [Hands](../src/live/hands.ts) now lines up each frame with the one before and counts only what moved apart from the phone. It also compares with the page about a second ago, because a slow, careful line changes too little between two frames.
+- **It goes on when the hand has rested for 2.5 seconds.** In a film of someone drawing, the longest pause in the middle of a step was 2 seconds. If they draw on, the step stays, and after 20 seconds it tells them once how to go on. They hear that too when the hand rests on the drawing and hides it.
 - **Done stays done.** Once it has said that a step is there, a later photo can't take that back, and it doesn't ask for the same thing again. What could still be better comes up in the look back at the end. A question about one part still gets an honest answer from the page, and so does a step they went back to.
-- **The last step says so**, and how to finish. Then there are 8 seconds to go on drawing.
+- **The last step says so**, and how to finish. Then there are 8 seconds to go on drawing, and the hand has to rest for 4 before the lesson ends.
 
 | Seen as moving | Before | Now |
 | --- | ---: | ---: |
-| Pretend phone in a relaxed hand, nobody drawing | 98% | 0% |
-| The same, much shakier | 98% | 8 to 18% |
+| Pretend phone in a relaxed hand, nobody drawing | 98% | 15 to 32% |
+| The same, much shakier | 98% | 54 to 56% |
 | Pretend phone in a hand, someone drawing | 99% | 99% |
-| Film of someone drawing, shot by hand: nobody touches the page | 64% | 3% |
-| The same film: the hand is on the page | 99% | 76% |
+| Film of someone drawing, shot by hand: nobody touches the page | 64% | 19% |
+| The same film: the hand is on the page | 99% | 84% |
+
+Comparing with a second ago is a trade. Without it, the four rows were 0%, 8 to 18%, 3% and 76%, but slow drawing looked like a resting hand. In the film, the longest "rest" while someone drew went from 2 seconds to 0.9, and each time the hand left, the 2.5 seconds of rest still came within 5 seconds. The wait needs tuning on a real phone.
 
 `lab/shake.ts` makes the pretend pictures. The film is private and not in the project. It was shot from above by another phone, so a lesson with the phone in one hand still needs a try.
 

@@ -30,6 +30,13 @@ export function Notch({ s, act }: { s: LessonState; act: LessonActions }) {
     <div data-open={open} data-eye={s.eye} className={`absolute top-2.5 left-1/2 z-20 -translate-x-1/2 overflow-hidden bg-island p-1.75 pt-(--island) text-island-foreground transition-[width,height,border-radius] md:top-4 md:left-[calc(100%-1.5rem-var(--side))] md:translate-x-0 md:rounded-2xl md:p-0 ${panel(open)} ${open ? "rounded-[2.75rem]" : "rounded-[2.125rem]"}`} style={{ width: open ? "var(--open-w)" : "var(--small-w)", height: open ? "var(--open-h)" : "var(--small-h)" }}>
       <div className="relative size-full overflow-hidden rounded-[1.6875rem] in-data-[open=true]:rounded-[2.3125rem] md:rounded-2xl! ">
         <video ref={video} muted playsInline className={`size-full ${open ? "object-contain" : "object-cover"} ${s.half ? "rotate-180" : s.facing ? "-scale-x-100" : ""}`} />
+        {s.focus && !lost && <svg aria-hidden className={`pointer-events-none absolute inset-0 size-full ${s.half ? "rotate-180" : s.facing ? "-scale-x-100" : ""}`}
+          viewBox={`0 0 ${s.focus.width} ${s.focus.height}`} preserveAspectRatio={open ? "xMidYMid meet" : "xMidYMid slice"}>
+          <g transform={`translate(${s.focus.x * s.focus.width} ${s.focus.y * s.focus.height})`} fill="none">
+            <circle r={Math.min(s.focus.width, s.focus.height) * 0.085} stroke="white" strokeWidth="5" vectorEffect="non-scaling-stroke" />
+            <circle r={Math.min(s.focus.width, s.focus.height) * 0.085} stroke="#e45c29" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+          </g>
+        </svg>}
         <span aria-hidden className={`pointer-events-none absolute inset-0 rounded-[inherit] ring-3 ring-light ring-inset transition-opacity duration-200 ${busy ? "animate-pulse motion-reduce:animate-none" : lost ? "" : "opacity-0"}`} />
         <button type="button" onClick={act.toggleEye} disabled={waiting} aria-expanded={open} aria-label={open ? "Make your paper smaller" : "Show your paper bigger"} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-light focus-visible:ring-inset" />
         {lost && !open && <span aria-hidden className="pointer-events-none absolute bottom-2 left-1/2 grid size-8 -translate-x-1/2 place-items-center rounded-full bg-light text-island-foreground"><EyeOff className="size-4" /></span>}

@@ -1,3 +1,5 @@
+import { focusAt } from "./coaching.ts";
+
 /** Asked whether a part is too small, the model that sees says it looks close, also at half the size. But it can point: its boxes are right to within a few percent. So it only measures, and our code compares. */
 const BOX = { type: "array", items: { type: "integer" }, minItems: 4, maxItems: 4 };
 export const SIZING = { name: { type: "string" }, one: BOX, two: BOX };
@@ -10,6 +12,14 @@ ${which} Then tight boxes [y0, x0, y1, x1] from 0 to 1000 around all of it, also
 
 type Box = [number, number, number, number];
 const isBox = (v: unknown): v is Box => Array.isArray(v) && v.length === 4 && v.every(Number.isFinite) && v[2] - v[0] >= 8 && v[3] - v[1] >= 8;
+/** The mark named in a correction must lie within the independently located shape. */
+export function partFocus(x: unknown, y: unknown, box: unknown) {
+  const focus = focusAt(x, y);
+  if (!focus || !isBox(box) || !box.every(n => n >= 0 && n <= 1000)) return;
+  const [top, left, bottom, right] = box;
+  if (focus.x * 1000 >= left - 10 && focus.x * 1000 <= right + 10 &&
+      focus.y * 1000 >= top - 10 && focus.y * 1000 <= bottom + 10) return focus;
+}
 const name = (v: unknown) => (typeof v === "string" ? v.trim().replace(/^(?:the|my|your|their|an?)\s+/i, "") : "");
 /**
  * What is off about the size of the part they ask about, in words for them. Empty when the size is right, and nothing when we could not measure it.
