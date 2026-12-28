@@ -31,14 +31,14 @@ export class LessonMic {
     const track = stream.getAudioTracks()[0];
     if (!track || track.readyState === "ended") {
       stopListening();
-      this.update({ mic: null, micError: "Microphone disconnected. Tap Enable mic to reconnect." });
+      this.update({ mic: null, micError: "Microphone disconnected. Tap the mic to reconnect." });
       return;
     }
     this.track = track;
     this.stopListening = stopListening;
     this.ended = () => {
       this.close();
-      this.update({ mic: null, micError: "Microphone disconnected. Tap Enable mic to reconnect." });
+      this.update({ mic: null, micError: "Microphone disconnected. Tap the mic to reconnect." });
     };
     track.addEventListener?.("ended", this.ended);
     this.update({ mic: true, micPending: false, micError: "" });
@@ -60,7 +60,7 @@ export class LessonMic {
       if (!gone()) await listen(stream);
     } catch (e) {
       if (!gone()) this.update({ mic: null, micError: e instanceof DOMException && e.name === "NotAllowedError"
-        ? "Allow Microphone in this site's browser settings, then tap Enable mic."
+        ? "Allow Microphone in this site's browser settings, then tap the mic."
         : "Microphone unavailable. Check your audio device and try again." });
     } finally {
       if (stream) for (const t of stream.getTracks()) if (t !== this.track) t.stop();

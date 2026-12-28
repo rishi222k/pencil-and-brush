@@ -93,8 +93,8 @@ export class Session {
   /** What they meant, worked out while there was another sound. If that was only a noise, this still counts. */
   private held: Extract<Down, { t: "judged" }> | null = null;
   private body: Body; private lesson: Drawing;
-  constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0, coaching: Coaching = "balanced") {
-    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from, coaching }); this.mind = m; this.act(acts, m);
+  constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0, coaching: Coaching = "balanced", again = false) {
+    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from, coaching, again }); this.mind = m; this.act(acts, m);
   }
   tell(f: Fact) {
     if (this.finished) return;
@@ -143,7 +143,7 @@ export class Session {
   failed(id: number) { if (this.live === id) this.live = null; this.tell({ t: "failed", id }); }
   /** The last sound of a line has left the speaker. */
   said(id: number) { if (this.live === id) this.live = null; this.tell({ t: "said", id }); }
-  wire(up: boolean) { if (!up) { this.parts = []; this.forget(); this.live = null; this.held = null; } this.tell({ t: "wire", up }); }
+  wire(up: boolean) { const asked = !up && this.parts.length > 0; if (!up) { this.parts = []; this.forget(); this.live = null; this.held = null; } this.tell({ t: "wire", up }); if (asked) this.tell({ t: "words", lost: true }); }
   down(m: Down) {
     if (m.t === "inspect" && this.mind.saying?.clip === "answer" && String(this.mind.saying.id) === m.id) {
       return this.tell({ t: "meant", wants: "check", words: "" });
@@ -151,8 +151,8 @@ export class Session {
     if (m.t === "prepare" && this.from === this.mind.step) return this.tell({ t: "prepare" });
     if (m.t === "heard") {
       this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
-      this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
-    if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); }
+      this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); this.tell({ t: "words" }); }
+    if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); this.tell({ t: "words", lost: true }); }
     if (m.t === "judged") {
       if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);

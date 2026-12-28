@@ -41,7 +41,7 @@ The first visit opens with three short screens: what it does, a hello out loud i
 
 Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
 
-There is no score. When you finish, you see your drawing next to the picture you followed. It says up to three things that work in yours, one thing to try next time, and what could come next.
+When you finish, you see your drawing next to the picture you followed, with what works in yours, what to work on, and what could come next. If it can tell, it also gives a rough guess at how close the two are. That is one photo's opinion, not a mark. **Stop** keeps it quiet, and **Replay** says it again.
 
 ## What Sarvam does
 
@@ -79,16 +79,16 @@ flowchart TD
 
 [Room](src/lib/room.ts) selects the live lesson when a talk server is available. [Beside](src/live/beside.ts) connects the camera, sound and network to [Session](src/live/session.ts). [The decision rules](src/live/decide.ts) choose when to wait and when to help. The lesson can advance after a confirmed step and a pause. A tentative speech cue alone can never move it on. A camera reply can affect only the active request on the current step. If the voice connection drops, the app retries and keeps the step and buttons available.
 
-The [continuous coach guide](docs/continuous-coach.md) explains how the phone tracks strokes, how a partial transcript can start a silent comparison and how to replay the timing experiment. The microphone can interrupt speech while a camera request is running.
+The [guide to continuous help](docs/continuous-coach.md) explains how the phone tracks strokes, how a partial transcript can start a silent comparison and how to replay the timing experiment. The microphone can interrupt speech while a camera request is running.
 
 The server holds the API key. [HTTP routes](src/server/http.ts) and the [talk relay](src/server/talk.ts) apply limits. The in-memory limits on a deployed instance do not provide a shared budget across instances.
 
 ## What makes it work
 
-- **The steps never change.** They follow the order real drawing lessons use, so everyone gets the same ones. Models look, listen and speak. They never invent a step, and none of them can move you on to the next. Only you do that.
+- **The steps never change.** They follow the order real drawing lessons use, so everyone gets the same ones. Models look, listen and speak. They never invent a step, and none of them can move you on by itself. Our own code does that, once two looks agree that the step is there, and you can always go on or back yourself.
 - **You can talk over it.** The microphone stays on while it speaks. When you start talking, it stops. If you weren't talking to it, it picks up where it left off. It ignores its own voice coming back from the speaker.
 - **It knows when to be quiet.** Drawing needs quiet, so it looks when your hand rests or when you ask, and two looks have to agree before it says anything by itself.
-- **The drawing comes first.** The step you are drawing has the screen, with what to do and what was said beside it. The camera is there for the app, so it stays small.
+- **The drawing comes first.** The step you are drawing has the screen, with what to do and what was said beside it. Your page stays small beside it, and comes to the front when the app looks at it.
 - **It shows you, on the drawing.** When it talks about a part, that part draws itself again. It never draws on your paper.
 - **It never marks you.** It says what it sees on the page and where to look again. At the end it says what works before what to try, and only about the drawing, never about you. We wrote each of those sentences. The model only says which of them are true.
 
@@ -117,12 +117,12 @@ npm ci
 
 For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private. On Vercel, the same server-side variable must be available to the deployment you test. For a branch preview, check the Preview environment and branch scope, then redeploy. Never put this key in client code.
 
-On the setup screen, **Test voice** plays a sample. **Test mic** checks input locally and stops as soon as it detects sound or after five seconds of listening. To talk during a lesson, leave **Let it hear me while I draw** ticked, or tap **Enable mic** later. If access was blocked, allow the microphone in your browser's site settings and try again. **Replay** also resumes audio after a browser pause.
+On the setup screen, **Test voice** plays a sample. **Test mic** checks input locally and stops as soon as it detects sound or after five seconds of listening. To talk during a lesson, leave **Let it hear me while I draw** ticked, or tap the mic later. If access was blocked, allow the microphone in your browser's site settings and try again. **Replay** also resumes audio after a browser pause.
 
-- **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
-- **Follow the pictures without a key** — run `npm run dev`. Recorded instructions play in English, Hindi and Tamil. The camera stays on the device, and live conversation and page feedback are unavailable.
-- **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
-- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the thirteen whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
+- **Live conversation on this computer**: run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
+- **Follow the pictures without a key**: run `npm run dev`. Recorded instructions play in English, Hindi and Tamil. The camera stays on the device, and live conversation and page feedback are unavailable.
+- **Test a live lesson**: open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
+- **Check the code**: `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the thirteen whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
 
 For a release, see [browser tests, cost estimates and the language checklist](docs/release-checks.md).
 
@@ -166,7 +166,7 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 ## Privacy
 
-During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. For up to a minute on the current step the browser can hold one photo behind a verified suggestion and send it alongside a newer one to check progress. When you say something of three words or more, the browser also sends one photo of the page to our own server, so an answer never has to wait for it. The server passes it to Sarvam only if you ask about something on your page. It keeps the photo in memory until an answer, the next photo or the end of the connection, and never saves it. The last few lines of the talk, and things you told the coach about yourself, such as "I'm left-handed", go to Sarvam with a question. They are kept on your device for that lesson only. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
+During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. For up to a minute on the current step the browser can hold one photo behind a verified suggestion and send it alongside a newer one to check progress. When you say something of three words or more, the browser also sends one photo of the page to our own server, so an answer never has to wait for it. The server passes it to Sarvam only if you ask about something on your page. It keeps the photo in memory until an answer, the next photo or the end of the connection, and never saves it. The last few lines of the talk, and things you told the app about yourself, such as "I'm left-handed", go to Sarvam with a question. They are kept on your device for that lesson only. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
 
 While a lesson runs, the app counts what goes wrong, such as a look that took too long, a lamp shining on the page or a question that got no answer. It sends those counts to our own server's log so we can fix them. A note has the drawing, the step, the language, how long things took, and the kind of phone and browser, such as "iPhone, Safari". It never has photos, sound or anything anyone said, and nothing in it says who drew. The server only keeps names from [its own list](src/server/note.ts) and numbers, whatever a browser sends.
 

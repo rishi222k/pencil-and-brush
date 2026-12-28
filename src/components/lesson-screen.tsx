@@ -121,11 +121,13 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
   const moment = momentOf(s), scene = SCENES[moment], auto = useFront(moment, s.step), camera = !!s.stream, glow = glowOf(s);
   /** What they tapped. It holds until the lesson itself wants something else in front. */
   const [chosen, setChosen] = useState<{ what: Place | "finished"; over: string } | null>(null), over = `${auto} ${s.step}`, pick = chosen?.over === over ? chosen.what : auto, front = pick === "camera" && !camera ? "drawing" : pick, choose = (what: Place | "finished") => () => setChosen({ what, over });
+  if (chosen && chosen.over !== over) setChosen(null); // or an old tap would come back when the lesson does
+  useEffect(() => { if (document.activeElement === document.body) main.current?.focus({ preventScroll: true }); }, [main, front]); // the button they pressed may be gone, and the keyboard still needs a place to go on from
   const steps = s.drawing.stages.length, opening = moment === "opening", connecting = s.status === "connecting", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
   const words = scene.words === "line up" ? (camera ? t.lineUp : t.wait) : scene.words === "look" ? t.look : read((scene.words === "line" && aloudOf(s)) || nowOf(s)) || t.wait;
-  const state = opening ? "" : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen ? t.movesOn : t.sayNext) : talks ? t.micOn : "");
+  const state = opening ? "" : s.micPending ? t.wait : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen ? t.movesOn : t.sayNext) : talks && !s.micPending ? t.micOn : "");
   return (
-    <main ref={main} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson">
+    <main ref={main} tabIndex={-1} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson outline-none">
       <Glow turn={glow} loud={act.loud} />
       <header className="top">
         <Button variant="ghost" size="icon" className="size-11 [&_svg]:size-5.5" onClick={act.stop} aria-label={t.stop}><X /></Button>
@@ -147,7 +149,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
       </section>
       <footer className="foot">
         <Button variant="ghost" size="icon" className="size-13 justify-self-start text-muted-foreground [&_svg]:size-6" disabled={connecting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
-        {talks ? <button type="button" className="mic" onClick={act.toggleMic} disabled={s.micPending} aria-pressed={s.mic ?? false} aria-label={s.micPending ? "Connecting" : s.mic === null ? "Enable mic" : s.mic ? "Mic on" : "Mic off"}><Mic /><span><MicOff /></span></button> : <span />}
+        {talks ? <button type="button" className="mic" onClick={act.toggleMic} disabled={s.micPending} aria-pressed={s.mic ?? false} aria-label={s.micPending ? "Connecting" : s.mic === null ? "Turn on the mic" : s.mic ? "Mic on" : "Mic off"}><Mic /><span><MicOff /></span></button> : <span />}
         <Button variant="ghost" className="next" data-ready={s.ready} disabled={connecting} onClick={act.next}>{s.step === steps - 1 ? t.finish : t.next}</Button>
       </footer>
     </main>

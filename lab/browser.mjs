@@ -247,6 +247,23 @@ test("a tip survives losing the voice, and the look at the finished drawing show
   assert.equal(await page.getByText("What to work on").count(), 0);
 });
 
+test("a phone turned sideways keeps the drawing, the words and the buttons apart, and going back leaves the drawing, not the app", async t => {
+  for (const view of [{ width: 800, height: 360 }, { width: 844, height: 390 }, { width: 915, height: 412 }]) {
+    const { page } = await visit(t, view);
+    const home = page.getByRole("heading", { name: "What do you want to draw today?" }), url = page.url(); await home.waitFor();
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await page.getByRole("heading", { name: "Show me your page" }).waitFor();
+    await page.goBack(); await home.waitFor(); assert.equal(page.url(), url); // from the set-up
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await button(page, "Begin").click(); await atStep(page, 1); await page.locator('main.lesson[data-front="drawing"]').waitFor(); await page.waitForTimeout(900); // the pictures have changed places
+    if (process.env.QA_SHOTS) await page.screenshot({ path: `${process.env.QA_SHOTS}/${view.width}x${view.height}-lesson.png` });
+    const at = await page.evaluate(() => Object.fromEntries([[".drawing", "drawing"], [".camera", "camera"], [".words", "words"], [".foot", "foot"], [".talk", "talk"]].map(([q, n]) => { const r = document.querySelector(q).getBoundingClientRect(); return [n, [r.left, r.top, r.right, r.bottom]]; })));
+    const apart = (a, b) => at[a][2] <= at[b][0] + 1 || at[b][2] <= at[a][0] + 1 || at[a][3] <= at[b][1] + 1 || at[b][3] <= at[a][1] + 1;
+    assert.ok(at.drawing[2] - at.drawing[0] > 230, `drawing ${JSON.stringify(at)}`); for (const [a, b] of [["drawing", "camera"], ["drawing", "words"], ["drawing", "foot"], ["words", "foot"], ["words", "talk"]]) assert.ok(apart(a, b), `${view.width}: ${a} over ${b} ${JSON.stringify(at)}`);
+    for (const [, box] of Object.entries(at)) assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= view.width + 1 && box[3] <= view.height + 1, JSON.stringify(at));
+    await page.goBack(); await home.waitFor(); assert.equal(page.url(), url); assert.ok(await page.evaluate(() => window.testTracks.every(x => x.readyState === "ended"))); // from a drawing
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await atStep(page, 1); await page.locator("header.top button").first().click(); await home.waitFor(); assert.equal(await page.evaluate(() => history.length) < 12, true);
+  }
+});
+
 /** Whole, on the screen, and what a tap there would reach. */
 const inReach = (page, name) => button(page, name).evaluate(b => { const r = b.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 && b.contains(at); });
 for (const view of [{ width: 360, height: 640 }, phone, laptop]) {
@@ -325,10 +342,10 @@ test("enable and mute the mic after permission denial without losing the camera 
   const { page, network } = await visit(t, phone);
   await open(page, "Pear", true);
   await button(page, "Next").click();
-  await button(page, "Enable mic").click();
+  await button(page, "Turn on the mic").click();
   await page.getByText(/browser settings/).waitFor();
   await page.evaluate(() => { window.grantMic = true; });
-  await button(page, "Enable mic").click();
+  await button(page, "Turn on the mic").click();
   await button(page, "Mic on").click();
   assert.ok(await page.evaluate(() => window.testTracks.filter(t => t.kind === "audio").every(t => !t.enabled)));
   await button(page, "Mic off").click();

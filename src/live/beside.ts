@@ -77,7 +77,7 @@ export class Beside {
   private mic = new LessonMic(p => this.set(p));
   async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0, useMic = true, coaching: Coaching = "balanced") {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound()), sharing = shareScreen(this.services.talk);
-    this.keep = false;
+    this.keep = this.gridded = false;
     this.mic = new LessonMic(p => this.set(p));
     this.spot = this.telling = null; this.told = this.voice = ""; this.unsaid = null; this.looked = false;
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
@@ -126,7 +126,7 @@ export class Beside {
       live: (id) => { this.telling = null; this.saying = { id, live: true, more: true }; this.sound?.begin(); },
       heard: (t) => { this.film?.note("heard", { t }); this.asked = t; this.before = t; this.put("you", t); this.set({ you: t, ...(!this.state.hearing && !this.state.talking && { waiting: true }) }); if (this.state.note === MISSED) this.set({ note: "" }); }, missed: () => { this.notes?.add("words not understood"); this.set({ note: MISSED }); },
       over: () => this.over(),
-    }, drawing, books.loose, this.sees, from, coaching);
+    }, drawing, books.loose, this.sees, from, coaching, from > 0);
     if (this.sees) this.watchHands();
     const notes = (this.notes = new Notes(drawing.id, lang)), hidden = () => { if (document.visibilityState === "hidden") notes.now(); }; notes.at(from);
     document.addEventListener("visibilitychange", hidden); this.undo.push(() => { document.removeEventListener("visibilitychange", hidden); notes.now("left"); });
@@ -310,7 +310,7 @@ export class Beside {
     if (!stop) {
       this.wire?.close(); this.wire = null; this.session?.wire(false);
       stream.getAudioTracks().forEach(t => t.stop());
-      this.set({ mic: null, micPending: false, micError: "Can't start the microphone. Tap Enable mic to retry." }); return;
+      this.set({ mic: null, micPending: false, micError: "Can't start the microphone. Tap the mic to try again." }); return;
     }
     this.mic.attach(stream, () => {
       stop();

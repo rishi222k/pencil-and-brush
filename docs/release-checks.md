@@ -16,7 +16,8 @@ node --no-warnings --test --test-timeout=90000 lab/browser.mjs
 
 Rebuild after application changes. The [runner](../lab/browser.mjs) starts and stops its own production server on 127.0.0.1, port 46321. Set `QA_PORT` to another free port if needed, and `QA_CHANNEL=chrome` to use the Chrome you already have. It substitutes browser devices and server replies, so no keys or paid requests are needed.
 
-- Both 360 × 740 and 1366 × 768 exercise all ten drawings, the menu, Replay, the finished picture, Back, Next, Finish, download and refresh.
+- Both 360 × 740 and 1366 × 768 exercise all thirteen drawings, the menu, Replay, the finished picture, Back, Next, Finish, download and refresh.
+- The first visit, the last page and their buttons are checked at 360 × 640 too, and the drawing screen with the phone turned sideways.
 - Separate runs cover a failed check followed by a retry, a late check after moving on, a voice disconnect, Hindi script switching, denied permissions and a normal visit without a report.
 - Browser automation checks whether the guide draws and the controls work. Judge drawing accuracy, spoken language, actual delay and speaker echo in person.
 
@@ -79,7 +80,7 @@ Also switch between English and Hindi by voice mid-step. Check the next spoken l
 
 ## Check real paper and rehearse the demo
 
-- Repeat Pear after the navigation change. Leave one circle half drawn and ask for a check. Watch for premature praise and verify the lesson waits for Next. Try Feather, Shell and Eye on real paper too.
+- Leave one circle of the Pear half drawn and ask for a check. The lesson must not go on. Finish it and rest your hand: it must go on by itself within a few seconds, also with a hand over the page. Try Feather, Shell and Eye on real paper too.
 - Compare strong and weak shading in bright and dim light. Label the darkest area, untouched highlight and stroke direction first. Count correct, wrong and uncertain answers separately. [Known limitations](path.md#what-the-camera-can-and-cant-see) include fine lines and the last shading layer.
 - Give a first-time learner the phone and a blank sheet. Let them choose a drawing and finish unaided. Note every intervention. For a reproducible problem, record the step, exact actions, expected behaviour, observed behaviour and whether retrying helped.
 - For a separate demo take, get permission to record and share. Keep the hand, pencil, paper and screen together. Show a real correction, an interruption, a language switch and the finished drawing. Preserve the original wait around questions and label cuts that skip drawing time. Keep raw recordings outside Git.

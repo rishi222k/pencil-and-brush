@@ -134,6 +134,7 @@
   }
   html {
     @apply font-sans;
+    scroll-padding-bottom: 12rem; /* or the keyboard would reach things behind the buttons at the lower end */
   }
 }
 
@@ -195,8 +196,8 @@
   .mic { position: relative; display: grid; place-items: center; width: 3.625rem; height: 3.625rem; border-radius: 99px; overflow: hidden; background: var(--foreground); color: #fff; outline: none; svg { width: 1.75rem; height: 1.75rem; } span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 99px; background: #fff; color: var(--foreground); box-shadow: inset 0 0 0 1.5px oklch(0.27 0.03 262 / 0.24); transition: opacity 0.3s; } &[aria-pressed="true"] span { opacity: 0; } &:focus-visible { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--ring); } &:active { scale: 0.96; } &:disabled { opacity: 0.6; } }
   .next { justify-self: end; height: 3.375rem; padding: 0 1.6875rem; font-size: 1.1875rem; background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 2px 10px oklch(0.35 0.08 262 / 0.07); transition: background-color 0.3s, color 0.3s; &[data-ready="true"] { background: var(--foreground); color: #fff; } }
 }
-@media (max-height: 43.75rem) and (max-width: 55.99rem) { .lesson { grid-template-rows: 2.75rem minmax(0, 1fr) auto 4.75rem 4.25rem; .words { height: 6.875rem; padding-top: 0.5rem; } .state { top: 0.875rem; } .yours { top: 0; } .thinking { --one: 2.375rem; --two: 3.6875rem; } } }
-@media (min-width: 56rem) {
+@media (max-height: 43.75rem) and (max-width: 55.99rem), (orientation: landscape) and (max-height: 31rem) { .lesson { grid-template-rows: 2.75rem minmax(0, 1fr) auto 4.75rem 4.25rem; .words { height: 6.875rem; padding-top: 0.5rem; } .state { top: 0.875rem; } .yours { top: 0; } .thinking { --one: 2.375rem; --two: 3.6875rem; } } }
+@media (min-width: 56rem) and (min-height: 31.01rem) {
   .lesson { grid-template: "top top" 2.75rem "stage words" minmax(0, 1fr) "talk talk" 5.75rem "foot foot" 6.5rem / minmax(0, 1fr) 26.25rem; column-gap: 3.5rem; padding: 1rem 2rem 1.375rem;
     .glow { height: 26.25rem; } .top { margin: 0; justify-content: space-between; } .bars { flex: none; width: 28.75rem; gap: 7px; i { height: 5px; } }
     .band { position: absolute; left: calc(100% + 3.5rem); top: 0.875rem; width: 26.25rem; padding: 0; } .spot { width: min(12.625rem, 28dvh); }
@@ -204,6 +205,13 @@
     .words { height: 100%; font-size: 2.25rem; line-height: 2.6875rem; &[data-size="1"] { font-size: 1.875rem; line-height: 2.375rem; } &[data-size="2"] { font-size: 1.5rem; line-height: 2rem; } &[data-size="3"], &[data-size="4"] { font-size: 1.25rem; line-height: 1.75rem; } padding: calc(min(9.46rem, 21dvh) + 2.5rem) 0 0; }
     .state p:first-child { font-size: 1.25rem; } .state p { font-size: 1.125rem; line-height: 1.5625rem; } .yours { inset: 0.5rem 50% auto auto; translate: 50% 0; width: 40rem; height: 4.375rem; font-size: 1.5rem; line-height: 1.9375rem; } .thinking { --one: 3.1875rem; --two: 4.9375rem; font-size: 1.125rem; line-height: 1.5rem; }
     .mic { width: 4.25rem; height: 4.25rem; } .next { height: 3.875rem; padding: 0 2.125rem; font-size: 1.3125rem; }
+  }
+}
+/* A phone turned sideways, for paper turned sideways. The drawing has the whole left half, with the two small pictures beside it, and the words and buttons are on the right. */
+@media (orientation: landscape) and (max-height: 31rem) {
+  .lesson { --beside: 6.25rem; grid-template: "stage top" 2.75rem "stage words" minmax(0, 1fr) "stage talk" 4.25rem "stage foot" 3.875rem / minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.5rem; padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    .glow { height: 75dvh; } .top { margin: 0; } .stage { margin-left: var(--beside); } .band { position: absolute; left: calc(var(--beside) * -1); top: 0; flex-direction: column; gap: 0.75rem; padding: 0; } .spot { width: 5.5rem; }
+    .words { height: 100%; padding-top: 0.25rem; } .state { top: 0.25rem; } .yours { inset: 0 0 auto; height: 3.125rem; font-size: 1.0625rem; line-height: 1.375rem; } .thinking { --one: 2rem; --two: 3.25rem; }
   }
 }
 @keyframes live { 50% { opacity: 0.35; } }

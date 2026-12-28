@@ -40,6 +40,9 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
   );
 }
 
+/** A new screen starts at its heading, also for people who listen to it or use the keyboard. */
+const arrive = { tabIndex: -1, ref: (h: HTMLElement | null) => h?.focus({ preventScroll: true }) };
+
 function latency(average: number | null, slowest: number | null) {
   return average === null ? "No timings yet" : `Average ${average} ms · Slowest ${slowest} ms`;
 }
@@ -70,7 +73,7 @@ function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonSta
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl">
       <div className="space-y-5">
         <div className="flex h-11 items-center justify-between gap-3">
-          <h1 className="text-lg font-medium">{s.drawing.title}</h1>
+          <h1 {...arrive} className="text-lg font-medium outline-none">{s.drawing.title}</h1>
           {/* It always sits in the same place, so it can be found while something is being said. */}
           <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={s.talking ? onQuiet : onReplay}>{s.talking ? <Square className="fill-current" /> : <Volume2 />}{s.talking ? t.quiet : t.again}</Button>
         </div>
@@ -181,20 +184,25 @@ export function DrawingApp({ services }: { services: Services }) {
   // Leaving the page must end the camera, the microphone and the open connection.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
+  // Going back on the phone leaves the drawing or the set-up, not the app.
+  const away = !!setup || s.screen !== "start", entry = useRef(false);
+  useEffect(() => { if (away === entry.current) return; entry.current = away; if (away) history.pushState(null, ""); else history.back(); }, [away]);
+  useEffect(() => { const back = () => { if (!entry.current) return; entry.current = false; setSetup(null); lesson.stop(); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, [lesson]);
+
   if (s.screen === "start" && setup) return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
         <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
-          <h1 className="font-heading text-4xl leading-none font-medium tracking-tight">Show me your page</h1>
+          <h1 {...arrive} className="font-heading text-4xl leading-none font-medium tracking-tight outline-none">Show me your page</h1>
           <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Rest your phone above your paper, on a few books or a stand, back camera down. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup !== "settings" && setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
         </div>
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
         <div className="space-y-3">
           {services.sarvam && <label className="flex min-h-11 items-center gap-3 text-lg"><input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} className="size-5 accent-foreground" />Let it hear me while I draw</label>}
-          <SoundCheck key={lang} lang={lang} voices={services.sarvam || hasRecordings(lang)} usual={!services.sarvam ? "Live help isn't connected here. The steps are read out in English, Hindi and Tamil." : useMic ? "Your browser will ask for the camera and the microphone when you begin." : "It will still talk to you. Tap Enable mic during a step to talk back."} />
+          <SoundCheck key={lang} lang={lang} voices={services.sarvam || hasRecordings(lang)} usual={!services.sarvam ? "Live help isn't connected here. The steps are read out in English, Hindi and Tamil." : useMic ? "Your browser will ask for the camera and the microphone when you begin." : "It will still talk to you. Tap the mic during a step to talk back."} />
         </div>
         {services.talk && <div className="space-y-2">
           <Choice id="coaching" label="Feedback while I draw" value={coaching} options={{ quiet: "Quiet", balanced: "Balanced", intensive: "Intensive" }} onChange={setCoaching} />

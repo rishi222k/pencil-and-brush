@@ -103,18 +103,18 @@ The warm-ups were measured later the same day. For Lines, Shades, Box and Ball, 
 - Very thin parts are the weak spot. The rim under the eye was missed on finished pages, so the app asks for it and never judges it.
 - "The fold of the lid" was often not found. "An arched line over the whole eye, like a low eyebrow" was found every time it was there. How a part is described matters as much as how it is drawn.
 - Whether you were gentle enough, and which way your strokes run, are not judged at all. [The measurements](lesson-trials.md) say why.
-- Because a look can be mistaken, it never moves the lesson. It can say something kind too early, and that is all. Only "next" moves on, and "go back" always goes back.
+- Because a look can be mistaken, one is never enough. Two have to agree that a step is there. Then the app says so, and goes on by itself when the hand has come to rest. "Go back" always goes back, and then it waits until something has changed.
 
 **Tested with a real pencil:** the Pear, once, before the last two changes. **Not tested yet:** everything else.
 
 ## After a drawing
 
-When you finish, the app takes one more look at the whole page. It says up to three things that work in your drawing, then one thing to try next time.
+When you finish, the app takes one more look at the whole page. It says what works in your drawing, then what to work on.
 
 - **Our words, the model's eyes.** Each drawing has four or five points, such as "the shadow touches the box". For each one we wrote a sentence for when it is there and one for next time. The model only answers yes, partly or no. Our code picks the sentences (`src/live/after.ts`).
 - **What works comes first, and it has to be true.** Nothing is praised that the model didn't see. If nothing on the list is there yet, it says something true about having begun.
-- **One thing to try, not a list.** It is the one that helps the drawing most. When everything is there, it is a small step further.
-- **About the drawing, never the person.** No score, no "good" or "bad", no "you should have".
+- **What to work on, never what went wrong.** When everything is there, it is a small step further.
+- **About the drawing, never the person.** The guess at how close it is comes from one photo and says so. No "good" or "bad", no "you should have".
 - **If the page can't be seen, it says nothing.** Finishing never ends on an error.
 
 `lab/after.ts` shows the model finished and half-finished pages of every drawing, at two tilts, made the same way as the pages above:
