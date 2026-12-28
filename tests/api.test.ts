@@ -12,6 +12,7 @@ import { LIVE } from "@/live/books";
 import { DRAWINGS } from "@/lib/lessons";
 import { AFTER } from "@/live/after";
 import { HINDI, MORE, SAYS } from "@/live/says";
+import { ours } from "@/server/lines";
 import { reservePhotos } from "@/server/photos";
 import { newPass } from "@/server/pass";
 
@@ -57,6 +58,10 @@ test("say translates, then speaks", async () => {
   const r = await send(say, { text: "Look at it", lang: "hi-IN" });
   expect(r.json).toEqual({ said: "अनुवाद", audio: "UklG" }); expect(seen.map((s) => s.path)).toEqual(["/translate", "/text-to-speech"]);
   expect(seen[0].headers["api-subscription-key"]).toBe("test");
+});
+test("say translates only the new half of a line, so the half we wrote keeps its meaning", async () => {
+  const own = DRAWINGS.find((d) => d.id === "pear")!.stages[0].say, r = await send(say, { text: `The big circle is round. ${own}`, lang: "ta-IN" });
+  expect(JSON.parse(seen[0].body).input).toBe("The big circle is round."); expect(r.json.said).toBe(`अनुवाद ${ours(own, "ta-IN")}`);
 });
 test("English skips translation", async () => { await send(say, { text: "Look at it", lang: "en-IN" }); expect(seen).toHaveLength(1); });
 const views = { seen: "data:image/jpeg;base64,SEEN", paper: "data:image/jpeg;base64,PAPER", lesson: "shell", step: 2 };

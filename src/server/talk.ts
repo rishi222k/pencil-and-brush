@@ -11,7 +11,7 @@ import type { Past } from "../live/memory.ts";
 import { misfit, partFocus, SIZING, sizing } from "../live/size.ts";
 import { answering, asked, CANNOT_TELL, differs, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
-import { friendly, ours, SIZE_LINES, toTranslate } from "./lines.ts";
+import { endsInOurs, friendly, ours, SIZE_LINES, toTranslate } from "./lines.ts";
 import { reservePhotos } from "./photos.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { TIPS_IN } from "./tips.ts";
@@ -260,7 +260,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
       const note = words(m.note, 330), to = lang as Lang, own = to === "en-IN" ? untagged(note) : ours(note, to); if (!note) return trouble("speak", "nothing to say"); // our own sentences are already written in every language
-      return void speak(id, "", "", own || (async (signal) => friendly((await (await post("/translate", toTranslate(note, to), note.length * (PRICE.translatedLetter - PRICE.letter), signal)).json() as { translated_text: string }).translated_text, to)));
+      const half = own ? null : endsInOurs(note, to), made = half?.made ?? note;
+      return void speak(id, "", "", own || (async (signal) => { const said = friendly((await (await post("/translate", toTranslate(made, to), made.length * (PRICE.translatedLetter - PRICE.letter), signal)).json() as { translated_text: string }).translated_text, to); return half ? `${said} ${half.own}` : said; }));
     }
     if (m.t === "answer") {
       const paper = m.look === true && picture.of === `${m.lesson} ${m.step}` && picture.image ? page : "", ago = remembered(m.past), question = words(m.words, 400); page = "";
