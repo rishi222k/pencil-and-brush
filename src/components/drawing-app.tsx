@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getPass } from "@/lib/api";
 import { audioMode, MIC_OPTIONS, type PhoneCamera } from "@/lib/camera";
 import { instruction } from "@/lib/lesson-text";
+import { largeOf, strokesOf } from "@/lib/guide";
 import { afterwards } from "@/lib/path";
 import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState, type Services } from "@/lib/lesson";
@@ -176,7 +177,7 @@ export function DrawingApp({ services }: { services: Services }) {
   const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera, 0, useMic, coaching); };
   /** They have seen how it works, so it doesn't open by itself again. */
   const met = () => { store.set({ ...(progress ?? fresh()), lang }); setTour(false); };
-  const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
+  const begin = (d: Drawing) => { void largeOf(d, 0).catch(() => {}); void strokesOf(d).catch(() => {}); /* ready by the time they have set up */ if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
   useEffect(() => { void loadTips(lang); }, [lang]); // before a lesson starts, so its first tip is already in their language

@@ -4,6 +4,7 @@ import { Notes } from "../lib/notes.ts";
 import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
 import type { Drawing } from "../lib/lessons.ts";
+import { largeOf } from "../lib/guide.ts";
 import { stepPicture } from "../lib/picture.ts";
 import { lookBack } from "../lib/look-back.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
@@ -83,7 +84,8 @@ export class Beside {
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
     this.set({ ...Lesson.initial(), trial: undefined, focus: null, drawing, step: from, screen: "lesson", mode: "sarvam", lang, status: "connecting", begun: false, linked: false, note: useMic ? "Allow the camera and microphone to draw and talk." : "Allow the camera so I can see" });
     const voices = (this.voices = new Voices(lang, sound, this.trial?.prepared)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
-    void voices.ready(say, () => !gone() && this.voices === voices && this.state.screen === "lesson");
+    // The picture they draw from comes first. On a slow line all these clips would hold it up for ten seconds, and the first sentence is asked for on its own.
+    void Promise.race([largeOf(drawing, from).catch(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).then(() => voices.ready(say, () => !gone() && this.voices === voices && this.state.screen === "lesson"));
     const loading = Promise.all([
       LIVE[drawing.id].lines ? fetch(`/lines/${drawing.id}.json`).then((r) => r.ok ? r.json() as Promise<Lines> : []).catch(() => []) : [],
       Promise.all(drawing.stages.map((_, i) => stepPicture(drawing, i))).catch(() => []),
