@@ -5,29 +5,43 @@ export type Found = { fits: boolean; drawings: string[] };
 /** One that fits, and up to two others. */
 const MOST = 3;
 
-/** From how alike a wish and each drawing are, to what to show. With a poor fit the closest are still shown, because there is always something to draw. */
-export function closest(like: [id: string, like: number][], fits: number, close: number): Found {
-  const all = [...like].sort((a, b) => b[1] - a[1]), best = all[0]?.[1] ?? -1;
-  return { fits: best >= fits, drawings: all.filter(([, n], i) => i === 0 || (n >= close && best - n < 0.08)).slice(0, MOST).map(([id]) => id) };
+/** How alike a wish is to each drawing, and to the nearest thing we don't have. A plain word for the drawing in the wish counts a little extra, because it can't be a coincidence. */
+export type Like = { drawings: [id: string, like: number][]; other: number };
+export const BONUS = 0.06;
+/** A likeness alone says little: short wishes are like everything, and long ones like nothing. So a drawing fits when the wish is nearer to it than to anything we don't have, by at least `fits`. With a poor fit the closest are still shown, because there is always something to draw. */
+export function closest({ drawings, other }: Like, plain: string[], fits: number): Found {
+  const all = drawings.map(([id, n]): [string, number] => [id, n + (plain.includes(id) ? BONUS : 0)]).sort((a, b) => b[1] - a[1]), best = all[0]?.[1] ?? -1;
+  return { fits: best - other >= fits, drawings: all.filter(([, n], i) => i === 0 || best - n < CLOSE).slice(0, MOST).map(([id]) => id) };
 }
+/** Another drawing is shown as well when it is almost as near as the best one. */
+const CLOSE = 0.05;
 
-/** What someone might ask for when they mean this drawing, for the model that compares meanings. It reads every language, so English is enough. After a change here, run lab/wishes.ts again. */
-export const ABOUT: Record<string, string> = {
-  lines: "The easiest start. Warm up, first time drawing, practise a steady hand, patterns, waves, grass, rain.",
-  shapes: "Easy. Solid forms, cylinder, cone, pyramid, a cup, a bottle, a tent, a house from simple blocks.",
-  perspective: "Near and far. Buildings, streets, a city, a road, a room, railway tracks, depth.",
-  shades: "Practise smooth shading from light to dark, gradients, pencil pressure, tone, blending.",
-  box: "A box, a cube, a gift, a dice, a carton, flat sides, light and shadow on flat faces.",
-  ball: "A ball, a sphere, a planet, an orange, making a circle look round and 3D, light, shadow.",
-  heads: "A face, a portrait, someone's head, looking left and right.",
-  hand: "A hand, fingers, a palm, a thumb.",
-  body: "A person, a man, a woman, a child, someone standing, sitting, dancing, running, the whole body.",
-  pear: "A fruit, food, an apple, a mango, kitchen, still life.",
-  feather: "A feather, a bird, a wing, something soft and light.",
-  shell: "A sea shell, the beach, the sea, a snail, a spiral.",
-  eye: "An eye, eyelashes, a detail of a face.",
+/** What people might ask for when they mean each drawing, in a few short phrases, for the model that compares meanings. It reads every language, so English is enough. After a change here, run lab/wishes.ts again. */
+export const HAVE: Record<string, string[]> = {
+  lines: ["lines, curves, circles, a warm-up page", "something easy for a beginner who has never drawn", "how to hold a pencil and loosen the hand"],
+  shapes: ["simple solid shapes: cylinder, cone, pyramid", "a cup, a glass or a bottle", "a simple house, a hut or a tent"],
+  perspective: ["perspective, near and far, vanishing point", "buildings, streets, a city", "a road or railway going far away", "a room seen from inside"],
+  shades: ["shading from light to dark", "smooth shadows and gradients", "pencil pressure and blending"],
+  box: ["a box or a cube", "a gift, a parcel, a present", "a dice"],
+  ball: ["a ball or a sphere", "the moon, the earth, a planet, the sun", "making a circle look round and 3D"],
+  heads: ["a face, someone's face", "a portrait of a person, of my grandmother or my friend", "a head seen from the side"],
+  hand: ["a hand, my own hand", "fingers, a thumb, a palm, a fist"],
+  body: ["a person, a man, a woman, a child", "someone standing, sitting or walking", "someone dancing, running or playing a sport"],
+  pear: ["a fruit: a pear, an apple, a mango", "food on a plate, still life"],
+  feather: ["a feather", "a bird, a peacock, a parrot, a wing"],
+  shell: ["a sea shell, a conch, a snail", "something from the beach or the sea"],
+  eye: ["an eye, eyes", "eyelashes, eyebrows, the iris"],
 };
-export const aboutOf = (id: string) => { const d = DRAWINGS.find((x) => x.id === id)!; return `title: ${d.title} | text: ${d.learn} ${ABOUT[id]}`; };
+/** Things people ask for that we don't have. A wish that is nearest to one of these gets an honest answer. When one of them becomes a drawing, take it out here. */
+export const NOT_HERE = ["a car, a truck, a bus", "a motorbike, a scooter, a bicycle", "a boat, a ship", "an aeroplane, a helicopter, a rocket, a spaceship", "a dog, a cat, a rabbit", "a horse, an elephant, a cow, a lion, a tiger", "a fish, an insect, a butterfly, a snake", "a flower, a rose, a sunflower", "a tree, leaves, a plant, a forest", "mountains, a river, a landscape, a sunset", "a guitar, a piano, a drum", "a dragon, a monster, a superhero, a cartoon character", "a robot, a computer, a phone, a laptop", "clothes, shoes, a bag, a watch, jewellery", "furniture, a chair, a table, a lamp", "play music, tell me the news, what is the weather", "letters, writing, my name, a logo", "a temple, a god, a festival, rangoli"];
+/** Every phrase the way the model expects it, with the drawing it belongs to, or nothing. */
+export const PHRASES: [id: string, text: string][] = [...DRAWINGS.flatMap((d) => HAVE[d.id].map((t): [string, string] => [d.id, t])), ...NOT_HERE.map((t): [string, string] => ["", t])].map(([id, t]) => [id, `title: none | text: ${t}`]);
+const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+/** The nearest phrase decides, for each drawing and for what we don't have. */
+export function compare(wish: ArrayLike<number>, phrases: { id: string; v: ArrayLike<number> }[]): Like {
+  const best = new Map<string, number>(); for (const { id, v } of phrases) best.set(id, Math.max(best.get(id) ?? -1, dot(wish, v)));
+  const other = best.get("") ?? -1; best.delete(""); return { drawings: [...best], other };
+}
 
 /**
  * The plain words for each drawing, for when the model can't be asked. English, Hindi in both letters, and the main words in the other nine languages.
@@ -65,7 +79,7 @@ const PLAIN: Record<string, string> = {
 const plain = (s: string) => s.normalize("NFC").toLowerCase().replace(/[\u200b-\u200d\ufe0f]/g, "");
 const WORDS = Object.entries(PLAIN).map(([id, words]) => { const all = plain(words).split(/\s+/); return { id, whole: new Set(all.filter((w) => !w.endsWith("*"))), begins: all.filter((w) => w.endsWith("*")).map((w) => w.slice(0, -1)) }; });
 
-/** Looks for the plain words of each drawing in a wish, on the device. */
+/** Looks for the plain words of each drawing in a wish. It needs no model, so it also works on the device alone. */
 export function byWords(wish: string): Found {
   const said = new Set(plain(wish).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []);
   // With as many words for two drawings, the later one in the list wins: "shade a pear" is the pear, and "a girl's face" is the face.

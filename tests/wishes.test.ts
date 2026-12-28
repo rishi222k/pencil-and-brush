@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
 import { DRAWINGS } from "@/lib/lessons";
-import { ABOUT, aboutOf, byWords, closest } from "@/lib/wishes";
+import { byWords, closest, compare, HAVE, PHRASES } from "@/lib/wishes";
 import made from "@/server/wishes.json";
 import { unpack } from "@/server/wish";
 
 const ids = DRAWINGS.map((d) => d.id);
 
 test("every drawing has words to be found by, and nothing else has", () => {
-  expect(Object.keys(ABOUT).sort()).toEqual([...ids].sort());
+  expect(Object.keys(HAVE).sort()).toEqual([...ids].sort());
   for (const d of DRAWINGS) expect(byWords(d.title).drawings[0], d.title).toBe(d.id);
 });
 
@@ -25,17 +25,21 @@ test.each(["a car", "mujhe gaadi banani hai", "हाथी बनाना ह�
 test("the two ways of writing the same letter are the same word", () => { expect(byWords("सड\u093cक").drawings[0]).toBe("perspective"); expect(byWords("ALLE, EYES?").drawings[0]).toBe("eye"); });
 test("shows three at the most, even when a wish names everything", () => { expect(byWords("a face, a hand, an eye, a pear and a shell").drawings).toHaveLength(3); });
 
-test("the best one comes first, and others only when they are close", () => {
-  expect(closest([["a", 0.4], ["b", 0.62], ["c", 0.6], ["d", 0.59], ["e", 0.58]], 0.5, 0.45)).toEqual({ fits: true, drawings: ["b", "c", "d"] });
-  expect(closest([["a", 0.6], ["b", 0.5], ["c", 0.44]], 0.5, 0.45)).toEqual({ fits: true, drawings: ["a"] });
-  expect(closest([["a", 0.3], ["b", 0.29]], 0.5, 0.45)).toEqual({ fits: false, drawings: ["a"] });
-  expect(closest([["a", 0.5]], 0.5, 0.45).fits).toBe(true);
+test("a drawing fits when the wish is nearer to it than to anything we don't have", () => {
+  const like = (other: number) => ({ other, drawings: [["a", 0.4], ["b", 0.62], ["c", 0.6], ["d", 0.59], ["e", 0.58]] as [string, number][] });
+  expect(closest(like(0.5), [], 0.04)).toEqual({ fits: true, drawings: ["b", "c", "d"] }); expect(closest(like(0.59), [], 0.04)).toEqual({ fits: false, drawings: ["b", "c", "d"] });
+  expect(closest({ other: 0.5, drawings: [["a", 0.62], ["b", 0.5]] }, [], 0.04)).toEqual({ fits: true, drawings: ["a"] });
+  expect(closest(like(0.6), ["c"], 0.04)).toEqual({ fits: true, drawings: ["c", "b"] }); // its plain word was said
+});
+test("the nearest phrase decides, for a drawing and for what we don't have", () => {
+  const l = compare([1, 0], [{ id: "eye", v: [0.2, 0] }, { id: "eye", v: [0.9, 0] }, { id: "pear", v: [0.5, 0] }, { id: "", v: [0.3, 0] }, { id: "", v: [0.7, 0] }]);
+  expect(Object.fromEntries(l.drawings)).toEqual({ eye: 0.9, pear: 0.5 }); expect(l.other).toBe(0.7);
 });
 
-/** Until lab/wishes.ts has run there are no numbers, and the plain words do the work. After it has, they have to belong to the words we have now. */
-test("the kept numbers belong to these words", () => {
-  if (!Object.keys(made.vectors).length) return expect(made.of).toBe("");
-  expect(made.of, "The words changed. Run npm run lab:wishes").toBe(createHash("sha256").update(DRAWINGS.map((d) => aboutOf(d.id)).join("\n")).digest("hex"));
-  expect(Object.keys(made.vectors)).toEqual(ids); expect(made.fits).toBeGreaterThan(made.close); expect(made.fits).toBeLessThan(1);
-  for (const v of Object.values<string>(made.vectors)) { const n = unpack(v); expect(n).toHaveLength(768); expect(Math.hypot(...n)).toBeCloseTo(1, 2); }
+/** Until lab/wishes.ts has run there are no numbers, and the plain words do the work. After it has, they have to belong to the phrases we have now. */
+test("the kept numbers belong to these phrases", () => {
+  if (!made.vectors.length) return expect(made.of).toBe("");
+  expect(made.of, "The phrases changed. Run npm run lab:wishes").toBe(createHash("sha256").update(PHRASES.map((p) => p.join(" ")).join("\n")).digest("hex"));
+  expect(made.vectors).toHaveLength(PHRASES.length); expect(new Set(PHRASES.map(([id]) => id).filter(Boolean))).toEqual(new Set(ids));
+  for (const v of made.vectors as string[]) { const n = unpack(v); expect(n).toHaveLength(768); expect(Math.hypot(...n)).toBeCloseTo(1, 2); }
 });

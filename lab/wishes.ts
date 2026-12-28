@@ -1,9 +1,10 @@
-// Makes the numbers for "Say what you want to draw", measures them, and writes src/server/wishes.json. It asks Sarvam 2 times, and 8 more for the timing.
-//   npm run lab:wishes          make, measure and write
-//   npm run lab:wishes -- dry   the same, without writing
-// The cut-offs come only from KNOWN. NEW is not used to choose anything, so its result is the honest one.
+// Makes the numbers for "Say what you want to draw", measures them, and writes src/server/wishes.json. It asks Sarvam 2 times.
+//   npm run lab:wishes           make, measure and write
+//   npm run lab:wishes -- dry    the same, without writing
+//   npm run lab:wishes -- time   also asks 8 times more, to see how long one wish takes
+// KNOWN and NEW were looked at while choosing the phrases, the plain words and the cut-off. FRESH was written after that and used for nothing else, so its result is the honest one.
 import { createHash } from "node:crypto"; import { writeFileSync } from "node:fs";
-import { DRAWINGS } from "../src/lib/lessons.ts"; import { aboutOf, byWords, closest } from "../src/lib/wishes.ts"; import { sarvam, wait } from "./voice/key.ts";
+import { byWords, closest, compare, PHRASES } from "../src/lib/wishes.ts"; import { sarvam, wait } from "./voice/key.ts";
 
 type Wish = [said: string, /** Any of these is right. None: we don't have it. */ right: string[]];
 const KNOWN: Wish[] = [
@@ -20,31 +21,36 @@ const NEW: Wish[] = [
   ["a motorbike", []], ["a tiger", []], ["my laptop", []], ["a sunflower", []], ["घोड़ा बनाना है", []], ["mujhe gaadi draw karni hai", []], ["ஒரு நாய்", []], ["একটা নৌকা", []], ["ఒక పువ్వు", []], ["ಒಂದು ಆನೆ", []], ["play some music", []],
 ];
 
-const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
+const FRESH: Wish[] = [
+  ["a cricket ball", ["ball"]], ["someone doing yoga", ["body"]], ["a papaya cut in half", ["pear"]], ["my grandfather with his big beard", ["heads"]], ["a sparrow", ["feather"]], ["I'm a total beginner, what should I do first", ["lines", "shapes"]], ["why do my drawings look flat", ["ball", "shades", "box"]], ["an ice cream cone", ["shapes"]], ["two people holding hands", ["body", "hand"]],
+  ["door jaati hui train ki patri", ["perspective"]], ["doston ka portrait", ["heads"]], ["aankhon mein aansoo", ["eye"]], ["मुट्ठी", ["hand"]], ["पुरानी हवेली और गली", ["perspective"]], ["संतरा", ["pear", "ball"]], ["फुटबॉल", ["ball"]], ["रस्ता आणि इमारती", ["perspective"]],
+  ["கடற்கரை மணலில் ஒரு நத்தை ஓடு", ["shell"]], ["விரல்களை எப்படி வரைவது", ["hand"]], ["என் தம்பி ஓடுறான்", ["body"]], ["একটা বুড়ো মানুষের মুখ", ["heads"]], ["কীভাবে আলো ছায়া করব", ["shades", "ball"]], ["জন্মদিনের উপহার", ["box"]], ["నా స్నేహితుడి ముఖం", ["heads"]], ["నెమలి ఈక", ["feather"]],
+  ["ಹುಡುಗಿ ನಿಂತಿದ್ದಾಳೆ", ["body"]], ["ಮಾವಿನ ಹಣ್ಣು", ["pear"]], ["ഒരു മുഖം", ["heads"]], ["തുടക്കക്കാർക്ക് എന്തെങ്കിലും", ["lines", "shapes"]], ["બે આંખો", ["eye"]], ["ચંદ્ર", ["ball"]], ["ଗୋଟିଏ ହାତ", ["hand"]], ["ਸਮੁੰਦਰ ਦਾ ਸਿੱਪ", ["shell"]], ["ਕੁੜੀ ਨੱਚ ਰਹੀ ਹੈ", ["body"]],
+  ["a bicycle with a basket", []], ["a teddy bear", []], ["spiderman", []], ["a cactus", []], ["butterfly on a leaf", []], ["what's 5 plus 7", []], ["ek jahaaz", []], ["शेर", []], ["गुलाब का फूल", []], ["ஒரு மரம்", []], ["বাঘ", []], ["గుర్రం", []], ["ಹೂವು", []], ["ഒരു പൂച്ച", []], ["ટ્રક", []], ["ਮੋਟਰਸਾਈਕਲ", []], ["ଗଛ", []],
+];
+
 const embed = async (input: string[]) => ((await (await sarvam("/v2/embeddings", { model: "embeddinggemma-2", input })).json()) as { data: { embedding: number[] }[] }).data.map((d) => d.embedding);
 const ask = (w: string) => `task: search result | query: ${w}`;
 
-const texts = DRAWINGS.map((d) => aboutOf(d.id)), all = [...KNOWN, ...NEW], docs = await embed(texts); await wait(500); const said = await embed(all.map(([w]) => ask(w)));
+const seen = [...KNOWN, ...NEW], all = [...seen, ...FRESH], docs = await embed(PHRASES.map(([, t]) => t)); await wait(500); const said = await embed(all.map(([w]) => ask(w)));
 // What is kept is a little rounded, so that is what gets measured.
-const packed = docs.map((v) => { const b = Buffer.alloc(v.length * 2); v.forEach((x, i) => b.writeInt16LE(Math.round(x * 32767), i * 2)); return b; }), kept = packed.map((b) => Array.from({ length: b.length / 2 }, (_, i) => b.readInt16LE(i * 2) / 32767));
-const like = said.map((v) => DRAWINGS.map((d, j): [string, number] => [d.id, dot(v, kept[j])]).sort((a, b) => b[1] - a[1]));
+const packed = docs.map((v) => { const b = Buffer.alloc(v.length * 2); v.forEach((x, i) => b.writeInt16LE(Math.round(x * 32767), i * 2)); return b; }), phrases = packed.map((b, i) => ({ id: PHRASES[i][0], v: Array.from({ length: b.length / 2 }, (_, j) => b.readInt16LE(j * 2) / 32767) }));
+const like = said.map((v) => compare(v, phrases)), find = (i: number, fits: number) => closest(like[i], byWords(all[i][0]).drawings, fits);
+const right = (i: number, fits: number) => { const f = find(i, fits), want = all[i][1]; return want.length ? f.fits && want.includes(f.drawings[0]) : !f.fits; };
 
-/** The likeness that sorts most of the known wishes the right way, in the middle of the widest gap. */
-const known = KNOWN.map(([, right], i) => ({ n: like[i][0][1], have: right.length > 0 })), steps = [...new Set(known.map((k) => k.n))].sort((a, b) => a - b);
-const cuts = steps.slice(1).map((n, i) => ({ at: (n + steps[i]) / 2, gap: n - steps[i], right: known.filter((k) => k.have === k.n >= (n + steps[i]) / 2).length })).sort((a, b) => b.right - a.right || b.gap - a.gap);
-const fits = +cuts[0].at.toFixed(3), close = +(fits - 0.04).toFixed(3);
-console.log(`cut-off ${fits}: sorts ${cuts[0].right} of ${KNOWN.length} known wishes the right way; others are shown from ${close}`);
+/** The middle of the range where at most one wish more goes wrong than at the very best cut-off, so that a small change doesn't matter. */
+const cuts = Array.from({ length: 60 }, (_, i) => (i - 20) / 200).map((at) => ({ at, n: seen.filter((_, i) => right(i, at)).length })), best = Math.max(...cuts.map((c) => c.n)), good = cuts.filter((c) => c.n >= best - 1), fits = good[good.length >> 1].at;
+console.log(`cut-off ${fits}, and as good from ${good[0].at} to ${good.at(-1)!.at}`);
 
-for (const [name, set, from] of [["known", KNOWN, 0], ["new", NEW, KNOWN.length]] as const) {
-  let first = 0, shown = 0, have = 0, no = 0, plain = 0; const miss: string[] = [];
-  set.forEach(([w, right], i) => {
-    const f = closest(like[from + i], fits, close), b = byWords(w), ok = right.length ? f.fits && right.includes(f.drawings[0]) : !f.fits;
-    if (right.length) { have++; if (right.includes(f.drawings[0])) first++; if (f.drawings.some((d) => right.includes(d))) shown++; } else if (!f.fits) no++;
-    if (right.length ? b.fits && right.includes(b.drawings[0]) : !b.fits) plain++;
-    if (!ok) miss.push(`${w} -> ${f.fits ? "fits" : "not here"}: ${like[from + i].slice(0, 3).map(([d, n]) => `${d} ${n.toFixed(3)}`).join(", ")}`);
+for (const [name, set, from] of [["seen", seen, 0], ["fresh", FRESH, seen.length]] as const) {
+  const n = { have: 0, first: 0, shown: 0, no: 0, all: 0, plainAll: 0 }, miss: string[] = [];
+  set.forEach(([w, want], j) => {
+    const i = from + j, f = find(i, fits), b = byWords(w), ok = right(i, fits);
+    if (want.length) { n.have++; if (want.includes(f.drawings[0])) n.first++; if (f.drawings.some((d) => want.includes(d))) n.shown++; } else if (!f.fits) n.no++;
+    if (want.length ? want.includes(b.drawings[0]) : !b.fits) n.plainAll++;
+    if (ok) n.all++; else miss.push(`${w} -> ${f.fits ? "fits" : "not here"}: ${f.drawings.join(", ")}`);
   });
-  console.log(`${name}: right one first ${first}/${have}, among those shown ${shown}/${have}, "not here" when we don't have it ${no}/${set.length - have}; all in all right ${set.length - miss.length}/${set.length} (plain words alone ${plain}/${set.length})\n  ${miss.join("\n  ")}`);
+  console.log(`${name}: right one first ${n.first}/${n.have}, among those shown ${n.shown}/${n.have}, "not here" when we don't have it ${n.no}/${set.length - n.have}; all in all right ${n.all}/${set.length} (plain words alone ${n.plainAll}/${set.length})\n  ${miss.join("\n  ")}`);
 }
-const times: number[] = []; for (const [w] of NEW.slice(0, 8)) { await wait(400); const t = performance.now(); await embed([ask(w)]); times.push(Math.round(performance.now() - t)); } times.sort((a, b) => a - b);
-console.log(`one wish: middle ${times[4]} ms, slowest ${times.at(-1)} ms`);
-if (process.argv[2] !== "dry") { writeFileSync("src/server/wishes.json", JSON.stringify({ of: createHash("sha256").update(texts.join("\n")).digest("hex"), fits, close, vectors: Object.fromEntries(DRAWINGS.map((d, i) => [d.id, packed[i].toString("base64")])) }, null, 1) + "\n"); console.log("written"); }
+if (process.argv[2] === "time") { const times: number[] = []; for (const [w] of NEW.slice(0, 8)) { await wait(400); const t = performance.now(); await embed([ask(w)]); times.push(Math.round(performance.now() - t)); } times.sort((a, b) => a - b); console.log(`one wish: middle ${times[4]} ms, slowest ${times.at(-1)} ms`); }
+if (process.argv[2] !== "dry") { writeFileSync("src/server/wishes.json", JSON.stringify({ of: createHash("sha256").update(PHRASES.map((p) => p.join(" ")).join("\n")).digest("hex"), fits, vectors: packed.map((b) => b.toString("base64")) }, null, 1) + "\n"); console.log("written"); }

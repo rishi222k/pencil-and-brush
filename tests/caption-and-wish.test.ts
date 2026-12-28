@@ -128,14 +128,14 @@ test("a spoken wish is heard first, and silence isn't compared with anything", a
 });
 
 const pack = (v: number[]) => { const b = Buffer.alloc(v.length * 2); v.forEach((x, i) => b.writeInt16LE(Math.round(x * 32767), i * 2)); return b.toString("base64"); };
-const made = { fits: 0.5, close: 0.4, vectors: { eye: pack([1, 0, 0]), hand: pack([0.6, 0.8, 0]), pear: pack([0, 0, 1]) } };
+const made = { fits: 0.04, vectors: [[1, 0, 0], [0.6, 0.8, 0], [0, 0, 1], [0, -1, 0]].map(pack) }, names = ["eye", "hand", "pear", ""];
 test("a wish is compared with every drawing in one call", async () => {
-  answer = { data: [{ embedding: [0.96, 0.28, 0] }] }; expect(await find("mujhe aankh banani hai", made)).toEqual({ fits: true, drawings: ["eye"] });
+  answer = { data: [{ embedding: [0.96, 0.28, 0] }] }; expect(await find("mujhe aankh banani hai", made, names)).toEqual({ fits: true, drawings: ["eye"] });
   expect(seen.map((s) => s.path)).toEqual(["/v2/embeddings"]); expect(JSON.parse(seen[0].body)).toEqual({ model: "embeddinggemma-2", input: ["task: search result | query: mujhe aankh banani hai"] });
-  answer = { data: [{ embedding: [0.89, 0.45, 0] }] }; expect(await find("fingers and eyes", made)).toEqual({ fits: true, drawings: ["hand", "eye"] });
-  answer = { data: [{ embedding: [0.3, 0, 0.35] }] }; expect(await find("a car", made)).toEqual({ fits: false, drawings: ["pear"] });
+  answer = { data: [{ embedding: [0.6, 0.65, 0] }] }; expect(await find("something with five of them", made, names)).toEqual({ fits: true, drawings: ["hand"] });
+  answer = { data: [{ embedding: [0.2, -0.9, 0.35] }] }; expect(await find("a car", made, names)).toEqual({ fits: false, drawings: ["pear"] });
 });
 test("without numbers nothing is asked, and numbers that don't match are left alone", async () => {
-  expect(await find("an eye", { fits: 1, close: 1, vectors: {} })).toBeNull(); expect(seen).toHaveLength(0);
-  for (const a of [{ data: [{ embedding: [1, 0] }] }, { data: [] }, {}, { data: [{ embedding: ["1", 0, 0] }] }]) { answer = a; expect(await find("an eye", made)).toBeNull(); }
+  expect(await find("an eye", { fits: 1, vectors: [] })).toBeNull(); expect(await find("an eye", made, ["eye"])).toBeNull(); expect(seen).toHaveLength(0);
+  for (const a of [{ data: [{ embedding: [1, 0] }] }, { data: [] }, {}, { data: [{ embedding: ["1", 0, 0] }] }]) { answer = a; expect(await find("an eye", made, names)).toBeNull(); }
 });
