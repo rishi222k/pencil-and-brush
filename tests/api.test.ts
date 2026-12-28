@@ -19,7 +19,7 @@ import { newPass } from "@/server/pass";
 
 // A stand-in for Sarvam. It proves what we send, not how well the real models do.
 type Seen = { path: string; headers: Record<string, unknown>; body: string };
-let looked = "", box: object | string = {}, close = "", /** How sure Clef is that the likeliest slip fits the page better. */ slip = 0;
+let /** How long the closer look takes. */ slow = 0, looked = "", box: object | string = {}, close = "", /** How sure Clef is that the likeliest slip fits the page better. */ slip = 0;
 let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
 /** What the closer look answers: what it sees, whether that is so, and whether it has changed. */
 let beside: Record<"tip" | "doubt" | "same" | "mend", object> = { tip: {}, doubt: {}, same: {}, mend: {} };
@@ -36,7 +36,7 @@ beforeAll(async () => {
   server = createServer((q, r) => {
     const parts: Buffer[] = []; q.on("data", (d) => parts.push(d)).on("end", () => {
       const s = { path: q.url!, headers: q.headers, body: Buffer.concat(parts).toString() }; seen.push(s);
-      const a = replies.get(q.url!); r.writeHead(fail || 200, { "content-type": "application/json" }).end(JSON.stringify(typeof a === "function" ? a(s) : a));
+      const a = replies.get(q.url!); setTimeout(() => r.writeHead(fail || 200, { "content-type": "application/json" }).end(JSON.stringify(typeof a === "function" ? a(s) : a)), kind(s) === "tip" ? slow : 0);
     });
   });
   await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
@@ -255,6 +255,14 @@ test("shell, step 5: the small rings are never asked about, because nobody is to
   const asked = seen.map((s) => s.body).find((b) => b.includes("part1"))!; expect(asked).toContain(LIVE.shell.parts[4][0]); expect(asked).not.toContain("smaller rings"); expect(asked).not.toContain("part2");
   looked = JSON.stringify({ view: "clear", part1: "started", enough: false, technique: "working" }); expect((await send(check, { ...views, step: 4, live: true })).json).toMatchObject({ there: false, need: "more 0" }); // the body still has to be shaded
 });
+test("a closer look that comes too late is not made sure of, and its questions are free again", async () => {
+  const see = () => { beside = { mend: {}, tip: { see: "x", good: "Your outline is light.", claim: "The big circle is wide.", about: "shape", how: "clear", tip: "Bring the left side in.", claim2: "nothing", about2: "nothing", how2: "none", tip2: "" }, same: { so1: "no" }, doubt: { so1: "yes", so2: "yes" } }; };
+  looked = JSON.stringify({ view: "clear", ...Object.fromEntries(LIVE.pear.parts[0].map((_, i) => [`part${i + 1}`, "there"])), enough: false, technique: "working" });
+  const lesson = { ...views, lesson: "pear", step: 0, live: true, notice: true, sure: true }, asked = () => seen.map(kind).filter(Boolean);
+  see(); slow = 3700; // the app waits 3.5 seconds
+  try { expect((await send(check, lesson)).json.remark).toBeNull(); await new Promise((ok) => setTimeout(ok, 500)); } finally { slow = 0; }
+  expect(asked()).toEqual(["tip"]); for (const [n, who] of [[14, "x"], [14, "y"], [12, "z"]] as const) expect(reservePhotos(n, "extra", who)).toBeTruthy(); expect(reservePhotos(1, "extra", "z")).toBeNull(); // 42 in all: it kept 4 and used 2
+}, 9000);
 test("one visitor can't use up the photo questions that everyone shares, and alone they may have them all", () => {
   const until = (visitor: string, kind: "lesson" | "extra") => { let n = 0; while (n < 60 && reservePhotos(1, kind, visitor)) n++; return n; };
   vi.setSystemTime(now += 61_000); expect(until("a", "lesson")).toBe(50);

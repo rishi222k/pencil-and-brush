@@ -219,10 +219,12 @@ export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | 
 const boxed = (d: Drawing, step: number) => d.id === "box" && step === 0;
 
 /** What someone beside them would notice on this page. Whether and when it is said is decided on the device, never here. */
-export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean; retry?: boolean; /** Two questions are kept ready for making sure. This many were not needed. */ spare?: (questions: number) => void }): Promise<Remark> {
+export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean; retry?: boolean; /** Two questions are kept ready for making sure. This many were not needed. */ spare?: (questions: number) => void; /** Nobody waits for the answer any more. */ late?: () => boolean }): Promise<Remark> {
   const grid = b.grid ? GRID : "", step = b.drawing.stages.indexOf(b.stage), parts = LIVE[b.drawing.id].parts[step], text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step], parts, b.retry) + grid;
   const o = await glance<Seen>(text, [b.seen, b.paper], NOTICE_KEYS, 4000), both = [{ about: o.about, how: o.how, tip: o.tip, claim: o.claim }, { about: o.about2, how: o.how2, tip: o.tip2, claim: o.claim2 }];
   if (typeof o.good !== "string" || both.some((x) => !ABOUT.includes(x.about) || typeof x.tip !== "string" || typeof x.claim !== "string")) throw new HttpError(502, "The answer could not be read");
+  // Making sure of it now would only use up questions and credits: the look has gone on without this one.
+  if (!b.quick && b.late?.()) { b.spare?.(2); return { about: "nothing", tip: "", claim: "", good: "" }; }
   // A different subject needs a stable identity across frames. Don't combine it
   // with praise for a part the learner may never have drawn.
   const region = o.region && Number.isInteger(o.region) && o.region > 0 && o.region <= parts.length ? o.region - 1 : undefined;
@@ -287,8 +289,8 @@ export async function mended(drawing: Drawing, claim: string, paper: string, gri
 const PATIENCE = 3500;
 /** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
 export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; retry?: boolean; open: unknown; grid?: boolean; before?: string; spare?: (questions: number) => void }) {
-  const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
-  const [remark, change] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure }) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid, b.before)) : undefined]);
+  let late = false; const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(() => { late = true; ok(null); }, PATIENCE); })]).finally(() => clearTimeout(t)); };
+  const [remark, change] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure, late: () => late }) : notice({ ...b, quick: !b.sure, late: () => late })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid, b.before)) : undefined]);
   return { remark, fixed: change === undefined ? undefined : change?.fixed ?? null, unchanged: change?.unchanged };
 }
 
