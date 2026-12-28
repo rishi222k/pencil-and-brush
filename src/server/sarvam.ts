@@ -11,7 +11,7 @@ import { LIVE, type Near } from "@/live/books";
 import { boxShape, CORNERS, SHAPE, type Corners } from "../live/shape";
 import { GRID, ABOUT, NOTICE_KEYS, noticing, identifying, IDENTIFY_KEYS, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
-import { friendly, ours, toTranslate } from "./lines";
+import { endsInOurs, friendly, ours, toTranslate } from "./lines";
 import { LINES } from "@/live/words";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
@@ -42,7 +42,8 @@ const call = async <T>(path: string, body: FormData | object, ms = 15000) => (aw
 /** Everything the app says is already written in each language. Anything else goes through Sarvam's Mayura, in its everyday spoken style. */
 export async function translate(text: string, lang: Lang) {
   if (lang === "en-IN") return text; const own = ours(text, lang); if (own) return own;
-  return friendly((await call<{ translated_text: string }>("/translate", toTranslate(text, lang))).translated_text, lang);
+  const half = endsInOurs(text, lang), said = friendly((await call<{ translated_text: string }>("/translate", toTranslate(half?.made ?? text, lang))).translated_text, lang);
+  return half ? `${said} ${half.own}` : said;
 }
 
 /** Bulbul: the app's voice. Returns base64 WAV, once all of it has been made. */
@@ -92,6 +93,10 @@ const INTENTS = {
 };
 export type Intent = keyof typeof INTENTS;
 type Choice<T extends string> = { choice: T; probabilities: Record<string, number> };
+
+/** Clef: Sarvam's model for choosing between answers we wrote. It looks at pictures too, takes a third of a second and never makes up a word. */
+export const compared = async (state: Record<string, string>, images: string[], questions: Record<string, object>, ms: number) =>
+  (await call<{ answers: Record<string, Choice<string> | undefined> }>("/v2/systemone", { model: "clef", state, images, questions }, ms)).answers;
 
 /** Prism: what did they mean? It also lets the app ignore other people in the room. */
 export async function intent(heard: string, instruction: string) {

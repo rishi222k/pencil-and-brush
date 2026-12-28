@@ -33,7 +33,9 @@ export const RUPEES_A_DAY = 500;
 
 type Count = { key: string; amount: number; most: number; ms: number };
 /** Each count is kept in twelve slices that drop off one by one. With a single total that starts again on the hour, someone could spend two hours' worth in two minutes. */
-const used = new Map<string, { ms: number; parts: { at: number; sum: number }[] }>();
+type Used = Map<string, { ms: number; parts: { at: number; sum: number }[] }>;
+/** Kept with the server and not with this file. The routes and the live talk can be bundled apart, and each would count its own rupees. */
+const server = globalThis as typeof globalThis & { rupeesUsed?: Used; peopleTalking?: Map<string, number> }, used: Used = (server.rupeesUsed ??= new Map());
 
 /** Adds to all of these counts, or to none if one would go over. Returns the one that is full. Each copy of the server counts for itself. */
 function take(counts: Count[], now = Date.now()) {
@@ -62,7 +64,7 @@ export function pay(rupees: number, who: Who) {
   if (full?.endsWith(":all")) console.warn(`The whole app has reached its limit: ${full}`);
   return full;
 }
-const here = new Map<string, number>(), SEATS = { visitor: 3, network: 24 };
+const here: Map<string, number> = (server.peopleTalking ??= new Map()), SEATS = { visitor: 3, network: 24 };
 /** Live talking holds a connection open, so only a few at once. Returns how to let go of it, or nothing when there is no room. */
 export function seat({ visitor, network }: Who) {
   const mine: [string, number][] = [[`v:${visitor}`, SEATS.visitor], [`n:${network}`, SEATS.network]], count = (k: string) => here.get(k) ?? 0;

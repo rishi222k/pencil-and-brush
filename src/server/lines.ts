@@ -30,6 +30,11 @@ export const SIZE_LINES: Record<Lang, { close: string; compare: string }> = {
 /** Everything the app says, already in their language, the way people talk. Hindi is written by hand, the rest by `lab/lines.ts` in the same tone. A translator that works live only knows how to be formal. */
 export const LINES_IN: Partial<Record<Lang, Record<string, string>>> = { "hi-IN": HINDI, "bn-IN": bn, "gu-IN": gu, "kn-IN": kn, "ml-IN": ml, "mr-IN": mr, "od-IN": od, "pa-IN": pa, "ta-IN": ta, "te-IN": te };
 export const ours = (text: string, lang: Lang): string | undefined => { const l = LINES_IN[lang]; return l && Object.hasOwn(l, text) ? l[text] : undefined; };
+/** Something kind about their page, made up on the spot, often comes just before one of our own lines. Only the first part needs a translator. Given both together, it turned "Now the smaller circle, on top of the big one." into "the smaller circle is on top now". */
+export function endsInOurs(text: string, lang: Lang): { made: string; own: string } | null {
+  for (const { index } of text.matchAll(/(?<=[.!?]) /g)) { const own = ours(text.slice(index + 1), lang); if (own) return { made: text.slice(0, index), own }; }
+  return null;
+}
 /** What we ask Sarvam's Mayura for when a line was made up on the spot, such as what works on their page. A model told to "say it in Hindi" said something else: it turned "The circles are very round." into drawing two circles. */
 export const toTranslate = (text: string, lang: Lang) => ({ input: text, source_language_code: "en-IN", target_language_code: lang, model: "mayura:v1", mode: "modern-colloquial" });
 /** Mayura is polite, with आप. The app talks to people as तुम, and as তুমি and ତୁମେ, like the lines we wrote. */

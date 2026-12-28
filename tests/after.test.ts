@@ -13,8 +13,9 @@ test("it says everything that works and everything that needs work, and nothing 
   expect(after("pear", yes("pear"))).toEqual({ good: points.map((p) => p.good), next: [more], match: 90 });
   expect(after("pear", no(3))).toEqual({ good: points.filter((_, i) => i && i !== 3).map((p) => p.good), next: [points[3].next, points[0].next], match: Math.round(((all - 1.5) / all) * 10) * 10 }); // what isn't there comes before what is only weak
 });
-test("a page where little of it is there begins with something kind, says what to do, and shows no number", () => {
-  expect(after("ball", ["no", "no", "partly", "no", "no"])).toEqual({ good: [BEGUN], next: [0, 1, 3, 4, 2].map((i) => AFTER.ball.points[i].next), match: null });
+test("a page where little of it is there begins with something kind, says one thing to do, and shows no number", () => {
+  expect(after("ball", ["no", "no", "partly", "no", "no"])).toEqual({ good: [BEGUN], next: [AFTER.ball.points[0].next], match: null }); // one thing to begin with, not five faults
+  expect(after("ball", ["no", "yes", "partly", "no", "no"])!.next).toHaveLength(4); // something is there, so all of it is said
 });
 test("a part that was never drawn is not criticised for how it looks", () => { const { points } = AFTER.eye; expect(after("eye", ["yes", "yes", "yes", "yes", "absent"])).toEqual({ good: points.slice(0, 4).map((p) => p.good), next: [ABSENT], match: 80 }); });
 test("the Box is measured, and a crooked one is never called solid, whatever the model makes of it", () => {

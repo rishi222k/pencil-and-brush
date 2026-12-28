@@ -32,6 +32,8 @@ export type Body = {
   heard?: (text: string) => void;
   /** The words we were saying last, as they were spoken. */
   aloud?: () => string;
+  /** How many seconds of what we are saying are still to come. */
+  left?: () => number;
   /** The microphone heard only ourselves. */
   echoed?: () => void;
   /** We heard them, but could not find out what they meant. */
@@ -45,6 +47,8 @@ const PENCIL = /\b(?:pencil|eraser|rubber|[2-9]?[hb]b?)\b|पेंसिल|प
 const DOUBT = 900;
 /** After a sound with no words in it, how long to wait for words before going on with what was said before it. */
 const NOISE = 1200;
+/** It stopped talking for a sound, and no words came with it. A cough or a chair is no reason to leave a sentence unsaid. */
+const COUGH = 2000;
 /** How sure Prism has to be. A look or "I can see your page" changes nothing, so those need less. */
 const NEEDS: Record<string, number> = { check: 0.5, wait: 0.5, there: 0.35 };
 /** Whether words that may be cut off are still worth acting on after that wait. "Next" alone often looks cut off, but nothing unfinished ever sounded this much like it. A look changes nothing, so asking for one needs less certainty. */
@@ -134,9 +138,11 @@ export class Session {
   /** Nobody is talking, nobody waits for an answer, and there has been time to find out what the last words meant. */
   get settled() { const m = this.mind, since = this.body.now() - m.heardAt; return !m.talking && !m.saying && !m.asked && since > 3000 && (!this.parts.length || since > 10_000); }
   /** Someone began or stopped speaking. The app stops talking first and finds out what they meant later. */
-  voice(on: boolean) { if (this.finished) return; this.speaking = on; if (on) { this.forget(); if (!this.parts.length) this.from = this.mind.step; } this.tell({ t: "voice", on }); this.body.send({ t: on ? "start" : "pause" });
+  voice(on: boolean) { if (this.finished) return; this.speaking = on; if (on) { this.forget(); if (!this.parts.length) this.from = this.mind.step; } this.tell({ t: "voice", on, ...(on && { left: this.body.left?.() ?? 0 }) }); this.body.send({ t: on ? "start" : "pause" });
     const held = this.held; if (!on && held) this.forget = this.body.later(NOISE, () => { if (!this.speaking && this.held === held) this.down(held); });
+    else if (!on && !this.parts.length && this.mind.cut) this.cough(COUGH);
   }
+  private cough(wait: number) { this.forget(); this.forget = this.body.later(wait, () => { if (!this.speaking && !this.parts.length && this.mind.cut) this.tell({ t: "meant", wants: "nothing", words: "" }); }); }
   /** The first sound of an answer has arrived. */
   sounds(id: number) { this.tell({ t: "sounds", id }); }
   /** The live voice failed before it was done. */
@@ -149,8 +155,9 @@ export class Session {
       return this.tell({ t: "meant", wants: "check", words: "" });
     }
     if (m.t === "prepare" && this.from === this.mind.step) return this.tell({ t: "prepare" });
+    if (m.t === "hearing" && !this.speaking && !this.parts.length && this.mind.cut) return this.cough(2 * COUGH); // there are words after all, and the rest of them is on its way
     if (m.t === "heard") {
-      this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
+      this.forget(); this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); this.tell({ t: "words" }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); this.tell({ t: "words", lost: true }); }
     if (m.t === "judged") {

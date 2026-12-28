@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { howTo, lessonText } from "@/lib/lesson-text";
 import { LANGUAGES, type Lang } from "@/lib/languages";
-import { ours } from "@/server/lines";
+import { endsInOurs, ours } from "@/server/lines";
 import { plain, sides } from "../lab/lines-rules";
 import { DRAWINGS } from "@/lib/lessons";
 import { LIVE } from "@/live/books";
@@ -62,4 +62,12 @@ test("feedback is a statement, with no marks, no gushing and no stiff words", ()
 test("an answer is told what they are really asking, and an example from another drawing never answers for this one", () => {
   const p = answering({ subject: "a shell", step: "x", done: null, seen: "", language: LANGUAGE["en-IN"], lang: "en-IN", simply: "Start with the big oval." });
   expect(p).toContain('word for word: "Start with the big oval."'); expect(p).toContain("not place"); expect(p).not.toContain("What do you mean"); expect(p).not.toContain("top edge");
+});
+
+test("praise made up on the spot never takes our own line to the translator with it", () => {
+  for (const lang of Object.keys(LANGUAGES).filter((l) => l !== "en-IN") as Lang[]) for (const line of lines) {
+    const half = endsInOurs(`The line is nice and light. ${line}`, lang)!;
+    expect(half, `${lang}: ${line}`).not.toBeNull(); expect(half.made).toBe("The line is nice and light."); expect(half.own).toBe(ours(line, lang));
+  }
+  expect(endsInOurs("Something new. And something newer.", "ta-IN")).toBeNull(); expect(endsInOurs(lines[0], "ta-IN")).toBeNull();
 });

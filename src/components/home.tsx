@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
 import { CATEGORIES, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
-import { pick, type Progress } from "@/lib/progress";
+import { goingOn, pick, type Progress } from "@/lib/progress";
 import { Desk } from "./sketch";
 import { Growing, Step } from "./step";
 
@@ -45,8 +45,8 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
 }
 
 /** Everything at once: one suggestion, then the whole catalog by category. */
-export function Home({ progress, lang, own, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing) => void; onSetup: () => void; onHow: () => void }) {
-  const next = pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
+export function Home({ progress, lang, own, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing, step?: number) => void; onSetup: () => void; onHow: () => void }) {
+  const open = goingOn(progress), next = open?.drawing ?? pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
@@ -56,11 +56,11 @@ export function Home({ progress, lang, own, onPick, onSetup, onHow }: { progress
 
       <div className="space-y-5">
         <h1 className="font-heading text-4xl leading-tight font-medium tracking-tight text-balance md:text-5xl">What do you want to draw today?</h1>
-        <button type="button" onClick={() => onPick(next)} className="group flex w-full items-center gap-4 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
+        <button type="button" onClick={() => onPick(next, open?.step)} className="group flex w-full items-center gap-4 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
           <Growing key={next.id} drawing={next} className="size-32 shrink-0 rounded-2xl md:size-40" />
           <span className="min-w-0 flex-1 space-y-3">
-            <span className="block leading-tight"><span className="block text-muted-foreground">{progress.done[next.id] ? "Draw it again" : begun ? "Next for you" : "Start here"}</span><span className="block font-heading text-3xl font-medium tracking-tight">{next.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{next.learn}</span></span>
-            <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">Start</span>
+            <span className="block leading-tight"><span className="block text-muted-foreground">{open ? `Step ${open.step + 1} of ${next.stages.length}` : progress.done[next.id] ? "Draw it again" : begun ? "Next for you" : "Start here"}</span><span className="block font-heading text-3xl font-medium tracking-tight">{next.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{next.learn}</span></span>
+            <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{open ? "Carry on" : "Start"}</span>
           </span>
         </button>
       </div>
