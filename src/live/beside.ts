@@ -1,5 +1,5 @@
 import { getPass, passNow, post } from "../lib/api.ts";
-import { ASKED, CLOSE, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
+import { keepCamera, NO_CAMERA, ASKED, CLOSE, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
 import { Notes } from "../lib/notes.ts";
 import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
@@ -96,6 +96,7 @@ export class Beside {
     const { stream, torch, mic: hears, front, note } = media, guess: Turn = front ? 2 : 0;
     this.lies = guess;
     this.set({ stream, torch, mic: null, micPending: !!hears, half: front, note: note.replace(NO_MIC, "").trim() }); this.attach(this.video);
+    keepCamera(stream, camera, gone, { lost: () => { if (this.video) this.video.srcObject = null; this.set({ stream: null, torch: null, view: null, note: NO_CAMERA }); }, back: (s) => { this.set({ stream: s, ...(this.state.note === NO_CAMERA && { note: "" }) }); this.attach(this.video); } });
     const [lines, pages] = await loading; if (gone()) return;
     this.lines = lines; this.pages = pages;
     this.film = record(stream, this.services.talk, sound, screen); if (this.film) { const f = this.film; f.note("lesson", { id: drawing.id, lang, camera: stream?.getVideoTracks()[0]?.label, lies: guess }); this.undo.push(() => f.stop()); }
