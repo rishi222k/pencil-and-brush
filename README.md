@@ -2,7 +2,7 @@
 
 **Anyone can begin.** A multimodal, full-duplex drawing companion, built entirely on Sarvam.
 
-![A laptop leans its screen over a sheet of paper. Its view opens onto the drawing, and the screen shows the same drawing](docs/idea.png)
+![A hand draws a shell on paper. A phone on a stand lies flat above the page and shows the same drawing](docs/idea.png)
 
 Pick up a pencil and draw on real paper. Pencil and Brush leans in, sees the page, hears you and talks you through it, step by step, in 11 languages.
 
