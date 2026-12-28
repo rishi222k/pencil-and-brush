@@ -179,12 +179,14 @@ Say "yes" only if it is plainly so${picture ? ", about as clear as in image 1" :
 }
 
 
-/** Where the corners of their box really are, and what does not hold together. Null when they can't be made out. */
-export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | null> {
+/** Where the corners of their box really are, and the longer side of the photo. */
+export async function corners(paper: string) {
   const size = { type: "number" }, { default: sharp } = await import("sharp"), { width = 0, height = 0 } = await sharp(Buffer.from(paper.slice(paper.indexOf(",") + 1), "base64"), { limitInputPixels: 4_000_000 }).metadata();
   const o = await glance<Record<string, number>>(`This is a photo of a beginner's pencil drawing of a box, seen from a corner and a little from above. The top is a four-sided shape with a left, a back, a right and a front corner. Three lines go down from the left, front and right corners. Give the spot of each corner as it is really drawn, not where it should be. Bottom corners are where the three lines going down end. x and y from 0 to 1000, left to right and top to bottom.`, paper, Object.fromEntries(CORNERS.flatMap((c) => [[`${c}_x`, size], [`${c}_y`, size]])), 4000);
-  return boxShape(Object.fromEntries(CORNERS.map((c) => [c, [(o[`${c}_x`] * width) / 1000, (o[`${c}_y`] * height) / 1000]])) as Corners);
+  return { at: Object.fromEntries(CORNERS.map((c) => [c, [(o[`${c}_x`] * width) / 1000, (o[`${c}_y`] * height) / 1000]])) as Corners, wide: Math.max(width, height) };
 }
+/** What does not hold together in their box. Null when its corners can't be made out. */
+export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | null> { const { at, wide } = await corners(paper); return boxShape(at, wide); }
 /** The Box is measured in the step that draws its lines. */
 const boxed = (d: Drawing, step: number) => d.id === "box" && step === 0;
 
