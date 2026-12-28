@@ -13,7 +13,7 @@ import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { friendly, ours, toTranslate } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { TIPS_IN } from "./tips.ts";
-import { aboutPage, meaning } from "../live/session.ts";
+import { aboutPage, meaning, follows } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
 import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
 import { CALL, PRICE } from "../lib/prices.ts";
@@ -224,7 +224,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
       // "Please speak in Hindi" and no more: say the step again in Hindi.
       const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
-      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), part = a.part?.noul > 0.4, elsewhere = a.part?.noul < 0.15, fact = a.about?.noul > 0.7;
+      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), part = a.part?.noul > 0.4, elsewhere = lang === "en-IN" || lang === "hi-IN" ? !follows(id) : a.part?.noul < 0.15, fact = a.about?.noul > 0.7;
       // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.
       if (part && (what.wants === "check" || what.wants === "question")) what.sure = Math.max(what.sure, (p.check ?? 0) + (p.question ?? 0));
       if (what.wants !== "check" && what.wants !== "question") page = "";

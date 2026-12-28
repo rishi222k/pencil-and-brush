@@ -66,6 +66,9 @@ const THANKS = /^(?:(?:ok|okay|oh|great|nice|cool|अच्छा|ओके|achh
 const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|(?:ab )?kais[ai] (?:ban rah[ai]|lag rah[ai]|hai)(?: hai)?|(?:ab |ye |yeh )?(?:theek|thik|sahi) (?:hai|lag raha hai)(?: kya)?|(?:ek baar )?(?:dekh lo|check karo)|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
 /** "Theek hai" is how people say okay. Only as a question does it ask us to look. */
 const OKAY = /^(?:ab |ye |yeh )?(?:theek|thik|sahi) (?:hai|lag raha hai)$/i;
+/** "How do I fix that?" goes on about what was just said. "Where do I draw the stem?" doesn't, and the lesson knows the answer. In numbers Prism can't tell these two apart: 0.24 and 0.17. */
+const THAT = /\b(?:it|its|that|this|these|those|them|one|ones|other|same|better|ye|yeh|ya+h|wo|woh|voh?|is(?:ko|ka|ki|ke|se|me|mein|e)|us(?:ko|ka|ki|ke|se|me|mein)|inko|unko|doosr[aie]|dusr[aie])\b|(?:^|\s)(?:ये|यह|वो|वह|इस\S*|उस\S*|इन\S*|उन\S*|दूसर\S*)(?=\s|$|[?।])/i;
+export const follows = (words: string) => THAT.test(words);
 /** A provisional cue can start vision, never a reply or navigation. Other
  * languages and phrasings still go through Prism on the complete transcript. */
 export function aboutPage(words: string) {
