@@ -37,7 +37,7 @@ const words: Record<Lang, Copy> = {
     step: "Step", wait: "এক second", sees: "Page দেখা যাচ্ছে", covered: "Drawing দেখা যাচ্ছে না", looking: "দেখছি", look: "দেখছি", lineUp: "এমন করে রাখো যেন পুরো page দেখা যায়", listening: "শুনছি", thinking: "এক minute", sayNext: "হয়ে গেলে বলো next", micOff: "Mic বন্ধ", micOn: "কথা বলতে mic চাপো", hint: "যখন খুশি বলো। জিজ্ঞেস করো কেমন হচ্ছে, বা কিছু কীভাবে আঁকবে। কিংবা বলো next, পিছনে চলো, আবার বলো।", noMic: "Mic বন্ধ। Button দিয়ে চালাও।", noCamera: "Camera বন্ধ। প্রতিটা step-এর পর Next চাপো।",
   },
   "gu-IN": {
-    step: "Step", wait: "એક second", sees: "Page દેખાય છે", covered: "Drawing દેખાતું નથી", looking: "જોઈએ છીએ", look: "જોઈએ છીએ", lineUp: "આખું page દેખાય એમ રાખો", listening: "સાંભળીએ છીએ", thinking: "એક minute", sayNext: "થઈ જાય એટલે બોલો next", micOff: "Mic બંધ છે", micOn: "બોલવા માટે mic દબાવો", hint: "ગમે ત્યારે બોલો. પૂછો કેવું બને છે, કે કંઈક કેવી રીતે દોરવું. કે બોલો next, પાછળ ચાલો, ફરીથી બોલો.", noMic: "Mic બંધ છે. Buttons થી ચલાવો.", noCamera: "Camera બંધ છે. દરેક step પછી Next દબાવો.",
+    step: "Step", wait: "એક second", sees: "Page દેખાય છે", covered: "Drawing દેખાતું નથી", looking: "જોઉં છું", look: "જોઉં છું", lineUp: "આખું page દેખાય એમ રાખો", listening: "સાંભળું છું", thinking: "એક minute", sayNext: "થઈ જાય એટલે બોલો next", micOff: "Mic બંધ છે", micOn: "બોલવા માટે mic દબાવો", hint: "ગમે ત્યારે બોલો. પૂછો કેવું બને છે, કે કંઈક કેવી રીતે દોરવું. અથવા બોલો next, પાછા જાઓ, ફરીથી બોલો.", noMic: "Mic બંધ છે. Buttons થી ચલાવો.", noCamera: "Camera બંધ છે. દરેક step પછી Next દબાવો.",
   },
   "kn-IN": {
     step: "Step", wait: "ಒಂದು second", sees: "Page ಕಾಣ್ತಿದೆ", covered: "Drawing ಕಾಣ್ತಿಲ್ಲ", looking: "ನೋಡ್ತಿದೀನಿ", look: "ನೋಡ್ತಿದೀನಿ", lineUp: "ಪೂರ್ತಿ page ಕಾಣೋ ತರ ಇಡಿ", listening: "ಕೇಳ್ತಿದೀನಿ", thinking: "ಒಂದು ನಿಮಿಷ", sayNext: "ಆದ್ಮೇಲೆ next ಅನ್ನಿ", micOff: "Mic off ಇದೆ", micOn: "ಮಾತಾಡೋಕೆ mic ಒತ್ತಿ", hint: "ಯಾವಾಗ ಬೇಕಾದ್ರೂ ಮಾತಾಡಿ. ಹೇಗೆ ಬರ್ತಿದೆ ಅಂತ ಕೇಳಿ, ಇಲ್ಲಾ ಹೇಗೆ ಬಿಡಿಸೋದು ಅಂತ ಕೇಳಿ. ಇಲ್ಲಾ next, ಹಿಂದೆ ಹೋಗಿ, ಮತ್ತೆ ಹೇಳಿ ಅನ್ನಿ.", noMic: "Mic off ಇದೆ. Buttons use ಮಾಡಿ.", noCamera: "Camera off ಇದೆ. ಪ್ರತಿ step ಆದ್ಮೇಲೆ Next ಒತ್ತಿ.",
@@ -46,16 +46,16 @@ const words: Record<Lang, Copy> = {
     step: "Step", wait: "ഒരു second", sees: "Page കാണാം", covered: "Drawing കാണുന്നില്ല", looking: "നോക്കുന്നു", look: "നോക്കുന്നു", lineUp: "page മുഴുവൻ കാണുന്ന പോലെ വയ്ക്കൂ", listening: "കേൾക്കുന്നു", thinking: "ഒരു minute", sayNext: "കഴിഞ്ഞാൽ next എന്ന് പറയൂ", micOff: "Mic off ആണ്", micOn: "സംസാരിക്കാൻ mic അമർത്തൂ", hint: "എപ്പോ വേണേലും സംസാരിക്കാം. എങ്ങനെയുണ്ടെന്ന് ചോദിക്കൂ, എങ്ങനെ വരയ്ക്കണമെന്ന് ചോദിക്കൂ. അല്ലെങ്കിൽ next, പിന്നോട്ട് പോകൂ, ഒന്നൂടെ പറയൂ എന്ന് പറയൂ.", noMic: "Mic off ആണ്. Buttons ഉപയോഗിക്കൂ.", noCamera: "Camera off ആണ്. ഓരോ step കഴിഞ്ഞ് Next അമർത്തൂ.",
   },
   "mr-IN": {
-    step: "Step", wait: "एक second", sees: "Page दिसतंय", covered: "Drawing दिसत नाहीये", looking: "बघतोय", look: "बघतोय", lineUp: "पूर्ण page दिसेल असं ठेवा", listening: "ऐकतोय", thinking: "एक minute", sayNext: "झालं की बोला next", micOff: "Mic बंद आहे", micOn: "बोलण्यासाठी mic दाबा", hint: "कधीही बोला. कसं होतंय ते विचारा, किंवा काही कसं काढायचं ते विचारा. किंवा बोला next, मागे चला, परत सांगा.", noMic: "Mic बंद आहे. Buttons वापरा.", noCamera: "Camera बंद आहे. प्रत्येक step नंतर Next दाबा.",
+    step: "Step", wait: "एक second", sees: "Page दिसतंय", covered: "Drawing दिसत नाहीये", looking: "बघतेय", look: "बघतेय", lineUp: "पूर्ण page दिसेल असं ठेवा", listening: "ऐकतेय", thinking: "एक minute", sayNext: "झालं की बोला next", micOff: "Mic बंद आहे", micOn: "बोलण्यासाठी mic दाबा", hint: "कधीही बोला. कसं होतंय ते विचारा, किंवा काही कसं काढायचं ते विचारा. किंवा बोला next, मागे चला, परत सांगा.", noMic: "Mic बंद आहे. Buttons वापरा.", noCamera: "Camera बंद आहे. प्रत्येक step नंतर Next दाबा.",
   },
   "od-IN": {
     step: "Step", wait: "ଏକ second", sees: "Page ଦେଖାଯାଉଛି", covered: "Drawing ଦେଖାଯାଉନାହିଁ", looking: "ଦେଖୁଛି", look: "ଦେଖୁଛି", lineUp: "ପୂରା page ଦେଖାଯିବ ଏମିତି ରଖ", listening: "ଶୁଣୁଛି", thinking: "ଗୋଟେ minute", sayNext: "ହୋଇଗଲେ କୁହ next", micOff: "Mic ବନ୍ଦ ଅଛି", micOn: "କଥା ହେବାକୁ mic ଦବାଅ", hint: "ଯେତେବେଳେ ଇଚ୍ଛା କୁହ। ପଚାର କେମିତି ହେଉଛି, କି କିଛି କେମିତି ଆଙ୍କିବ। କି କୁହ next, ପଛକୁ ଚାଲ, ଆଉଥରେ କୁହ।", noMic: "Mic ବନ୍ଦ ଅଛି। Buttons ରେ ଚଲାଅ।", noCamera: "Camera ବନ୍ଦ ଅଛି। ପ୍ରତି step ପରେ Next ଦବାଅ।",
   },
   "pa-IN": {
-    step: "Step", wait: "ਇੱਕ second", sees: "Page ਦਿਸ ਰਿਹਾ ਹੈ", covered: "Drawing ਦਿਸ ਨਹੀਂ ਰਹੀ", looking: "ਦੇਖ ਰਹੇ ਹਾਂ", look: "ਦੇਖ ਰਹੇ ਹਾਂ", lineUp: "ਇਵੇਂ ਰੱਖੋ ਕਿ ਪੂਰਾ page ਦਿਸੇ", listening: "ਸੁਣ ਰਹੇ ਹਾਂ", thinking: "ਇੱਕ minute", sayNext: "ਹੋ ਜਾਵੇ ਤਾਂ ਬੋਲੋ next", micOff: "Mic ਬੰਦ ਹੈ", micOn: "ਬੋਲਣ ਲਈ mic ਦਬਾਓ", hint: "ਜਦੋਂ ਮਰਜ਼ੀ ਬੋਲੋ। ਪੁੱਛੋ ਕਿਵੇਂ ਬਣ ਰਿਹਾ ਹੈ, ਜਾਂ ਕੁਝ ਕਿਵੇਂ ਬਣਾਉਣਾ ਹੈ। ਜਾਂ ਬੋਲੋ next, ਪਿੱਛੇ ਚੱਲੋ, ਫੇਰ ਤੋਂ ਬੋਲੋ।", noMic: "Mic ਬੰਦ ਹੈ। Buttons ਨਾਲ ਚਲਾਓ।", noCamera: "Camera ਬੰਦ ਹੈ। ਹਰ step ਮਗਰੋਂ Next ਦਬਾਓ।",
+    step: "Step", wait: "ਇੱਕ second", sees: "Page ਦਿਸ ਰਿਹਾ ਹੈ", covered: "Drawing ਦਿਸ ਨਹੀਂ ਰਹੀ", looking: "ਦੇਖ ਰਿਹਾ ਹਾਂ", look: "ਦੇਖ ਰਿਹਾ ਹਾਂ", lineUp: "ਇਵੇਂ ਰੱਖੋ ਕਿ ਪੂਰਾ page ਦਿਸੇ", listening: "ਸੁਣ ਰਿਹਾ ਹਾਂ", thinking: "ਇੱਕ minute", sayNext: "ਹੋ ਜਾਵੇ ਤਾਂ ਬੋਲੋ next", micOff: "Mic ਬੰਦ ਹੈ", micOn: "ਬੋਲਣ ਲਈ mic ਦਬਾਓ", hint: "ਜਦੋਂ ਮਰਜ਼ੀ ਬੋਲੋ। ਪੁੱਛੋ ਕਿਵੇਂ ਬਣ ਰਿਹਾ ਹੈ, ਜਾਂ ਕੁਝ ਕਿਵੇਂ ਬਣਾਉਣਾ ਹੈ। ਜਾਂ ਬੋਲੋ next, ਪਿੱਛੇ ਚੱਲੋ, ਫੇਰ ਤੋਂ ਬੋਲੋ।", noMic: "Mic ਬੰਦ ਹੈ। Buttons ਨਾਲ ਚਲਾਓ।", noCamera: "Camera ਬੰਦ ਹੈ। ਹਰ step ਮਗਰੋਂ Next ਦਬਾਓ।",
   },
   "ta-IN": {
-    step: "Step", wait: "ஒரு second", sees: "Page தெரியுது", covered: "Drawing தெரியல", looking: "பாக்குறேன்", look: "பாக்குறேன்", lineUp: "முழு page தெரியுற மாதிரி வைங்க", listening: "கேக்குறேன்", thinking: "ஒரு நிமிஷம்", sayNext: "முடிஞ்சதும் next சொல்லுங்க", micOff: "Mic off-ல இருக்கு", micOn: "பேச mic-அ அழுத்துங்க", hint: "எப்ப வேணா பேசுங்க. எப்படி வருதுன்னு கேளுங்க, இல்ல எப்படி வரையறதுன்னு கேளுங்க. இல்ல next, பின்னாடி போங்க, மறுபடி சொல்லுங்கன்னு சொல்லுங்க.", noMic: "Mic off-ல இருக்கு. Buttons use பண்ணுங்க.", noCamera: "Camera off-ல இருக்கு. ஒவ்வொரு step முடிஞ்சதும் Next அழுத்துங்க.",
+    step: "Step", wait: "ஒரு second", sees: "Page தெரியுது", covered: "Drawing தெரியல", looking: "பாக்குறேன்", look: "பாக்குறேன்", lineUp: "முழு page தெரியுற மாதிரி வைங்க", listening: "கேக்குறேன்", thinking: "ஒரு நிமிஷம்", sayNext: "முடிஞ்சதும் next சொல்லுங்க", micOff: "Mic off-ல இருக்கு", micOn: "பேச mic-அ அழுத்துங்க", hint: "எப்ப வேணா பேசுங்க. எப்படி வருதுன்னு கேளுங்க, இல்லனா எப்படி வரையறதுன்னு கேளுங்க. இல்லனா next, பின்னாடி போங்க, மறுபடி சொல்லுங்கன்னு சொல்லுங்க.", noMic: "Mic off-ல இருக்கு. Buttons use பண்ணுங்க.", noCamera: "Camera off-ல இருக்கு. ஒவ்வொரு step முடிஞ்சதும் Next அழுத்துங்க.",
   },
   "te-IN": {
     step: "Step", wait: "ఒక్క second", sees: "Page కనిపిస్తోంది", covered: "Drawing కనిపించట్లేదు", looking: "చూస్తున్నా", look: "చూస్తున్నా", lineUp: "page మొత్తం కనిపించేలా పెట్టండి", listening: "వింటున్నా", thinking: "ఒక్క నిమిషం", sayNext: "అయిపోయాక next అనండి", micOff: "Mic off లో ఉంది", micOn: "మాట్లాడటానికి mic నొక్కండి", hint: "ఎప్పుడైనా మాట్లాడండి. ఎలా వస్తోందో అడగండి, లేదా ఏదైనా ఎలా గీయాలో అడగండి. లేదా next, వెనక్కి వెళ్ళండి, మళ్ళీ చెప్పండి అనండి.", noMic: "Mic off లో ఉంది. Buttons వాడండి.", noCamera: "Camera off లో ఉంది. ప్రతి step తర్వాత Next నొక్కండి.",
@@ -94,6 +94,24 @@ const HOW: Partial<Record<Lang, Record<string, { pencil: string; hand: string }[
     { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "पहले plus मिटा दो। फिर strokes को ball के साथ मोड़ो, grey सब जगह एक जैसा।" },
     { pencil: "2B, एकदम हल्के हाथ से", hand: "कई हल्की layers. हर layer dark side से शुरू हो और थोड़ा और आगे जाए।" },
     { pencil: "4B, दबाकर। या HB को ही ज़ोर से", hand: "Table के लिए flat strokes. सबसे dark line को पतला रखो।" },
+  ], heads: [
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "चाहो तो दो बार घुमाओ। हर circle के नीचे जबड़े की जगह छोड़ो।" },
+    { pencil: "HB, हल्के हाथ से", hand: "सामने से दोनों लगभग सीधी हैं। Head जितना घूमे, lines उतनी मुड़ें।" },
+    { pencil: "HB, हल्के हाथ से", hand: "ठुड्डी बीच वाली line पर आती है। Side से देखो तो जबड़ा वापस कान तक जाता है।" },
+    { pencil: "HB, हल्के हाथ से", hand: "Helmet जैसा सोचो। सामने का हिस्सा और side एक साफ़ edge पर मिलते हैं।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Corners पर थोड़ा दबाओ: brow, गाल, जबड़ा और ठुड्डी। हल्की lines रहने दो।" },
+  ], hand: [
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "ऊपर का edge सीधा नहीं, थोड़ा curved है। बीच वाली उँगली के नीचे सबसे ऊँचा।" },
+    { pencil: "HB, हल्के हाथ से", hand: "बीच वाली सबसे लंबी। सबसे छोटी वाली थोड़ी अलग खड़ी है।" },
+    { pencil: "HB, हल्के हाथ से", hand: "वो कलाई के पास से निकलता है, उँगलियों के पास से नहीं।" },
+    { pencil: "HB, थोड़ा दबाकर", hand: "तेज़ strokes, एक-एक उँगली करके। नीचे की हल्की lines रहने दो, अच्छी लगती हैं।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "Creases छोटी और पतली रखो। Grey के लिए खुले strokes, सब एक ही तरफ़।" },
+  ], body: [
+    { pencil: "HB, एकदम हल्के हाथ से", hand: "कंधे से हाथ घुमाओ, एक ही बार में। पूरा dance इसी curve में है।" },
+    { pencil: "HB, हल्के हाथ से", hand: "दोनों को उल्टी तरफ़ झुकाओ। बीच की जगह ही कमर है।" },
+    { pencil: "HB, हल्के हाथ से", hand: "घुटने से ऊपर और नीचे का पैर लगभग बराबर है। हाथ के दोनों हिस्से भी।" },
+    { pencil: "HB, थोड़ा दबाकर", hand: "पैर की एक side मुड़े, तो दूसरी side सीधी रखो। हल्की lines रहने दो।" },
+    { pencil: "2B, हल्के हाथ से। या HB को लिटाकर", hand: "खुले strokes, सब एक ही तरफ़। Light वाली side को white छोड़ दो।" },
   ], pear: [
     { pencil: "HB, एकदम हल्के हाथ से", hand: "पूरा हाथ घुमाकर ढीली lines बनाओ। चाहो तो दो बार घुमा लो।" },
     { pencil: "HB, हल्के हाथ से", hand: "एक ही line, आराम से। साथ में circles मिटाते जाओ।" },

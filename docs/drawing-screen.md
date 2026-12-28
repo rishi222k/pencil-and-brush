@@ -19,6 +19,17 @@ Each colour has one job.
 | Coral | The camera | The dot beside "Live". The corners, when it can't see the page |
 | Dark ink | Words and buttons | The instruction, the mic while it is on, and Next once the step looks done |
 
+## Type
+
+Two typefaces, and each one has one job, like the colours.
+
+| Typeface | It means | Where it shows |
+| --- | --- | --- |
+| Newsreader, a serif | The app is speaking | What to do now, and every title in the app |
+| Google Sans | You, and what you can tap | Your own words, buttons, names, short notes |
+
+Newsreader only has Latin letters. Hindi, Tamil and the other scripts use the matching Noto Serif, so the rule holds in all eleven languages. The browser loads only the one on the page.
+
 ## The glow
 
 Its colour is whose turn it is. Its height is how loud the voice is.

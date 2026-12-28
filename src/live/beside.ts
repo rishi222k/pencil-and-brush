@@ -371,7 +371,7 @@ export class Beside {
     if (clip === "step" || clip === "back") this.arrived = false; if (clip !== "looking") { this.told = sentences.at(-1)!; this.notes?.answered(); } clearTimeout(this.folding); this.film?.note("say", { clip, sentences, slip });
     try { const all = await Promise.all(sentences.map((s) => voices.get(s))); if (gone()) return; this.looked = false; if (two) put(all[1].said, all[0].said); else put(all.map((a) => a.said).join(" ")); this.spoken = all.map((a) => a.said).join(" "); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true, waiting: false, begun: true });
       if (two) setTimeout(() => { if (!gone()) this.set({ about: "step", aloud: "", ...(this.state.eye === "say" && { eye: "small" as const }) }); }, (all[0].sound?.duration || 0) * 1000); } // the first sentence is about the paper, and the second about the drawing
-    catch { if (gone()) return; if (two) put(sentences[1], sentences[0]); else put(sentences.join(" ")); this.set({ begun: true, note: "I lost my voice for a moment. The words are still here." }); }
+    catch { if (gone()) return; const all = sentences.map((s) => voices.words(s)); if (two) put(all[1], all[0]); else put(all.join(" ")); this.set({ begun: true, note: "I lost my voice for a moment. The words are still here." }); }
     me.more = false;
   }
   /** The same, in the words and the language it was spoken in, to know our own voice when the microphone hears it. */

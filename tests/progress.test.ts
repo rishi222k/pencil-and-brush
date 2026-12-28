@@ -22,7 +22,7 @@ describe("what you have drawn", () => {
   });
   it("carries on from wherever they began, then goes back for what they skipped", () => {
     const from = (...ids: string[]) => { let p = fresh(); ids.forEach((id, i) => { p = finish(p, drawing(id)!, day(i + 1)); }); return pick(p).id; };
-    expect(from("box")).toBe("ball"); expect(from("box", "ball")).toBe("pear"); expect(from("pear")).toBe("feather"); expect(from("eye")).toBe("pear"); expect(from("pear", "feather", "shell", "eye")).toBe("lines");
+    expect(from("box")).toBe("ball"); expect(from("box", "ball")).toBe("heads"); expect(from("heads", "hand", "body")).toBe("pear"); expect(from("pear")).toBe("feather"); expect(from("eye")).toBe("pear"); expect(from("pear", "feather", "shell", "eye")).toBe("lines");
   });
   it("remembers the pencils they have, and drops anything it doesn't know", () => {
     const kept = (o: object) => read(JSON.stringify({ ...fresh(), ...o })); expect(kept({ pencils: ["4b", "hb"] })).toEqual({ ...fresh(), pencils: ["hb", "4b"] });
@@ -44,7 +44,7 @@ describe("what you have drawn", () => {
 
 describe("drawings", () => {
   it("are only our own: the 1913 book, the mug and the practice lessons are gone, pictures too", () => {
-    expect(DRAWINGS.map((d) => d.id)).toEqual(["lines", "shapes", "perspective", "shades", "box", "ball", "pear", "feather", "shell", "eye"]);
+    expect(DRAWINGS.map((d) => d.id)).toEqual(["lines", "shapes", "perspective", "shades", "box", "ball", "heads", "hand", "body", "pear", "feather", "shell", "eye"]);
     expect(readdirSync("public/lessons").sort()).toEqual(["large", ...DRAWINGS.flatMap((d) => [d.id + "-close.webp", d.id + ".webp"])].sort());
     expect(readdirSync("public/lessons/large").sort()).toEqual(DRAWINGS.flatMap((d) => d.stages.map((_, i) => `${d.id}-${i + 1}.webp`)).sort()); expect(readdirSync("public/guides").sort()).toEqual(DRAWINGS.map((d) => d.id + ".json").sort()); expect(existsSync("public/lines")).toBe(false);
     for (const id of ["fish", "owl", "mug", "kana"]) { expect(drawing(id)).toBeUndefined(); expect(() => stepOf({ lesson: id, step: 0 })).toThrow(); }

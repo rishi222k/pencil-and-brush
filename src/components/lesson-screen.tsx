@@ -89,7 +89,7 @@ function Camera({ s, at, front, looking, onTap, onShape, act }: { s: LessonState
 function Words({ text, spoken, back, english }: { text: string; spoken: boolean; back: boolean; english: boolean }) {
   const words = text.split(" "), box = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => { const h = box.current!, fit = () => fitWords(h), seen = new ResizeObserver(fit); fit(); seen.observe(h); void document.fonts.ready.then(fit); return () => seen.disconnect(); }, [text, english]);
-  return <h1 ref={box} aria-live="polite" data-spoken={spoken} data-back={back} className={`words ${english ? "font-heading tracking-[-0.02em]" : "font-sans"}`}>{words.map((w, i) => <span key={`${text} ${i}`} style={{ animationDelay: `${(words.slice(0, i).join(" ").length / 14).toFixed(2)}s` }}>{w} </span>)}</h1>;
+  return <h1 ref={box} aria-live="polite" data-spoken={spoken} data-back={back} className={`words font-heading ${english ? "tracking-[-0.02em]" : ""}`}>{words.map((w, i) => <span key={`${text} ${i}`} style={{ animationDelay: `${(words.slice(0, i).join(" ").length / 14).toFixed(2)}s` }}>{w} </span>)}</h1>;
 }
 /** What they say, as they say it. Older lines move up and fade, so the newest is always in the same place. While it works out what they meant, it says so right under their words. */
 function Yours({ text, on, thinks, thinking }: { text: string; on: boolean; thinks: boolean; thinking: string }) {

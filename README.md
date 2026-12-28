@@ -32,7 +32,7 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 The first visit opens with three short screens: what it does, a hello out loud in any of the 11 languages, and how it sees your page. **Start drawing** then goes straight to the first warm-up. **How it works**, under the catalog, opens them again.
 
-1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is six short warm-ups: lines, solid shapes and perspective, all with lines only, then shades, a box and a ball. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
+1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is six short warm-ups: lines, solid shapes and perspective, all with lines only, then shades, a box and a ball. **People** is heads from three angles, a hand and a dancing body. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow is the main thing on the screen. What to draw now is in blue and draws itself again and again, so you can see how it goes. Your paper stays live in a small picture. When you ask how it looks, your paper comes to the front. If something could change, that part of the drawing comes closer. A soft glow shows who is talking: warm for you, blue for the app. [The drawing screen](docs/drawing-screen.md) explains what shows when.
@@ -99,7 +99,7 @@ Evidence as of 27 December 2026. The results below come from different kinds of 
 | Evidence | What it establishes |
 | --- | --- |
 | [One Pear with a real pencil](docs/path.md#what-the-camera-can-and-cant-see) | Twenty minutes on paper, with a phone as the camera. It heard everything, but moved on too early twice and left some questions unanswered. Both are changed since, and not drawn again yet. |
-| [Whole lessons in our tests](tests/lesson-run.test.ts) | All 47 steps of the ten drawings can be finished with stand-ins for the camera, the voice and Sarvam. Lost connections, refused permissions, repeated commands, changing between English and Hindi and starting again are covered too. |
+| [Whole lessons in our tests](tests/lesson-run.test.ts) | All 62 steps of the thirteen drawings can be finished with stand-ins for the camera, the voice and Sarvam. Lost connections, refused permissions, repeated commands, changing between English and Hindi and starting again are covered too. |
 | [The real vision model on pretend pages](docs/path.md#what-the-camera-can-and-cant-see) | At two tilts of the page it accepted all 46 finished steps of the four figures, noticed 44 of 46 steps that weren't drawn yet, and 19 of 22 parts we left out. The two line-only warm-ups, Shapes and Perspective, got all 16, all 16 and all 18. Thin lines and the last layer of shading can fool it. |
 | [The look at a finished drawing](docs/path.md#after-a-drawing) | On our own pictures at two tilts, it saw 203 of 206 things that were there, and held back praise for 115 of 122 that weren't yet. Not tried on a real page yet. |
 | [Earlier voice trials](docs/lesson-trials.md) | Computer voices in 11 languages, on an earlier drawing. An answer was ready to play about 0.7 seconds after the question ended. |
@@ -122,7 +122,7 @@ On the setup screen, **Test voice** plays a sample. **Test mic** checks input lo
 - **Live conversation on this computer** — run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
 - **Follow the pictures without a key** — run `npm run dev`. Recorded instructions play in English, Hindi and Tamil. The camera stays on the device, and live conversation and page feedback are unavailable.
 - **Test a live lesson** — open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
-- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the ten whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
+- **Check the code** — `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the thirteen whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
 
 For a release, see [browser tests, cost estimates and the language checklist](docs/release-checks.md).
 
@@ -160,7 +160,7 @@ Next.js, React, Tailwind and shadcn/ui, on Vercel.
 
 ## Where the drawings come from
 
-All ten are our own drawings, and nothing in them is traced or copied. Their steps roughly follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours. [docs/path.md](docs/path.md) names every lesson we learnt from.
+All thirteen are our own drawings, and nothing in them is traced or copied. Their steps roughly follow the order that drawing lessons share, such as Arthur Guptill's *Sketching and Rendering in Pencil* (1922): light shapes, the outline, one even grey for the shadow side, soft layers, then the darkest darks. The words are ours. [docs/path.md](docs/path.md) names every lesson we learnt from.
 
 The first version of the app used drawings from E. G. Lutz, [*What to Draw and How to Draw It*](https://www.gutenberg.org/ebooks/74518) (1913), from Project Gutenberg, which is out of copyright in the US and in India. They are no longer in the app. Our tests still use them.
 

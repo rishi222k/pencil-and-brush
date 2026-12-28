@@ -185,6 +185,7 @@ test("missing keys, bad input, other sites and outages are refused clearly", asy
   expect((await send(check, { ...views, paper: "http://evil" })).status).toBe(400);
   expect((await send(say, { text: "hi" }, { origin: "https://evil.example" })).status).toBe(403); expect(seen).toHaveLength(0);
   fail = 500; const down = await send(say, { text: "hi" }); expect(down.status).toBe(502); expect(JSON.stringify(down.json)).not.toContain("test");
+  const words = await send(say, { text: "Take your time.", lang: "hi-IN" }); expect(words.status).toBe(200); expect(words.json).toMatchObject({ audio: "" }); expect(words.json.said).toMatch(/[\u0900-\u097F]/);
   delete process.env.SARVAM_API_KEY;
   expect((await send(say, { text: "hi" })).status).toBe(503); expect((await send(check, views)).status).toBe(503);
 });

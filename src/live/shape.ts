@@ -13,7 +13,7 @@ export const SHAPE = {
   apart: { part: 1, claim: "The three lines down spread apart or start away from the corners.", tip: "The three lines down don't match yet. Start each one at a corner, and go straight down.", fixed: "All three lines go straight down now." },
   lean: { part: 1, claim: "The three lines down lean to one side.", tip: "The box is leaning to one side. Draw the three lines straight down.", fixed: "The box stands straight now." },
   short: { part: 1, claim: "The middle line down is too short.", tip: "The middle line stops early. Bring it down a little lower than the other two.", fixed: "The middle line comes down far enough now." },
-  flat: { part: 1, claim: "The bottom of the box is one flat line.", tip: "The bottom is almost flat. Let it dip in the middle, just like the front of the top.", fixed: "The bottom matches the top now." },
+  flat: { part: 1, claim: "The bottom of the box is one flat line.", tip: "The bottom is almost flat. Curve it down a little in the middle.", fixed: "The bottom matches the top now." },
 } as const satisfies Record<string, Problem>;
 export const SHAPE_LINES: string[] = [...Object.values(SHAPE).flatMap((p) => [p.tip, p.fixed])];
 

@@ -7,7 +7,8 @@ export const POST = async (req: Request) => {
   let live: ReadableStream | null = null;
   const r = await route("say", 40, async (b) => {
     const lang = isLang(b.lang) ? b.lang : "en-IN", said = await translate(text(b.text, 600, "text"), lang);
-    if (b.live !== true) return { said, audio: await speak(said, lang) };
+    // If only the voice fails, words in another language still go back, so nobody drawing in Hindi suddenly reads English.
+    if (b.live !== true) return { said, audio: await speak(said, lang).catch((e) => { if (said === b.text) throw e; console.error("say", e instanceof HttpError ? e.message : e); return ""; }) };
     live = pieces(said, speakLive(said, lang)); return {};
   })(req);
   if (!live) return r;
