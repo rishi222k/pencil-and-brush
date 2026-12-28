@@ -64,6 +64,8 @@ export function pay(rupees: number, who: Who) {
   if (full?.endsWith(":all")) console.warn(`The whole app has reached its limit: ${full}`);
   return full;
 }
+/** Gives rupees back when Sarvam refused, so they were never spent. */
+export const payBack = (rupees: number, who: Who) => give(inRupees(rupees, who));
 const here: Map<string, number> = (server.peopleTalking ??= new Map()), SEATS = { visitor: 3, network: 24 };
 /** Live talking holds a connection open, so only a few at once. Returns how to let go of it, or nothing when there is no room. */
 export function seat({ visitor, network }: Who) {
@@ -74,14 +76,14 @@ export function seat({ visitor, network }: Who) {
 }
 /** Below this many rupees left, noticing more than the step asks stops. The lesson itself needs what is left. */
 const KEEP = 50;
-/** Counts what this call will cost before it is made. Returns a way to take that back. */
+/** Counts what this call will cost before it is made. Returns a way to take that back. `asked`: Sarvam was asked and said no. That still used up a photo question of this minute, but no money. */
 function charge(name: string, body: Body, who: Who) {
   let photos = 0;
   if (name === "check") {
     const { calls, extra } = asking(body.lesson, body.step, body);
     if (extra) {
       const all = RUPEES.check!(body), spare = inRupees(KEEP, who), refund = reservePhotos(calls, "extra");
-      if (refund && !take(inRupees(all + KEEP, who))) { give(spare); return () => { refund(); give(inRupees(all, who)); }; }
+      if (refund && !take(inRupees(all + KEEP, who))) { give(spare); return (asked = false) => { if (!asked) refund(); payBack(all, who); }; }
       refund?.(); delete body.notice; delete body.sure; delete body.open;
     }
     photos = calls - extra;
@@ -92,7 +94,7 @@ function charge(name: string, body: Body, who: Who) {
   const cost = RUPEES[name]?.(body) ?? 0;
   const full = cost && pay(cost, who);
   if (full) { refund?.(); throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); }
-  return () => { refund?.(); if (cost) give(inRupees(cost, who)); };
+  return (asked = false) => { if (!asked) refund?.(); if (cost) payBack(cost, who); };
 }
 
 const networkOf = (req: Request) => {
@@ -147,15 +149,17 @@ export function open(name: string, perMinute: number, fn: () => Promise<object>)
   return guarded(async (req) => { minutely([{ key: `${name}:n:${networkOf(req)}`, most: perMinute }]); return fn(); });
 }
 
-/** A route that spends credits. It asks for a pass, then counts what each visitor, each network and the whole app have used. */
-export function route(name: string, perMinute: number, fn: (body: Body) => Promise<object>) {
+/** Sarvam said that it has no credits left, or that there are too many calls just now. Inside a route nothing else answers 429. */
+export const refused = (e: unknown) => e instanceof HttpError && e.status === 429;
+/** A route that spends credits. It asks for a pass, then counts what each visitor, each network and the whole app have used. `back` gives the money back, for a refusal that comes after the answer has begun. */
+export function route(name: string, perMinute: number, fn: (body: Body, back: () => void) => Promise<object>) {
   return guarded(async (req) => {
     const who = admit(req, name, perMinute), raw = await req.text();
     if (raw.length > 4_000_000) throw new HttpError(413, "Too large");
     let body: Body;
     try { body = JSON.parse(raw); } catch { throw new HttpError(400, "Not valid JSON"); }
     if (!body || typeof body !== "object") throw new HttpError(400, "Not valid JSON");
-    const undo = charge(name, body, who);
-    try { return await fn(body); } catch (e) { if (e instanceof HttpError && e.status === 400) undo(); throw e; } // 400 is our own answer, given before Sarvam is asked
+    const undo = charge(name, body, who); let given = false; const back = (asked = true) => { if (!given) undo(asked); given = true; };
+    try { return await fn(body, back); } catch (e) { if (refused(e)) back(); else if (e instanceof HttpError && e.status === 400) back(false); throw e; } // 400 is our own answer, given before Sarvam is asked
   });
 }

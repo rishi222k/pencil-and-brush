@@ -98,8 +98,8 @@ const jpeg = (v: unknown) => (typeof v === "string" && v.length <= PAGE_SIZE && 
 /** Remove empty promises before the voice queue. Never strip a real observation like "I can see the ear". */
 export const useful = (text: string) => text.trim().replace(/^(?:(?:(?:ok(?:ay)?[ ,]+)?(?:one (?:sec(?:ond)?|moment)|just a (?:sec(?:ond)?|moment)|(?:let me|i’ll|i'll|i will) (?:just )?(?:take a look|look|check)(?: (?:at )?(?:it|this|that|your (?:page|drawing)))?|ek second|एक (?:सेकंड|second)|देख लेती हूँ|देखने दो|dekhne do))(?=$|[.!?,।…])[\s.!?,।…]*)+/iu, "").trim();
 
-/** A spending limit ends the connection. The lesson continues with its recorded sentences. `lesson` only chooses which words Saaras expects. */
-export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true, lesson = "") {
+/** A spending limit ends the connection. The lesson continues with its recorded sentences. `lesson` only chooses which words Saaras expects. `back` gives rupees back that Sarvam never took. */
+export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true, lesson = "", back: (rupees: number) => void = () => {}) {
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const terms = termsFor(lesson, lang), ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(terms.length && { keyterms: JSON.stringify(terms) }) })}`, head);
@@ -117,12 +117,14 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   };
   const spend = (rupees: number) => { if (pay(rupees)) return; if (!over) { say({ t: "trouble", at: "limit" }); me.close(4029, "limit"); } throw new Error("a spending limit is reached"); };
   const SECOND = 32_000, listened = () => { const s = sound / SECOND; sound = 0; if (s) spend(s * PRICE.secondHeard); };
+  /** Opening this was counted before Sarvam was asked. Without credits it turns us away before we are ready, and the browser tries again every two seconds. So that one is given back. */
+  let opened = false; const unopened = () => { if (!opened && !over) back(PRICE.meaning); opened = true; };
   /** A fresh voice connection is opened early, so there is never a handshake between a thought and its sound. */
   const open = () => {
     const { model, ...sounds } = voice, m = (mouth = new WebSocket(`${wire}/text-to-speech/ws?model=${model}&send_completion_event=true`, head));
     warm = new Promise((ok, no) => { m.on("open", () => { m.send(JSON.stringify({ type: "config", data: { language_code: lang, ...sounds, output_audio_codec: "linear16", speech_sample_rate: 24000, min_buffer_size: 30, max_chunk_length: 100 } })); ok(); }); m.on("error", no); }); warm.catch(() => {});
     m.on("message", (d) => { const e = read(d); if (m !== mouth || !e) return; if (e.type === "audio" && typeof e.data?.audio === "string") { if (told !== speaking) { told = speaking; say({ t: "voice", id: speaking }); } if (me.readyState === 1) me.send(Buffer.from(e.data.audio, "base64")); } else if (e.type === "event" && pending > 0) { pending--; settle(); } else if (e.type === "error") trouble("mouth", e.data?.message); });
-    m.on("close", () => { if (m === mouth && !over) me.close(1012); });
+    m.on("close", () => { if (m === mouth && !over) { unopened(); me.close(1012); } });
   };
   open();
   /** Goes on in another language. What was being said stops, and the next voice opens. */
@@ -131,7 +133,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   let prepared = false;
   ears.on("message", (d) => {
     const e = read(d); if (!e) return;
-    if (e.event === "session.begin") return void warm.then(() => say({ t: "ready" }), (x) => trouble("mouth", x));
+    if (e.event === "session.begin") return void warm.then(() => { opened = true; say({ t: "ready" }); }, (x) => trouble("mouth", x));
     if (e.event !== "transcript.partial" && e.event !== "transcript.final") return;
     const text = typeof e.text === "string" ? e.text.trim() : "";
     if (!prepared && text && aboutPage(text.slice(-400))) { prepared = true; say({ t: "prepare" }); }
@@ -141,12 +143,13 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       if (text) say({ t: "heard", text });
     }
   });
-  ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) me.close(1012); }); // the browser comes back by itself
+  ears.on("error", (e) => trouble("ears", e)); ears.on("close", () => { if (!over) { unopened(); me.close(1012); } }); // the browser comes back by itself
 
   const post = async (path: string, body: object, rupees: number, signal?: AbortSignal) => {
     signal?.throwIfAborted();
     const now = Date.now(); calls = calls.filter((t) => now - t < 60_000); if (calls.length >= CALLS) throw new Error("too many calls this minute"); calls.push(now); spend(rupees);
     const r = await fetch(rest + path, { method: "POST", headers: { "api-subscription-key": key, "content-type": "application/json" }, body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000) });
+    if (r.status === 402 || r.status === 429) back(rupees); // Sarvam refused, so this cost nothing
     if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`); return r;
   };
   /** 105B finds the words and Bulbul speaks them as they come. */
