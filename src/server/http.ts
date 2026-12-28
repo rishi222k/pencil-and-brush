@@ -1,6 +1,7 @@
 import { needsPass, visitorOf } from "./pass.ts";
 import { PRICE } from "../lib/prices.ts";
 import { asking } from "../live/books.ts";
+import { reservePhotos } from "./photos.ts";
 
 export class HttpError extends Error {
   status: number;
@@ -15,13 +16,15 @@ const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 /** A network is one internet address. A school, an office or a hostel may share it, so each minute it gets this many times what one visitor gets. */
 const NETWORK = 3;
 
+/** Questions about the photo of the finished drawing. The lines of the Box are measured in a second one. */
+const lastLooks = (b: Body) => (b.lesson === "box" ? 2 : 1);
 /** Roughly what one call costs in rupees. */
 const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   say: (b) => Math.min(600, typeof b.text === "string" ? b.text.length : 0) * (b.lang && b.lang !== "en-IN" ? PRICE.translatedLetter : PRICE.letter),
   hear: () => PRICE.clip,
   check: (b) => (b.live === true ? asking(b.lesson, b.step, b).rupees : PRICE.look),
   ask: () => PRICE.answer,
-  after: () => PRICE.look,
+  after: (b) => PRICE.look * lastLooks(b),
 };
 /** The most rupees an hour. A long, very talkative lesson counts as about 45. */
 const SPEND: Most = { visitor: 100, network: 200, all: 300 };
@@ -69,21 +72,25 @@ export function seat({ visitor, network }: Who) {
 }
 /** Below this many rupees left, noticing more than the step asks stops. The lesson itself needs what is left. */
 const KEEP = 50;
-/** Sarvam answers 50 questions about photos a minute for all of us together. Past this many, only the lesson itself still asks. */
-const BUSY = 35;
 /** Counts what this call will cost before it is made. Returns a way to take that back. */
 function charge(name: string, body: Body, who: Who) {
+  let photos = 0;
   if (name === "check") {
-    const { calls, extra } = asking(body.lesson, body.step, body), asked = (n: number, most: number): Count[] => [{ key: "minute:photos", amount: n, most, ms: MINUTE }];
+    const { calls, extra } = asking(body.lesson, body.step, body);
     if (extra) {
-      const all = RUPEES.check!(body), spare = inRupees(KEEP, who), room = !take(asked(calls, BUSY));
-      if (room && !take(inRupees(all + KEEP, who))) { give(spare); return () => give(inRupees(all, who)); }
-      if (room) give(asked(calls, BUSY)); delete body.notice; delete body.sure; delete body.open;
+      const all = RUPEES.check!(body), spare = inRupees(KEEP, who), refund = reservePhotos(calls, "extra");
+      if (refund && !take(inRupees(all + KEEP, who))) { give(spare); return () => { refund(); give(inRupees(all, who)); }; }
+      refund?.(); delete body.notice; delete body.sure; delete body.open;
     }
-    take(asked(calls - extra, Infinity)); // the lesson itself is never held back here, only counted
+    photos = calls - extra;
   }
-  const cost = RUPEES[name]?.(body) ?? 0; if (!cost) return () => {};
-  const full = pay(cost, who); if (full) throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); return () => give(inRupees(cost, who));
+  if (name === "after") photos = lastLooks(body);
+  const refund = photos ? reservePhotos(photos, "lesson") : undefined;
+  if (refund === null) throw new HttpError(429, "Too many photo questions this minute");
+  const cost = RUPEES[name]?.(body) ?? 0;
+  const full = cost && pay(cost, who);
+  if (full) { refund?.(); throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); }
+  return () => { refund?.(); if (cost) give(inRupees(cost, who)); };
 }
 
 const networkOf = (req: Request) => {

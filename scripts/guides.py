@@ -3,7 +3,7 @@
 The app shows these strokes on the picture, moving, when a step begins and when it points something out. They come from the same shapes the
 pictures were drawn from, so they always lie on the lines. Parts are in the order of `parts` in src/live/books.ts.
 
-Run:  .venv/bin/python scripts/guides.py lines|shapes|perspective|shades|box|ball|pear|feather|shell|eye     (needs numpy, scipy and pillow)
+Run:  .venv/bin/python scripts/guides.py lines|shapes|perspective|shades|box|ball|heads|hand|body|pear|feather|shell|eye     (needs numpy, scipy and pillow)
 Makes public/guides/<id>.json and public/lessons/large/<id>-<step>.webp.
 """
 import json, os, sys
@@ -119,6 +119,12 @@ def solids(name):
     if name == "shapes": return steps, [[part(44, d.LID), part(44, *d.SIDES)], [part(44, d.OVAL), part(44, *d.WALLS, d.FOOT)], [part(44, *d.SLOPES), part(44, d.BASE)], [part(44, *d.DOWNS), part(44, *d.GROUND)]]
     return steps, [[part(44, d.LINE), part(40, d.SPOT)], [part(44, s) for s in d.SQUARES], [part(40, *d.RAYS[:3], d.BACKS[0]), part(40, *d.RAYS[3:6], d.BACKS[1])], [part(40, *d.RAYS[6:], d.BACKS[2])]]
 shapes, perspective = (lambda n=n: solids(n) for n in ("shapes", "perspective"))
+
+def people(name):
+    """These drawings bring their own strokes: PARTS, and which of them are shading."""
+    import importlib
+    d = importlib.import_module("draw_" + name); return [np.clip(s, 0, .97) for s in d.STEPS], [[part(40, *lines, shade=(k, i) in d.SHADES, step=22 if (k, i) in d.SHADES else 9) for i, lines in enumerate(parts)] for k, parts in enumerate(d.PARTS)]
+heads, hand, body = (lambda n=n: people(n) for n in ("heads", "hand", "body"))
 
 if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

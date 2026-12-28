@@ -1,13 +1,21 @@
 import type { Lang } from "../lib/languages.ts";
+import type { Past } from "./memory.ts";
 /** What the browser asks for. It names the lesson, the step and plain facts. The words for the models are written on the server. */
 export type Up =
   | { t: "start" } | { t: "pause" } | { t: "hush" }
   | { t: "judge"; id: string; lesson: string; step: number; /** They asked for this language, so only asking again changes it. */ keep?: boolean }
-  | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number | null; sure: boolean; off?: { at: number; way: string }; noticed?: string; /** The last thing they heard from us. */ said?: string; /** The pencils they have, by their names in src/lib/pencils.ts. */ have?: string[]; view?: "clear" | "covered" | "nothing_yet" }
+  | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number | null; sure: boolean; off?: { at: number; way: string }; noticed?: string; /** The last thing they heard from us. */ said?: string; /** The pencils they have, by their names in src/lib/pencils.ts. */ have?: string[]; view?: "clear" | "covered" | "nothing_yet"; /** It is about something on their page, so answer from the photo that came before this. */ look?: true; /** They drew a grid on their page. */ grid?: true; past?: Past }
+  /** Their page right now. It goes up while we still find out what they meant, so an answer never waits for it. Only a question about the page is answered from it, and then it is forgotten. */
+  | { t: "page"; lesson: string; step: number; paper: string; /** The picture they follow. Once for each step is enough. */ seen?: string }
   | { t: "tell"; id: string; lesson: string; step: number; note: string; plain?: boolean };
 /** What comes back. The voice itself comes as plain sound, after a "voice" message that says whose it is. */
 export type Down =
-  | { t: "ready" } | { t: "heard"; text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang; /** They named the language they want. */ asked?: boolean }
+  /** A possible request about the page. No interim words or permission to speak. */
+  | { t: "prepare" }
+  /** A model supplied only a promise to look. Run the real page check silently. */
+  | { t: "inspect"; id: string }
+  | { t: "point"; id: string; focus: { x: number; y: number } }
+  | { t: "ready" } | { t: "heard"; text: string } | { t: "hearing"; /** What they have said so far, while they are still talking. Only for the screen. */ text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang; /** They named the language they want. */ asked?: boolean; /** Whether they ask about one thing on their page, so someone has to look at it. */ part?: boolean; /** Refers to the last part without naming a new one. */ follow?: true; /** They told us something about themselves. */ about?: true }
   | { t: "voice"; id: string } | { t: "words"; id: string; text: string } | { t: "spoken"; id: string } | { t: "trouble"; at: string };
 
 /** Keeps one connection open. It holds no lesson, so losing it loses nothing. */

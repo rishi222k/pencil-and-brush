@@ -43,6 +43,8 @@ after(async () => {
 
 const phone = { width: 360, height: 740 }, laptop = { width: 1366, height: 768 };
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+/** What isn't needed all the time is in the menu. */
+const more = async (page, name) => { await button(page, "More").click(); await button(page, name).click(); await page.getByRole("dialog").waitFor({ state: "detached" }); };
 const atStep = (page, n) => page.locator(`[role="progressbar"][aria-valuenow="${n}"]`).waitFor();
 
 async function visit(t, viewport, devices = "camera", speed = true, site = origin) {
@@ -70,7 +72,13 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
       if (mode === "none" || (audio && mode !== "both" && !window.grantMic)) throw new DOMException("Refused", "NotAllowedError");
       const canvas = document.createElement("canvas");
       canvas.width = 640; canvas.height = 480;
-      canvas.getContext("2d").fillRect(0, 0, 640, 480);
+      const ctx = canvas.getContext("2d");
+      if (mode === "paper") ctx.fillStyle = "#dadada"; // a lit sheet for checks that need a visible mark
+      ctx.fillRect(0, 0, 640, 480);
+      if (mode === "paper") {
+        ctx.beginPath(); ctx.arc(339, 163, 45, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(320, 340, 98, 0, Math.PI * 2); ctx.stroke();
+      }
       const stream = video ? canvas.captureStream(8) : new MediaStream();
       if (video) stream.getVideoTracks()[0].getSettings = () => ({ facingMode: "environment" });
       if (audio) stream.addTrack(new AudioContext().createMediaStreamDestination().stream.getAudioTracks()[0]);
@@ -127,14 +135,14 @@ async function visit(t, viewport, devices = "camera", speed = true, site = origi
 async function open(page, name, setup) {
   await page.locator("li button").filter({ has: page.getByText(name, { exact: true }) }).click();
   if (setup) await button(page, "Begin").click();
-  await button(page, "Replay").waitFor();
+  await button(page, "More").waitFor();
   if (await page.locator("video").count()) await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
   await atStep(page, 1);
 }
 
 async function look(page) {
   const response = page.waitForResponse(r => r.url() === origin + "/api/check");
-  await button(page, "Take a look").click();
+  await more(page, /^(Take a look|Look again)$/);
   return (await response).status();
 }
 
@@ -160,18 +168,21 @@ async function download(page) {
   return readTrial(JSON.parse(json));
 }
 
-const LESSONS = [["Lines", 4], ["Shapes", 4], ["Perspective", 4], ["Shades", 4], ["Box", 4], ["Ball", 4], ["Pear", 5], ["Feather", 5], ["Shell", 6], ["Eye", 7]];
+const LESSONS = [["Lines", 4], ["Shapes", 4], ["Perspective", 4], ["Shades", 4], ["Box", 4], ["Ball", 4], ["Heads", 5], ["Hand", 5], ["Body", 5], ["Pear", 5], ["Feather", 5], ["Shell", 6], ["Eye", 7]];
 for (const view of [phone, laptop]) {
-  test(`all 47 steps, navigation, guide, report and reload at ${view.width}×${view.height}`, async t => {
+  test(`all 62 steps, navigation, guide, report and reload at ${view.width}×${view.height}`, async t => {
     const { page } = await visit(t, view);
     for (const [name, steps] of LESSONS) {
       await open(page, name, name === LESSONS[0][0]);
-      await button(page, "Replay").click();
-      await button(page, "See the finished drawing").click();
-      await button(page, "Back to this step").click();
+      await more(page, "Replay");
+      await button(page, "See the final look").click();
+      await button(page, "Back to the guide").click();
       await page.waitForFunction(() => {
         const c = document.querySelector("canvas[data-guide]");
-        return c && c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some(v => v > 0);
+        const x = Object.assign(document.createElement("canvas"), { width: 110, height: 110 }).getContext("2d");
+        if (!c?.dataset.guide) return false;
+        x.drawImage(c, 0, 0, 110, 110);
+        return x.getImageData(0, 0, 110, 110).data.some(v => v > 0);
       });
       assert.equal(await look(page), 200);
       await button(page, "Next").click();
@@ -185,9 +196,30 @@ for (const view of [phone, laptop]) {
     }
     await page.reload();
     await page.locator("li button").first().waitFor();
-    for (const all of ["6 of 6 drawn", "4 of 4 drawn"]) assert.equal(await page.getByText(all).count(), 1);
+    for (const all of ["6 of 6 drawn", "3 of 3 drawn", "4 of 4 drawn"]) assert.equal(await page.getByText(all).count(), 1);
   });
 }
+
+test("feedback preferences and a confirmed mark on the phone camera", async t => {
+  const { page, network } = await visit(t, phone, "paper");
+  await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click();
+  const mode = page.getByRole("combobox", { name: "Feedback while I draw" });
+  await mode.click();
+  await page.getByRole("option", { name: "Quiet", exact: true }).click();
+  await page.getByText("Guide me through the steps.", { exact: false }).waitFor();
+  await button(page, "Begin").click();
+  await page.locator("main.lesson").waitFor();
+  await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
+  const tip = "Slide the top circle down a little.";
+  network.next = route => route.fulfill({ json: { view: "clear", there: false, done: 0.6, off: null,
+    note: "", part: 1, remark: { about: "joins", tip, claim: "sample", good: "", region: 1, focus: { x: 0.53, y: 0.34 } } } });
+  await look(page);
+  const spot = page.locator(".camera .point");
+  await spot.waitFor();
+  await button(page, "Next").click();
+  await spot.waitFor({ state: "detached" });
+  await atStep(page, 2);
+});
 
 test("a tip survives losing the voice, and the look at the finished drawing shows", async t => {
   const { page, network } = await visit(t, phone);
@@ -196,7 +228,9 @@ test("a tip survives losing the voice, and the look at the finished drawing show
   network.next = route => route.fulfill({ json: { view: "clear", there: true, done: 1, off: null, note: tip, part: 1 } });
   await look(page);
   await page.getByText(tip).filter({ visible: true }).waitFor();
+  await button(page, "More").click();
   await button(page, "Look again").waitFor();
+  await button(page, "Close").click();
   const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: ["Try a middle layer.", "The shading runs over the edges."], match: 60 };
   network.review = { back: review, said: review };
   await finish(page, 5);
@@ -213,6 +247,51 @@ test("a tip survives losing the voice, and the look at the finished drawing show
   assert.equal(await page.getByText("What to work on").count(), 0);
 });
 
+test("a phone turned sideways keeps the drawing, the words and the buttons apart, and going back leaves the drawing, not the app", async t => {
+  for (const view of [{ width: 800, height: 360 }, { width: 844, height: 390 }, { width: 915, height: 412 }]) {
+    const { page } = await visit(t, view);
+    const home = page.getByRole("heading", { name: "What do you want to draw today?" }), url = page.url(); await home.waitFor();
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await page.getByRole("heading", { name: "Show me your page" }).waitFor();
+    await page.goBack(); await home.waitFor(); assert.equal(page.url(), url); // from the set-up
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await button(page, "Begin").click(); await atStep(page, 1); await page.locator('main.lesson[data-front="drawing"]').waitFor(); await page.waitForTimeout(900); // the pictures have changed places
+    if (process.env.QA_SHOTS) await page.screenshot({ path: `${process.env.QA_SHOTS}/${view.width}x${view.height}-lesson.png` });
+    const at = await page.evaluate(() => Object.fromEntries([[".drawing", "drawing"], [".camera", "camera"], [".words", "words"], [".foot", "foot"], [".talk", "talk"]].map(([q, n]) => { const r = document.querySelector(q).getBoundingClientRect(); return [n, [r.left, r.top, r.right, r.bottom]]; })));
+    const apart = (a, b) => at[a][2] <= at[b][0] + 1 || at[b][2] <= at[a][0] + 1 || at[a][3] <= at[b][1] + 1 || at[b][3] <= at[a][1] + 1;
+    assert.ok(at.drawing[2] - at.drawing[0] > 230, `drawing ${JSON.stringify(at)}`); for (const [a, b] of [["drawing", "camera"], ["drawing", "words"], ["drawing", "foot"], ["words", "foot"], ["words", "talk"]]) assert.ok(apart(a, b), `${view.width}: ${a} over ${b} ${JSON.stringify(at)}`);
+    for (const [, box] of Object.entries(at)) assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= view.width + 1 && box[3] <= view.height + 1, JSON.stringify(at));
+    await page.goBack(); await home.waitFor(); assert.equal(page.url(), url); assert.ok(await page.evaluate(() => window.testTracks.every(x => x.readyState === "ended"))); // from a drawing
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await atStep(page, 1); await page.locator("header.top button").first().click(); await home.waitFor(); assert.equal(await page.evaluate(() => history.length) < 12, true);
+  }
+});
+
+/** Whole, on the screen, and what a tap there would reach. */
+const inReach = (page, name) => button(page, name).evaluate(b => { const r = b.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 && b.contains(at); });
+for (const view of [{ width: 360, height: 640 }, phone, laptop]) {
+  test(`the first visit ends on every drawing, and the main buttons stay in reach at ${view.width}×${view.height}`, async t => {
+    const { page, network } = await visit(t, view), keep = name => process.env.QA_SHOTS ? page.screenshot({ path: `${process.env.QA_SHOTS}/${view.width}x${view.height}-${name}.png` }) : null;
+    await button(page, "How it works").click(); await page.waitForTimeout(700); await keep("intro-1");
+    await button(page, "Get started").click(); await page.waitForTimeout(500); await keep("intro-2");
+    await button(page, "Sounds good").click(); await page.waitForTimeout(700); await keep("intro-3");
+    assert.ok(await inReach(page, "Choose what to draw"));
+    await button(page, "Choose what to draw").click(); await page.getByRole("dialog").waitFor({ state: "detached" });
+    await page.getByRole("heading", { name: "What do you want to draw today?" }).waitFor(); assert.equal(await page.locator("main.lesson").count(), 0); await keep("home");
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await page.waitForTimeout(400); await keep("setup");
+    assert.ok(await inReach(page, "Begin"));
+    await button(page, "Begin").click(); await atStep(page, 1);
+    const review = { good: ["The shape is there. Narrow at the top, wide at the bottom.", "The lines are light and sure."], next: ["Try a middle layer.", "The shading runs over the edges."], match: 60 };
+    network.review = { back: review, said: review };
+    await finish(page, 5); await page.getByText(review.next[1]).waitFor();
+    // While it talks there is one tap for quiet, and nothing more is said after it.
+    await button(page, "Stop").waitFor(); await keep("done"); await button(page, "Stop").click(); await button(page, "Replay").waitFor();
+    const clips = await page.evaluate(() => window.clipCount); await page.waitForTimeout(2500); assert.equal(await page.evaluate(() => window.clipCount), clips);
+    await button(page, "Replay").click(); await button(page, "Stop").waitFor();
+    for (const name of ["All drawings", "Back to the last step"]) assert.ok(await inReach(page, name), name);
+    await page.evaluate(() => scrollTo(0, 1e6)); await keep("done-end");
+    for (const name of ["All drawings", "Back to the last step"]) assert.ok(await inReach(page, name), name);
+    await button(page, "All drawings").click(); await page.getByRole("heading", { name: "What do you want to draw today?" }).waitFor();
+  });
+}
+
 test("a failed check is tried again, and moving on drops the photo still on its way", async t => {
   const { page, network } = await visit(t, phone);
   await open(page, "Pear", true);
@@ -221,7 +300,7 @@ test("a failed check is tried again, and moving on drops the photo still on its 
   assert.equal(await look(page), 200);
   const pending = Promise.withResolvers();
   network.next = route => { pending.resolve(route); };
-  await button(page, "Take a look").click();
+  await more(page, "Take a look");
   const route = await pending.promise;
   const dropped = page.waitForEvent("requestfailed", r => r === route.request());
   await button(page, "Next").click();
@@ -253,7 +332,7 @@ test("without a server key the phone plays its recorded voice, tests the mic loc
   await button(page, "Begin").click();
   await page.waitForFunction(() => window.clipCount === 2);
   assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
-  await button(page, "Replay").click();
+  await more(page, "Replay");
   await page.waitForFunction(() => window.clipCount === 3);
   assert.deepEqual(await page.evaluate(() => window.requests), [{ video: false, audio: true }, { video: true, audio: false }]);
   await finish(page, 5);
@@ -263,10 +342,10 @@ test("enable and mute the mic after permission denial without losing the camera 
   const { page, network } = await visit(t, phone);
   await open(page, "Pear", true);
   await button(page, "Next").click();
-  await button(page, "Enable mic").click();
+  await button(page, "Turn on the mic").click();
   await page.getByText(/browser settings/).waitFor();
   await page.evaluate(() => { window.grantMic = true; });
-  await button(page, "Enable mic").click();
+  await button(page, "Turn on the mic").click();
   await button(page, "Mic on").click();
   assert.ok(await page.evaluate(() => window.testTracks.filter(t => t.kind === "audio").every(t => !t.enabled)));
   await button(page, "Mic off").click();
@@ -285,10 +364,12 @@ test("voice reconnect, Hindi script switch and English preserve the step", async
   speak("Speak Hindi");
   await page.locator('main[lang="hi-Latn-IN"]').waitFor();
   const toggle = page.getByRole("button", { name: /letters$/ });
+  await button(page, "More").click();
   await toggle.click();
   await page.locator('main[lang="hi-IN"]').waitFor();
-  await page.waitForFunction(() => /[\u0900-\u097f]/.test(document.querySelector('p[aria-live="polite"]').textContent));
+  await page.waitForFunction(() => /[\u0900-\u097f]/.test(document.querySelector('h1[aria-live="polite"]').textContent));
   await toggle.click();
+  await page.keyboard.press("Escape");
   speak("Speak English");
   await page.locator('main[lang="en-IN"]').waitFor();
   await finish(page, 5);
@@ -298,7 +379,10 @@ test("voice reconnect, Hindi script switch and English preserve the step", async
 test("both permissions refused, no report without opt-in, reopen the last step", async t => {
   const { page } = await visit(t, laptop, "none", false);
   await open(page, "Pear", true);
+  await button(page, "More").click();
+  await button(page, "Replay").waitFor();
   assert.equal(await button(page, "Take a look").count(), 0);
+  await button(page, "Close").click();
   await finish(page, 5);
   assert.equal(await page.locator("details").count(), 0);
   await button(page, "Back to the last step").click();

@@ -40,3 +40,10 @@ test("only a new synthesis request costs credits, not a recorded sentence or cac
   await Promise.all([voices.get("First"), voices.get("Second"), voices.get("Second")]);
   expect(requested.mock.calls).toEqual([[6, "en-IN"]]);
 });
+
+test("losing only the voice keeps the words in their language", async () => {
+  vi.stubGlobal("fetch", async (url: string) => Response.json(url.endsWith("index.json") ? {} : url === "/api/pass" ? { pass: "temporary" } : { said: "एक circle बनाओ।", audio: "" }));
+  const voices = new Voices("hi-IN", { decode: async () => ({}) } as unknown as Sound);
+  await expect(voices.get("Draw a circle.")).rejects.toThrow("without a voice");
+  expect(voices.words("Draw a circle.")).toBe("एक circle बनाओ।"); expect(voices.words("Never asked for")).toBe("Never asked for");
+});
