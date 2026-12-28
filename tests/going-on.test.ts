@@ -27,7 +27,7 @@ describe("going on by itself", () => {
   });
   it("answers a question before it goes on, however long it takes to work out what they meant", () => {
     for (const [sure, meaning] of [[0.6, 400], [0.95, 1300], [0.95, 3000]]) for (const [steps, from] of [[2, 1], [3, 0]]) {
-      const r = run({ steps, from, sure, meaning, page: (_, n) => n === from ? there : {}, facts: [[9400, (_, ask) => ask("Can I make the shadow darker here")]], ms: 30_000 }), went = r.over || r.moves[0];
+      const r = run({ steps, from, sure, meaning, page: (_, n) => n === from ? there : {}, facts: [[3000, (s) => s.tell({ t: "changed" })], [9400, (_, ask) => ask("Can I make the shadow darker here")]], ms: 30_000 }), went = r.over || r.moves[0];
       expect(r.heard).toContain("answer"); expect(went).toBeGreaterThan(9400 + 900 + 300 + meaning + 700 + 2500);
     }
   });
@@ -71,4 +71,21 @@ describe("going on by itself", () => {
     const half: Seen = { done: 0.5, need: "add 1", note: "Add the smaller circle." }, r = run({ page: () => half, facts: [...drawing(5000, 20_000), ...drawing(500_000, 512_000)], ms: 560_000 });
     expect(r.looks.filter((l) => l.at > 240_000 && l.at < 500_000)).toHaveLength(0); expect(r.looks.filter((l) => l.at > 500_000).length).toBeGreaterThan(1);
   });
+});
+
+describe("a photo finds a step that nobody has drawn", () => {
+  // Feather step 2 and Shell step 6: the real model took a page with nothing new for a finished step on 8 of 8 photos.
+  const mark = (at: number): [number, (s: Session) => void][] => [[at, (s) => s.tell({ t: "hand", moving: true })], [at + 3000, (s) => s.tell({ t: "hand", moving: false })], [at + 3300, (s) => s.tell({ t: "changed" })]], hover = (at: number) => mark(at).slice(0, 2);
+  const at = (facts: [number, (s: Session, ask: (words: string) => void) => void][] = [], ms = 70_000, page: (t: number, step: number) => Seen = (_, n) => n === 1 ? there : {}) => run({ from: 1, page, facts, ms });
+  it("it waits for a new mark, and then goes on as soon as before", () => {
+    expect(at([], 40_000)).toMatchObject({ step: 1, told: [] }); // not a word about it either
+    const r = at(mark(20_000)); expect(r.moves[0]).toBeGreaterThan(23_300); expect(r.moves[0]).toBeLessThan(34_000);
+    const before = r.looks.filter((l) => l.at < 23_300).length, after = r.looks.filter((l) => l.at >= 23_300 && l.at < r.moves[0]).length; expect(before).toBeGreaterThan(1); expect(after).toBeGreaterThan(1); // two photos of the new page, whatever the old ones showed
+  });
+  it("someone who drew ahead still goes on: after a while, or at once when they say so", () => {
+    const r = at(); expect(r.moves[0]).toBeGreaterThan(45_000); expect(r.moves[0]).toBeLessThan(55_000);
+    for (const say of [(s: Session) => s.tell({ t: "next" }), (s: Session) => s.tell({ t: "meant", wants: "check", words: "is this right" }), (s: Session) => s.tell({ t: "meant", wants: "maybe", words: "okay" })]) { const said = at([[12_000, say]]); expect(said.moves[0]).toBeGreaterThanOrEqual(12_000); expect(said.moves[0]).toBeLessThan(22_000); }
+  });
+  it("a fine line that the camera missed holds nobody up for long", () => { const r = at(hover(8000)); expect(r.moves[0]).toBeGreaterThan(25_000); expect(r.moves[0]).toBeLessThan(35_000); });
+  it("the first step begins with an empty page, so nothing changes there", () => { const r = run({ page: (_, n) => n ? {} : there, ms: 30_000 }); expect(r.moves[0]).toBeLessThan(20_000); });
 });
