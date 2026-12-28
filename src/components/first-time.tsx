@@ -44,7 +44,7 @@ function Spot() {
   const says = "relative mt-4 flex h-13 animate-in items-center gap-3 rounded-full bg-island px-5 font-medium whitespace-nowrap text-island-foreground delay-1700 duration-500 fill-mode-both fade-in slide-in-from-bottom-2 motion-reduce:animate-none md:mt-6 short:mt-1";
   return (
     <div className="flex w-full flex-col items-center px-4">
-      <Tilting place="phone" className="w-full max-w-md pointer-fine:hidden short:max-w-72" /><Tilting place="laptop" className="hidden w-full max-w-xl pointer-fine:block" />
+      <Tilting place="phone" className="w-full max-w-48 pointer-fine:hidden short:max-w-40" /><Tilting place="laptop" className="hidden w-full max-w-xl pointer-fine:block" />
       <p className={says} aria-hidden><Wave on />I can see your page.</p>
     </div>
   );
@@ -115,7 +115,7 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
               </>}
               {at === 2 && <>
                 <Drawer.Title ref={title} tabIndex={-1} className={heading}>It sees what you draw</Drawer.Title>
-                <Drawer.Description className={words}><span className="pointer-fine:hidden">Rest your phone above your paper, on a few books or a stand. Then just draw, and it helps you as you go.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span></Drawer.Description>
+                <Drawer.Description className={words}><span className="pointer-fine:hidden">Put your phone on a stand above your paper. A few books work too. Then just draw, and it helps you as you go.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span></Drawer.Description>
                 <div className="hidden items-center gap-4 rounded-2xl bg-background p-3 pointer-fine:flex"><Code className="size-22 shrink-0 rounded-lg bg-paper p-1" /><p className="leading-snug text-pretty"><span className="font-medium">Even better on your phone.</span> <span className="text-muted-foreground">Scan to carry on there.</span></p></div>
               </>}
             </div>

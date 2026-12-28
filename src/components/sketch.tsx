@@ -72,9 +72,52 @@ function Panel({ foot, long, d, lean, step }: { foot: [number, number]; long: nu
 }
 const lens = (foot: [number, number], long: number, d: [number, number], lean: number): P3 => { const r = (lean * Math.PI) / 180; return [foot[0] - Math.sin(r) * (long - 3.6), foot[1] + Math.cos(r) * (long - 3.6), (d[0] + d[1]) / 2]; };
 
-const SAYS = { laptop: "A laptop with its screen tilted down, so it sees the drawing on the paper in front of it", phone: "A phone resting on a stack of books, looking down at the drawing on the paper below it", across: "A phone standing across the paper, tilted down so its front camera sees the drawing" };
-const BOX = { laptop: "-10 40 474 236", phone: "42 96 412 184", across: "62 40 392 240" };
+const SAYS = { laptop: "A laptop with its screen tilted down, so it sees the drawing on the paper in front of it", phone: "A hand drawing on paper, with a phone on a stand held flat above the page, showing the same drawing", across: "A phone standing across the paper, tilted down so its front camera sees the drawing" };
+const BOX = { laptop: "-10 40 474 236", phone: "42 -16 292 298", across: "62 40 392 240" };
 export type Place = keyof typeof SAYS;
+
+/** Flat things on the desk and the phone above it share one tilt, so the phone reads as lying level with the page. */
+const TURN = (-9 * Math.PI) / 180, FLAT = 0.66;
+const level = (ox: number, oy: number, k = FLAT) => ({ m: `matrix(${[Math.cos(TURN), k * Math.sin(TURN), -Math.sin(TURN), k * Math.cos(TURN), ox, oy].map((n) => n.toFixed(4)).join(" ")})`, at: (u: number, v: number) => [ox + u * Math.cos(TURN) - v * Math.sin(TURN), oy + k * (u * Math.sin(TURN) + v * Math.cos(TURN))].map((n) => n.toFixed(1)).join(" ") });
+
+/** The phone on a stand, seen from where you sit: your hand drawing on the page in front of you, and the phone lying flat above it, showing the same drawing. */
+function Stand({ t, seen, step }: { t: number; seen: number; step: number }) {
+  const id = useId(), W = 150, H = 160, w = 76, h = 146, k = 15, page = level(142, 184), phone = level(194, 50, FLAT + 0.2 * (1 - t)), lens = phone.at(-w / 2 - 6, -h / 2 + 24);
+  const corner = [[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]].map(([u, v]) => page.at(u, v));
+  return <>
+    <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={150} y1={50} x2={150} y2={225}><stop stopColor="var(--light)" stopOpacity={0.42} /><stop offset={1} stopColor="var(--light)" stopOpacity={0.03} /></linearGradient>
+    <ellipse cx={288} cy={182} rx={36} ry={17} className="fill-foreground/10" />
+    <path d="M256 171V176A32 14 0 0 0 320 176V171Z" className="fill-island" /><ellipse cx={288} cy={171} rx={32} ry={14} className="fill-foreground" />
+    <g transform={page.m}>
+      <rect x={-W / 2 - 4} y={-H / 2 + 7} width={W + 10} height={H + 4} rx={3} className="fill-foreground/10" /><rect x={-W / 2} y={-H / 2} width={W} height={H} rx={2} className="fill-paper" />
+      <Shell step={step} x={-62} y={-64} width={124} height={124} />
+    </g>
+    <path d={`M${lens}L${corner[0]}L${corner[3]}L${corner[2]}L${corner[1]}Z`} fill={`url(#${id})`} opacity={seen} />
+    <g transform={page.m}><path d={`M${-W / 2 - 6} ${-H / 2 + k}V${-H / 2 - 6}H${-W / 2 + k}M${W / 2 - k} ${-H / 2 - 6}H${W / 2 + 6}V${-H / 2 + k}M${W / 2 + 6} ${H / 2 - k}V${H / 2 + 6}H${W / 2 - k}M${-W / 2 + k} ${H / 2 + 6}H${-W / 2 - 6}V${H / 2 - k}`} fill="none" className="stroke-light" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" opacity={seen} /></g>
+    <Hand />
+    <path d="M288 170V70C288 40 266 34 240 42L198 51" fill="none" className="stroke-foreground" strokeLinecap="round" strokeWidth={8} />
+    <g strokeLinejoin="round">
+      {[7, 0].map((y) => <g key={y} transform={`translate(0 ${y}) ${phone.m}`}><rect x={-w} y={-h / 2} width={w} height={h} rx={12} className={y ? "fill-island" : "fill-foreground"} /></g>)}
+      <g transform={phone.m}><g transform={`translate(${-w + 4} ${-h / 2 + 4}) scale(${(w - 8) / 70} ${(h - 8) / 138})`}><Held step={step} /></g><rect x={-8} y={-17} width={20} height={34} rx={6} className="fill-island" /></g>
+    </g>
+  </>;
+}
+
+/** A hand with a pencil, partway through a line. */
+function Hand() {
+  return <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+    <path d="M288 249L262 228" className="stroke-[#c27f54]" strokeWidth={26} />
+    <path d="M309 266L284 246" className="stroke-foreground" strokeWidth={38} strokeLinecap="butt" /><path d="M289.5 250.5L282 244.5" className="stroke-light" strokeWidth={41} strokeLinecap="butt" />
+    <path d="M256 236L226 232" className="stroke-[#a9673f]" strokeWidth={13} /><path d="M252 226L218 222" className="stroke-[#a9673f]" strokeWidth={13} />
+    <path d="M264 224L244 212" className="stroke-[#c27f54]" strokeWidth={30} />
+    <path d="M201 214L252 152" className="stroke-light" strokeWidth={7} /><path d="M196 220L201 214" className="stroke-foreground" strokeWidth={3.5} />
+    <path d="M250 206Q232 190 214 199" className="stroke-[#c27f54]" strokeWidth={12} /><path d="M248 220Q232 222 217 211" className="stroke-[#c27f54]" strokeWidth={12} />
+  </g>;
+}
+
+/** The phone's own screen, lit the way the app is: the live window, the drawing, the words and the mic. */
+const Held = ({ step }: { step: number }) => <><rect width={70} height={138} rx={9} className="fill-paper" /><Shell step={step} x={3} y={30} width={64} height={64} /><rect x={42} y={7} width={21} height={17} rx={5} className="fill-island" /><circle cx={52.5} cy={15.5} r={2.6} className="fill-light" />
+  <rect x={11} y={101} width={48} height={5} rx={2.5} className="fill-foreground/70" /><rect x={11} y={110} width={32} height={5} rx={2.5} className="fill-foreground/25" /><circle cx={35} cy={126} r={6} className="fill-foreground" /></>;
 
 /** `open` goes from 0, an ordinary screen, to 1, leaning over the paper with the page in view. */
 export function Desk({ place, open = 1, step = 4, className }: { place: Place; open?: number; step?: number; className?: string }) {
@@ -98,17 +141,7 @@ export function Desk({ place, open = 1, step = 4, className }: { place: Place; o
       <Block x={[-62, 22]} y={[0, 8]} d={[60, 140]} top="fill-foreground stroke-foreground" side="fill-island stroke-island" /><Block x={[-34, -20]} y={[8, 18]} d={[62, 138]} top="fill-foreground stroke-foreground" side="fill-island stroke-island" />
       <Panel foot={foot} long={138} d={d} lean={lean} step={step} /><View from={lens(foot, 138, d, lean)} x={x} d={pd} seen={seen} />
     </>;
-  } else {
-    const x: [number, number] = [-286, -136], pd: [number, number] = [44, 156], out = 96 * (1 - t), p: [number, number] = [-226 + out, -60 + out], pz: [number, number] = [60, 140], tall = 92;
-    scene = <>
-      <path d={path([-108, 0, 14], [12, 0, 14], [12, 0, 164], [-108, 0, 164])} className="fill-foreground/10" />
-      <Paper x={x} d={pd} step={step} seen={seen} /><g transform="translate(50 0)">{pencil}</g>
-      <View from={[p[0] + 12, tall, 100]} x={x} d={pd} seen={seen} />
-      {([["fill-plum", [-102, 4], [22, 166]], ["fill-paper", [-96, 0], [28, 160]], ["fill-forest", [-104, -2], [24, 162]], ["fill-peach", [-94, 6], [30, 158]]] as const).map(([c, bx, bd], i) => <g key={c}><Block x={[...bx]} y={[i * 23, i * 23 + 23]} d={[...bd]} top={c} side={c} /><path d={path([bx[0], i * 23, bd[0]], [bx[1], i * 23, bd[0]], [bx[1], i * 23 + 23, bd[0]], [bx[0], i * 23 + 23, bd[0]])} className="fill-foreground/10" /></g>)}
-      <Block x={p} y={[tall, tall + 7]} d={pz} top="fill-island stroke-island" side="fill-foreground stroke-foreground" />
-      <g transform={onto([p[1] - 6, tall + 7, pz[1] - 5], [p[1] - 6, tall + 7, pz[0] + 5], [p[0] + 6, tall + 7, pz[1] - 5], 70, 154)}><Screen w={70} h={154} step={step} /></g>
-    </>;
-  }
+  } else scene = <Stand t={t} seen={seen} step={step} />;
   return <svg viewBox={BOX[place]} className={className} role="img" aria-label={SAYS[place]}>{scene}</svg>;
 }
 
