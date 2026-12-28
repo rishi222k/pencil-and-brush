@@ -39,7 +39,7 @@ class Socket {
   onmessage?: (e: { data: string | ArrayBuffer }) => void;
   onclose?: () => void;
   sent: Up[] = [];
-  constructor() { sockets.push(this); }
+  constructor(readonly url: string) { sockets.push(this); }
   send(data: string | ArrayBuffer) { if (typeof data === "string") this.sent.push(JSON.parse(data)); }
   receive(m: Down | ArrayBuffer) { this.onmessage?.({ data: m instanceof ArrayBuffer ? m : JSON.stringify(m) }); }
   close() { this.readyState = 3; this.onclose?.(); }
@@ -81,6 +81,12 @@ beforeEach(() => {
   room.attach({ videoWidth: 640, videoHeight: 480, play: async () => {} } as HTMLVideoElement);
 });
 afterEach(() => { room.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+test("the connection says which drawing it is, also when it comes back", async () => {
+  await start(DRAWINGS[5]); const lesson = () => new URL(socket().url).searchParams.get("lesson"), before = sockets.length;
+  expect(lesson()).toBe(DRAWINGS[5].id); socket().close(); await wait(10_000);
+  expect(sockets.length).toBeGreaterThan(before); expect(lesson()).toBe(DRAWINGS[5].id);
+});
 
 test.each(DRAWINGS)("$title goes from the first picture to saved progress on two agreeing looks per step", async (drawing) => {
   await start(drawing);

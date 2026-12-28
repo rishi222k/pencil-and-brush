@@ -6,6 +6,7 @@
 import { WebSocket } from "ws";
 import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
+import { termsFor } from "../live/terms.ts";
 import type { Past } from "../live/memory.ts";
 import { misfit, partFocus, SIZING, sizing } from "../live/size.ts";
 import { answering, asked, CANNOT_TELL, differs, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
@@ -48,8 +49,6 @@ export function asksFor(said: string) {
   for (const [lang, n] of NAMED) for (const m of said.normalize("NFC").matchAll(new RegExp(`(?:\\b(?:in|to|use|speak|talk)\\s+(?:${n}))|(?:${n})\\s*(?:(?:mein|main|mei|me|please|bolo|boliye)\\b|में|बोल)`, "gi"))) if (m.index > at) { at = m.index; to = lang; }
   return to;
 }
-/** What people say while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". Only tried in English. */
-const KEYTERMS = JSON.stringify(["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "take a look", "what do you mean", "where does it go", "next step", "go back", "I'm done", "I've done that", "pear", "feather", "shell", "box", "ball", "ovals", "HB", "2B", "4B", "mechanical pencil", "stem", "ribs", "lashes", "shading", "press harder"]);
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
 const CALLS = 40;
 /** Times in a minute someone may cut us off mid-sentence. Each one opens a new voice connection to Sarvam. */
@@ -76,11 +75,11 @@ const jpeg = (v: unknown) => (typeof v === "string" && v.length <= PAGE_SIZE && 
 /** Remove empty promises before the voice queue. Never strip a real observation like "I can see the ear". */
 export const useful = (text: string) => text.trim().replace(/^(?:(?:(?:ok(?:ay)?[ ,]+)?(?:one (?:sec(?:ond)?|moment)|just a (?:sec(?:ond)?|moment)|(?:let me|i’ll|i'll|i will) (?:just )?(?:take a look|look|check)(?: (?:at )?(?:it|this|that|your (?:page|drawing)))?|ek second|एक (?:सेकंड|second)|देख लेती हूँ|देखने दो|dekhne do))(?=$|[.!?,।…])[\s.!?,।…]*)+/iu, "").trim();
 
-/** A spending limit ends the connection. The lesson continues with its recorded sentences. */
-export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true) {
+/** A spending limit ends the connection. The lesson continues with its recorded sentences. `lesson` only chooses which words Saaras expects. */
+export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true, lesson = "") {
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
-  const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
+  const terms = termsFor(lesson, lang), ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(terms.length && { keyterms: JSON.stringify(terms) }) })}`, head);
   let voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
   let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], cuts: number[] = [], over = false, sound = 0;
   /** Their page when they last said something, and the picture of the step it belongs to. */

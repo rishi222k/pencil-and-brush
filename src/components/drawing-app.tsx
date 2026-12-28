@@ -12,7 +12,6 @@ import { Lesson, type LessonState, type Services } from "@/lib/lesson";
 import type { Coaching } from "@/live/coaching";
 import { Room } from "@/lib/room";
 import { Voice } from "@/lib/voice";
-import { hasRecordings } from "@/live/voices";
 import type { Drawing } from "@/lib/lessons";
 import { fresh, store, type Progress } from "@/lib/progress";
 import { Bar } from "./bar";
@@ -23,7 +22,7 @@ import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
 import { Tilting } from "./sketch";
 import { Step } from "./step";
-import { loadTips } from "./tips";
+import { loadTips, useTips } from "./tips";
 
 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
 const Photo = ({ src, alt, className }: { src: string; alt: string; className: string }) => <img src={src} alt={alt} className={className} />;
@@ -68,7 +67,7 @@ function LookingBack({ s }: { s: LessonState }) {
 }
 
 function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
-  const next = afterwards(progress, s.lang), { t, read, code } = useLetters(s.lang);
+  const next = afterwards(progress, s.lang, useTips(s.lang)), { t, read, code } = useLetters(s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl">
       <div className="space-y-5">
@@ -120,7 +119,7 @@ function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonSta
  * Before they begin: does it sound right, and can it hear them? The microphone test stays on the device and ends by itself.
  * What happens is said in one place that keeps its size, so nothing jumps.
  */
-function SoundCheck({ lang, voices, usual }: { lang: Lang; voices: boolean; usual: string }) {
+function SoundCheck({ lang, usual }: { lang: Lang; usual: string }) {
   const now = useRef<{ kind: "voice" | "mic"; end: () => void } | null>(null), [busy, setBusy] = useState<"voice" | "mic" | null>(null), [says, setSays] = useState("");
   useEffect(() => { const end = () => { now.current?.end(); now.current = null; }; addEventListener("pagehide", end); return () => { removeEventListener("pagehide", end); end(); }; }, []);
   /** Starts one test, and gives back how it ends. Starting another, or tapping the same one again, ends the one before. */
@@ -131,7 +130,7 @@ function SoundCheck({ lang, voices, usual }: { lang: Lang; voices: boolean; usua
   const stopped = (kind: "voice" | "mic") => { const was = now.current; was?.end(); now.current = null; setBusy(null); setSays(""); return was?.kind === kind; };
   const voice = async () => {
     if (stopped("voice")) return; audioMode("playback");
-    const v = new Voice(hasRecordings(lang) ? lang : undefined), t = begin("voice", () => v.close());
+    const v = new Voice(lang), t = begin("voice", () => v.close());
     try { await v.say("Take your time.", lang, () => {}); t.over(); } catch { t.over("Couldn't play the voice. Check your sound and try again."); }
   };
   const mic = async () => {
@@ -150,7 +149,7 @@ function SoundCheck({ lang, voices, usual }: { lang: Lang; voices: boolean; usua
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2">
-        {voices && <Button variant="secondary" className="h-12 text-base" onClick={() => void voice()}><Volume2 />{busy === "voice" ? "Stop" : "Test voice"}</Button>}
+        <Button variant="secondary" className="h-12 text-base" onClick={() => void voice()}><Volume2 />{busy === "voice" ? "Stop" : "Test voice"}</Button>
         <Button variant="secondary" className="h-12 text-base" onClick={() => void mic()}><Mic />{busy === "mic" ? "Stop" : "Test mic"}</Button>
       </div>
       <p role="status" className="min-h-[2lh] text-sm text-muted-foreground">{says || usual}</p>
@@ -202,7 +201,7 @@ export function DrawingApp({ services }: { services: Services }) {
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
         <div className="space-y-3">
           {services.sarvam && <label className="flex min-h-11 items-center gap-3 text-lg"><input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} className="size-5 accent-foreground" />Let it hear me while I draw</label>}
-          <SoundCheck key={lang} lang={lang} voices={services.sarvam || hasRecordings(lang)} usual={!services.sarvam ? "Live help isn't connected here. The steps are read out in English, Hindi and Tamil." : useMic ? "Your browser will ask for the camera and the microphone when you begin." : "It will still talk to you. Tap the mic during a step to talk back."} />
+          <SoundCheck key={lang} lang={lang} usual={!services.sarvam ? "Live help isn't connected here. The steps are still read out loud." : useMic ? "Your browser will ask for the camera and the microphone when you begin." : "It will still talk to you. Tap the mic during a step to talk back."} />
         </div>
         {services.talk && <div className="space-y-2">
           <Choice id="coaching" label="Feedback while I draw" value={coaching} options={{ quiet: "Quiet", balanced: "Balanced", intensive: "Intensive" }} onChange={setCoaching} />

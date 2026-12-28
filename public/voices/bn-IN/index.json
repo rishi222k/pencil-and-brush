@@ -1,0 +1,374 @@
+{
+ "That looks good.": {
+  "said": "দেখতে ভালো লাগছে।",
+  "file": "63c51d98b292.mp3"
+ },
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "পুরো drawing-টা দেখতে পাচ্ছি না। এক second হাতটা একটু সরাও।",
+  "file": "54397ad05845.mp3"
+ },
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "এখনো ঠিক বুঝতে পারছি না। আরও একটু আঁকো, তারপর আবার দেখব।",
+  "file": "c88ea1100c51.mp3"
+ },
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "এই step-এর এখনো কিছু আঁকা হয়নি। কোনো তাড়া নেই।",
+  "file": "78cb7f4805e8.mp3"
+ },
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "তোমার কথা এখন শুনতে পাচ্ছি না, কিন্তু page-টা দেখতে পাচ্ছি। আঁকতে থাকো।",
+  "file": "07e0d2b3e1c6.mp3"
+ },
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "দাগগুলো দেখতে পাচ্ছি। যত খুশি আঁকো, তারপর next বলো।",
+  "file": "2aae351a9861.mp3"
+ },
+ "One second.": {
+  "said": "এক second.",
+  "file": "14763d8276e6.mp3"
+ },
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "এখনো ঠিকমতো দেখতে পাচ্ছি না। আঁকতে থাকো, দেখতে পেলেই বলব।",
+  "file": "9d12fab6b561.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "এখনো পরিষ্কার দেখা যাচ্ছে না। Page-টা একটু কাত করো, বা light-টা এক side-এ সরাও।",
+  "file": "e9c16ba0eabf.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "Page-এ light পড়ে চকচক করছে, তাই ওই জায়গাটা দেখতে পাচ্ছি না। একটু কাত করো।",
+  "file": "3cdb4c9db19c.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "এখানে একটু অন্ধকার লাগছে। এক side-এ একটা lamp রাখলে ভালো হয়।",
+  "file": "e86487117e6a.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "Sorry, ওটা miss হয়ে গেল। আবার জিজ্ঞেস করো।",
+  "file": "32d710ab83cc.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "আচ্ছা, চলো পেছনে যাই।",
+  "file": "6f39de978bc6.mp3"
+ },
+ "Take your time.": {
+  "said": "ধীরেসুস্থে করো, তাড়া নেই।",
+  "file": "88810ec8addc.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "আমি এখানেই আছি, তোমার page দেখতে পাচ্ছি।",
+  "file": "e081fb168772.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "Paper-এও এরকম হালকা line আঁকো। তারপর একটা একটা করে square মিলিয়ে আঁকো।",
+  "file": "815a75cdf7a0.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "এটাতে paper-টা সোজা করে রাখো, আর page-এর বেশিরভাগটাই use করো।",
+  "file": "8b02cfc1a15a.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "এটার জন্য paper-টা ঘুরিয়ে আড়াআড়ি রাখো, আর page-এর বেশিরভাগটাই use করো।",
+  "file": "0d0476ad0f04.mp3"
+ },
+ "Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.": {
+  "said": "চলো, হাতটা warm up করে নিই। ওপরে এক row তেরছা line আঁকো। প্রতিটা এক টানে।",
+  "file": "863bf19647a6.mp3"
+ },
+ "Under that, draw a row of S curves. Press at the start, then lift off.": {
+  "said": "ওর নিচে S-এর মতো curve-এর একটা row আঁকো। শুরুতে চাপ দাও, তারপর pencil তুলে নাও।",
+  "file": "3ce2127c4b32.mp3"
+ },
+ "Now a row of circles. Draw each one in one go. Keep them about the same size.": {
+  "said": "এবার circle-এর একটা row। প্রতিটা এক টানে আঁকো। Size সব মোটামুটি এক রেখো।",
+  "file": "3ddc6a0a068a.mp3"
+ },
+ "Last step. Draw a row of ovals. Lean them all the same way.": {
+  "said": "Last step। Oval-এর একটা row আঁকো। সবগুলো একই দিকে হেলিয়ে দাও।",
+  "file": "f8dbdba141f3.mp3"
+ },
+ "That's your hand warmed up. Every sketch you make is built from these four.": {
+  "said": "ব্যস, হাত warm up হয়ে গেছে। যে sketch-ই করো, এই চারটে দিয়েই তৈরি হয়।",
+  "file": "b6fdbea29a2f.mp3"
+ },
+ "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
+  "said": "চলো, ওপরে left-এ একটা box আঁকি। আগে একটা flat diamond। তারপর নিচে তিনটে line দাও, আর জুড়ে দাও।",
+  "file": "341c992e7ecc.mp3"
+ },
+ "Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.": {
+  "said": "ওর পাশে একটা cylinder আঁকো, can-এর মতো। ওপরে একটা oval, নিচে দুটো line, আর তলায় একটা curve।",
+  "file": "7945375faef6.mp3"
+ },
+ "Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.": {
+  "said": "Box-এর নিচে একটা cone আঁকো। একটা point থেকে দুটো line নিচে নামাও। একটা curve দিয়ে জুড়ে দাও।",
+  "file": "2698bea8171a.mp3"
+ },
+ "Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.": {
+  "said": "Last step। Cone-এর পাশে একটা pyramid আঁকো। একটা point থেকে তিনটে line নিচে, তারপর মাথাগুলো জুড়ে দাও।",
+  "file": "bb19bf3e1f7a.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "চারটে solid shape, তাও শুধু line দিয়ে। ঘরের চারদিকে তাকাও, সব জায়গায় এগুলোই দেখতে পাবে।",
+  "file": "cfe044177cf0.mp3"
+ },
+ "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
+  "said": "পুরো page জুড়ে একটা লম্বা line আঁকো, মাঝখান থেকে একটু ওপরে। Line-টার মাঝখানে একটা dot দাও।",
+  "file": "47e012de43c3.mp3"
+ },
+ "Now draw three squares. Two go under the line, one left and one right. One goes above the dot.": {
+  "said": "এবার তিনটে square আঁকো। Line-এর নিচে দুটো, একটা left-এ, একটা right-এ। আরেকটা dot-এর ওপরে।",
+  "file": "9aadb5e25d56.mp3"
+ },
+ "Take the two lower squares. Draw light lines from their corners to the dot. Then close each box.": {
+  "said": "এবার নিচের দুটো square। ওদের corner থেকে dot পর্যন্ত হালকা line আঁকো। তারপর প্রতিটা box বন্ধ করে দাও।",
+  "file": "b4d741eb284e.mp3"
+ },
+ "Last step. Do the same with the top square. Start from its bottom corners.": {
+  "said": "Last step। ওপরের square-টাতেও তাই করো। ওর নিচের corner দুটো থেকে শুরু করো।",
+  "file": "d1a251391f68.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "একটা dot, আর তিনটে flat square box হয়ে গেল। এভাবেই perspective কাজ করে।",
+  "file": "b427ddc1c4dd.mp3"
+ },
+ "Draw a long box across the page. Split it into four parts.": {
+  "said": "পুরো page জুড়ে একটা লম্বা box আঁকো। ওটাকে চার ভাগ করো।",
+  "file": "aae9e444e2d1.mp3"
+ },
+ "Leave the first box white. Fill the last box, on the right. Make it really dark.": {
+  "said": "প্রথম box-টা white রেখে দাও। Right-এর last box-টা ভরো। একদম dark করো।",
+  "file": "cbcbc9ea7e23.mp3"
+ },
+ "Now fill the two in the middle. First a light grey, then a darker one.": {
+  "said": "এবার মাঝের দুটো ভরো। আগে হালকা grey, তারপর আরেকটু dark।",
+  "file": "6da210c0dbe6.mp3"
+ },
+ "Last step. Shade one long strip under the boxes. Start white, and slowly go dark.": {
+  "said": "Last step। Box-গুলোর নিচে একটা লম্বা strip shade করো। White থেকে শুরু করো, আর আস্তে আস্তে dark করো।",
+  "file": "f4c098ced0f6.mp3"
+ },
+ "Those are all the shades you need. Shading is only putting them in the right places.": {
+  "said": "ব্যস, এই ক'টা shade-ই লাগে। Shading মানে শুধু এগুলোকে ঠিক জায়গায় বসানো।",
+  "file": "adc848e28f5f.mp3"
+ },
+ "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
+  "said": "একটা হালকা plus আঁকো, চওড়া আর নিচু। মাথাগুলো জুড়ে একটা diamond করো। নিচে তিনটে line দাও, ওগুলোও জুড়ে দাও।",
+  "file": "2150a0350ebe.mp3"
+ },
+ "The light comes from the upper left. Leave the top white. Shade the left side light grey.": {
+  "said": "Light আসছে ওপরের left থেকে। ওপরটা white রেখে দাও। Left side-এ হালকা grey দাও।",
+  "file": "cfb3699bdbc5.mp3"
+ },
+ "Now shade the right side, much darker. Keep the edge between the two sides sharp.": {
+  "said": "এবার right side-এ shade করো, অনেক বেশি dark করে। দুটো side-এর মাঝের edge-টা sharp রেখো।",
+  "file": "14d386d3de91.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.": {
+  "said": "Last step। Table-এ shadow আঁকো, right দিকে। Box-এর পাশে সবচেয়ে dark করো।",
+  "file": "4b26b06bae1a.mp3"
+ },
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "ব্যস, তোমার box হয়ে গেছে। এবার তুলে ধরে একটু দূর থেকে দেখো।",
+  "file": "ba44a66a1140.mp3"
+ },
+ "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
+  "said": "একটা হালকা plus আঁকো। এবার একটা বড় circle আঁকো, যেটা চারটে মাথাই ছোঁয়। Right দিকে shadow-র জন্য জায়গা রেখো।",
+  "file": "53b54ff309b9.mp3"
+ },
+ "The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.": {
+  "said": "Light আসছে ওপরের left থেকে। নিচে right-এ হালকা grey দাও, মোটা চাঁদের মতো।",
+  "file": "c911d2f7f567.mp3"
+ },
+ "Now make it round. Add soft layers, lighter each time. Leave one spot white.": {
+  "said": "এবার এটাকে round করো। Soft layer দাও, প্রতিবার আরও হালকা। একটা জায়গা white রেখো।",
+  "file": "1c78a8118510.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.": {
+  "said": "Last step। Table-এ shadow আঁকো, right দিকে। Ball-এর নিচে সবচেয়ে dark করো।",
+  "file": "5575ce431713.mp3"
+ },
+ "And that's your ball. Hold it up and look at it from a little further away.": {
+  "said": "এই তো তোমার ball। এবার তুলে ধরে একটু দূর থেকে দেখো।",
+  "file": "d9dfbc7947e6.mp3"
+ },
+ "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
+  "said": "তিনটে হালকা circle দিয়ে শুরু করো। ওপরে দুটো, নিচে একটা। প্রতিটা একটা head হবে।",
+  "file": "a228ef2cc9ae.mp3"
+ },
+ "Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.": {
+  "said": "এবার দেখাও কোন মুখটা কোন দিকে তাকিয়ে আছে। ভুরুর জন্য আড়াআড়ি একটা curved line আঁকো। আরেকটা আঁকো মাঝখান দিয়ে নিচে।",
+  "file": "5424eb75780b.mp3"
+ },
+ "Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.": {
+  "said": "প্রতিটা circle-এর নিচে চোয়াল আঁকো। সোজা সোজা stroke দাও, থুতনি পর্যন্ত। গলার জন্য দুটো line দাও।",
+  "file": "c13b271a2c71.mp3"
+ },
+ "Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.": {
+  "said": "প্রতিটা head-এর side-টা flat করো, আর একটা ছোট কান দাও। নাকের জন্য একটা wedge আঁকো, আর ঠোঁটের জন্য একটা line।",
+  "file": "a9cea3e12c84.mp3"
+ },
+ "Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.": {
+  "said": "Last step। প্রতিটা head-এর চারপাশে ছোট ছোট সোজা stroke দাও। তারপর side-এ আর চোয়ালের নিচে shade করো।",
+  "file": "65b262f8e721.mp3"
+ },
+ "One head, from three angles. Now you can turn a face any way you like.": {
+  "said": "একটাই head, তিনটে angle থেকে। এখন মুখটা যেদিকে ইচ্ছে ঘোরাতে পারবে।",
+  "file": "4721c6b404ff.mp3"
+ },
+ "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
+  "said": "তোমার left হাতের তালুটা দেখো। ওটাকে একটা box-এর মতো আঁকো, ওপরটা চওড়া। নিচে কবজির জন্য দুটো line দাও।",
+  "file": "4de200b0d4f4.mp3"
+ },
+ "Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.": {
+  "said": "ওপরে চারটে হালকা tube আঁকো, আঙুলের জন্য। প্রতিটায় আড়াআড়ি দুটো ছোট line দাও, joint-এর জন্য।",
+  "file": "0bf6171c69f2.mp3"
+ },
+ "Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.": {
+  "said": "এবার বুড়ো আঙুল। Left side-এ নিচ থেকে শুরু করো। একটা wedge আঁকো, তারপর দুটো ছোট অংশ, ওপরে আর বাইরের দিকে।",
+  "file": "a3dc441529a6.mp3"
+ },
+ "Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.": {
+  "said": "এবার আসল outline, একটু dark করে। ছোট ছোট সোজা stroke দাও। প্রতিটা joint-এ একটা corner দাও।",
+  "file": "e24fb8a4ac2f.mp3"
+ },
+ "Last step. Draw the creases, and the big lines in the palm. Then shade the right side with quick strokes.": {
+  "said": "Last step। ভাঁজগুলো আঁকো, আর তালুর বড় line-গুলো। তারপর right side-এ quick stroke দিয়ে shade করো।",
+  "file": "d4c7381ace37.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
+  "said": "এই তো হাত, যেটা সবার কাছেই কঠিন লাগে। পরের বার, নিজের হাতটা আঁকো।",
+  "file": "46e35a4bdcf0.mp3"
+ },
+ "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
+  "said": "ওপরের দিকে একটা ছোট oval আঁকো, head-এর জন্য। ওর পাশ দিয়ে নিচে পা পর্যন্ত একটা লম্বা curve আঁকো।",
+  "file": "3321bc6c5a15.mp3"
+ },
+ "Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.": {
+  "said": "Curve-টার ওপর একটা block আঁকো, পাঁজরের জন্য। ওর নিচে hips-এর জন্য একটা ছোট block। ওটাকে উল্টো দিকে হেলিয়ে দাও।",
+  "file": "059f233df6c4.mp3"
+ },
+ "Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.": {
+  "said": "এবার হাত আর পা। পাতলা tube-এর মতো আঁকো। প্রতিটা joint-এ একটা ছোট circle দাও।",
+  "file": "86c0f9113842.mp3"
+ },
+ "Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.": {
+  "said": "এবার আসল outline, একটু dark করে। লম্বা সোজা stroke দাও। Hips আর হাঁটুতে একটা corner দাও।",
+  "file": "51e07a684747.mp3"
+ },
+ "Last step. Shade the right side of the body with quick strokes. Add a few folds, and a shadow under the foot.": {
+  "said": "Last step। Body-র right side-এ quick stroke দিয়ে shade করো। কয়েকটা ভাঁজ দাও, আর পায়ের নিচে একটা shadow।",
+  "file": "911e6fae28fe.mp3"
+ },
+ "A whole body, and it moves. Hold it up and look at it from a little further away.": {
+  "said": "পুরো একটা body, আর মনে হচ্ছে সত্যি নাচছে। এবার তুলে ধরে একটু দূর থেকে দেখো।",
+  "file": "0012609a0099.mp3"
+ },
+ "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
+  "said": "একদম হালকা করে শুরু করো। নিচের দিকে একটা বড় circle আঁকো। ওর ওপরে একটা ছোট circle দাও, একটু overlap করে।",
+  "file": "25ce4bcdae0b.mp3"
+ },
+ "Now draw one outline around both circles. Curve it in at the neck. Add a short stem on top.": {
+  "said": "এবার দুটো circle-এর বাইরে দিয়ে একটা outline আঁকো। Neck-এর কাছে ভেতরের দিকে বাঁকাও। ওপরে একটা ছোট stem দাও।",
+  "file": "ee7614956ecd.mp3"
+ },
+ "Time to shade. The light comes from the upper left. Put a light grey on the right side, and on the table.": {
+  "said": "এবার shading। Light আসছে ওপরের left থেকে। Right side-এ হালকা grey দাও, আর table-এও।",
+  "file": "bddd9ca5bb78.mp3"
+ },
+ "Now make it round. Bring the grey across in soft layers, lighter each time. Leave one spot white.": {
+  "said": "এবার এটাকে round করো। Grey-টা soft layer দিয়ে এগিয়ে নাও, প্রতিবার আরও হালকা। একটা জায়গা white রেখো।",
+  "file": "2f0d0016d5a5.mp3"
+ },
+ "Last step, the darkest parts. Press harder under the pear, low on the right side, and on the stem.": {
+  "said": "Last step, সবচেয়ে dark জায়গাগুলো। Pear-এর নিচে, right side-এর নিচের দিকে, আর stem-এ জোরে চাপ দাও।",
+  "file": "9f9275a4642b.mp3"
+ },
+ "And that's your pear. Hold it up and look at it from a little further away.": {
+  "said": "এই তো তোমার pear। এবার তুলে ধরে একটু দূর থেকে দেখো।",
+  "file": "6adba8b8577e.mp3"
+ },
+ "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
+  "said": "একদম হালকা করে শুরু করো। ওপরে right-এর দিকে একটা লম্বা curve আঁকো। ওর চারপাশে একটা লম্বা leaf shape দাও। নিচটা খালি রেখো।",
+  "file": "087b03faad23.mp3"
+ },
+ "Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.": {
+  "said": "এবার আসল edge। Leaf shape-টা ধরে চলো। কয়েকটা পাতলা gap কাটো, আসল feather-এর মতো।",
+  "file": "393e501e3d3f.mp3"
+ },
+ "Fill it with quick strokes. Start at the middle line, sweep out to the edge, and lift off.": {
+  "said": "Quick stroke দিয়ে ভরে দাও। মাঝের line থেকে শুরু করো, edge পর্যন্ত টানো, আর pencil তুলে নাও।",
+  "file": "1a16bb03a734.mp3"
+ },
+ "Add a second layer. Use short strokes, close to the middle line. It should get darker there.": {
+  "said": "আরেকটা layer দাও। ছোট ছোট stroke, মাঝের line-এর কাছে। ওখানটা আরও dark হবে।",
+  "file": "614cf9fbb1b7.mp3"
+ },
+ "Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.": {
+  "said": "Last step। কয়েকটা dark band দাও। Tip-টা dark করো। নিচে একটু loose fluff দাও।",
+  "file": "a34371feb5b7.mp3"
+ },
+ "And that's your feather. Hold it up and look at it from a little further away.": {
+  "said": "এই তো তোমার feather। এটা তুলে একটু দূর থেকে দেখো।",
+  "file": "617e0575f5d5.mp3"
+ },
+ "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
+  "said": "একদম হালকা করে শুরু করো। Body-র জন্য একটা বড় oval আঁকো। Tip পর্যন্ত একটা cone দাও, আর opening-এর জন্য একটা ছোট oval।",
+  "file": "28a7884101d8.mp3"
+ },
+ "Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.": {
+  "said": "এবার ওই shape-গুলোর ওপর আসল outline-টা আঁকো। Tip-এর কাছে কয়েকটা তেরছা line দাও, ring-গুলোর জন্য।",
+  "file": "bd84cfb7210c.mp3"
+ },
+ "Next, the ribs. Draw curved lines down the shell. Bend them with its shape.": {
+  "said": "এবার ribs। Shell-এর ওপর থেকে নিচে curved line আঁকো। Shape-টার সাথে সাথে বাঁকাও।",
+  "file": "0d8a916a69ac.mp3"
+ },
+ "Time to shade. Put a light grey on the lower right, inside the opening, and on the table.": {
+  "said": "এবার shading। নিচে right-এ হালকা grey দাও, opening-এর ভেতরেও, আর table-এও।",
+  "file": "a6dee471f66c.mp3"
+ },
+ "Now make it look round. Go darker towards the lower right. Leave the upper left bright.": {
+  "said": "চলো, এবার এটাকে round করি। নিচে right-এর দিকে dark করতে থাকো। ওপরের left-টা light রেখে দাও।",
+  "file": "cc4f36e725ef.mp3"
+ },
+ "Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.": {
+  "said": "Last step, সবচেয়ে dark জায়গাগুলো। Opening-এর ভেতরে, ring-গুলোর মাঝে, আর shell-এর নিচে জোরে চাপ দাও।",
+  "file": "cbdbf6148b6f.mp3"
+ },
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "এই তো তোমার shell। এবার তুলে ধরে একটু দূর থেকে দেখো।",
+  "file": "52881ae9db1f.mp3"
+ },
+ "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
+  "said": "একদম হালকা করে শুরু করো। একটা line আড়াআড়ি, আর একটা ওপর থেকে নিচে। ওগুলোর ওপর লেবুর মতো একটা চওড়া shape আঁকো।",
+  "file": "9fc26528ba8f.mp3"
+ },
+ "Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.": {
+  "said": "মাঝখানে একটা বড় circle আঁকো। ওর ওপরের দিকটা চোখের পাতার নিচে লুকিয়ে দাও। ভেতরে একটা ছোট circle দাও, আর light-এর জন্য একটা ছোট্ট window।",
+  "file": "0e28755277aa.mp3"
+ },
+ "Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.": {
+  "said": "এবার চোখের পাতা। চোখের ওপরে একটা লম্বা fold আঁকো, আর নিচে একটা পাতলা rim। সোজা line দুটো মুছে দাও।",
+  "file": "93a002c5880f.mp3"
+ },
+ "Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.": {
+  "said": "চোখের দুটো corner-এ খুব হালকা shade করো। তারপর ওপরের পাতার নিচে একটা soft shadow দাও।",
+  "file": "cd29d58302cf.mp3"
+ },
+ "Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.": {
+  "said": "ছোট circle-টা dark করে ভরো। Window-টা white রেখো। বড় circle পর্যন্ত পাতলা line টানো, তারপর ওটার edge-টা dark করো।",
+  "file": "832f148bb7ba.mp3"
+ },
+ "Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.": {
+  "said": "চোখের চারপাশের skin-এ shade করো। Fold বরাবর, আর ভেতরের corner-এর কাছে dark করো। বাকিটা আস্তে আস্তে মিলিয়ে যাক।",
+  "file": "678e5be8b031.mp3"
+ },
+ "Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.": {
+  "said": "Last step, lashes। চোখের পাতা থেকে শুরু করো, ওপরে আর বাইরের দিকে বাঁকাও, তারপর pencil তুলে নাও। নিচে ছোট ছোট দাও।",
+  "file": "7b8bf8d69e2d.mp3"
+ },
+ "And the eye is done. Hold it up and look at it from a little further away.": {
+  "said": "ব্যস, চোখটা হয়ে গেছে। হাতে তুলে একটু দূর থেকে দেখো।",
+  "file": "becb2f46f637.mp3"
+ }
+}

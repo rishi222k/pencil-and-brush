@@ -1,0 +1,374 @@
+{
+ "That looks good.": {
+  "said": "સારું લાગે છે.",
+  "file": "f3b0806a13f6.mp3"
+ },
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "આખું drawing દેખાતું નથી. એક second હાથ હટાવો.",
+  "file": "47ce0e2965e2.mp3"
+ },
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "હજી ખ્યાલ નથી આવતો. થોડું વધારે દોરો, પછી હું ફરી જોઉં.",
+  "file": "de4ba26614b6.mp3"
+ },
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "આ step નું page પર હજી કંઈ નથી. શાંતિથી કરો, કોઈ ઉતાવળ નથી.",
+  "file": "6bf7e46d0d22.mp3"
+ },
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "તમારો અવાજ નથી આવતો, પણ page દેખાય છે. દોરતા રહો.",
+  "file": "7ec0bfa26937.mp3"
+ },
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "તમારા marks દેખાય છે. જેટલા ગમે એટલા દોરો, પછી next બોલો.",
+  "file": "ec4f9764f235.mp3"
+ },
+ "One second.": {
+  "said": "એક second.",
+  "file": "ad5050137f86.mp3"
+ },
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "હજી બરાબર દેખાતું નથી. દોરતા રહો, દેખાશે એટલે તરત કહીશ.",
+  "file": "f289ac4cd412.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "હજી clear નથી દેખાતું. Page થોડું ત્રાંસું કરો, કે light એક side કરી દો.",
+  "file": "02fbac428d73.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "Page પર light ચમકે છે, એટલે એ part નથી દેખાતો. Page થોડું ત્રાંસું કરો.",
+  "file": "503536190ff0.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "અહીં થોડું અંધારું છે. એક side માં lamp મૂકી દો તો સારું રહેશે.",
+  "file": "40210626107b.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "Sorry, એ હું ચૂકી ગઈ. ફરીથી પૂછો.",
+  "file": "508ac184d0ce.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "હા, પાછા જઈએ.",
+  "file": "70c3e5849ce3.mp3"
+ },
+ "Take your time.": {
+  "said": "આરામથી કરો.",
+  "file": "7f5046c1fc82.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "હા, અહીં જ છું. તમારું page દેખાય છે.",
+  "file": "e2c9095a09fd.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "Paper પર પણ આવી જ light lines દોરો. પછી એક-એક square જોઈને દોરતા જાઓ.",
+  "file": "e65e121c1a71.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "આમાં paper ઊભું જ રાખો, અને લગભગ આખું page use કરો.",
+  "file": "2acdc7d12660.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "આમાં paper આડું કરો, અને લગભગ આખું page use કરો.",
+  "file": "223cdd9d0be9.mp3"
+ },
+ "Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.": {
+  "said": "ચાલો, હાથ warm up કરીએ. ઉપર ત્રાંસી lines ની એક row દોરો. દરેક line એક ઝડપી stroke માં.",
+  "file": "642858ad64ca.mp3"
+ },
+ "Under that, draw a row of S curves. Press at the start, then lift off.": {
+  "said": "એની નીચે S curves ની એક row દોરો. શરૂઆતમાં દબાવો, પછી pencil ઉઠાવી લો.",
+  "file": "96aef0d01142.mp3"
+ },
+ "Now a row of circles. Draw each one in one go. Keep them about the same size.": {
+  "said": "હવે circles ની એક row. દરેક circle એક જ વારમાં દોરો. બધા લગભગ same size ના રાખો.",
+  "file": "d5a7f2212525.mp3"
+ },
+ "Last step. Draw a row of ovals. Lean them all the same way.": {
+  "said": "Last step. Ovals ની એક row દોરો. બધાને એક જ બાજુ નમાવો.",
+  "file": "d8d3e562200c.mp3"
+ },
+ "That's your hand warmed up. Every sketch you make is built from these four.": {
+  "said": "બસ, હાથ warm up થઈ ગયો. તમે જે પણ sketch બનાવો, એ આ ચાર વસ્તુઓથી જ બને છે.",
+  "file": "67db780ccc0d.mp3"
+ },
+ "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
+  "said": "ઉપર left માં એક box દોરીએ. પહેલા એક flat diamond દોરો. પછી ત્રણ lines નીચે દોરો, અને એમને જોડી દો.",
+  "file": "c82e62bbfa30.mp3"
+ },
+ "Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.": {
+  "said": "એની બાજુમાં એક cylinder દોરો, can જેવો. ઉપર એક oval, બે lines નીચે, અને છેક નીચે એક curve.",
+  "file": "97b577bb18ae.mp3"
+ },
+ "Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.": {
+  "said": "Box ની નીચે એક cone દોરો. એક point થી બે lines નીચે દોરો. એમને એક curve થી જોડી દો.",
+  "file": "a2723420ecb6.mp3"
+ },
+ "Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.": {
+  "said": "Last step. Cone ની બાજુમાં એક pyramid દોરો. એક point થી ત્રણ lines નીચે, પછી એમના છેડા જોડી દો.",
+  "file": "dcba1119512a.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "ચાર solid shapes, અને ફક્ત lines. રૂમમાં આસપાસ જુઓ, બધે આ જ દેખાશે.",
+  "file": "23e42560977e.mp3"
+ },
+ "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
+  "said": "Page પર એક લાંબી આડી line દોરો, વચ્ચેથી થોડી ઉપર. Line ની વચ્ચે એક dot મૂકો.",
+  "file": "a83f6013a011.mp3"
+ },
+ "Now draw three squares. Two go under the line, one left and one right. One goes above the dot.": {
+  "said": "હવે ત્રણ squares દોરો. બે line ની નીચે, એક left માં અને એક right માં. એક dot ની ઉપર.",
+  "file": "872485c7388a.mp3"
+ },
+ "Take the two lower squares. Draw light lines from their corners to the dot. Then close each box.": {
+  "said": "નીચેના બે squares લો. એમના corners થી dot સુધી હળવી lines દોરો. પછી દરેક box બંધ કરો.",
+  "file": "915209d40095.mp3"
+ },
+ "Last step. Do the same with the top square. Start from its bottom corners.": {
+  "said": "Last step. ઉપરના square માટે પણ એમ જ કરો. એના નીચેના corners થી શરૂ કરો.",
+  "file": "81171f08512f.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "એક dot, અને ત્રણ flat squares માંથી boxes બની ગયા. Perspective આમ જ કામ કરે છે.",
+  "file": "6dc0a12df89e.mp3"
+ },
+ "Draw a long box across the page. Split it into four parts.": {
+  "said": "Page પર એક લાંબો આડો box દોરો. એના ચાર ભાગ કરો.",
+  "file": "70f546b92f19.mp3"
+ },
+ "Leave the first box white. Fill the last box, on the right. Make it really dark.": {
+  "said": "પહેલો box white રહેવા દો. Right બાજુનો છેલ્લો box ભરો. એકદમ dark કરો.",
+  "file": "8c0eea066e18.mp3"
+ },
+ "Now fill the two in the middle. First a light grey, then a darker one.": {
+  "said": "હવે વચ્ચેના બે ભરો. પહેલા આછો grey, પછી એનાથી dark.",
+  "file": "b622b0d4e2c4.mp3"
+ },
+ "Last step. Shade one long strip under the boxes. Start white, and slowly go dark.": {
+  "said": "Last step. Boxes ની નીચે એક લાંબી strip shade કરો. White થી શરૂ કરો, અને ધીમે ધીમે dark કરતા જાઓ.",
+  "file": "4b8387c1fc1c.mp3"
+ },
+ "Those are all the shades you need. Shading is only putting them in the right places.": {
+  "said": "બસ, આટલા જ shades જોઈએ. Shading એટલે ખાલી એમને સાચી જગ્યાએ મૂકવા.",
+  "file": "89220c064d02.mp3"
+ },
+ "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
+  "said": "એક હળવો plus દોરો, પહોળો અને નીચો. એના છેડા જોડીને diamond બનાવો. ત્રણ lines નીચે દોરો, અને એમને પણ જોડી દો.",
+  "file": "c458d3860d38.mp3"
+ },
+ "The light comes from the upper left. Leave the top white. Shade the left side light grey.": {
+  "said": "Light ઉપર left થી આવે છે. ઉપરનો ભાગ white રહેવા દો. Left side પર આછો grey ભરો.",
+  "file": "6d1f70103e7f.mp3"
+ },
+ "Now shade the right side, much darker. Keep the edge between the two sides sharp.": {
+  "said": "હવે right side ને shade કરો, ઘણી વધારે dark. બંને sides વચ્ચેનો edge sharp રાખો.",
+  "file": "a637c639ebee.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.": {
+  "said": "Last step. Table પર right માં shadow દોરો. Box પાસે એને સૌથી dark કરો.",
+  "file": "8734378c5a30.mp3"
+ },
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "તમારો box બની ગયો. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
+  "file": "c42a3181832e.mp3"
+ },
+ "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
+  "said": "એક હળવો plus દોરો. હવે ચારેય છેડાને અડતો એક મોટો circle દોરો. Right માં shadow માટે જગ્યા રાખો.",
+  "file": "fb73f676675f.mp3"
+ },
+ "The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.": {
+  "said": "Light ઉપર left થી આવે છે. નીચે right માં આછો grey ભરો, જાડા ચાંદ જેવો.",
+  "file": "42bf08bc2cc5.mp3"
+ },
+ "Now make it round. Add soft layers, lighter each time. Leave one spot white.": {
+  "said": "હવે આને round બનાવીએ. હળવી layers ઉમેરો, દર વખતે વધારે light. એક જગ્યા white છોડી દો.",
+  "file": "42c3853102d0.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.": {
+  "said": "Last step. Table પર right માં shadow દોરો. Ball ની નીચે એને સૌથી dark કરો.",
+  "file": "a5de759e7122.mp3"
+ },
+ "And that's your ball. Hold it up and look at it from a little further away.": {
+  "said": "બસ, થઈ ગઈ તમારી ball. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
+  "file": "bf4b136e5eaa.mp3"
+ },
+ "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
+  "said": "ત્રણ હળવા circles થી શરૂ કરો. બે ઉપર, એક નીચે. દરેકમાંથી એક head બનશે.",
+  "file": "a6d0655f6617.mp3"
+ },
+ "Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.": {
+  "said": "હવે દરેક ચહેરો કઈ બાજુ જુએ છે એ બતાવો. ભમર માટે એક આડી curved line દોરો. વચ્ચેથી બીજી એક ઊભી દોરો.",
+  "file": "aba3cefd604f.mp3"
+ },
+ "Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.": {
+  "said": "દરેક circle ની નીચે જડબું દોરો. સીધા strokes કરો, હડપચી સુધી. ગરદન માટે બે lines દોરો.",
+  "file": "8c758b39053f.mp3"
+ },
+ "Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.": {
+  "said": "દરેક head ની side ને flat કરો, અને એક નાનો કાન દોરો. નાક માટે એક wedge દોરો, અને મોં માટે એક line.",
+  "file": "5d380f4779a9.mp3"
+ },
+ "Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.": {
+  "said": "Last step. દરેક head ની ફરતે નાના સીધા strokes કરો. પછી side પર અને જડબાની નીચે shade કરો.",
+  "file": "793871b7e115.mp3"
+ },
+ "One head, from three angles. Now you can turn a face any way you like.": {
+  "said": "એક જ head, ત્રણ angles થી. હવે ચહેરો ગમે એ બાજુ ફેરવી શકો.",
+  "file": "30446f0559f6.mp3"
+ },
+ "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
+  "said": "તમારી left હથેળી જુઓ. એને એક box જેવી દોરો, ઉપરથી પહોળી. નીચે કાંડા માટે બે lines દોરો.",
+  "file": "d537803f7d50.mp3"
+ },
+ "Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.": {
+  "said": "ઉપર આંગળીઓ માટે ચાર હળવી tubes દોરો. દરેક પર બે નાની આડી lines દોરો, joints માટે.",
+  "file": "bea70d2f6335.mp3"
+ },
+ "Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.": {
+  "said": "હવે અંગૂઠો. Left side માં નીચેથી શરૂ કરો. એક wedge દોરો, પછી ઉપર અને બહાર જતા બે નાના ભાગ.",
+  "file": "83dceab2fd4c.mp3"
+ },
+ "Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.": {
+  "said": "હવે અસલી outline, થોડી dark. નાના સીધા strokes કરો. દરેક joint પર એક corner બનાવો.",
+  "file": "374983125c9c.mp3"
+ },
+ "Last step. Draw the creases, and the big lines in the palm. Then shade the right side with quick strokes.": {
+  "said": "Last step. Creases દોરો, અને હથેળીની મોટી રેખાઓ. પછી right side ને ઝડપી strokes થી shade કરો.",
+  "file": "a16cccd00064.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
+  "said": "અને આ રહ્યો હાથ, જે બધાને અઘરો લાગે છે. Next time, તમારો પોતાનો દોરો.",
+  "file": "5e7cc318c2a9.mp3"
+ },
+ "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
+  "said": "ઉપરની બાજુ એક નાનો oval દોરો, head માટે. એની બાજુમાંથી એક લાંબો curve દોરો, નીચે પગ સુધી.",
+  "file": "0cb817efd201.mp3"
+ },
+ "Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.": {
+  "said": "Curve પર એક block દોરો, પાંસળીઓ માટે. એની નીચે hips માટે એક નાનો block દોરો. એને ઊંધી બાજુ નમાવો.",
+  "file": "f51bfdac0e1f.mp3"
+ },
+ "Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.": {
+  "said": "હવે હાથ અને પગ. એમને પાતળી tubes જેવા દોરો. દરેક joint પર એક નાનો circle દોરો.",
+  "file": "b2d4fb3db74f.mp3"
+ },
+ "Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.": {
+  "said": "હવે અસલી outline, થોડી dark. લાંબા સીધા strokes કરો. Hips અને ઘૂંટણ પર એક corner બનાવો.",
+  "file": "bd4acbc58532.mp3"
+ },
+ "Last step. Shade the right side of the body with quick strokes. Add a few folds, and a shadow under the foot.": {
+  "said": "Last step. Body ની right side ને ઝડપી strokes થી shade કરો. થોડી folds દોરો, અને પગની નીચે shadow.",
+  "file": "27150266bb8f.mp3"
+ },
+ "A whole body, and it moves. Hold it up and look at it from a little further away.": {
+  "said": "આખી body થઈ ગઈ, અને એ હલે પણ છે. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
+  "file": "0890363f9d03.mp3"
+ },
+ "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
+  "said": "એકદમ હળવા હાથે શરૂ કરો. નીચે એક મોટો circle દોરો. એની ઉપર એક નાનો દોરો, થોડો overlap કરીને.",
+  "file": "6676ff1d308a.mp3"
+ },
+ "Now draw one outline around both circles. Curve it in at the neck. Add a short stem on top.": {
+  "said": "હવે બંને circles ની ફરતે એક outline દોરો. Neck પાસે એને અંદર વાળો. ઉપર એક નાનો stem બનાવો.",
+  "file": "ebda58a4d5c3.mp3"
+ },
+ "Time to shade. The light comes from the upper left. Put a light grey on the right side, and on the table.": {
+  "said": "હવે shading. Light ઉપર left થી આવે છે. Right side પર આછો grey ભરો, અને table પર પણ.",
+  "file": "5533c43bc036.mp3"
+ },
+ "Now make it round. Bring the grey across in soft layers, lighter each time. Leave one spot white.": {
+  "said": "હવે આને round બનાવીએ. Grey ને હળવી layers માં આગળ લઈ જાઓ, દર વખતે વધારે light. એક જગ્યા white છોડી દો.",
+  "file": "793375f3ff21.mp3"
+ },
+ "Last step, the darkest parts. Press harder under the pear, low on the right side, and on the stem.": {
+  "said": "Last step, સૌથી dark ભાગ. Pear ની નીચે, right side પર નીચે, અને stem પર જોરથી દબાવો.",
+  "file": "323cf175f85a.mp3"
+ },
+ "And that's your pear. Hold it up and look at it from a little further away.": {
+  "said": "બસ, થઈ ગયું તમારું pear. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
+  "file": "e541f6d86c1e.mp3"
+ },
+ "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
+  "said": "એકદમ હળવા હાથે શરૂ કરો. ઉપર right તરફ એક લાંબો curve દોરો. એની ફરતે પાંદડા જેવી લાંબી shape દોરો. નીચેનો ભાગ ખાલી રાખો.",
+  "file": "ca877a2914cb.mp3"
+ },
+ "Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.": {
+  "said": "હવે અસલી edge. પાંદડાની shape ની સાથે સાથે દોરો. થોડા પાતળા gaps રાખો, અસલી feather ની જેમ.",
+  "file": "ffaf29f71877.mp3"
+ },
+ "Fill it with quick strokes. Start at the middle line, sweep out to the edge, and lift off.": {
+  "said": "હવે ઝડપી strokes થી ભરો. વચ્ચેની line થી શરૂ કરો, edge સુધી લઈ જાઓ, અને pencil ઉઠાવી લો.",
+  "file": "94f900e05017.mp3"
+ },
+ "Add a second layer. Use short strokes, close to the middle line. It should get darker there.": {
+  "said": "બીજી layer ઉમેરો. વચ્ચેની line પાસે નાના strokes કરો. ત્યાં વધારે dark થવું જોઈએ.",
+  "file": "ab46dc390c79.mp3"
+ },
+ "Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.": {
+  "said": "Last step. થોડા dark bands દોરો. Tip ને dark કરો. નીચે થોડું loose fluff બનાવો.",
+  "file": "c424cb81b66e.mp3"
+ },
+ "And that's your feather. Hold it up and look at it from a little further away.": {
+  "said": "બસ, થઈ ગયું તમારું feather. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
+  "file": "71b4d44ed9a8.mp3"
+ },
+ "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
+  "said": "એકદમ હળવા હાથે શરૂ કરો. Body માટે એક મોટો oval દોરો. Tip સુધી એક cone, અને opening માટે એક નાનો oval દોરો.",
+  "file": "090661d9b34b.mp3"
+ },
+ "Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.": {
+  "said": "હવે આ shapes ની ઉપર અસલી outline દોરો. Tip પાસે થોડી ત્રાંસી lines દોરો, rings માટે.",
+  "file": "d5223885d837.mp3"
+ },
+ "Next, the ribs. Draw curved lines down the shell. Bend them with its shape.": {
+  "said": "હવે ribs. Shell પર ઉપરથી નીચે curved lines દોરો. એને shape ની સાથે વાળો.",
+  "file": "ce17b31fbdd9.mp3"
+ },
+ "Time to shade. Put a light grey on the lower right, inside the opening, and on the table.": {
+  "said": "હવે shading. નીચે right માં આછો grey ભરો, opening ની અંદર, અને table પર પણ.",
+  "file": "2f8060b5a590.mp3"
+ },
+ "Now make it look round. Go darker towards the lower right. Leave the upper left bright.": {
+  "said": "હવે આને round બનાવીએ. નીચે right તરફ dark કરતા જાઓ. ઉપર left ને bright રહેવા દો.",
+  "file": "d9361700a001.mp3"
+ },
+ "Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.": {
+  "said": "Last step, સૌથી dark ભાગ. Opening ની અંદર, rings ની વચ્ચે, અને shell ની નીચે જોરથી દબાવો.",
+  "file": "cf3c9e89a998.mp3"
+ },
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "બસ, થઈ ગયું તમારું shell. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
+  "file": "bca56dbe996f.mp3"
+ },
+ "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
+  "said": "એકદમ હળવા હાથે શરૂ કરો. એક આડી line દોરો, અને એક ઊભી. એની ઉપર એક પહોળી lemon shape દોરો.",
+  "file": "50b8b8da04b6.mp3"
+ },
+ "Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.": {
+  "said": "વચ્ચે એક મોટો circle દોરો. એનો ઉપરનો ભાગ lid નીચે સંતાડો. અંદર એક નાનો circle દોરો, અને light માટે એક નાની window.",
+  "file": "70db0c398071.mp3"
+ },
+ "Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.": {
+  "said": "હવે lids. આંખની ઉપર એક લાંબી fold દોરો, અને નીચે એક પાતળો rim. બંને સીધી lines ભૂંસી નાખો.",
+  "file": "99fadb6f76dd.mp3"
+ },
+ "Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.": {
+  "said": "આંખના બંને corners માં એકદમ હળવું shade કરો. પછી ઉપરની lid નીચે soft shadow બનાવો.",
+  "file": "a7baf154f9ee.mp3"
+ },
+ "Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.": {
+  "said": "નાનો circle dark ભરો. Window white રહેવા દો. મોટા circle સુધી પાતળી lines દોરો, પછી એનો edge dark કરો.",
+  "file": "46d22931cca4.mp3"
+ },
+ "Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.": {
+  "said": "આંખની આસપાસ skin shade કરો. Fold પર અને અંદરના corner પાસે વધારે dark કરો. બાકીનું fade થવા દો.",
+  "file": "f3e8b5de406f.mp3"
+ },
+ "Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.": {
+  "said": "Last step, lashes. Lid થી શરૂ કરો, ઉપર અને બહાર વાળો, પછી pencil ઉઠાવી લો. નીચે નાની lashes દોરો.",
+  "file": "ebdc54084e64.mp3"
+ },
+ "And the eye is done. Hold it up and look at it from a little further away.": {
+  "said": "બસ, આંખ બની ગઈ. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
+  "file": "a02a414f3a62.mp3"
+ }
+}
