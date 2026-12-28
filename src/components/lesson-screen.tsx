@@ -119,10 +119,10 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
   const [chosen, setChosen] = useState<{ what: Place | "finished"; over: string } | null>(null), over = `${auto} ${s.step}`, pick = chosen?.over === over ? chosen.what : auto, front = pick === "camera" && !camera ? "drawing" : pick, choose = (what: Place | "finished") => () => setChosen({ what, over });
   const steps = s.drawing.stages.length, opening = moment === "opening", connecting = s.status === "connecting", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
   const words = scene.words === "line up" ? (camera ? t.lineUp : t.wait) : scene.words === "look" ? t.look : read((scene.words === "line" && aloudOf(s)) || nowOf(s)) || t.wait;
-  const state = opening ? "" : s.mic ? t.listening : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? t.sayNext : talks ? t.micOn : "");
+  const state = opening ? "" : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? t.sayNext : talks ? t.micOn : "");
   return (
     <main ref={main} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson">
-      <Glow voice={glow} loud={act.loud} />
+      <Glow turn={glow} loud={act.loud} />
       <header className="top">
         <Button variant="ghost" size="icon" className="size-11 [&_svg]:size-5.5" onClick={act.stop} aria-label={t.stop}><X /></Button>
         <div className="bars" role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{s.drawing.stages.map((_, i) => <i key={i} data-on={i <= s.step} />)}</div>

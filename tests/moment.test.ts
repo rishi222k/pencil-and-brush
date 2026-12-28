@@ -8,12 +8,21 @@ import { boxOf, closeOf, wholeOf } from "../src/lib/view";
 
 const quiet = { drawing: DRAWINGS[0], step: 0, lang: "en-IN", status: "watching", mic: true, talking: false, eye: "small", task: "Draw one circle.", line: "" } as unknown as LessonState, when = (s: Partial<LessonState>) => ({ ...quiet, ...s }) as LessonState;
 
-test("the glow is one voice at a time, and theirs comes first", () => {
-  expect(glowOf(quiet)).toBe("low");
+test("the glow is whose turn it is, and theirs comes first", () => {
+  expect(glowOf(quiet)).toBe("either");
   expect(glowOf(when({ talking: true }))).toBe("app");
   expect(glowOf(when({ hearing: true, talking: true }))).toBe("you");
   expect(glowOf(when({ mic: false }))).toBe("off");
   expect(glowOf(when({ mic: false, talking: true }))).toBe("app");
+  expect(glowOf(when({ waiting: true }))).toBe("thinking");
+  expect(glowOf(when({ eye: "looking" }))).toBe("looking");
+  expect(glowOf(when({ eye: "looking", talking: true }))).toBe("app");
+});
+test("the glow never says it hears them when it can't", () => {
+  for (const s of [{ mic: null }, { mic: false }, { linked: false }, { linked: false, hearing: true }]) expect(glowOf(when(s as Partial<LessonState>))).toBe("off");
+});
+test("a change to make looks the same as a kind word", () => {
+  expect(new Set((["fix", "page", "step", "answer"] as const).map((about) => glowOf(when({ talking: true, about })))).size).toBe(1);
 });
 test("when two things happen at once, the order decides", () => {
   const all: Partial<LessonState> = { status: "connecting", hearing: true, eye: "looking", talking: true, about: "fix", waiting: true, fix: "Make it rounder." }, order: [Moment, Partial<LessonState>][] = [["opening", { status: "watching" }], ["you", { hearing: false }], ["looking", { eye: "small" }], ["fix", { talking: false }], ["thinking", { waiting: false }], ["fixing", { fix: "" }], ["drawing", {}]];

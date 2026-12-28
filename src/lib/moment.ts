@@ -3,15 +3,28 @@ import { instruction } from "./lesson-text";
 
 /**
  * What the drawing screen shows, and when. This file is the only place that decides it, and docs/drawing-screen.md says the same in words.
- * It asks two questions, and they never mix. Whose voice is it? That is the glow. What is going on? That is the pictures and the words.
+ * It asks two questions, and they never mix. Whose turn is it? That is the glow. What is going on? That is the pictures and the words.
  */
 
-/** Whose voice it is. "low" is nobody's while the microphone is on, and "off" is nobody's while it is off. */
-export type Glow = "you" | "app" | "low" | "off";
+/**
+ * The glow. Its colour is whose turn it is, and its height is how loud the voice is. Warm is the person, the only warm thing in the room besides their drawing. Blue is the app, the same blue as the lines it draws, so its voice and its drawing are one thing.
+ * It never shows how well they are doing. A change to make has the same blue as a kind word, because neither is a warning or a prize.
+ */
+export type Glow =
+  | "you" /* they talk: warm, up from the mic, as high as they are loud, so they see they are heard */
+  | "thinking" /* they stopped, and it works out what they meant: their warm colour sinks and blue slowly takes over, because their words are becoming an answer */
+  | "looking" /* they asked, and it looks: blue, because it is busy for them, but low and still, because their page is what to watch */
+  | "app" /* it talks: blue, in from the sides, as high as it is loud, so it never seems to come from their mic */
+  | "either" /* quiet, and it can hear them: a little of both, because either can talk next, and nearly still, because now they draw */
+  | "off"; /* it can't hear them, because the mic is off or the connection isn't there: grey, low and still. No colour, because it is nobody's turn, and never empty, so it doesn't look broken */
+/** The first that fits wins. They come first, always. */
 export function glowOf(s: LessonState): Glow {
-  if (s.hearing) return "you"; // they come first, always
+  const hears = !!s.mic && s.linked !== false;
+  if (s.hearing && hears) return "you";
   if (s.talking) return "app";
-  return s.mic ? "low" : "off";
+  if (s.eye === "looking") return "looking";
+  if (s.waiting) return "thinking";
+  return hears ? "either" : "off";
 }
 
 export type Moment =

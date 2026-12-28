@@ -4,7 +4,7 @@ What shows, when, and why. The code that decides it is [`src/lib/moment.ts`](../
 
 The screen asks two questions and never mixes them:
 
-- **Whose voice is it?** The glow answers.
+- **Whose turn is it?** The glow answers.
 - **What is going on?** The pictures and the large words answer.
 
 ## Colours
@@ -13,25 +13,30 @@ Each colour has one job.
 
 | Colour | It means | Where it shows |
 | --- | --- | --- |
-| Blue pencil | The app | The lines to draw now, its glow while it talks, the corners of the camera while it looks, and how far you are |
-| Warm peach | You | The glow while your voice is heard, and your words in it |
+| Blue pencil | The app | The lines to draw now, its glow while it is the app's turn, the corners of the camera while it looks, and how far you are |
+| Warm peach | You | The glow while it is your turn, and your words in it |
 | Graphite | What is on the paper already | Everything from earlier steps. New blue lines turn to graphite when the step is done |
 | Coral | The camera | The dot beside "Live". The corners, when it can't see the page |
 | Dark ink | Words and buttons | The instruction, the mic while it is on, and Next once the step looks done |
 
 ## The glow
 
-| What is happening | Glow |
-| --- | --- |
-| You talk | Peach. It rises from the mic and flows out to the sides |
-| The app talks | Blue. It comes in from the sides |
-| Nobody talks, and the mic is on | Both, low, faint and almost still |
-| Nobody talks, and the mic is off | None |
+Its colour is whose turn it is. Its height is how loud the voice is.
 
-- The colour says whose voice it is, and the height says how loud.
-- You always come first. If you talk over the app, it stops and the glow turns to peach.
-- Two voices never show at once.
-- With the mic off, the app can still talk, so blue can still appear. Peach can't.
+| State | When | What you see | Why |
+| --- | --- | --- | --- |
+| Your turn | Your voice is heard | Peach, rising from the mic and flowing out | Warm is the human in the room. It starts at the mic because your voice goes in there, and it rises as you get louder, so you can see that you are heard |
+| Thinking | You stopped, and it works out what you meant | Your peach sinks, blue comes in beside it and slowly takes over, breathing gently | Your words are becoming an answer, and the turn passes from you to the app. It keeps breathing, so a wait never looks like a stop |
+| Looking | You asked how it looks | Blue, low and still | It is busy for you, so it is the app's colour. It stays low because your page is what to watch now |
+| The app's turn | The app talks | Blue, coming in from the sides, as high as its voice is loud | It is the same blue as the lines it draws, so its voice and its drawing are one thing. It comes from the sides so it never seems to come from your mic |
+| Either of you | Quiet, and it can hear you | A little of both, low and almost still | Either of you can talk next. It is faint because now is the time to draw |
+| Nobody | The mic is off, or the connection is still being made | Grey, low and completely still | It can't hear you, so there is no colour and no movement. It is grey instead of empty, so you can see that the mic is off and nothing is broken |
+
+- **You always come first.** If you talk over the app, it stops, and the blue gives way to peach.
+- **The glow never says how well you are doing.** A change to make has the same blue as a kind word. It is not a warning, and there is no red and no green.
+- With the mic off, the app can still look and talk, so blue can still appear. Peach can't.
+- When it can't see your page, the glow stays as it is, because that isn't about talking. The corners of the camera change instead.
+- Talking comes in within half a second. Everything else settles more slowly, and thinking is the slowest.
 
 ## Moments
 

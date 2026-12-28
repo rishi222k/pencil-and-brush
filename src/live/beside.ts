@@ -81,7 +81,7 @@ export class Beside {
     this.mic = new LessonMic(p => this.set(p));
     this.spot = this.telling = null; this.told = this.voice = ""; this.unsaid = null; this.looked = false;
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
-    this.set({ ...Lesson.initial(), trial: undefined, drawing, step: from, screen: "lesson", mode: "sarvam", lang, status: "connecting", begun: false, note: useMic ? "Allow the camera and microphone to draw and talk." : "Allow the camera so I can see" });
+    this.set({ ...Lesson.initial(), trial: undefined, drawing, step: from, screen: "lesson", mode: "sarvam", lang, status: "connecting", begun: false, linked: false, note: useMic ? "Allow the camera and microphone to draw and talk." : "Allow the camera so I can see" });
     const voices = (this.voices = new Voices(lang, sound, this.trial?.prepared)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
     void voices.ready(say, () => !gone() && this.voices === voices && this.state.screen === "lesson");
     const loading = Promise.all([
@@ -221,7 +221,7 @@ export class Beside {
           this.set({ ...(this.voice !== this.worded && { aloud: "" }), ...(this.state.eye === "looking" && { eye: "small" as const }), ...this.reveal(), talking: true, waiting: false, about: this.telling?.highlight ? "fix" : this.topic });
         }
       },
-      wire: (up) => { if (!up) { this.notes?.add("connection dropped"); this.lost(); if (this.trial) this.trial.drops++; } this.session?.wire(up); },
+      wire: (up) => { if (!up) { this.notes?.add("connection dropped"); this.lost(); if (this.trial) this.trial.drops++; } this.set({ linked: up, ...(!up && { hearing: false, waiting: false }) }); this.session?.wire(up); },
     });
     const pause = 200, ears = new Ears(pause), before: ArrayBuffer[] = [], stop = await microphone(stream, (x) => {
       if (gone() || !this.wire) return;
