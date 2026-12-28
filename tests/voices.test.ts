@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
 import { DRAWINGS } from "@/lib/lessons";
 import { AFTER_LINES } from "@/live/after";
@@ -6,7 +7,12 @@ import { LIVE } from "@/live/books";
 import { HINDI } from "@/live/says";
 import { always } from "@/live/words";
 import type { Sound } from "@/live/sound";
-import { Voices } from "@/live/voices";
+import { FULL, Voices } from "@/live/voices";
+import type { Lang } from "@/lib/languages";
+import { ours } from "@/server/lines";
+import { VOICE, voiceMark } from "@/server/voice";
+
+const clip = (lang: Lang, said: string) => createHash("sha1").update(voiceMark(lang) + said).digest("hex").slice(0, 12) + ".mp3";
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -22,7 +28,15 @@ test("leaving the lesson cancels later requests for unrecorded speech", async ()
   await vi.runAllTimersAsync();
   expect(load.mock.calls).toEqual([["First"]]);
 });
-test("every sentence a lesson loads is recorded in English, Hindi and Tamil, and none that it can never say", () => {
+test("every step, every ending and the common lines are recorded in every language, in the words written for it and by the person who speaks it now", () => {
+  const all = [...always(), ...DRAWINGS.flatMap((d) => [...d.stages.map((s) => s.say), d.done])].sort();
+  for (const lang of Object.keys(VOICE) as Lang[]) if (!FULL.includes(lang)) {
+    const kept = JSON.parse(readFileSync(`public/voices/${lang}/index.json`, "utf8")) as Record<string, { said: string; file: string }>; expect(Object.keys(kept).sort(), lang).toEqual(all);
+    for (const [line, { said, file }] of Object.entries(kept)) { expect(said, `${lang}: ${line}`).toBe(ours(line, lang)); expect(file).toBe(clip(lang, said)); expect(statSync(`public/voices/${lang}/${file}`).size, `${lang}: ${line}`).toBeGreaterThan(4000); }
+    expect(readdirSync(`public/voices/${lang}`).filter((f) => f.endsWith(".mp3")).sort()).toEqual([...new Set(Object.values(kept).map((k) => k.file))].sort());
+  }
+});
+test("English, Hindi and Tamil also have what it says about a finished drawing, and nothing it can never say", () => {
   const all = [...always(), ...DRAWINGS.flatMap((d) => [...d.stages.map((s) => s.say), d.done]), ...AFTER_LINES].sort(); expect(DRAWINGS.some((d) => LIVE[d.id].lines)).toBe(false); expect(always(true).length).toBeGreaterThan(always().length);
   for (const lang of ["en-IN", "hi-IN", "ta-IN"]) { const kept = JSON.parse(readFileSync(`public/voices/${lang}/index.json`, "utf8")) as Record<string, { said: string; file: string }>; expect(Object.keys(kept).sort(), lang).toEqual(all); expect(readdirSync(`public/voices/${lang}`).filter((f) => f.endsWith(".mp3")).sort()).toEqual(Object.values(kept).map((k) => k.file).sort()); if (lang === "hi-IN") for (const s of all) expect(kept[s].said).toBe(HINDI[s]); }
 });

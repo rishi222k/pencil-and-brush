@@ -1,0 +1,374 @@
+{
+ "That looks good.": {
+  "said": "നന്നായിട്ടുണ്ട്.",
+  "file": "1220e3a836e3.mp3"
+ },
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "Drawing മുഴുവൻ കാണാൻ പറ്റുന്നില്ല. ഒരു second കൈ ഒന്ന് മാറ്റൂ.",
+  "file": "aa6236baef53.mp3"
+ },
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "ഇപ്പോ ശരിക്ക് മനസ്സിലാകുന്നില്ല. കുറച്ചുകൂടി വരയ്ക്കൂ, ഞാൻ ഒന്നുകൂടി നോക്കാം.",
+  "file": "bf937efa5f78.mp3"
+ },
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "ഈ step-ന്റെ ഒന്നും page-ൽ ഇതുവരെ ഇല്ല. തിരക്കൊന്നുമില്ല.",
+  "file": "813adeb25bb3.mp3"
+ },
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "ഇപ്പോ എനിക്ക് കേൾക്കാൻ പറ്റുന്നില്ല, പക്ഷേ page കാണാം. വരച്ചുകൊണ്ടിരിക്കൂ.",
+  "file": "4f3ade99b3aa.mp3"
+ },
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "Marks കാണുന്നുണ്ട്. ഇഷ്ടമുള്ളത്ര ഇട്ടോളൂ, എന്നിട്ട് next പറയൂ.",
+  "file": "14be467c6afc.mp3"
+ },
+ "One second.": {
+  "said": "ഒരു second.",
+  "file": "3aab12634d85.mp3"
+ },
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "ഇതുവരെ ശരിക്ക് കാണാൻ പറ്റുന്നില്ല. വരച്ചുകൊണ്ടിരിക്കൂ, കണ്ടാൽ ഉടനെ പറയാം.",
+  "file": "e06f6a3da6a3.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "ഇപ്പോഴും clear അല്ല. Page കുറച്ച് ചരിക്കൂ, അല്ലെങ്കിൽ light ഒരു side-ലേക്ക് മാറ്റൂ.",
+  "file": "2c0a1a7e8194.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "Page-ൽ light അടിക്കുന്നുണ്ട്, അതുകൊണ്ട് ആ ഭാഗം കാണുന്നില്ല. കുറച്ചൊന്ന് ചരിക്കൂ.",
+  "file": "5d59aaf33b3c.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "ഇവിടെ കുറച്ച് ഇരുട്ടാണ്. ഒരു side-ൽ lamp വെച്ചാൽ നന്നായി കാണാം.",
+  "file": "7a055ddddfdf.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "Sorry, അത് miss ആയി. ഒന്നുകൂടി ചോദിക്കൂ.",
+  "file": "bfd2bbd096e5.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "ശരി, നമുക്ക് തിരിച്ചു പോകാം.",
+  "file": "0bd67b1f32f2.mp3"
+ },
+ "Take your time.": {
+  "said": "പതുക്കെ മതി, തിരക്കില്ല.",
+  "file": "ac4a1a8f6add.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "ഞാൻ ഇവിടെയുണ്ട്, നിങ്ങളുടെ page കാണാൻ പറ്റുന്നുണ്ട്.",
+  "file": "17f4a0cc5b8e.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "നിങ്ങളുടെ paper-ലും ഇതേ light lines വരയ്ക്കൂ. എന്നിട്ട് ഓരോ box ആയി നോക്കി വരയ്ക്കൂ.",
+  "file": "d75f77b680f4.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "ഇതിന് paper നീളത്തിൽ വെക്കൂ, page ഏതാണ്ട് മുഴുവനും use ചെയ്യൂ.",
+  "file": "9bc24feaf188.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "ഇതിന് paper കുറുകെ തിരിച്ചു വെക്കൂ, page ഏതാണ്ട് മുഴുവനും use ചെയ്യൂ.",
+  "file": "455b36d100ee.mp3"
+ },
+ "Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.": {
+  "said": "ആദ്യം കൈ ഒന്ന് warm up ചെയ്യാം. മുകളിൽ ഒരു row ചരിഞ്ഞ lines ഇടൂ. ഓരോന്നും ഒറ്റ quick stroke.",
+  "file": "3332c57e9f5c.mp3"
+ },
+ "Under that, draw a row of S curves. Press at the start, then lift off.": {
+  "said": "അതിന്റെ താഴെ ഒരു row S curves വരയ്ക്കൂ. തുടക്കത്തിൽ അമർത്തൂ, പിന്നെ pencil പൊക്കൂ.",
+  "file": "bd46d91682c7.mp3"
+ },
+ "Now a row of circles. Draw each one in one go. Keep them about the same size.": {
+  "said": "ഇനി ഒരു row circles. ഓരോന്നും ഒറ്റയടിക്ക് വരയ്ക്കൂ. എല്ലാം ഏകദേശം ഒരേ size മതി.",
+  "file": "347a6592643b.mp3"
+ },
+ "Last step. Draw a row of ovals. Lean them all the same way.": {
+  "said": "Last step. ഒരു row ovals വരയ്ക്കൂ. എല്ലാം ഒരേ side-ലേക്ക് ചരിക്കൂ.",
+  "file": "a4b2d95d2092.mp3"
+ },
+ "That's your hand warmed up. Every sketch you make is built from these four.": {
+  "said": "കൈ warm up ആയി. നിങ്ങൾ വരയ്ക്കുന്ന ഏത് sketch-ഉം ഈ നാലെണ്ണത്തിൽ നിന്നാണ് വരുന്നത്.",
+  "file": "54a6d0a5594a.mp3"
+ },
+ "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
+  "said": "മുകളിൽ left-ൽ ഒരു box വരയ്ക്കാം. ആദ്യം ഒരു flat diamond. താഴേക്ക് മൂന്ന് lines ഇട്ട് അവ join ചെയ്യൂ.",
+  "file": "501e0cce269c.mp3"
+ },
+ "Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.": {
+  "said": "അതിന്റെ അടുത്ത് ഒരു cylinder വരയ്ക്കൂ, can പോലെ. മുകളിൽ ഒരു oval, താഴേക്ക് രണ്ട് lines, അടിയിൽ ഒരു curve.",
+  "file": "7212d241806d.mp3"
+ },
+ "Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.": {
+  "said": "Box-ന്റെ താഴെ ഒരു cone വരയ്ക്കൂ. ഒരു point-ൽ നിന്ന് താഴേക്ക് രണ്ട് lines ഇടൂ. ഒരു curve കൊണ്ട് അവ join ചെയ്യൂ.",
+  "file": "704f9539eec3.mp3"
+ },
+ "Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.": {
+  "said": "Last step. Cone-ന്റെ അടുത്ത് ഒരു pyramid വരയ്ക്കൂ. ഒരു point-ൽ നിന്ന് താഴേക്ക് മൂന്ന് lines, പിന്നെ അറ്റങ്ങൾ join ചെയ്യൂ.",
+  "file": "809d41cace80.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "നാല് solid shapes, അതും വെറും lines കൊണ്ട്. Room-ൽ ഒന്ന് ചുറ്റും നോക്കൂ, എല്ലായിടത്തും ഇവ കാണാം.",
+  "file": "5741fbd44a8f.mp3"
+ },
+ "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
+  "said": "Page-ന് കുറുകെ ഒരു നീണ്ട line വരയ്ക്കൂ, നടുവിൽ നിന്ന് കുറച്ച് മുകളിൽ. ആ line-ന്റെ നടുക്ക് ഒരു dot ഇടൂ.",
+  "file": "278ada90621b.mp3"
+ },
+ "Now draw three squares. Two go under the line, one left and one right. One goes above the dot.": {
+  "said": "ഇനി മൂന്ന് squares വരയ്ക്കൂ. രണ്ടെണ്ണം line-ന്റെ താഴെ, ഒന്ന് left-ൽ, ഒന്ന് right-ൽ. ഒരെണ്ണം dot-ന്റെ മുകളിൽ.",
+  "file": "72eadac4f722.mp3"
+ },
+ "Take the two lower squares. Draw light lines from their corners to the dot. Then close each box.": {
+  "said": "താഴത്തെ രണ്ട് squares എടുക്കൂ. അവയുടെ corners-ൽ നിന്ന് dot വരെ light lines ഇടൂ. പിന്നെ ഓരോ box-ഉം close ചെയ്യൂ.",
+  "file": "85494cb66df0.mp3"
+ },
+ "Last step. Do the same with the top square. Start from its bottom corners.": {
+  "said": "Last step. മുകളിലെ square-ലും ഇതുപോലെ ചെയ്യൂ. അതിന്റെ താഴത്തെ corners-ൽ നിന്ന് തുടങ്ങൂ.",
+  "file": "a3bbec9beac4.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "ഒരു dot, പിന്നെ മൂന്ന് flat squares, അത് boxes ആയി മാറി. Perspective ഇങ്ങനെയാണ് work ചെയ്യുന്നത്.",
+  "file": "8af6c3b50992.mp3"
+ },
+ "Draw a long box across the page. Split it into four parts.": {
+  "said": "Page-ന് കുറുകെ നീണ്ട ഒരു box വരയ്ക്കൂ. അത് നാല് ഭാഗമാക്കൂ.",
+  "file": "e85e3246c2cc.mp3"
+ },
+ "Leave the first box white. Fill the last box, on the right. Make it really dark.": {
+  "said": "ആദ്യത്തെ box white ആയി വിടൂ. Right-ലെ last box നിറയ്ക്കൂ. നല്ല dark ആക്കൂ.",
+  "file": "3794bb3775ed.mp3"
+ },
+ "Now fill the two in the middle. First a light grey, then a darker one.": {
+  "said": "ഇനി നടുവിലെ രണ്ടെണ്ണം നിറയ്ക്കൂ. ആദ്യം ഒരു light grey, പിന്നെ കുറച്ചുകൂടി dark.",
+  "file": "8eca69612d5d.mp3"
+ },
+ "Last step. Shade one long strip under the boxes. Start white, and slowly go dark.": {
+  "said": "Last step. Boxes-ന്റെ താഴെ നീണ്ട ഒരു strip shade ചെയ്യൂ. White-ൽ തുടങ്ങി പതുക്കെ dark ആക്കൂ.",
+  "file": "7d1f4de77cc1.mp3"
+ },
+ "Those are all the shades you need. Shading is only putting them in the right places.": {
+  "said": "നിങ്ങൾക്ക് വേണ്ട shades ഇത്രയേ ഉള്ളൂ. Shading എന്നു പറഞ്ഞാൽ ഇവ ശരിയായ സ്ഥലത്ത് ഇടുന്നതാണ്, അത്രേയുള്ളൂ.",
+  "file": "68743c37621e.mp3"
+ },
+ "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
+  "said": "ഒരു light plus ഇടൂ, വീതി കൂട്ടി, ഉയരം കുറച്ച്. അറ്റങ്ങൾ join ചെയ്ത് diamond ആക്കൂ. താഴേക്ക് മൂന്ന് lines ഇട്ട് അവയും join ചെയ്യൂ.",
+  "file": "ff62b55d6bf4.mp3"
+ },
+ "The light comes from the upper left. Leave the top white. Shade the left side light grey.": {
+  "said": "Light മുകളിൽ left-ൽ നിന്നാണ്. മുകൾഭാഗം white ആയി വിടൂ. Left side-ൽ light grey ഇടൂ.",
+  "file": "ba503037e383.mp3"
+ },
+ "Now shade the right side, much darker. Keep the edge between the two sides sharp.": {
+  "said": "ഇനി right side shade ചെയ്യൂ, വളരെ dark ആയി. രണ്ട് side-ന്റെയും ഇടയിലെ edge sharp ആയി ഇരിക്കട്ടെ.",
+  "file": "78a1ae0817a8.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.": {
+  "said": "Last step. Table-ൽ shadow വരയ്ക്കൂ, right-ൽ. Box-ന്റെ അടുത്ത് ഏറ്റവും dark ആക്കൂ.",
+  "file": "50fb64a23db0.mp3"
+ },
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ box ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
+  "file": "1bc6bfdce0c1.mp3"
+ },
+ "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
+  "said": "ഒരു light plus ഇടൂ. ഇനി നാല് അറ്റത്തും തൊടുന്ന ഒരു വലിയ circle വരയ്ക്കൂ. Shadow-ക്ക് right-ൽ സ്ഥലം വിടൂ.",
+  "file": "a42db6a1fcdb.mp3"
+ },
+ "The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.": {
+  "said": "Light മുകളിൽ left-ൽ നിന്നാണ്. താഴെ right-ൽ light grey ഇടൂ, തടിച്ച ഒരു ചന്ദ്രനെ പോലെ.",
+  "file": "f29cdb101353.mp3"
+ },
+ "Now make it round. Add soft layers, lighter each time. Leave one spot white.": {
+  "said": "ഇനി ഇത് round ആക്കാം. Soft layers ഇടൂ, ഓരോ തവണയും light ആക്കി. ഒരു spot white ആയി വിടൂ.",
+  "file": "5bb21e62648d.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.": {
+  "said": "Last step. Table-ൽ shadow വരയ്ക്കൂ, right-ൽ. Ball-ന്റെ താഴെ ഏറ്റവും dark ആക്കൂ.",
+  "file": "7b3b9c6a7e58.mp3"
+ },
+ "And that's your ball. Hold it up and look at it from a little further away.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ ball ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
+  "file": "2113c995976f.mp3"
+ },
+ "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
+  "said": "മൂന്ന് light circles-ൽ തുടങ്ങാം. രണ്ടെണ്ണം മുകളിൽ, ഒരെണ്ണം താഴെ. ഓരോന്നും ഓരോ head ആകും.",
+  "file": "63ca38b8196d.mp3"
+ },
+ "Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.": {
+  "said": "ഇനി ഓരോ മുഖവും എങ്ങോട്ടാണ് നോക്കുന്നതെന്ന് കാണിക്കാം. പുരികത്തിന് കുറുകെ ഒരു വളഞ്ഞ line ഇടൂ. നടുവിലൂടെ താഴേക്ക് ഒരെണ്ണം കൂടി.",
+  "file": "574485a20592.mp3"
+ },
+ "Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.": {
+  "said": "ഓരോ circle-ന്റെയും താഴെ താടിയെല്ല് വരയ്ക്കൂ. Straight strokes, താടി വരെ. കഴുത്തിന് രണ്ട് lines ഇടൂ.",
+  "file": "aff364c3ef0d.mp3"
+ },
+ "Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.": {
+  "said": "ഓരോ head-ന്റെയും side flat ആക്കി ഒരു ചെറിയ ചെവി ഇടൂ. മൂക്കിന് ഒരു wedge, വായയ്ക്ക് ഒരു line.",
+  "file": "bc1b50dcd609.mp3"
+ },
+ "Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.": {
+  "said": "Last step. ഓരോ head-ന് ചുറ്റും ചെറിയ straight strokes ഇടൂ. പിന്നെ side-ലും താടിയെല്ലിന്റെ താഴെയും shade ചെയ്യൂ.",
+  "file": "9ffc083c31c7.mp3"
+ },
+ "One head, from three angles. Now you can turn a face any way you like.": {
+  "said": "ഒരേ head, മൂന്ന് angles-ൽ നിന്ന്. ഇനി മുഖം ഇഷ്ടമുള്ള വശത്തേക്ക് തിരിക്കാം.",
+  "file": "adf7a583475f.mp3"
+ },
+ "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
+  "said": "നിങ്ങളുടെ left ഉള്ളംകൈ നോക്കൂ. അത് ഒരു box പോലെ വരയ്ക്കൂ, മുകളിൽ വീതി കൂട്ടി. താഴെ കൈക്കുഴയ്ക്ക് രണ്ട് lines ഇടൂ.",
+  "file": "ecaa6bd79983.mp3"
+ },
+ "Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.": {
+  "said": "മുകളിൽ നാല് light tubes വരയ്ക്കൂ, വിരലുകൾക്ക്. ഓരോന്നിലും കുറുകെ രണ്ട് ചെറിയ lines ഇടൂ, joints-ന്.",
+  "file": "c8cc444bf466.mp3"
+ },
+ "Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.": {
+  "said": "ഇനി തള്ളവിരൽ. Left side-ൽ താഴെ നിന്ന് തുടങ്ങൂ. ആദ്യം ഒരു wedge, പിന്നെ മുകളിലേക്കും പുറത്തേക്കും രണ്ട് ചെറിയ ഭാഗങ്ങൾ.",
+  "file": "97aa855bb237.mp3"
+ },
+ "Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.": {
+  "said": "ഇനി ശരിക്കുള്ള outline, കുറച്ചുകൂടി dark ആയി. ചെറിയ straight strokes ഇടൂ. ഓരോ joint-ലും ഒരു corner തിരിക്കൂ.",
+  "file": "86a0293ff507.mp3"
+ },
+ "Last step. Draw the creases, and the big lines in the palm. Then shade the right side with quick strokes.": {
+  "said": "Last step. മടക്കുകളും ഉള്ളംകൈയിലെ വലിയ വരകളും ഇടൂ. പിന്നെ right side quick strokes കൊണ്ട് shade ചെയ്യൂ.",
+  "file": "2d503bb81ea0.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
+  "said": "അത്രേയുള്ളൂ, കൈ ready, എല്ലാവർക്കും ബുദ്ധിമുട്ട് തോന്നുന്നത് ഇതാണ്. അടുത്ത തവണ സ്വന്തം കൈ വരയ്ക്കൂ.",
+  "file": "91d5408266f5.mp3"
+ },
+ "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
+  "said": "മുകളിൽ ഒരു ചെറിയ oval വരയ്ക്കൂ, head-ന്. അതിന്റെ അടുത്തുകൂടി നീണ്ട ഒരു curve, താഴെ പാദം വരെ.",
+  "file": "396b06f463ad.mp3"
+ },
+ "Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.": {
+  "said": "Curve-ൽ ഒരു block വരയ്ക്കൂ, വാരിയെല്ലിന്. താഴെ ചെറിയ ഒരെണ്ണം, hips-ന്. അത് മറ്റേ വശത്തേക്ക് ചരിക്കൂ.",
+  "file": "0e25b356d8b2.mp3"
+ },
+ "Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.": {
+  "said": "ഇനി കൈകളും കാലുകളും. നേർത്ത tubes പോലെ വരയ്ക്കൂ. ഓരോ joint-ലും ഒരു ചെറിയ circle ഇടൂ.",
+  "file": "cba14f3e215f.mp3"
+ },
+ "Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.": {
+  "said": "ഇനി ശരിക്കുള്ള outline, കുറച്ചുകൂടി dark ആയി. നീണ്ട straight strokes ഇടൂ. Hips-ലും കാൽമുട്ടിലും ഒരു corner തിരിക്കൂ.",
+  "file": "70581a6c18dc.mp3"
+ },
+ "Last step. Shade the right side of the body with quick strokes. Add a few folds, and a shadow under the foot.": {
+  "said": "Last step. Body-യുടെ right side quick strokes കൊണ്ട് shade ചെയ്യൂ. തുണിയുടെ കുറച്ച് മടക്കുകളും, പാദത്തിന്റെ താഴെ ഒരു shadow-ഉം ഇടൂ.",
+  "file": "0bce8cf21466.mp3"
+ },
+ "A whole body, and it moves. Hold it up and look at it from a little further away.": {
+  "said": "ഒരു body മുഴുവൻ ആയി, അത് അനങ്ങുന്നുമുണ്ട്. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
+  "file": "1c612758d6aa.mp3"
+ },
+ "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
+  "said": "വളരെ light ആയി തുടങ്ങൂ. താഴെ ഒരു വലിയ circle വരയ്ക്കൂ. അതിന്റെ മുകളിൽ ചെറിയ ഒരെണ്ണം, കുറച്ച് overlap ആയി.",
+  "file": "69312735320c.mp3"
+ },
+ "Now draw one outline around both circles. Curve it in at the neck. Add a short stem on top.": {
+  "said": "ഇനി രണ്ട് circles-നും ചുറ്റും ഒരൊറ്റ outline വരയ്ക്കൂ. Neck-ൽ അകത്തേക്ക് വളയ്ക്കൂ. മുകളിൽ ഒരു ചെറിയ stem ഇടൂ.",
+  "file": "043cef11525a.mp3"
+ },
+ "Time to shade. The light comes from the upper left. Put a light grey on the right side, and on the table.": {
+  "said": "ഇനി shade ചെയ്യാം. Light മുകളിൽ left-ൽ നിന്നാണ്. Right side-ൽ light grey ഇടൂ, table-ലും.",
+  "file": "34382722d146.mp3"
+ },
+ "Now make it round. Bring the grey across in soft layers, lighter each time. Leave one spot white.": {
+  "said": "ഇനി ഇത് round ആക്കാം. Grey soft layers ആയി മുന്നോട്ട് കൊണ്ടുപോകൂ, ഓരോ തവണയും light ആക്കി. ഒരു spot white ആയി വിടൂ.",
+  "file": "b43ff15d6503.mp3"
+ },
+ "Last step, the darkest parts. Press harder under the pear, low on the right side, and on the stem.": {
+  "said": "Last step, ഏറ്റവും dark ഭാഗങ്ങൾ. Pear-ന്റെ താഴെയും, right side-ൽ താഴെയും, stem-ലും നന്നായി അമർത്തൂ.",
+  "file": "99db19c5960d.mp3"
+ },
+ "And that's your pear. Hold it up and look at it from a little further away.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ pear ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
+  "file": "9a3999447918.mp3"
+ },
+ "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
+  "said": "വളരെ light ആയി തുടങ്ങൂ. മുകളിൽ right-ലേക്ക് ഒരു നീണ്ട curve വരയ്ക്കൂ. അതിന് ചുറ്റും നീണ്ട ഒരു leaf shape ഇടൂ. താഴെ ഭാഗം വെറുതെ വിടൂ.",
+  "file": "ed4e606c1236.mp3"
+ },
+ "Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.": {
+  "said": "ഇനി ശരിക്കുള്ള edge. Leaf shape-ന്റെ കൂടെ പോകൂ. ശരിക്കുള്ള feather പോലെ കുറച്ച് നേർത്ത gaps വിടൂ.",
+  "file": "b12a6a75de16.mp3"
+ },
+ "Fill it with quick strokes. Start at the middle line, sweep out to the edge, and lift off.": {
+  "said": "Quick strokes കൊണ്ട് നിറയ്ക്കൂ. നടുവിലെ line-ൽ തുടങ്ങൂ, edge വരെ വീശൂ, pencil പൊക്കൂ.",
+  "file": "ccb921a228e6.mp3"
+ },
+ "Add a second layer. Use short strokes, close to the middle line. It should get darker there.": {
+  "said": "ഒരു layer കൂടി ഇടൂ. ചെറിയ strokes, നടുവിലെ line-ന്റെ അടുത്ത്. അവിടെ കൂടുതൽ dark ആകണം.",
+  "file": "9d174bd6d4aa.mp3"
+ },
+ "Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.": {
+  "said": "Last step. കുറച്ച് dark bands ഇടൂ. Tip dark ആക്കൂ. താഴെ കുറച്ച് loose fluff ഇടൂ.",
+  "file": "3e239acc4eef.mp3"
+ },
+ "And that's your feather. Hold it up and look at it from a little further away.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ feather ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
+  "file": "36c5c70463f8.mp3"
+ },
+ "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
+  "said": "വളരെ light ആയി തുടങ്ങൂ. Body-ക്ക് ഒരു വലിയ oval വരയ്ക്കൂ. Tip വരെ ഒരു cone, opening-ന് ഒരു ചെറിയ oval.",
+  "file": "bc932e6d5ab2.mp3"
+ },
+ "Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.": {
+  "said": "ഇനി ആ shapes-ന്റെ മുകളിൽ ശരിക്കുള്ള outline വരയ്ക്കൂ. Tip-ന്റെ അടുത്ത് കുറച്ച് ചരിഞ്ഞ lines ഇടൂ, rings-ന്.",
+  "file": "6edb65909429.mp3"
+ },
+ "Next, the ribs. Draw curved lines down the shell. Bend them with its shape.": {
+  "said": "അടുത്തത് ribs. Shell-ൽ മുകളിൽ നിന്ന് താഴേക്ക് വളഞ്ഞ lines ഇടൂ. അതിന്റെ shape-ന്റെ കൂടെ വളയ്ക്കൂ.",
+  "file": "cbc2226c1d8a.mp3"
+ },
+ "Time to shade. Put a light grey on the lower right, inside the opening, and on the table.": {
+  "said": "ഇനി shade ചെയ്യാം. താഴെ right-ൽ light grey ഇടൂ, opening-ന്റെ ഉള്ളിലും, table-ലും.",
+  "file": "fbf4c7b81c1d.mp3"
+ },
+ "Now make it look round. Go darker towards the lower right. Leave the upper left bright.": {
+  "said": "ഇനി ഇത് round ആക്കാം. താഴെ right-ലേക്ക് പോകുന്തോറും dark ആക്കൂ. മുകളിൽ left bright ആയി വിടൂ.",
+  "file": "61e66ad043f8.mp3"
+ },
+ "Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.": {
+  "said": "Last step, ഏറ്റവും dark ഭാഗങ്ങൾ. Opening-ന്റെ ഉള്ളിലും, rings-ന്റെ ഇടയിലും, shell-ന്റെ താഴെയും നന്നായി അമർത്തൂ.",
+  "file": "d8b3ef28b87e.mp3"
+ },
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ shell ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
+  "file": "834045bbbf5e.mp3"
+ },
+ "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
+  "said": "വളരെ light ആയി തുടങ്ങൂ. കുറുകെ ഒരു line, താഴേക്ക് ഒരു line. അതിന്റെ മുകളിൽ വീതിയുള്ള ഒരു lemon shape വരയ്ക്കൂ.",
+  "file": "fad4575eda3d.mp3"
+ },
+ "Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.": {
+  "said": "നടുവിൽ ഒരു വലിയ circle വരയ്ക്കൂ. അതിന്റെ മുകൾഭാഗം lid-ന്റെ അടിയിലാക്കൂ. ഉള്ളിൽ ഒരു ചെറിയ circle, light-ന് ഒരു കുഞ്ഞു window-ഉം.",
+  "file": "23f51b5c3aeb.mp3"
+ },
+ "Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.": {
+  "said": "ഇനി lids. കണ്ണിന് മുകളിൽ ഒരു നീണ്ട fold, താഴെ ഒരു നേർത്ത rim. ആ രണ്ട് straight lines മായ്ക്കൂ.",
+  "file": "ceba8f1694c6.mp3"
+ },
+ "Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.": {
+  "said": "കണ്ണിന്റെ രണ്ട് corners-ലും വളരെ light ആയി shade ചെയ്യൂ. പിന്നെ മുകളിലെ lid-ന്റെ താഴെ ഒരു soft shadow ഇടൂ.",
+  "file": "76b35e39d971.mp3"
+ },
+ "Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.": {
+  "said": "ചെറിയ circle dark ആയി നിറയ്ക്കൂ. Window white ആയി വിടൂ. വലിയ circle വരെ നേർത്ത lines ഇടൂ, പിന്നെ അതിന്റെ edge dark ആക്കൂ.",
+  "file": "2049038ebd9f.mp3"
+ },
+ "Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.": {
+  "said": "കണ്ണിന് ചുറ്റുമുള്ള skin shade ചെയ്യൂ. Fold-ലും അകത്തെ corner-ന്റെ അടുത്തും കൂടുതൽ dark ആക്കൂ. ബാക്കി fade ആയി പോകട്ടെ.",
+  "file": "8db1033a9043.mp3"
+ },
+ "Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.": {
+  "said": "Last step, lashes. Lid-ൽ തുടങ്ങൂ, മുകളിലേക്കും പുറത്തേക്കും വളയ്ക്കൂ, pencil പൊക്കൂ. താഴെ ചെറിയവ ഇടൂ.",
+  "file": "d56c39f7204d.mp3"
+ },
+ "And the eye is done. Hold it up and look at it from a little further away.": {
+  "said": "അത്രേയുള്ളൂ, കണ്ണ് ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
+  "file": "7e6c2fbf729c.mp3"
+ }
+}

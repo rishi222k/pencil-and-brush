@@ -8,7 +8,8 @@ import { reservePhotos } from "@/server/photos";
 import { SIZE_LINES } from "@/server/lines";
 import { LINES, untagged } from "@/live/words";
 import { FACTS_HINDI, HINDI, SAYS } from "@/live/says";
-import { drawing } from "@/lib/lessons";
+import { drawing, DRAWINGS } from "@/lib/lessons";
+import { PARTS, termsFor } from "@/live/terms";
 // The limits are checked with round prices of their own, so a new price list from Sarvam does not change what is tested.
 vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 }, PRICE: { letter: 0.003, translatedLetter: 0.005, clip: 0.25, secondHeard: 30 / 3600, meaning: 0.01, look: 0.15, answer: 0.02 } }));
 
@@ -38,7 +39,7 @@ beforeAll(async () => {
     else { mouths++; open++; w.on("close", () => open--); w.on("message", (d) => { const m = JSON.parse(String(d)); if (m.type === "config") setup = m.data; if (m.type === "text") { voiced.push(m.data.text); w.send(JSON.stringify({ type: "audio", data: { audio: Buffer.alloc(480).toString("base64") } })); } if (m.type === "flush") w.send('{"type":"event"}'); }); }
   }));
   await new Promise<void>((ok) => sarvam.listen(0, "127.0.0.1", ok)); process.env.SARVAM_BASE_URL = `http://127.0.0.1:${port(sarvam)}`;
-  ours = new WebSocketServer({ maxPayload: TALK_PAYLOAD, port: 0, host: "127.0.0.1" }); ours.on("connection", (w, q) => talk(w, q.url === "/en" ? "en-IN" : "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; })); await new Promise((ok) => ours.once("listening", ok));
+  ours = new WebSocketServer({ maxPayload: TALK_PAYLOAD, port: 0, host: "127.0.0.1" }); ours.on("connection", (w, q) => talk(w, /^\/(en|od)/.test(q.url!) ? (q.url!.startsWith("/en") ? "en-IN" : "od-IN") : "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; }, new URL(q.url!, "http://x").searchParams.get("lesson") ?? "")); await new Promise((ok) => ours.once("listening", ok));
 });
 afterAll(() => { ours.clients.forEach((c) => c.terminate()); ours.close(); sarvam.closeAllConnections(); sarvam.close(); });
 const realTime = Date.now;
@@ -143,7 +144,17 @@ test("a pet name or a tag at the end never reaches the voice", async () => {
   expect(["Add the fin along its back, da.", "That gill looks natural, no?", "Move the eye up, my friend!", "Maybe add some scales, yes?"].map(untagged)).toEqual(["Add the fin along its back.", "That gill looks natural.", "Move the eye up.", "Maybe add some scales."]);
   for (const fine of ["Yes, the tail is on the left, right by the edge.", "No, that is the side fin.", "Is it the top one, or the side one?"]) expect(untagged(fine)).toBe(fine);
 });
-test("English is heard with the words people use while drawing", async () => { const en = await call("/en"), hi = await call(); expect(decodeURIComponent(asks[0]!)).toContain("you+mean+like+this"); expect(asks[1]).not.toContain("keyterms"); en.w.close(); hi.w.close(); });
+test("each drawing is heard with its own words, there from the first moment of the connection", async () => {
+  const terms = (url: string) => JSON.parse(new URL(url, "http://x").searchParams.get("keyterms") ?? "[]") as string[], calls = [await call("/en?lesson=hand"), await call("/en?lesson=eye"), await call("/?lesson=eye"), await call("/od?lesson=eye"), await call("/en?lesson=constructor")], [hand, eye, hindi, odia, strange] = asks.map(terms);
+  expect(hand).toEqual(expect.arrayContaining(["you mean like this", "thumb", "knuckle", "HB"])); expect(hand).not.toContain("iris");
+  expect(eye).toEqual(expect.arrayContaining(["iris", "pupil"])); expect(eye).not.toContain("knuckle");
+  expect(hindi).toContain("iris"); expect(hindi).not.toContain("you mean like this"); expect(odia).toEqual([]);
+  expect(strange).toContain("you mean like this"); expect(strange).not.toContain("iris"); calls.forEach((c) => c.w.close());
+});
+test("every drawing has words to listen for, within what Saaras takes", () => {
+  expect(Object.keys(PARTS).sort()).toEqual(DRAWINGS.map((d) => d.id).sort());
+  for (const d of DRAWINGS) for (const lang of ["en-IN", "hi-IN"]) { const t = termsFor(d.id, lang); expect(t.length).toBeGreaterThan(5); expect(t.length).toBeLessThanOrEqual(50); expect(new Set(t).size).toBe(t.length); expect(t.every((w) => w.length <= 64)).toBe(true); }
+});
 
 test("when someone speaks, the old answer stops, and none of it arrives under the next one's name", async () => {
   const c = await call(); slow = 60; c.send(answer); await c.until("voice"); c.send({ t: "hush" }); const n = c.sound.length; await wait(250);

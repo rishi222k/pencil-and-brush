@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { ENGLISH_NAME, type Lang } from "../src/lib/languages.ts";
 import { YOU } from "../src/live/words.ts";
-import { plain, tidy, WORK } from "./lines-rules.ts";
+import { plain, tidy, titled, WORK } from "./lines-rules.ts";
 import { sarvam, wait } from "./voice/key.ts";
 const system = (lang: Lang) => `You write the lines of an app that sits beside someone while they sketch on paper with a pencil. Say each line in ${ENGLISH_NAME[lang]}, the way friendly people in a city talk today: short, light, modern, easy. This is not a translation. Say what a person beside them would really say. Use ${YOU[lang]}. Always use short spoken word forms, never written, literary or newspaper ones, and never sound like customer care.
 Keep everyday English words in English letters, as people do: light, shadow, dark, edge, left, right, circle, oval, line, shape, side, body, tip, page, table, step, next, pear, feather, shell, stem, stroke, layer, shade, grey, white, box, ball, square, cylinder, cone, pyramid, dot, point, corner, curve, row, strip, diamond, moon, ring, rib, rim, opening, window, fold, lashes. Write the ${ENGLISH_NAME[lang]} words in their own script. Do not put in more English than people really use.
@@ -20,13 +20,13 @@ if (process.argv[1]?.endsWith("lines.ts")) {
   const langs = (process.argv[2]?.split(",") ?? Object.keys(YOU)) as Lang[], keys = Object.keys(WORK.hindi); mkdirSync(WORK.folder, { recursive: true }); let calls = 0;
   const one = async (lang: Lang) => {
     const file = `${WORK.folder}/${lang}.json`, had: Record<string, string> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, note: Record<string, string> = {};
-    for (const k of keys) if (had[k]) { had[k] = tidy(had[k]); const bad = WORK.wrong(lang, k, had[k]); if (bad) { note[k] = bad; delete had[k]; } }
+    for (const k of keys) if (had[k]) { had[k] = titled(k, tidy(had[k])); const bad = WORK.wrong(lang, k, had[k]); if (bad) { note[k] = bad; delete had[k]; } }
     const save = () => writeFileSync(file, JSON.stringify(Object.fromEntries(keys.filter((k) => had[k]).map((k) => [k, had[k]])), null, 1) + "\n"); save();
     for (let go = 0; go < 6; go++) {
       const todo = keys.filter((k) => !had[k]); if (!todo.length) break;
       for (let i = 0; i < todo.length; i += 12) {
         const some = todo.slice(i, i + 12); calls++; const got = await write(lang, some, some.map((k) => note[k] ?? ""));
-        some.forEach((k, n) => { const said = tidy(got[n]), bad = WORK.wrong(lang, k, said); if (bad) note[k] = bad; else had[k] = said; }); save(); await wait(1500); // one at a time and slowly: people using the app share this limit
+        some.forEach((k, n) => { const said = titled(k, tidy(got[n])), bad = WORK.wrong(lang, k, said); if (bad) note[k] = bad; else had[k] = said; }); save(); await wait(1500); // one at a time and slowly: people using the app share this limit
       }
     }
     console.log(lang, keys.filter((k) => had[k]).length, "of", keys.length, keys.filter((k) => !had[k]).map((k) => `\n   ${k}: ${note[k]}`).join(""));

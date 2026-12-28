@@ -1,7 +1,6 @@
 import { post } from "./api";
 import { straighten } from "./paper";
 import { capture, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, photo, watchHands, type PhoneCamera } from "./camera";
-import { hasRecordings } from "../live/voices";
 import type { Lang } from "./languages";
 import { DRAWINGS, type Drawing } from "./lessons";
 import { lookBack, type LookBack } from "./look-back";
@@ -116,7 +115,7 @@ export class Lesson {
     const mode: LessonState["mode"] = this.services.sarvam ? "sarvam" : "steps";
     const listen = this.services.sarvam && useMic;
     this.mic = new LessonMic(p => this.set(p));
-    this.voice = this.services.sarvam ? new Voice() : hasRecordings(lang) ? new Voice(lang) : null;
+    this.voice = new Voice(this.services.sarvam ? undefined : lang);
     this.set({ ...START, drawing, screen: "lesson", mode, lang, status: "connecting", note: listen ? "Allow the camera and microphone to draw and talk." : "Allow the camera so I can see" });
     this.voice?.prepare(drawing.stages[from].say, lang).catch(() => {});
 

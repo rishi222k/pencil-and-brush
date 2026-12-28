@@ -1,0 +1,374 @@
+{
+ "That looks good.": {
+  "said": "ಚೆನ್ನಾಗಿದೆ.",
+  "file": "6a476bb09442.mp3"
+ },
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "ಪೂರ್ತಿ drawing ಕಾಣ್ತಿಲ್ಲ. ಒಂದು second ಕೈ ಪಕ್ಕಕ್ಕೆ ತಗೊಳ್ಳಿ.",
+  "file": "f36deaae51d3.mp3"
+ },
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "ಇನ್ನೂ ಸರಿಯಾಗಿ ಗೊತ್ತಾಗ್ತಿಲ್ಲ. ಇನ್ನೂ ಸ್ವಲ್ಪ ಬಿಡಿಸಿ, ಮತ್ತೆ ನೋಡ್ತೀನಿ.",
+  "file": "4703442dd926.mp3"
+ },
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "ಈ step ಗೆ page ಮೇಲೆ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಅವಸರ ಏನಿಲ್ಲ.",
+  "file": "24a3452320f6.mp3"
+ },
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "ಈಗ ನಿಮ್ಮ voice ಕೇಳಿಸ್ತಿಲ್ಲ, ಆದ್ರೆ page ಕಾಣ್ತಿದೆ. ಬಿಡಿಸ್ತಾ ಇರಿ.",
+  "file": "f62c9d91ea89.mp3"
+ },
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "ನಿಮ್ಮ marks ಕಾಣಿಸ್ತಾ ಇದೆ. ಎಷ್ಟು ಬೇಕೋ ಅಷ್ಟು ಹಾಕಿ, ಆಮೇಲೆ next ಅನ್ನಿ.",
+  "file": "52e832598594.mp3"
+ },
+ "One second.": {
+  "said": "ಒಂದು second.",
+  "file": "71556a7d90b2.mp3"
+ },
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "ಇನ್ನೂ ಸರಿಯಾಗಿ ಕಾಣ್ತಿಲ್ಲ. ಬಿಡಿಸ್ತಾ ಇರಿ, ಕಂಡ ತಕ್ಷಣ ಹೇಳ್ತೀನಿ.",
+  "file": "ad85a66988df.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "ಇನ್ನೂ clear ಆಗಿ ಕಾಣ್ತಿಲ್ಲ. page ಸ್ವಲ್ಪ tilt ಮಾಡಿ, ಇಲ್ಲಾ light-ನ ಒಂದು side-ಗೆ ಇಡಿ.",
+  "file": "f230a4e397a5.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "page ಮೇಲೆ light ಹೊಳೀತಿದೆ, ಅದಕ್ಕೆ ಆ ಜಾಗ ಕಾಣ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ tilt ಮಾಡಿ.",
+  "file": "55828a27025d.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "ಇಲ್ಲಿ ಸ್ವಲ್ಪ ಕತ್ತಲೆ ಇದೆ. ಒಂದು side ಅಲ್ಲಿ lamp ಇಟ್ರೆ ಚೆನ್ನಾಗಿ ಕಾಣುತ್ತೆ.",
+  "file": "fdc430532bea.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "sorry, ಅದು miss ಆಯ್ತು. ಇನ್ನೊಂದು ಸಲ ಕೇಳಿ.",
+  "file": "a5061ddf74be.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "ಸರಿ, ಹಿಂದೆ ಹೋಗೋಣ.",
+  "file": "8e376bb430b2.mp3"
+ },
+ "Take your time.": {
+  "said": "ಆರಾಮಾಗಿ ಮಾಡಿ, ಅವಸರ ಏನಿಲ್ಲ.",
+  "file": "eb28f124f64a.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "ನಾನು ಇಲ್ಲೇ ಇದ್ದೀನಿ, ನಿಮ್ಮ page ಕಾಣಿಸ್ತಾ ಇದೆ.",
+  "file": "78c6dc9a37c5.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "ನಿಮ್ಮ paper ಮೇಲೂ ಇದೇ light lines ಹಾಕಿ. ಆಮೇಲೆ ಒಂದೊಂದೇ box ನೋಡ್ಕೊಂಡು ಬಿಡಿಸಿ.",
+  "file": "d3a745703907.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "ಇದಕ್ಕೆ paper-ನ ಉದ್ದಕ್ಕೆ ಇಟ್ಕೊಳ್ಳಿ, ಹೆಚ್ಚು ಕಮ್ಮಿ ಪೂರ್ತಿ page use ಮಾಡಿ.",
+  "file": "2cb21cee81eb.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "ಇದಕ್ಕೆ paper-ನ ಅಡ್ಡಕ್ಕೆ ತಿರುಗಿಸಿ ಇಟ್ಕೊಳ್ಳಿ, ಹೆಚ್ಚು ಕಮ್ಮಿ ಪೂರ್ತಿ page use ಮಾಡಿ.",
+  "file": "91056b6fa429.mp3"
+ },
+ "Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.": {
+  "said": "ಮೊದಲು ಕೈ warm up ಮಾಡೋಣ. ಮೇಲೆ ಒಂದು row slanted lines ಹಾಕಿ. ಪ್ರತಿಯೊಂದೂ ಒಂದೇ quick stroke ಅಲ್ಲಿ.",
+  "file": "53dbc36c7f64.mp3"
+ },
+ "Under that, draw a row of S curves. Press at the start, then lift off.": {
+  "said": "ಅದರ ಕೆಳಗೆ ಒಂದು row S curves ಹಾಕಿ. ಶುರುನಲ್ಲಿ press ಮಾಡಿ, ಆಮೇಲೆ pencil ಎತ್ತಿ ಬಿಡಿ.",
+  "file": "340f89cd8e7e.mp3"
+ },
+ "Now a row of circles. Draw each one in one go. Keep them about the same size.": {
+  "said": "ಈಗ ಒಂದು row circles. ಪ್ರತಿಯೊಂದನ್ನೂ ಒಂದೇ ಸಲಕ್ಕೆ ಹಾಕಿ. ಎಲ್ಲಾ ಹೆಚ್ಚು ಕಮ್ಮಿ ಒಂದೇ size ಇರ್ಲಿ.",
+  "file": "bf8b10384041.mp3"
+ },
+ "Last step. Draw a row of ovals. Lean them all the same way.": {
+  "said": "Last step. ಒಂದು row ovals ಹಾಕಿ. ಎಲ್ಲಾನೂ ಒಂದೇ ಕಡೆ ವಾಲಿಸಿ.",
+  "file": "522197586f14.mp3"
+ },
+ "That's your hand warmed up. Every sketch you make is built from these four.": {
+  "said": "ಕೈ warm up ಆಯ್ತು. ನೀವು ಮಾಡೋ ಪ್ರತಿ sketch ಕೂಡ ಈ ನಾಲ್ಕರಿಂದಲೇ ಬರೋದು.",
+  "file": "ed598f68be15.mp3"
+ },
+ "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
+  "said": "ಮೇಲೆ left ಅಲ್ಲಿ ಒಂದು box ಹಾಕೋಣ. ಮೊದಲು ಒಂದು flat diamond. ಕೆಳಗೆ ಮೂರು lines ಹಾಕಿ, ಅದನ್ನ ಸೇರಿಸಿ.",
+  "file": "a9023bf4addc.mp3"
+ },
+ "Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.": {
+  "said": "ಅದರ ಪಕ್ಕದಲ್ಲಿ ಒಂದು cylinder ಹಾಕಿ, can ತರ. ಮೇಲೆ ಒಂದು oval, ಕೆಳಗೆ ಎರಡು lines, ತೀರಾ ಕೆಳಗೆ ಒಂದು curve.",
+  "file": "15cedcd90ccc.mp3"
+ },
+ "Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.": {
+  "said": "Box ಕೆಳಗೆ ಒಂದು cone ಹಾಕಿ. ಒಂದು point ಇಂದ ಎರಡು lines ಕೆಳಗೆ ಹಾಕಿ. ಅದನ್ನ ಒಂದು curve ಇಂದ ಸೇರಿಸಿ.",
+  "file": "29eb457d6fd3.mp3"
+ },
+ "Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.": {
+  "said": "Last step. Cone ಪಕ್ಕದಲ್ಲಿ ಒಂದು pyramid ಹಾಕಿ. ಒಂದು point ಇಂದ ಮೂರು lines ಕೆಳಗೆ, ಆಮೇಲೆ ಅದರ ends ಸೇರಿಸಿ.",
+  "file": "6dc759174e01.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "ನಾಲ್ಕು solid shapes, ಬರೀ lines ಅಷ್ಟೇ. Room ಸುತ್ತ ಒಂದು ಸಲ ನೋಡಿ, ಎಲ್ಲಾ ಕಡೆ ಇವೇ ಕಾಣ್ಸುತ್ತೆ.",
+  "file": "98c0aedaac4e.mp3"
+ },
+ "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
+  "said": "Page ಅಡ್ಡಕ್ಕೆ ಒಂದು ಉದ್ದ line ಹಾಕಿ, ಮಧ್ಯಕ್ಕಿಂತ ಸ್ವಲ್ಪ ಮೇಲೆ. ಆ line ಮಧ್ಯದಲ್ಲಿ ಒಂದು dot ಇಡಿ.",
+  "file": "21f8f0223e9d.mp3"
+ },
+ "Now draw three squares. Two go under the line, one left and one right. One goes above the dot.": {
+  "said": "ಈಗ ಮೂರು squares ಹಾಕಿ. ಎರಡು line ಕೆಳಗೆ, ಒಂದು left ಅಲ್ಲಿ, ಒಂದು right ಅಲ್ಲಿ. ಇನ್ನೊಂದು dot ಮೇಲೆ.",
+  "file": "d1a1029aa8e5.mp3"
+ },
+ "Take the two lower squares. Draw light lines from their corners to the dot. Then close each box.": {
+  "said": "ಕೆಳಗಿನ ಎರಡು squares ತಗೊಳ್ಳಿ. ಅದರ corners ಇಂದ dot ವರೆಗೆ light lines ಹಾಕಿ. ಆಮೇಲೆ ಒಂದೊಂದೇ box close ಮಾಡಿ.",
+  "file": "ddb6effcd820.mp3"
+ },
+ "Last step. Do the same with the top square. Start from its bottom corners.": {
+  "said": "Last step. ಮೇಲಿನ square ಗೂ ಅದೇ ತರ ಮಾಡಿ. ಅದರ ಕೆಳಗಿನ corners ಇಂದ ಶುರು ಮಾಡಿ.",
+  "file": "b8e02349880f.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "ಒಂದು dot, ಮತ್ತೆ ಮೂರು flat squares boxes ಆಗ್ಬಿಡ್ತು. Perspective ಕೆಲಸ ಮಾಡೋದು ಹೀಗೇ.",
+  "file": "8f9becb7a5aa.mp3"
+ },
+ "Draw a long box across the page. Split it into four parts.": {
+  "said": "Page ಅಡ್ಡಕ್ಕೆ ಒಂದು ಉದ್ದ box ಹಾಕಿ. ಅದನ್ನ ನಾಲ್ಕು ಭಾಗ ಮಾಡಿ.",
+  "file": "1a13712a020f.mp3"
+ },
+ "Leave the first box white. Fill the last box, on the right. Make it really dark.": {
+  "said": "ಮೊದಲನೇ box white ಬಿಡಿ. Right ಅಲ್ಲಿರೋ last box ತುಂಬಿ. ತುಂಬಾ dark ಮಾಡಿ.",
+  "file": "5871365fa7fd.mp3"
+ },
+ "Now fill the two in the middle. First a light grey, then a darker one.": {
+  "said": "ಈಗ ಮಧ್ಯದ ಎರಡೂ ತುಂಬಿ. ಮೊದಲು light grey, ಆಮೇಲೆ ಇನ್ನೊಂದು ಸ್ವಲ್ಪ dark.",
+  "file": "9bfd340a4ab3.mp3"
+ },
+ "Last step. Shade one long strip under the boxes. Start white, and slowly go dark.": {
+  "said": "Last step. Boxes ಕೆಳಗೆ ಒಂದು ಉದ್ದ strip shade ಮಾಡಿ. White ಇಂದ ಶುರು ಮಾಡಿ, ನಿಧಾನಕ್ಕೆ dark ಮಾಡಿ.",
+  "file": "39e513ad4657.mp3"
+ },
+ "Those are all the shades you need. Shading is only putting them in the right places.": {
+  "said": "ನಿಮಗೆ ಬೇಕಾಗಿರೋ shades ಇಷ್ಟೇ. Shading ಅಂದ್ರೆ ಇದನ್ನ ಸರಿಯಾದ ಜಾಗದಲ್ಲಿ ಹಾಕೋದು, ಅಷ್ಟೇ.",
+  "file": "3854328c80c5.mp3"
+ },
+ "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
+  "said": "ಒಂದು light plus ಹಾಕಿ, ಅಗಲವಾಗಿ, ಎತ್ತರ ಕಮ್ಮಿ. ಅದರ ends ಸೇರಿಸಿ diamond ಮಾಡಿ. ಕೆಳಗೆ ಮೂರು lines ಹಾಕಿ, ಅದನ್ನೂ ಸೇರಿಸಿ.",
+  "file": "c18378e186b1.mp3"
+ },
+ "The light comes from the upper left. Leave the top white. Shade the left side light grey.": {
+  "said": "Light ಮೇಲೆ left ಇಂದ ಬರ್ತಿದೆ. ಮೇಲ್ಭಾಗ white ಬಿಡಿ. Left side ಗೆ light grey ಹಾಕಿ.",
+  "file": "303efd358aa9.mp3"
+ },
+ "Now shade the right side, much darker. Keep the edge between the two sides sharp.": {
+  "said": "ಈಗ right side shade ಮಾಡಿ, ಇನ್ನೂ ತುಂಬಾ dark ಆಗಿ. ಎರಡು sides ಮಧ್ಯದ edge sharp ಆಗಿರ್ಲಿ.",
+  "file": "724f5d84f517.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.": {
+  "said": "Last step. Table ಮೇಲೆ shadow ಹಾಕಿ, right ಅಲ್ಲಿ. Box ಪಕ್ಕದಲ್ಲಿ ಎಲ್ಲಕ್ಕಿಂತ dark ಮಾಡಿ.",
+  "file": "cfa84dd5495e.mp3"
+ },
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "ನಿಮ್ಮ box ಆಯ್ತು. ಅದನ್ನ ಮೇಲೆ ಹಿಡ್ಕೊಂಡು ಸ್ವಲ್ಪ ದೂರದಿಂದ ನೋಡಿ.",
+  "file": "1c22a981c25c.mp3"
+ },
+ "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
+  "said": "ಒಂದು light plus ಹಾಕಿ. ಈಗ ಅದರ ನಾಲ್ಕೂ ends ಗೆ ತಾಗೋ ತರ ಒಂದು ದೊಡ್ಡ circle ಹಾಕಿ. Shadow ಗೆ right ಅಲ್ಲಿ ಜಾಗ ಬಿಡಿ.",
+  "file": "f250fc52ee7d.mp3"
+ },
+ "The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.": {
+  "said": "Light ಮೇಲೆ left ಇಂದ ಬರ್ತಿದೆ. ಕೆಳಗೆ right ಅಲ್ಲಿ light grey ಹಾಕಿ, ದಪ್ಪ ಚಂದ್ರನ ತರ.",
+  "file": "687a788ba8da.mp3"
+ },
+ "Now make it round. Add soft layers, lighter each time. Leave one spot white.": {
+  "said": "ಈಗ ಇದನ್ನ round ಮಾಡೋಣ. Soft layers ಹಾಕಿ, ಪ್ರತಿ ಸಲ ಇನ್ನೂ light ಆಗಿ. ಒಂದು spot white ಬಿಡಿ.",
+  "file": "12d7a1f33bac.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.": {
+  "said": "Last step. Table ಮೇಲೆ shadow ಹಾಕಿ, right ಅಲ್ಲಿ. Ball ಕೆಳಗೆ ಎಲ್ಲಕ್ಕಿಂತ dark ಮಾಡಿ.",
+  "file": "1cf9de79ea74.mp3"
+ },
+ "And that's your ball. Hold it up and look at it from a little further away.": {
+  "said": "ಅಷ್ಟೇ, ನಿಮ್ಮ ball ready. ಅದನ್ನ ಮೇಲೆ ಎತ್ತಿ ಸ್ವಲ್ಪ ದೂರದಿಂದ ನೋಡಿ.",
+  "file": "df31a5c0e5ff.mp3"
+ },
+ "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
+  "said": "ಮೂರು light circles ಇಂದ ಶುರು ಮಾಡಿ. ಮೇಲೆ ಎರಡು, ಕೆಳಗೆ ಒಂದು. ಪ್ರತಿಯೊಂದೂ ಒಂದು head ಆಗುತ್ತೆ.",
+  "file": "7d45f3ea188e.mp3"
+ },
+ "Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.": {
+  "said": "ಈಗ ಪ್ರತಿ ಮುಖ ಎಲ್ಲಿ ನೋಡ್ತಿದೆ ಅಂತ ತೋರಿಸೋಣ. ಹುಬ್ಬಿಗೆ ಅಡ್ಡಕ್ಕೆ ಒಂದು curved line ಹಾಕಿ. ಮಧ್ಯದಲ್ಲಿ ಮೇಲಿಂದ ಕೆಳಗೆ ಇನ್ನೊಂದು.",
+  "file": "3fb1891608b0.mp3"
+ },
+ "Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.": {
+  "said": "ಪ್ರತಿ circle ಕೆಳಗೆ ದವಡೆ ಹಾಕಿ. Straight strokes ಅಲ್ಲಿ, ಗದ್ದದವರೆಗೆ. ಕುತ್ತಿಗೆಗೆ ಎರಡು lines ಹಾಕಿ.",
+  "file": "f1d12639ff55.mp3"
+ },
+ "Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.": {
+  "said": "ಪ್ರತಿ head-ನ side flat ಮಾಡಿ, ಒಂದು ಸಣ್ಣ ಕಿವಿ ಹಾಕಿ. ಮೂಗಿಗೆ ಒಂದು wedge, ಬಾಯಿಗೆ ಒಂದು line ಹಾಕಿ.",
+  "file": "3eb97a714ad0.mp3"
+ },
+ "Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.": {
+  "said": "Last step. ಪ್ರತಿ head ಸುತ್ತ ಚಿಕ್ಕ straight strokes ಹಾಕಿ. ಆಮೇಲೆ side ಗೆ, ಮತ್ತೆ ದವಡೆ ಕೆಳಗೆ shade ಮಾಡಿ.",
+  "file": "93c21c4f4a97.mp3"
+ },
+ "One head, from three angles. Now you can turn a face any way you like.": {
+  "said": "ಒಂದೇ head, ಮೂರು angles ಇಂದ. ಇನ್ಮೇಲೆ ಮುಖನ ನಿಮಗೆ ಬೇಕಾದ ಕಡೆ ತಿರುಗಿಸಬಹುದು.",
+  "file": "19ecd8bad47f.mp3"
+ },
+ "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
+  "said": "ನಿಮ್ಮ left ಅಂಗೈ ನೋಡಿ. ಅದನ್ನ ಒಂದು box ತರ ಬಿಡಿಸಿ, ಮೇಲೆ ಅಗಲವಾಗಿ. ಕೆಳಗೆ ಮಣಿಕಟ್ಟಿಗೆ ಎರಡು lines ಹಾಕಿ.",
+  "file": "20dbbfa9bba3.mp3"
+ },
+ "Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.": {
+  "said": "ಮೇಲೆ ನಾಲ್ಕು light tubes ಹಾಕಿ, ಬೆರಳುಗಳಿಗೆ. ಪ್ರತಿಯೊಂದರ ಮೇಲೆ ಅಡ್ಡಕ್ಕೆ ಎರಡು ಚಿಕ್ಕ lines ಹಾಕಿ, joints ಗೆ.",
+  "file": "dfa012a514fe.mp3"
+ },
+ "Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.": {
+  "said": "ಈಗ ಹೆಬ್ಬೆರಳು. Left side ಅಲ್ಲಿ ಕೆಳಗಿಂದ ಶುರು ಮಾಡಿ. ಮೊದಲು ಒಂದು wedge, ಆಮೇಲೆ ಮೇಲೆ ಹೊರಗೆ ಹೋಗೋ ಎರಡು ಚಿಕ್ಕ ಭಾಗ.",
+  "file": "a06b310023eb.mp3"
+ },
+ "Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.": {
+  "said": "ಈಗ ನಿಜವಾದ outline, ಸ್ವಲ್ಪ dark ಆಗಿ. ಚಿಕ್ಕ straight strokes ಹಾಕಿ. ಪ್ರತಿ joint ಅಲ್ಲಿ ಒಂದು corner ತಿರುಗಿಸಿ.",
+  "file": "2742dfc21a37.mp3"
+ },
+ "Last step. Draw the creases, and the big lines in the palm. Then shade the right side with quick strokes.": {
+  "said": "Last step. ಮಡಿಕೆಗಳು, ಮತ್ತೆ ಅಂಗೈಯ ದೊಡ್ಡ ಗೆರೆಗಳನ್ನ ಹಾಕಿ. ಆಮೇಲೆ right side ಗೆ quick strokes ಇಂದ shade ಮಾಡಿ.",
+  "file": "625741b9f651.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
+  "said": "ಅಷ್ಟೇ, ಕೈ ready, ಎಲ್ಲರಿಗೂ ಕಷ್ಟ ಅನ್ಸೋದು ಇದೇ. Next time, ನಿಮ್ಮ ಕೈನೇ ಬಿಡಿಸಿ.",
+  "file": "e7326624a4c2.mp3"
+ },
+ "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
+  "said": "ಮೇಲೆ ಒಂದು ಸಣ್ಣ oval ಹಾಕಿ, head ಗೆ. ಅದರ ಪಕ್ಕದಿಂದ ಒಂದು ಉದ್ದ curve, ಕೆಳಗೆ ಪಾದದವರೆಗೆ ಹಾಕಿ.",
+  "file": "da7213ab188d.mp3"
+ },
+ "Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.": {
+  "said": "Curve ಮೇಲೆ ಒಂದು block ಹಾಕಿ, ಪಕ್ಕೆಲುಬಿಗೆ. ಅದರ ಕೆಳಗೆ hips ಗೆ ಇನ್ನೂ ಸಣ್ಣದು. ಅದನ್ನ ಇನ್ನೊಂದು ಕಡೆ ವಾಲಿಸಿ.",
+  "file": "7befc7fdb6a7.mp3"
+ },
+ "Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.": {
+  "said": "ಈಗ ಕೈ ಕಾಲು. ತೆಳು tubes ತರ ಹಾಕಿ. ಪ್ರತಿ joint ಅಲ್ಲಿ ಒಂದು ಸಣ್ಣ circle ಇಡಿ.",
+  "file": "be8d4b1132b7.mp3"
+ },
+ "Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.": {
+  "said": "ಈಗ ನಿಜವಾದ outline, ಸ್ವಲ್ಪ dark ಆಗಿ. ಉದ್ದ straight strokes ಹಾಕಿ. Hips ಮತ್ತೆ ಮಂಡಿ ಹತ್ತಿರ ಒಂದು corner ತಿರುಗಿಸಿ.",
+  "file": "9f7913756d36.mp3"
+ },
+ "Last step. Shade the right side of the body with quick strokes. Add a few folds, and a shadow under the foot.": {
+  "said": "Last step. Body-ನ right side ಗೆ quick strokes ಇಂದ shade ಮಾಡಿ. ಬಟ್ಟೆಯ ಸ್ವಲ್ಪ ಮಡಿಕೆ, ಮತ್ತೆ ಪಾದದ ಕೆಳಗೆ ಒಂದು shadow ಹಾಕಿ.",
+  "file": "007e5b8ecbc9.mp3"
+ },
+ "A whole body, and it moves. Hold it up and look at it from a little further away.": {
+  "said": "ಪೂರ್ತಿ body ಆಯ್ತು, ಅದು move ಕೂಡ ಆಗ್ತಿದೆ. ಅದನ್ನ ಮೇಲೆ ಎತ್ತಿ ಸ್ವಲ್ಪ ದೂರದಿಂದ ನೋಡಿ.",
+  "file": "e2e37747dc9e.mp3"
+ },
+ "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
+  "said": "ತುಂಬಾ light ಆಗಿ ಶುರು ಮಾಡಿ. ಕೆಳಗಡೆ ಒಂದು ದೊಡ್ಡ circle ಹಾಕಿ. ಅದರ ಮೇಲೆ ಒಂದು ಸಣ್ಣದು, ಸ್ವಲ್ಪ overlap ಆಗೋ ತರ.",
+  "file": "31277cd48d5d.mp3"
+ },
+ "Now draw one outline around both circles. Curve it in at the neck. Add a short stem on top.": {
+  "said": "ಈಗ ಎರಡೂ circles ಸುತ್ತ ಒಂದೇ outline ಹಾಕಿ. Neck ಹತ್ತಿರ ಒಳಗೆ ಬಗ್ಗಿಸಿ. ಮೇಲೆ ಒಂದು ಸಣ್ಣ stem ಹಾಕಿ.",
+  "file": "2c76949a155b.mp3"
+ },
+ "Time to shade. The light comes from the upper left. Put a light grey on the right side, and on the table.": {
+  "said": "ಈಗ shade ಮಾಡೋಣ. Light ಮೇಲೆ left ಇಂದ ಬರ್ತಿದೆ. Right side ಅಲ್ಲಿ light grey ಹಾಕಿ, table ಮೇಲೂ.",
+  "file": "79707c89d667.mp3"
+ },
+ "Now make it round. Bring the grey across in soft layers, lighter each time. Leave one spot white.": {
+  "said": "ಈಗ ಇದನ್ನ round ಮಾಡೋಣ. Grey-ನ soft layers ಅಲ್ಲಿ ಮುಂದೆ ತಗೊಂಡು ಹೋಗಿ, ಪ್ರತಿ ಸಲ ಇನ್ನೂ light ಆಗಿ. ಒಂದು spot white ಬಿಡಿ.",
+  "file": "58afa7ac57f4.mp3"
+ },
+ "Last step, the darkest parts. Press harder under the pear, low on the right side, and on the stem.": {
+  "said": "Last step, ಎಲ್ಲಕ್ಕಿಂತ dark ಜಾಗಗಳು. Pear ಕೆಳಗೆ, right side ಅಲ್ಲಿ ಕೆಳಗಡೆ, ಮತ್ತೆ stem ಮೇಲೆ ಜೋರಾಗಿ press ಮಾಡಿ.",
+  "file": "bbc99b9ce66f.mp3"
+ },
+ "And that's your pear. Hold it up and look at it from a little further away.": {
+  "said": "ಅಷ್ಟೇ, ನಿಮ್ಮ pear ready. ಅದನ್ನ ಮೇಲೆ ಎತ್ತಿ ಸ್ವಲ್ಪ ದೂರದಿಂದ ನೋಡಿ.",
+  "file": "d4e8ce173e80.mp3"
+ },
+ "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
+  "said": "ತುಂಬಾ light ಆಗಿ ಶುರು ಮಾಡಿ. ಮೇಲೆ right ಕಡೆಗೆ ಒಂದು ಉದ್ದ curve ಹಾಕಿ. ಅದರ ಸುತ್ತ ಉದ್ದವಾದ leaf shape ಹಾಕಿ. ಕೆಳಗಡೆ ಖಾಲಿ ಬಿಡಿ.",
+  "file": "7cf999e49607.mp3"
+ },
+ "Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.": {
+  "said": "ಈಗ ನಿಜವಾದ edge. Leaf shape follow ಮಾಡಿ. ನಿಜವಾದ feather ತರ ಸ್ವಲ್ಪ ತೆಳು gaps ಬಿಡಿ.",
+  "file": "92baf3659845.mp3"
+ },
+ "Fill it with quick strokes. Start at the middle line, sweep out to the edge, and lift off.": {
+  "said": "Quick strokes ಇಂದ ತುಂಬಿ. ಮಧ್ಯದ line ಇಂದ ಶುರು ಮಾಡಿ, edge ವರೆಗೆ ಎಳೀರಿ, pencil ಎತ್ತಿ ಬಿಡಿ.",
+  "file": "cfa622991777.mp3"
+ },
+ "Add a second layer. Use short strokes, close to the middle line. It should get darker there.": {
+  "said": "ಇನ್ನೊಂದು layer ಹಾಕಿ. ಚಿಕ್ಕ strokes, ಮಧ್ಯದ line ಹತ್ತಿರ. ಅಲ್ಲಿ ಇನ್ನೂ dark ಆಗ್ಬೇಕು.",
+  "file": "947916fbbbf2.mp3"
+ },
+ "Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.": {
+  "said": "Last step. ಸ್ವಲ್ಪ dark bands ಹಾಕಿ. Tip dark ಮಾಡಿ. ಕೆಳಗಡೆ ಸ್ವಲ್ಪ loose fluff ಹಾಕಿ.",
+  "file": "2333ad8c4ee1.mp3"
+ },
+ "And that's your feather. Hold it up and look at it from a little further away.": {
+  "said": "ಅಷ್ಟೇ, ನಿಮ್ಮ feather ready. ಅದನ್ನ ಮೇಲೆ ಎತ್ತಿ ಸ್ವಲ್ಪ ದೂರದಿಂದ ನೋಡಿ.",
+  "file": "eecb1c71c937.mp3"
+ },
+ "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
+  "said": "ತುಂಬಾ light ಆಗಿ ಶುರು ಮಾಡಿ. Body ಗೆ ಒಂದು ದೊಡ್ಡ oval ಹಾಕಿ. Tip ವರೆಗೆ ಒಂದು cone, ಮತ್ತೆ opening ಗೆ ಒಂದು ಸಣ್ಣ oval.",
+  "file": "34eae8820a5c.mp3"
+ },
+ "Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.": {
+  "said": "ಈಗ ಆ shapes ಮೇಲೆ ನಿಜವಾದ outline ಬಿಡಿಸಿ. Tip ಹತ್ತಿರ ಸ್ವಲ್ಪ slanted lines ಹಾಕಿ, rings ಗೆ.",
+  "file": "06a42c8cc03d.mp3"
+ },
+ "Next, the ribs. Draw curved lines down the shell. Bend them with its shape.": {
+  "said": "Next, ribs. Shell ಮೇಲಿಂದ ಕೆಳಗೆ curved lines ಹಾಕಿ. ಅದರ shape ಜೊತೆನೇ ಬಗ್ಗಿಸಿ.",
+  "file": "df8aafe71812.mp3"
+ },
+ "Time to shade. Put a light grey on the lower right, inside the opening, and on the table.": {
+  "said": "ಈಗ shade ಮಾಡೋಣ. ಕೆಳಗೆ right ಕಡೆ light grey ಹಾಕಿ, opening ಒಳಗೂ, table ಮೇಲೂ.",
+  "file": "8f8bbd754bac.mp3"
+ },
+ "Now make it look round. Go darker towards the lower right. Leave the upper left bright.": {
+  "said": "ಈಗ ಇದನ್ನ round ಮಾಡೋಣ. ಕೆಳಗೆ right ಕಡೆ ಹೋಗ್ತಾ dark ಮಾಡಿ. ಮೇಲೆ left ಕಡೆ bright ಆಗೇ ಬಿಡಿ.",
+  "file": "9cf1707da87f.mp3"
+ },
+ "Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.": {
+  "said": "Last step, ಎಲ್ಲಕ್ಕಿಂತ dark ಜಾಗಗಳು. Opening ಒಳಗೆ, rings ಮಧ್ಯೆ, ಮತ್ತೆ shell ಕೆಳಗೆ ಜೋರಾಗಿ press ಮಾಡಿ.",
+  "file": "11e7be8e6023.mp3"
+ },
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "ಅಷ್ಟೇ, ನಿಮ್ಮ shell ready. ಅದನ್ನ ಮೇಲೆ ಎತ್ತಿ ಸ್ವಲ್ಪ ದೂರದಿಂದ ನೋಡಿ.",
+  "file": "d2cd26ea197a.mp3"
+ },
+ "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
+  "said": "ತುಂಬಾ light ಆಗಿ ಶುರು ಮಾಡಿ. ಅಡ್ಡಕ್ಕೆ ಒಂದು line, ಮೇಲಿಂದ ಕೆಳಗೆ ಒಂದು line ಹಾಕಿ. ಅದರ ಮೇಲೆ ಅಗಲವಾದ ಒಂದು lemon shape ಹಾಕಿ.",
+  "file": "9c4474e3fec4.mp3"
+ },
+ "Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.": {
+  "said": "ಮಧ್ಯದಲ್ಲಿ ಒಂದು ದೊಡ್ಡ circle ಹಾಕಿ. ಅದರ ಮೇಲ್ಭಾಗನ lid ಕೆಳಗೆ hide ಮಾಡಿ. ಒಳಗೆ ಒಂದು ಸಣ್ಣ circle, ಮತ್ತೆ light ಗೆ ಒಂದು ಪುಟ್ಟ window ಹಾಕಿ.",
+  "file": "ba39c01e4813.mp3"
+ },
+ "Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.": {
+  "said": "ಈಗ lids. ಕಣ್ಣಿನ ಮೇಲೆ ಒಂದು ಉದ್ದ fold, ಕೆಳಗೆ ಒಂದು ತೆಳು rim ಹಾಕಿ. ಆ ಎರಡು straight lines ಅಳಿಸಿ.",
+  "file": "1c1805e555c8.mp3"
+ },
+ "Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.": {
+  "said": "ಕಣ್ಣಿನ ಎರಡೂ corners ಗೆ ತುಂಬಾ light ಆಗಿ shade ಮಾಡಿ. ಆಮೇಲೆ ಮೇಲಿನ lid ಕೆಳಗೆ ಒಂದು soft shadow ಹಾಕಿ.",
+  "file": "a2723e780ded.mp3"
+ },
+ "Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.": {
+  "said": "ಸಣ್ಣ circle dark ಆಗಿ ತುಂಬಿ. Window white ಬಿಡಿ. ದೊಡ್ಡ circle ವರೆಗೆ ತೆಳು lines ಹಾಕಿ, ಆಮೇಲೆ ಅದರ edge dark ಮಾಡಿ.",
+  "file": "fc5bfa31fe8d.mp3"
+ },
+ "Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.": {
+  "said": "ಕಣ್ಣಿನ ಸುತ್ತ skin ಗೆ shade ಮಾಡಿ. Fold ಉದ್ದಕ್ಕೂ, ಮತ್ತೆ ಒಳಗಿನ corner ಹತ್ರ ಇನ್ನೂ dark ಮಾಡಿ. ಉಳಿದಿದ್ದು fade ಆಗ್ಲಿ.",
+  "file": "cc83820609f5.mp3"
+ },
+ "Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.": {
+  "said": "Last step, lashes. Lid ಇಂದ ಶುರು ಮಾಡಿ, ಮೇಲೆ ಹೊರಗೆ curve ಮಾಡಿ, pencil ಎತ್ತಿ ಬಿಡಿ. ಕೆಳಗೆ ಸಣ್ಣದು ಹಾಕಿ.",
+  "file": "b5be1f890e9a.mp3"
+ },
+ "And the eye is done. Hold it up and look at it from a little further away.": {
+  "said": "ಅಷ್ಟೇ, ಕಣ್ಣು ready. ಅದನ್ನ ಮೇಲೆ ಎತ್ತಿ ಸ್ವಲ್ಪ ದೂರದಿಂದ ನೋಡಿ.",
+  "file": "cbea9d97d924.mp3"
+ }
+}

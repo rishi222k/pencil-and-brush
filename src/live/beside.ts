@@ -263,7 +263,7 @@ export class Beside {
     await getPass(); if (gone()) return;
     this.wire = new Wire(() => {
       const pass = passNow(); if (!pass) void getPass();
-      u.searchParams.set("pass", pass); u.searchParams.set("lang", this.state.lang); return u.href;
+      u.searchParams.set("pass", pass); u.searchParams.set("lang", this.state.lang); u.searchParams.set("lesson", this.state.drawing.id); return u.href;
     }, {
       sent: (m) => this.trial?.sent(m, this.state.lang),
       failed: () => { if (this.trial) this.trial.connectionFailures++; },
