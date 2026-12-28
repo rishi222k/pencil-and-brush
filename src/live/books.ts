@@ -8,6 +8,8 @@ export type Live = {
   where: string[];
   /** What each step adds, part by part, written by a person. The vision model answers for each one, and our code decides what that means. */
   parts: string[][];
+  /** Steps whose last part is in the picture but not in the spoken words, counted from 0. The page is never checked for it, or it would hold back someone who did all they were told. */
+  unasked?: number[];
   /** A part too small to see in a photo of the whole page. The step it is in, counted from 0, and where to look closer before saying anything about it. */
   near?: Record<number, Near>;
   /** What a person would need to know to answer the usual questions: how big, how long, what if it goes wrong. Measured on the picture, or common to drawing lessons. */
@@ -160,12 +162,15 @@ export const LIVE: Record<string, Live> = {
       ["shading on the big round body that goes softly from light to dark", "shading on the smaller rings near the tip"],
       ["the inside of the opening almost black", "dark lines between the rings", "an almost black shadow on the table, right where the shell touches it"],
     ],
+    unasked: [4],
     loose: [3, 4, 5],
   },
 };
 export type Lines = { all: Pt[][]; add: Pt[][] }[];
 /** How many times the model is asked for one check of this step: once, or once more to find a small part and once more to look at it. */
 export const looks = (lesson: unknown, step: unknown) => (typeof lesson === "string" && Object.hasOwn(LIVE, lesson) && LIVE[lesson].near?.[Number(step)] ? 3 : 1);
+/** The parts of a step that have to be on the page before it is finished. */
+export const needed = (lesson: string, step: number) => { const { parts, unasked } = LIVE[lesson]; return unasked?.includes(step) ? parts[step].slice(0, -1) : parts[step]; };
 /** How many questions one photo asks the vision model, and what they cost. Noticing something takes one more. Making sure of it takes two: is it so on their page, and is it so in the picture they follow. Whether something has changed takes one. */
 export const asking = (lesson: unknown, step: unknown, more: { notice?: unknown; sure?: unknown; open?: unknown; before?: unknown } = {}) => {
   const n = looks(lesson, step), notice = more.notice !== true ? 0 : lesson === "box" && Number(step) === 0 ? /* and one more, to measure its lines */ 2 : 1, sure = (notice && more.sure === true ? 2 : 0) + (more.open ? 1 : 0);

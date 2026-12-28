@@ -248,3 +248,10 @@ test("before a step is called finished, a second pair of eyes looks for its like
 test("every step has its pair, and a tip that is short enough to say", () => {
   for (const d of DRAWINGS) d.stages.forEach((_, i) => { const p = PAIRS[`${d.id}-${i + 1}`]; expect(p, `${d.id}-${i + 1}`).toBeTruthy(); expect(p.tip.split(" ").length, p.tip).toBeLessThanOrEqual(22); expect(p.tip).not.toMatch(/\b(too|wrong|image|mistake)\b|\u2014/); });
 });
+test("shell, step 5: the small rings are never asked about, because nobody is told to shade them", async () => {
+  // Rings that were left white held a finished step back for ever.
+  looked = JSON.stringify({ view: "clear", part1: "there", part2: "not_there", enough: true, technique: "working" });
+  expect((await send(check, { ...views, step: 4, live: true })).json).toMatchObject({ there: true, done: 1, need: null });
+  const asked = seen.map((s) => s.body).find((b) => b.includes("part1"))!; expect(asked).toContain(LIVE.shell.parts[4][0]); expect(asked).not.toContain("smaller rings"); expect(asked).not.toContain("part2");
+  looked = JSON.stringify({ view: "clear", part1: "started", enough: false, technique: "working" }); expect((await send(check, { ...views, step: 4, live: true })).json).toMatchObject({ there: false, need: "more 0" }); // the body still has to be shaded
+});
