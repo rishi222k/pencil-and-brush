@@ -12,12 +12,14 @@ import { LIVE } from "@/live/books";
 import { DRAWINGS } from "@/lib/lessons";
 import { AFTER } from "@/live/after";
 import { HINDI, MORE, SAYS } from "@/live/says";
+import { PAIRS } from "@/live/pairs";
+import { ours } from "@/server/lines";
 import { reservePhotos } from "@/server/photos";
 import { newPass } from "@/server/pass";
 
 // A stand-in for Sarvam. It proves what we send, not how well the real models do.
 type Seen = { path: string; headers: Record<string, unknown>; body: string };
-let looked = "", box: object | string = {}, close = "";
+let looked = "", box: object | string = {}, close = "", /** How sure Clef is that the likeliest slip fits the page better. */ slip = 0;
 let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
 /** What the closer look answers: what it sees, whether that is so, and whether it has changed. */
 let beside: Record<"tip" | "doubt" | "same" | "mend", object> = { tip: {}, doubt: {}, same: {}, mend: {} };
@@ -28,7 +30,7 @@ const gemma = (s: Seen) => { const { name, schema } = JSON.parse(s.body).respons
 const replies = new Map<string, object | ((s: Seen) => object)>(Object.entries({
   "/translate": { translated_text: "अनुवाद" }, "/text-to-speech": { audios: ["UklG"] }, "/speech-to-text": { transcript: "next" },
   "/v2/chat/completions": (s: Seen) => ({ choices: [{ message: { content: JSON.parse(s.body).model === "gemma4" ? gemma(s) : " Look at the rim. " } }] }),
-  "/v2/systemone": { answers: { intent: { choice: "next", probabilities: { next: 0.8 } } } },
+  "/v2/systemone": (s: Seen) => JSON.parse(s.body).model === "clef" ? { answers: { first: { choice: "b", probabilities: { a: 1 - slip, b: slip } }, second: { choice: "a", probabilities: { a: slip, b: 1 - slip } } } } : { answers: { intent: { choice: "next", probabilities: { next: 0.8 } } } },
 }));
 beforeAll(async () => {
   server = createServer((q, r) => {
@@ -47,7 +49,7 @@ beforeEach(() => {
   vi.setSystemTime(now += 61_000);
   return () => { vi.useRealTimers(); };
 });
-beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; ip++; process.env.SARVAM_API_KEY = "test"; pass = newPass(); });
+beforeEach(() => { looked = JSON.stringify({ view: "clear", matches: false, note: "The rim is flatter.", x: 500, y: 250 }); seen = []; fail = 0; slip = 0; ip++; process.env.SARVAM_API_KEY = "test"; pass = newPass(); });
 const send = async (h: (r: Request) => Promise<Response>, body: unknown, headers = {}) => {
   const r = await h(new Request("http://app.test/api", { method: "POST", headers: { host: "app.test", origin: "http://app.test", "x-pass": pass, "x-forwarded-for": `10.0.0.${ip}`, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }));
   return { status: r.status, json: await r.json() };
@@ -57,6 +59,10 @@ test("say translates, then speaks", async () => {
   const r = await send(say, { text: "Look at it", lang: "hi-IN" });
   expect(r.json).toEqual({ said: "अनुवाद", audio: "UklG" }); expect(seen.map((s) => s.path)).toEqual(["/translate", "/text-to-speech"]);
   expect(seen[0].headers["api-subscription-key"]).toBe("test");
+});
+test("say translates only the new half of a line, so the half we wrote keeps its meaning", async () => {
+  const own = DRAWINGS.find((d) => d.id === "pear")!.stages[0].say, r = await send(say, { text: `The big circle is round. ${own}`, lang: "ta-IN" });
+  expect(JSON.parse(seen[0].body).input).toBe("The big circle is round."); expect(r.json.said).toBe(`अनुवाद ${ours(own, "ta-IN")}`);
 });
 test("English skips translation", async () => { await send(say, { text: "Look at it", lang: "en-IN" }); expect(seen).toHaveLength(1); });
 const views = { seen: "data:image/jpeg;base64,SEEN", paper: "data:image/jpeg;base64,PAPER", lesson: "shell", step: 2 };
@@ -165,7 +171,7 @@ test("lashes under the eye are too small to see from the whole page, so we look 
   const page = "data:image/jpeg;base64," + (await sharp({ create: { width: 1280, height: 720, channels: 3, background: "#eee" } }).jpeg().toBuffer()).toString("base64"), eye = { ...views, paper: page, lesson: "eye", step: 6, live: true }, words = SAYS.eye[6].parts[1];
   const go = async (parts: object, up: string, where: object | string = { left: 250, top: 300, right: 750, bottom: 500 }) => { looked = JSON.stringify({ view: "clear", part1: "there", part2: "not_there", enough: false, technique: "working", ...parts }); close = up; box = where; seen = []; return (await send(check, eye)).json; };
   const size = async (n: number) => { const c = JSON.parse(seen[n].body).messages[0].content, { width, height } = await sharp(Buffer.from(c.at(-1).image_url.url.split(",")[1], "base64")).metadata(); return [width, height]; };
-  expect(await go({}, "there")).toMatchObject({ there: true, done: 1, need: null, note: TECHNIQUE.eye[6].working }); expect(seen).toHaveLength(3);
+  expect(await go({}, "there")).toMatchObject({ there: true, done: 1, need: null, note: TECHNIQUE.eye[6].working }); expect(seen.filter((x) => x.path !== "/v2/systemone")).toHaveLength(3);
   expect(await size(0)).toEqual([960, 540]); expect(await size(1)).toEqual([960, 540]); expect(await size(2)).toEqual([960, Math.round((960 * 158) / 742)]); // the lower lid and what is below it, cut from the large photo
   expect(await go({}, "not_there")).toMatchObject({ there: false, need: "add 1", part: 1, note: words.add });
   expect(await go({ part2: "there", enough: true }, "not_there")).toMatchObject({ there: false, note: words.add }); // from far away it guessed that they were there
@@ -194,7 +200,7 @@ test("lesson checks share the photo minute with speech, keep priority and recove
   looked = JSON.stringify({ view: "covered", ...Object.fromEntries(LIVE.pear.parts[0].map((_, i) => [`part${i + 1}`, "there"])), enough: true, technique: "working" });
   expect((await send(check, lesson)).status).toBe(200);
   expect(seen).toHaveLength(1);
-  expect(reservePhotos(14, "lesson")).toBeTruthy();
+  expect(reservePhotos(14, "lesson", "someone else")).toBeTruthy();
   expect((await send(check, lesson)).status).toBe(429);
   expect(seen).toHaveLength(1);
   vi.setSystemTime(now += 60_000);
@@ -227,4 +233,31 @@ test("a finished drawing is spoken about in their language, and a page nobody ca
   for (const view of ["covered", "nothing_yet"]) { say(view, "no", "no", "no", "no"); expect((await send(after, end)).json).toEqual({ back: null }); } // nothing to see, so nothing to say
   say("clear", "yes", "great", "yes", "yes"); expect((await send(after, end)).status).toBe(502); seen = []; ip++; pass = newPass(); // six in a minute is all one person gets
   for (const bad of [{ lesson: "fish" }, { paper: "http://x" }, { paper: 7 }]) expect((await send(after, { ...end, ...bad })).status).toBe(400); expect(seen).toHaveLength(0);
+});
+
+test("before a step is called finished, a second pair of eyes looks for its likeliest slip", async () => {
+  // White paper on a brown table, a little from the side.
+  const sheet = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="960" height="540" fill="#7a5a3c"/><path d="M250 60L710 60L790 500L170 500Z" fill="#f6f4f0"/></svg>')).jpeg().toBuffer(), paper = "data:image/jpeg;base64," + sheet.toString("base64");
+  const pear = { ...views, paper, lesson: "pear", step: 0, live: true }, all = { view: "clear", ...Object.fromEntries(LIVE.pear.parts[0].map((_, i) => [`part${i + 1}`, "there"])), enough: true, technique: "working" }, clef = () => seen.filter((x) => x.path === "/v2/systemone");
+  looked = JSON.stringify(all); slip = 0.9; let r = await send(check, pear); expect(r.json).toMatchObject({ there: true, remark: { about: "size", tip: PAIRS["pear-1"].tip } }); expect(clef()).toHaveLength(1); expect(JSON.parse(clef()[0].body).images).toHaveLength(2);
+  slip = 0.4; r = await send(check, pear); expect(r.json.there).toBe(true); expect(r.json.remark).toBeUndefined();
+  // Not finished yet, or no paper to be seen: it isn't asked, and the first look stands.
+  seen = []; slip = 0.9; looked = JSON.stringify({ ...all, part2: "not_there", enough: false }); await send(check, pear); expect(clef()).toHaveLength(0);
+  looked = JSON.stringify(all); r = await send(check, { ...pear, paper: "data:image/jpeg;base64," + (await sharp({ create: { width: 960, height: 540, channels: 3, background: "#7a5a3c" } }).jpeg().toBuffer()).toString("base64") }); expect(clef()).toHaveLength(0); expect(r.json.there).toBe(true);
+});
+test("every step has its pair, and a tip that is short enough to say", () => {
+  for (const d of DRAWINGS) d.stages.forEach((_, i) => { const p = PAIRS[`${d.id}-${i + 1}`]; expect(p, `${d.id}-${i + 1}`).toBeTruthy(); expect(p.tip.split(" ").length, p.tip).toBeLessThanOrEqual(22); expect(p.tip).not.toMatch(/\b(too|wrong|image|mistake)\b|\u2014/); });
+});
+test("shell, step 5: the small rings are never asked about, because nobody is told to shade them", async () => {
+  // Rings that were left white held a finished step back for ever.
+  looked = JSON.stringify({ view: "clear", part1: "there", part2: "not_there", enough: true, technique: "working" });
+  expect((await send(check, { ...views, step: 4, live: true })).json).toMatchObject({ there: true, done: 1, need: null });
+  const asked = seen.map((s) => s.body).find((b) => b.includes("part1"))!; expect(asked).toContain(LIVE.shell.parts[4][0]); expect(asked).not.toContain("smaller rings"); expect(asked).not.toContain("part2");
+  looked = JSON.stringify({ view: "clear", part1: "started", enough: false, technique: "working" }); expect((await send(check, { ...views, step: 4, live: true })).json).toMatchObject({ there: false, need: "more 0" }); // the body still has to be shaded
+});
+test("one visitor can't use up the photo questions that everyone shares, and alone they may have them all", () => {
+  const until = (visitor: string, kind: "lesson" | "extra") => { let n = 0; while (n < 60 && reservePhotos(1, kind, visitor)) n++; return n; };
+  vi.setSystemTime(now += 61_000); expect(until("a", "lesson")).toBe(50);
+  vi.setSystemTime(now += 61_000); expect(reservePhotos(1, "lesson", "b")).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(6); expect(until("b", "lesson")).toBe(19); expect(until("c", "lesson")).toBe(10); // 50 in all
+  vi.setSystemTime(now += 61_000); expect(until("a", "extra")).toBe(35);
 });

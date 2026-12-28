@@ -124,7 +124,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
   useEffect(() => { if (document.activeElement === document.body) main.current?.focus({ preventScroll: true }); }, [main, front]); // the button they pressed may be gone, and the keyboard still needs a place to go on from
   const steps = s.drawing.stages.length, opening = moment === "opening", connecting = s.status === "connecting", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
   const words = scene.words === "line up" ? (camera ? t.lineUp : t.wait) : scene.words === "look" ? t.look : read((scene.words === "line" && aloudOf(s)) || nowOf(s)) || t.wait;
-  const state = opening ? "" : s.micPending ? t.wait : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen ? t.movesOn : t.sayNext) : talks && !s.micPending ? t.micOn : "");
+  const state = opening ? "" : s.micPending ? t.wait : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen && !s.stays && !s.turnedAway ? t.movesOn : t.sayNext) : talks && !s.micPending ? t.micOn : "");
   return (
     <main ref={main} tabIndex={-1} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson outline-none">
       <Glow turn={glow} loud={act.loud} />

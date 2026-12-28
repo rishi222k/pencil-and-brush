@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getPass } from "@/lib/api";
 import { audioMode, MIC_OPTIONS, type PhoneCamera } from "@/lib/camera";
 import { instruction } from "@/lib/lesson-text";
+import { largeOf, strokesOf } from "@/lib/guide";
 import { afterwards } from "@/lib/path";
 import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState, type Services } from "@/lib/lesson";
@@ -13,13 +14,14 @@ import type { Coaching } from "@/live/coaching";
 import { Room } from "@/lib/room";
 import { Voice } from "@/lib/voice";
 import type { Drawing } from "@/lib/lessons";
-import { fresh, store, type Progress } from "@/lib/progress";
+import { fresh, store, type Progress, type Ways } from "@/lib/progress";
 import { Bar } from "./bar";
 import { FirstTime } from "./first-time";
 import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
+import { AWAY, Share } from "./share";
 import { Tilting } from "./sketch";
 import { Step } from "./step";
 import { loadTips, useTips } from "./tips";
@@ -32,7 +34,7 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
     <div className="space-y-2">
       <label id={id} className="font-medium">{label}</label>
       <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
-        <SelectTrigger aria-labelledby={id} className="h-12! w-full rounded-2xl bg-card px-4 text-base"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-labelledby={id} className="h-14! w-full rounded-lg bg-card px-4 text-base"><SelectValue /></SelectTrigger>
         <SelectContent>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
       </Select>
     </div>
@@ -66,8 +68,8 @@ function LookingBack({ s }: { s: LessonState }) {
   );
 }
 
-function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
-  const next = afterwards(progress, s.lang, useTips(s.lang)), { t, read, code } = useLetters(s.lang);
+function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonState; live: boolean; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
+  const next = afterwards(progress, s.lang, useTips(s.lang)), { t, own, read, code } = useLetters(s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl">
       <div className="space-y-5">
@@ -80,6 +82,8 @@ function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonSta
           <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
           {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
+        {/* The photo itself is never mirrored, only shown so. A computer's own camera sees the page from the far side, so there it starts turned round. */}
+        {s.shot && <Share drawing={s.drawing} shot={s.shot} turned={s.facing ? 2 : 0} lang={s.lang} latin={s.lang !== "en-IN" && !own} live={live} onQuiet={onQuiet} />}
         <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
         <LookingBack s={s} />
         {next && <p className="text-lg text-muted-foreground" lang={code}>{read(next)}</p>}
@@ -164,29 +168,32 @@ export function DrawingApp({ services }: { services: Services }) {
   /** Kept with their progress. On a first visit there is nothing to keep it with yet, so it waits here. */
   const [picked, setPicked] = useState<Lang | null>(null), lang = picked ?? progress?.lang ?? "en-IN";
   const setLang = (l: Lang) => { setPicked(l); if (progress) store.set({ ...progress, lang: l }); };
-  const [own, setOwn] = useState(false);
-  const [camera, setCamera] = useState<PhoneCamera>("environment");
-  const [coaching, setCoaching] = useState<Coaching>("balanced");
-  const [useMic, setUseMic] = useState(true);
+  /** The other choices are kept with it, so nobody has to make them again on their next visit. */
+  const [changed, setChanged] = useState<Ways>({}), { own, camera, coaching, mic: useMic } = { own: false, camera: "environment" as PhoneCamera, coaching: "balanced" as Coaching, mic: true, ...progress?.ways, ...changed };
+  const keep = (w: Ways) => { setChanged((c) => ({ ...c, ...w })); if (progress) store.set({ ...progress, ways: { ...progress.ways, ...w } }); };
+  const setOwn = (v: boolean) => keep({ own: v }), setCamera = (v: PhoneCamera) => keep({ camera: v }), setCoaching = (v: Coaching) => keep({ coaching: v }), setUseMic = (v: boolean) => keep({ mic: v });
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
   /** The first-time screens, opened again from the catalog. */
   const [tour, setTour] = useState(false);
   const across = camera === "user";
-  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera, 0, useMic, coaching); };
+  const start = (d: Drawing, from = 0) => { scrollTo(0, 0); void lesson.start(d, lang, camera, from, useMic, coaching); };
   /** They have seen how it works, so it doesn't open by itself again. */
   const met = () => { store.set({ ...(progress ?? fresh()), lang }); setTour(false); };
-  const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
+  const [from, setFrom] = useState(0), begin = (d: Drawing, step = 0) => { setFrom(step); void largeOf(d, step).catch(() => {}); void strokesOf(d).catch(() => {}); /* ready by the time they have set up */ if (ready) start(d, step); else { scrollTo(0, 0); setSetup(d); } };
+  // Where they are is kept as they go, so a reload can bring them back to it. A look at another drawing doesn't wipe it.
+  const at = s.screen === "lesson" ? s.step : -1, what = s.drawing.id;
+  useEffect(() => { if (at > 0 || at === 0 && store.get()?.open?.id === what) store.set({ ...(store.get() ?? fresh()), open: { id: what, step: at, at: Date.now() } }); }, [at, what]);
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
   useEffect(() => { void loadTips(lang); }, [lang]); // before a lesson starts, so its first tip is already in their language
   // Leaving the page must end the camera, the microphone and the open connection.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
-  // Going back on the phone leaves the drawing or the set-up, not the app.
+  // Going back on the phone leaves the drawing or the set-up, not the app. A step back that is still inside, like the one that closes the share sheet, leaves nothing.
   const away = !!setup || s.screen !== "start", entry = useRef(false);
-  useEffect(() => { if (away === entry.current) return; entry.current = away; if (away) history.pushState(null, ""); else history.back(); }, [away]);
-  useEffect(() => { const back = () => { if (!entry.current) return; entry.current = false; setSetup(null); lesson.stop(); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, [lesson]);
+  useEffect(() => { if (away === entry.current) return; entry.current = away; if (away) history.pushState(AWAY, ""); else history.back(); }, [away]);
+  useEffect(() => { const back = (e: PopStateEvent) => { if (!entry.current || e.state?.away) return; entry.current = false; setSetup(null); lesson.stop(); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, [lesson]);
 
   if (s.screen === "start" && setup) return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
@@ -216,17 +223,17 @@ export function DrawingApp({ services }: { services: Services }) {
         </div>
       </div>
       <Bar>
-        <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
+        <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d, from); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
         <p className="text-sm leading-snug text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam. This app does not save them." : "Your camera and the mic test stay on this device."}</p>
       </Bar>
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : <>
-    <Home progress={progress ?? fresh()} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
+    <Home progress={progress ?? fresh()} lang={lang} own={own} live={services.sarvam} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} live={services.sarvam} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching, true); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

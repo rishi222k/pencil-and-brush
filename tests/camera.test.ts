@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { clearer, looksDown, openCamera } from "@/lib/camera";
+import { clearer, keepCamera, looksDown, openCamera } from "@/lib/camera";
 import { DRAWINGS } from "@/lib/lessons";
 import { Room } from "@/lib/room";
 
@@ -24,6 +24,19 @@ test("denying the microphone keeps the selected camera and explains the buttons"
   expect(getUserMedia).toHaveBeenCalledTimes(2);
   expect(getUserMedia.mock.calls[0][0]).toMatchObject({ video: { facingMode: "user" }, audio });
   expect(getUserMedia.mock.calls[1][0]).toMatchObject({ video: { facingMode: "user" }, audio: false });
+});
+
+test("a camera that stops in the middle is said, and opened again once they are back, without touching the microphone", async () => {
+  const cam = () => { let end = () => {}; const track = { stop: vi.fn(), addEventListener: (_: string, f: () => void) => { end = f; } }; return { s: { getVideoTracks: () => [track], getTracks: () => [track] } as unknown as MediaStream, track, end: () => end() }; };
+  const page = { visibilityState: "hidden", seen: [] as (() => void)[], addEventListener: (_: string, f: () => void) => { page.seen.push(f); }, removeEventListener: () => { page.seen = []; } }; vi.stubGlobal("document", page);
+  const one = cam(), two = cam(), three = cam(), did: string[] = [], tick = () => new Promise((ok) => setTimeout(ok)); let left = false;
+  keepCamera(one.s, "environment", () => left, { lost: () => did.push("lost"), back: (s) => did.push(s === two.s ? "back" : "?") });
+  getUserMedia.mockResolvedValueOnce(two.s).mockRejectedValueOnce(new Error("not allowed")).mockResolvedValueOnce(three.s);
+  one.end(); await tick(); expect(did).toEqual(["lost"]); expect(getUserMedia).not.toHaveBeenCalled(); // they are in another app
+  page.visibilityState = "visible"; page.seen.forEach((f) => f()); await tick(); expect(did).toEqual(["lost", "back"]); expect(getUserMedia.mock.calls[0][0]).toMatchObject({ video: { facingMode: "environment" }, audio: false });
+  two.end(); await tick(); expect(did).toEqual(["lost", "back", "lost"]); // turned off for good
+  const last = cam(); keepCamera(last.s, "user", () => left, { lost: () => did.push("lost"), back: () => did.push("?") }); getUserMedia.mockReset().mockImplementationOnce(async () => { left = true; return three.s; });
+  last.end(); await tick(); expect(three.track.stop).toHaveBeenCalled(); expect(did).not.toContain("?"); // they left while it opened
 });
 
 test("an iPhone on silent still plays the voice without the mic, and the mic is only opened in a mode that allows it", async () => {

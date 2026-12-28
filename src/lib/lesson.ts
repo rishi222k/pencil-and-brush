@@ -1,6 +1,6 @@
 import { post } from "./api";
 import { straighten } from "./paper";
-import { capture, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, photo, watchHands, type PhoneCamera } from "./camera";
+import { capture, KEPT, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, photo, watchHands, type PhoneCamera } from "./camera";
 import type { Lang } from "./languages";
 import { DRAWINGS, type Drawing } from "./lessons";
 import { lookBack, type LookBack } from "./look-back";
@@ -46,6 +46,8 @@ export type LessonState = {
   talk: Said[];
   /** This step is there, and we said how to go on. */
   ready: boolean;
+  /** For now the next step won't begin by itself, so the screen says how to go on instead. */
+  stays?: boolean;
   /** Which strokes the drawing shows: one part of the step, or all of it. They play again when `n` changes. */
   show: { part: number | null; n: number };
   /** A quiet message from the app. */
@@ -69,6 +71,8 @@ export type LessonState = {
   micLimit?: boolean;
   /** What the paper is compared with: the picture of this step. */
   seen: string | null;
+  /** Our server is turning looks away for now, because many people draw at once or a limit is full. It cannot move on by itself, so the screen asks them to say next. */
+  turnedAway?: boolean;
   /** The finished paper. */
   shot: string | null;
   /** What works in the finished drawing, and one thing to try. "looking" until the answer is here, and null when there is none. */
@@ -174,7 +178,7 @@ export class Lesson {
   private go(step: number) {
     const { drawing, lang } = this.state; this.lastNote = "";
     if (step >= drawing.stages.length) {
-      let shot: string | null = null, paper = ""; const lies = this.state.half ? 2 : 0; if (this.state.stream && this.video) try { shot = photo(this.video, lies).image; if (this.services.sarvam) paper = photo(this.video, lies, true).image; } catch { /* finishing matters more than the photo */ }
+      let shot: string | null = null, paper = ""; const lies = this.state.half ? 2 : 0; if (this.state.stream && this.video) try { shot = photo(this.video, lies, false, KEPT).image; if (this.services.sarvam) paper = photo(this.video, lies, true).image; } catch { /* finishing matters more than the photo */ }
       store.set(finish(store.get() ?? fresh(), drawing));
       this.set({ screen: "done", step, status: "idle", shot, line: "", after: paper ? "looking" : null }); this.announce(drawing.done);
       if (paper) { const run = this.run; void lookBack(drawing, lang, paper).then((after) => { if (run === this.run) this.set({ after }); }); }

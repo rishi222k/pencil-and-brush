@@ -16,6 +16,7 @@
     "try": "node lab/trace.mjs && node --no-warnings lab/try.ts",
     "lab": "node lab/trace.mjs && node --no-warnings lab/watch.ts last && bash lab/mutate.sh && node --no-warnings lab/limits.ts",
     "lab:voice": "node --no-warnings lab/voice/clips.ts && node --no-warnings lab/voice/interrupt.ts && node --no-warnings lab/voice/ask.ts tail_en,tail_hi,tail_ta,side_en,side_hi,right_en,right_hi,other_en,other_hi 3 && node --no-warnings lab/voice/reconnect.ts && node --no-warnings lab/voice/where.ts",
+    "lab:wishes": "node --no-warnings --experimental-transform-types --import ./lab/resolve.mjs lab/wishes.ts",
     "lab:letters": "node --no-warnings lab/letters.ts test && node --no-warnings lab/letters.ts markertest"
   },
   "dependencies": {

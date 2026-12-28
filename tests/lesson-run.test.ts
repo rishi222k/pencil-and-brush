@@ -52,6 +52,9 @@ const media = vi.fn(async ({ audio }: { audio: unknown }) => ({
 }));
 const clear = { view: "clear", there: true, done: 1, off: null, need: null, part: null, note: "" };
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+/** What the camera sees, 96 by 96. Each call adds a mark to the page. */
+let frame = new Uint8Array(96 * 96 * 4), marks = 0;
+const draw = () => { const n = marks++; frame = frame.slice(); for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) frame.fill(40, 4 * ((12 + Math.floor(n / 8) * 10 + y) * 96 + 12 + (n % 8) * 9 + x), 4 * ((12 + Math.floor(n / 8) * 10 + y) * 96 + 13 + (n % 8) * 9 + x)); };
 async function start(d = DRAWINGS[0]) {
   await room.start(d, "en-IN", "environment");
   await wait();
@@ -73,12 +76,12 @@ beforeEach(() => {
   vi.stubGlobal("location", new URL("https://local.test/?speed"));
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: media } });
-  const data = new Uint8Array(48 * 48 * 4);
-  vi.stubGlobal("document", { visibilityState: "visible", addEventListener() {}, removeEventListener() {}, createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data }) }) }) });
+  frame = new Uint8Array(96 * 96 * 4).fill(200); marks = 0;
+  vi.stubGlobal("document", { visibilityState: "visible", addEventListener() {}, removeEventListener() {}, createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data: frame }) }) }) });
   vi.mocked(post).mockReset().mockResolvedValue(clear);
   track.stop.mockClear(); media.mockClear();
   room = new Room({ talk: "/api/talk", sarvam: true });
-  room.attach({ videoWidth: 640, videoHeight: 480, play: async () => {} } as HTMLVideoElement);
+  room.attach({ videoWidth: 640, videoHeight: 480, readyState: 4, get currentTime() { return Date.now(); }, play: async () => {} } as unknown as HTMLVideoElement);
 });
 afterEach(() => { room.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -92,14 +95,14 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
   await start(drawing);
   const steps = drawing.stages.length;
   for (let step = 0; step < steps; step++) { // nobody taps or says anything
-    expect(room.get()).toMatchObject({ screen: "lesson", step });
+    expect(room.get()).toMatchObject({ screen: "lesson", step }); await wait(1000); draw();
     for (let t = 0; t < 40 && room.get().screen === "lesson" && room.get().step === step; t++) await wait(500);
   }
   expect(room.get()).toMatchObject({ screen: "done", step: steps, trial: {
     camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
   } });
   expect(vi.mocked(post).mock.calls).toEqual([
-    ...drawing.stages.flatMap((_, step) => [{}, { notice: true, sure: true }].map((more) => ["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, ...more }, expect.any(AbortSignal)])),
+    ...drawing.stages.flatMap((_, step) => [{ notice: true }, { notice: true, sure: true }].map((more) => ["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, ...more }, expect.any(AbortSignal)])),
     ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo", seen: `step ${steps - 1}` }, expect.any(AbortSignal)], // one more look, at the finished page, next to the picture they followed
   ]);
   expect(track.stop).toHaveBeenCalled();
@@ -124,7 +127,7 @@ test("it corrects what is on the page without being asked, once, and says when t
   expect(calls().find(c => c.open === "sealed")).toMatchObject({ before: "private photo" });
   expect(told().slice(0, 2)).toEqual([tip, better]); expect(told().filter(t => t === tip)).toHaveLength(1);
   // An answer we cannot read is left out, and the look itself still counts.
-  room.next(); vi.mocked(post).mockResolvedValue({ ...clear, remark: { about: "size", tip: { bad: 1 } } }); await wait(12_000);
+  room.next(); vi.mocked(post).mockResolvedValue({ ...clear, remark: { about: "size", tip: { bad: 1 } } }); await wait(1000); draw(); await wait(12_000);
   expect(room.get().step).toBeGreaterThan(1);
 });
 

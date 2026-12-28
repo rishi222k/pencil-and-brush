@@ -123,7 +123,7 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
               <div className="flex justify-center gap-1.5 md:justify-start" role="img" aria-label={`${at + 1} of 3`}>{TINTS.map((t, i) => <span key={t} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-panel motion-reduce:transition-none ${i === at ? "w-6 bg-foreground" : "w-1.5 bg-foreground/20"}`} />)}</div>
               {at < 2 ? <Button className="h-14 w-full text-lg" onClick={() => go(at + 1)}>{at === 0 ? "Get started" : "Sounds good"}</Button> : <>
                 <Button className="h-14 w-full text-lg" onClick={() => leave(onClose)}>Choose what to draw</Button>
-                <p className="text-sm text-muted-foreground">{live ? "While you draw, your camera and voice go to Sarvam so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
+                <p className="text-sm text-muted-foreground">{live ? "Your camera and voice go to Sarvam so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
               </>}
             </div>
           </div>

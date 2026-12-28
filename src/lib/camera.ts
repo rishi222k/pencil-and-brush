@@ -15,8 +15,11 @@ export const MIC_OPTIONS = { echoCancellation: true, noiseSuppression: false, au
 /** An iPhone on silent mutes the voice unless the page asks for "playback", as a video would. That ends the microphone, so go back to "auto" before opening it. */
 export function audioMode(type: "playback" | "auto") {
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  if (session) session.type = type;
+  if (session) session.type = recording ? "auto" : type;
 }
+let recording = false;
+/** While a caption or a wish is being said, a lesson that is just closing must not switch the sound back, because that would end this microphone too. */
+export function recordingNow(on: boolean) { recording = on; audioMode(on ? "auto" : "playback"); }
 
 /** Keep a separate mic-only grant independent of the camera. A late grant must never
  * start a new recording after the learner has left the lesson. */
@@ -86,10 +89,21 @@ export class LessonMic {
   }
 }
 
+export const NO_CAMERA = "I can't see without the camera, so tap Next after each part.";
+const facing = (camera: PhoneCamera, phone: boolean) => ({ facingMode: phone ? camera : "user", width: { ideal: 1280 }, height: { ideal: 720 } });
+/** The camera can be taken away in the middle: another app wants it, or its cable comes out. Says so, and opens it again as soon as the page is in front. The microphone is left alone. */
+export function keepCamera(stream: MediaStream | null, camera: PhoneCamera, gone: () => boolean, on: { lost: () => void; back: (s: MediaStream) => void }) {
+  stream?.getVideoTracks()[0]?.addEventListener?.("ended", async () => {
+    if (gone()) return; on.lost();
+    if (document.visibilityState !== "visible") await new Promise<void>((ok) => { const seen = () => { if (document.visibilityState !== "visible") return; document.removeEventListener("visibilitychange", seen); ok(); }; document.addEventListener("visibilitychange", seen); });
+    if (gone()) return; const s = await navigator.mediaDevices.getUserMedia({ video: facing(camera, matchMedia("(pointer: coarse)").matches), audio: false }).catch(() => null); if (!s) return;
+    if (gone()) return s.getTracks().forEach((t) => t.stop()); on.back(s); keepCamera(s, camera, gone, on);
+  }, { once: true });
+}
+
 /** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
 export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
-  const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
-  const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
+  const phone = matchMedia("(pointer: coarse)").matches, video = facing(camera, phone), { facingMode } = video;
   let stream: MediaStream | null = null;
   audioMode(audio ? "auto" : "playback");
   try {
@@ -106,7 +120,7 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
   const torch = (track?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch ? false : null;
   const mic = stream?.getAudioTracks().length ? true : null;
   const notes: string[] = [];
-  if (!stream) notes.push("I can't see without the camera, so tap Next after each part.");
+  if (!stream) notes.push(NO_CAMERA);
   else {
     if (phone && actual && actual !== facingMode) notes.push(`I'm using the ${front ? "front" : "back"} camera. Check your paper is in view.`);
     if (audio && !mic) notes.push(NO_MIC);
@@ -116,7 +130,9 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
 
 /** The longest side of a photo we send, in pixels. */
 export const PHOTO = 960;
-/** The same, for a step with a part too small to see from there. */
+/** The photo they keep of their finished page. It stays on the device, so it is as large as the camera gives. */
+export const KEPT = 4096;
+/** The same as `PHOTO`, for a step with a part too small to see from there. */
 export const CLOSE = 1280;
 /** And when the connection is slow. A smaller photo that arrives beats a sharp one that does not. */
 export const SMALL = 640;
