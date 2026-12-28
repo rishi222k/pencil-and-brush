@@ -76,7 +76,7 @@ export class Beside {
   attach = (v: HTMLVideoElement | null) => { this.video = v; if (v && this.state.stream) { v.srcObject = this.state.stream; void v.play().catch(() => {}); } };
 
   private mic = new LessonMic(p => this.set(p));
-  async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0, useMic = true, coaching: Coaching = "balanced") {
+  async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0, useMic = true, coaching: Coaching = "balanced", again = false) {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound()), sharing = shareScreen(this.services.talk);
     this.keep = this.gridded = false;
     this.mic = new LessonMic(p => this.set(p));
@@ -128,7 +128,7 @@ export class Beside {
       live: (id) => { this.telling = null; this.saying = { id, live: true, more: true }; this.sound?.begin(); },
       heard: (t) => { this.film?.note("heard", { t }); this.asked = t; this.before = t; this.put("you", t); this.set({ you: t, ...(!this.state.hearing && !this.state.talking && { waiting: true }) }); if (this.state.note === MISSED) this.set({ note: "" }); }, missed: () => { this.notes?.add("words not understood"); this.set({ note: MISSED }); },
       over: () => this.over(),
-    }, drawing, books.loose, this.sees, from, coaching, from > 0);
+    }, drawing, books.loose, this.sees, from, coaching, again);
     if (this.sees) this.watchHands();
     const notes = (this.notes = new Notes(drawing.id, lang)), hidden = () => { if (document.visibilityState === "hidden") notes.now(); }; notes.at(from);
     document.addEventListener("visibilitychange", hidden); this.undo.push(() => { document.removeEventListener("visibilitychange", hidden); notes.now("left"); });

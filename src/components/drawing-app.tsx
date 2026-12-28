@@ -174,10 +174,13 @@ export function DrawingApp({ services }: { services: Services }) {
   /** The first-time screens, opened again from the catalog. */
   const [tour, setTour] = useState(false);
   const across = camera === "user";
-  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera, 0, useMic, coaching); };
+  const start = (d: Drawing, from = 0) => { scrollTo(0, 0); void lesson.start(d, lang, camera, from, useMic, coaching); };
   /** They have seen how it works, so it doesn't open by itself again. */
   const met = () => { store.set({ ...(progress ?? fresh()), lang }); setTour(false); };
-  const begin = (d: Drawing) => { void largeOf(d, 0).catch(() => {}); void strokesOf(d).catch(() => {}); /* ready by the time they have set up */ if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
+  const [from, setFrom] = useState(0), begin = (d: Drawing, step = 0) => { setFrom(step); void largeOf(d, step).catch(() => {}); void strokesOf(d).catch(() => {}); /* ready by the time they have set up */ if (ready) start(d, step); else { scrollTo(0, 0); setSetup(d); } };
+  // Where they are is kept as they go, so a reload can bring them back to it. A look at another drawing doesn't wipe it.
+  const at = s.screen === "lesson" ? s.step : -1, what = s.drawing.id;
+  useEffect(() => { if (at > 0 || at === 0 && store.get()?.open?.id === what) store.set({ ...(store.get() ?? fresh()), open: { id: what, step: at, at: Date.now() } }); }, [at, what]);
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
   useEffect(() => { void loadTips(lang); }, [lang]); // before a lesson starts, so its first tip is already in their language
@@ -217,7 +220,7 @@ export function DrawingApp({ services }: { services: Services }) {
         </div>
       </div>
       <Bar>
-        <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
+        <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d, from); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
         <p className="text-sm leading-snug text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam. This app does not save them." : "Your camera and the mic test stay on this device."}</p>
       </Bar>
     </main>
@@ -227,7 +230,7 @@ export function DrawingApp({ services }: { services: Services }) {
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching, true); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

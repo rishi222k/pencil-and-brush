@@ -49,6 +49,11 @@ describe("going on by itself", () => {
     const words = (s: Session, ask: (w: string) => void) => ask("How big should it be in the end"), r = (what: (s: Session) => void) => run({ page: () => ({ done: 0.3, need: "add 1", note: "Add the stem." }), meaning: 1e6, facts: [[4000, words], [5600, what]], ms: 9000 }).heard;
     expect(r((s) => s.wire(false))).toContain("lost"); expect(r((s) => s.down({ t: "trouble", at: "judge" } as never))).toContain("lost"); expect(r(() => {})).not.toContain("lost");
   });
+  it("carries on with a step that is not drawn yet, and waits for it", () => {
+    const page = (): Seen => ({ done: 0 }), hand: [number, (s: Session) => void][] = drawing(5000, 11_000);
+    expect(run({ steps: 5, from: 2, page, facts: hand, ms: 60_000 }).step).toBe(2);
+    expect(run({ steps: 5, from: 4, page, facts: drawing(5000, 11_000), ms: 60_000 }).over).toBe(0);
+  });
   it("says the step again when a cough cut it off and no words came", () => {
     const cough: [number, (s: Session) => void][] = [[900, (s) => s.voice(true)], [1300, (s) => s.voice(false)]], r = run({ page: () => ({}), facts: cough, ms: 12_000 });
     expect(r.heard.filter((h) => h === "step")).toHaveLength(2);
