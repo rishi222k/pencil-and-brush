@@ -2,7 +2,7 @@
 
 **Anyone can begin.** A multimodal, full-duplex drawing companion, built entirely on Sarvam.
 
-![A laptop leans its screen over a sheet of paper. Its view opens onto the drawing, and the screen shows the same drawing](docs/idea.png)
+![A hand draws a shell on paper. A phone on a stand lies flat above the page and shows the same drawing](docs/idea.png)
 
 Pick up a pencil and draw on real paper. Pencil and Brush leans in, sees the page, hears you and talks you through it, step by step, in 11 languages.
 
@@ -24,7 +24,7 @@ For many people, learning art felt overwhelming, and without the right guidance,
 
 Books and videos show the steps, but they can't see your page, so they can't tell you which line to look at again.
 
-Pencil and Brush can. Rest your phone above your paper, or lean your laptop screen towards it, and draw a few lines at a time. It sees what you drew and points to what to look at again, while you can still change it. Your hands are busy, so you just talk. Ask something in the middle of its sentence and it stops to listen.
+Pencil and Brush can. Put your phone on a stand above your paper, or lean your laptop screen towards it, and draw a few lines at a time. It sees what you drew and points to what to look at again, while you can still change it. Your hands are busy, so you just talk. Ask something in the middle of its sentence and it stops to listen.
 
 The longer version is in [docs/intent.md](docs/intent.md).
 
