@@ -50,11 +50,6 @@ see: list the distinctive features actually drawn. x,y: position of the most dis
 kind: "guides" if all you see is simple geometry like circles, ovals, lines or boxes in any arrangement, even if they remind you of something. "distinct" only for a recognizable subject with at least two specific identifying details beyond those simple shapes. Otherwise "unclear", including a hidden page.
 name: only when distinct, give the most common English singular noun for the subject without adjectives or an article. For an animal's face use just the animal name. Otherwise empty.`;
 const PLAIN = `Look only at the pencil marks. Small slips are fine.`, SO = `"yes" only if it is plainly so, "no" if it is not so, "unsure" otherwise.`;
-/** Asked in a new look at one picture, without the first answer's reasons. Someone who is told a thing that isn't true stops listening. With both pictures in one look, it mixed them up. */
-export const doubting = (d: Drawing, claims: string[], anchor?: string) => `This is a photo of a beginner's pencil drawing of ${d.subject}. ${PLAIN}
-For each sentence below, first say in a few words what you see at that spot. Give x and y for the mark described by that sentence in this full image, 0 to 1000 from left and top, or 0,0 when uncertain. Then say whether the sentence is true of this drawing: ${SO}\n${anchor ? `For x1 and y1 specifically, locate the centre of the "${anchor}" alone. If hidden or absent, use 0,0.` : ""}
-${claims.map((c, i) => `${i + 1}. "${c}"`).join("\n")}`;
-export const doubtKeys = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => i + 1).flatMap((i) => [[`see${i}`, TEXT], [`x${i}`, NUMBER], [`y${i}`, NUMBER], [`so${i}`, SURE]]));
 /** They were told something and drew on. Has it changed? */
 export const mending = (d: Drawing, claim: string) => `The learner is aiming for ${d.subject}. Look at what is actually on the page. ${PLAIN}
 A moment ago this was true of it: "${claim}" They may have changed it since.

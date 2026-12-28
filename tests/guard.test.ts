@@ -17,6 +17,8 @@ vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 // Can a script spend our credits? A stand-in answers for Sarvam and counts what it was asked for.
 const MINUTE = 60_000, HOUR = 60 * MINUTE, SITE = "http://app.test";
 let now = Date.UTC(2026, 11, 26), spoken = 0, paid = 0, calls: string[] = [];
+/** Was this the look that also asks what stands out? */
+const closer = (call: string) => call.endsWith("#closer");
 const wait = (ms: number) => vi.setSystemTime(now += ms);
 const answers = (url: string, body: string) => {
   if (url.endsWith("/translate")) { paid += JSON.parse(body).input.length * 0.002; return { translated_text: JSON.parse(body).input }; }
@@ -30,7 +32,7 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   calls = [];
   vi.stubEnv("SARVAM_API_KEY", "test"); vi.spyOn(console, "warn").mockImplementation(() => {});
-  vi.stubGlobal("fetch", async (url: string | URL, init: RequestInit) => { calls.push(`${url}`); return Response.json(answers(`${url}`, `${init.body}`)); });
+  vi.stubGlobal("fetch", async (url: string | URL, init: RequestInit) => { calls.push(`${url}${`${init.body}`.includes("SECOND JOB") ? "#closer" : ""}`); return Response.json(answers(`${url}`, `${init.body}`)); });
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
@@ -112,14 +114,17 @@ test("the look at a finished drawing costs what a look costs, and nobody gets mo
 test("noticing more is counted too, and it stops before it can use up what the lesson needs", async () => {
   const image = "data:image/jpeg;base64,AAAA", at = { lesson: "eye", step: 5, seen: image, paper: image, live: true }, more = { notice: true, sure: true, open: "x" };
   const v = visitor("1.0.2.5"); await spend(v, 15); wait(MINUTE); await v(say, { text: "a".repeat(400), lang: "hi-IN" }); // 47 of 100 rupees, so 3 above what is kept
-  const asks: number[] = []; for (let i = 0; i < 8; i++) { const n = calls.length; await v(check, { ...at, ...more }); asks.push(calls.length - n); } // 75 paise each
-  expect(asks).toEqual([2, 2, 2, 2, 1, 1, 1, 1]); wait(MINUTE); expect(await spend(v, 20)).toBe(16); // 47 + 3 + 0.6, and the rest is still there for the lesson
+  const asks: boolean[] = []; for (let i = 0; i < 8; i++) { const n = calls.length; await v(check, { ...at, ...more }); asks.push(calls.slice(n).some(closer)); } // 75 paise each
+  expect(asks).toEqual([true, true, true, true, false, false, false, false]); wait(MINUTE); expect(await spend(v, 20)).toBe(16); // 47 + 3 + 0.6, and the rest is still there for the lesson
   let ok = 0; const w = visitor("1.0.2.6"); await spend(w, 40); wait(MINUTE); while (ok < 15 && (await w(check, { ...at, ...more })).status !== 429) ok++; expect(ok).toBe(6); // with one rupee left it still looks, as often as without
 });
 test("when many people draw at once, noticing more waits and the lesson carries on", async () => {
-  const image = "data:image/jpeg;base64,AAAA", at = { lesson: "pear", step: 0, seen: image, paper: image, live: true }, asks: number[] = [], codes = new Set<number>();
-  const look = async (i: number) => { const n = calls.length; codes.add((await visitor(`1.0.3.${i}`)(check, { ...at, notice: true, sure: true })).status); asks.push(calls.length - n); };
-  for (let i = 0; i < 14; i++) await look(i); expect(asks.slice(0, 10).every((n) => n > 1)).toBe(true); expect(asks.slice(10)).toEqual([1, 1, 1, 1]); wait(MINUTE); await look(20); expect(asks.at(-1)).toBeGreaterThan(1); expect(codes.has(429)).toBe(false);
+  const image = "data:image/jpeg;base64,AAAA", at = { lesson: "pear", step: 0, seen: image, paper: image, live: true }, asks: boolean[] = [], codes = new Set<number>();
+  // The Box is measured as well, and that takes a question of its own. 42 of the 50 can go to such extras.
+  const look = async (i: number, more: object = { lesson: "box" }) => { const n = calls.length; codes.add((await visitor(`1.0.3.${i}`)(check, { ...at, notice: true, sure: true, ...more })).status); asks.push(calls.slice(n).some(closer)); };
+  for (let i = 0; i < 24; i++) await look(i); expect(asks).toEqual([...Array(21).fill(true), false, false, false]); wait(MINUTE); await look(30); expect(asks.at(-1)).toBe(true);
+  // Everywhere else seeing more takes no question more, so it goes on for as long as looks do.
+  wait(MINUTE); asks.length = 0; for (let i = 40; i < 90; i++) await look(i, {}); expect(asks).toEqual(Array(50).fill(true)); expect(codes.has(429)).toBe(false); await look(90, {}); expect(codes.has(429)).toBe(true);
 });
 test("a home with the longer kind of address counts as one", async () => {
   let ok = 0; for (let i = 1; i <= 90; i++) ok += await spend(visitor(`2405:201:aaaa:bbbb:${i.toString(16)}:2:3:4`), 1);

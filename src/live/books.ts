@@ -171,10 +171,10 @@ export type Lines = { all: Pt[][]; add: Pt[][] }[];
 export const looks = (lesson: unknown, step: unknown) => (typeof lesson === "string" && Object.hasOwn(LIVE, lesson) && LIVE[lesson].near?.[Number(step)] ? 3 : 1);
 /** The parts of a step that have to be on the page before it is finished. */
 export const needed = (lesson: string, step: number) => { const { parts, unasked } = LIVE[lesson]; return unasked?.includes(step) ? parts[step].slice(0, -1) : parts[step]; };
-/** How many questions one photo asks the vision model, and what they cost. Noticing something takes one more. Making sure of it takes two: is it so on their page, and is it so in the picture they follow. Whether something has changed takes one. */
+/** How many questions one photo asks the vision model, and what they cost. What stands out is asked along with the parts, so it takes no question of its own, except in the Box, whose lines are measured. Clef makes sure of it, on their page and in the picture they follow, and has a limit of its own. Whether something has changed takes one more. */
 export const asking = (lesson: unknown, step: unknown, more: { notice?: unknown; sure?: unknown; open?: unknown; before?: unknown } = {}) => {
-  const n = looks(lesson, step), notice = more.notice !== true ? 0 : lesson === "box" && Number(step) === 0 ? /* and one more, to measure its lines */ 2 : 1, sure = (notice && more.sure === true ? 2 : 0) + (more.open ? 1 : 0);
+  const n = looks(lesson, step), notice = more.notice === true, measured = notice && lesson === "box" && Number(step) === 0 ? 1 : 0, extra = measured + (more.open ? 1 : 0), sure = (notice && more.sure === true ? 2 : 0) + (more.open ? 1 : 0);
   // Reserve another image's worth of tokens for a before/after comparison in the same call.
   const images = more.open && more.before ? 1 : 0;
-  return { calls: n + notice + sure, extra: notice + sure, rupees: n * CALL.step + notice * CALL.notice + (sure + images) * CALL.sure };
+  return { calls: n + extra, extra, rupees: n * CALL.step + (notice ? 1 + measured : 0) * CALL.notice + (sure + images) * CALL.sure };
 };
