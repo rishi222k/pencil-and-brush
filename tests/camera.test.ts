@@ -92,7 +92,7 @@ test("a phone across the paper turns its picture upright, and a phone above it d
 });
 test("with no key, a lesson speaks from the recordings of its language", async () => {
   vi.stubGlobal("AudioContext", class { resume() { return Promise.resolve(); } close() { return Promise.resolve(); } });
-  const asked = vi.fn(async (_: string) => new Response("{}")); vi.stubGlobal("fetch", asked);
+  const asked = vi.fn<(url: string) => Promise<Response>>(async () => new Response("{}")); vi.stubGlobal("fetch", asked);
   const room = new Room({ sarvam: false }); getUserMedia.mockResolvedValueOnce(stream("environment", false));
   await room.start(DRAWINGS[0], "od-IN", "environment"); room.stop();
   expect(asked.mock.calls.map(([url]) => url)).toEqual(["/voices/od-IN/index.json"]);
