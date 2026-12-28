@@ -25,14 +25,14 @@ Pick up a pencil and draw on real paper. Your phone stands above the page, sees 
 
 <a href="https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing"><img src="docs/film.jpg" width="100%" alt="The film: Pencil and Brush in 11 languages, on phones and laptops. Opens the video"></a>
 
-<p align="center"><b><a href="https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing">The film</a></b>, two minutes, from the first line to a finished drawing you can share.</p>
+<p align="center"><b><a href="https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing">The film</a></b>, two minutes, from the first line to a finished drawing you can share. Or follow one whole drawing in a short clip:</p>
 
 <table><tr>
-<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/GH-EzlhJFWY"><img src="docs/shorts/eye.jpg" width="150" alt="Eye, a short video"></a><br><b>Eye</b><br><sub>Step by step</sub></td>
-<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/joyn9VbPppw"><img src="docs/shorts/shell.jpg" width="150" alt="Shell, a short video"></a><br><b>Shell</b><br><sub>It spots the gap</sub></td>
-<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/GtJKiNEHHyU"><img src="docs/shorts/hand.jpg" width="150" alt="Hand, a short video"></a><br><b>Hand</b><br><sub>Ask anything</sub></td>
-<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/JIQEJMFLq6g"><img src="docs/shorts/head.jpg" width="150" alt="Head, a short video"></a><br><b>Head</b><br><sub>It stops to answer</sub></td>
-<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/We34ojiEtaY"><img src="docs/shorts/body.jpg" width="150" alt="Body, in Hindi, a short video"></a><br><b>Body</b><br><sub>In Hindi</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/VjLY4DH1jPo"><img src="docs/shorts/eye.jpg" width="150" alt="Draw: eye, a short video"></a><br><b>Eye</b><br><sub>7 simple steps</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/gqlj3C33b1M"><img src="docs/shorts/shell.jpg" width="150" alt="Draw: shell, a short video"></a><br><b>Shell</b><br><sub>6 simple steps</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/lGe97x28eXs"><img src="docs/shorts/hand.jpg" width="150" alt="Draw: hand, a short video"></a><br><b>Hand</b><br><sub>5 simple steps</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/hu97wlZFsXY"><img src="docs/shorts/head.jpg" width="150" alt="Draw: head, a short video"></a><br><b>Head</b><br><sub>5 simple steps</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/e9incu6vV54"><img src="docs/shorts/body.jpg" width="150" alt="Draw: body, a short video"></a><br><b>Body</b><br><sub>5 simple steps, in Hindi</sub></td>
 </tr></table>
 
 What the app says and does in these is from real runs. The page under the camera is drawn by code there, and the voices are made with AI.
