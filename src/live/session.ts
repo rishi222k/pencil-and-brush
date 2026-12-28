@@ -66,9 +66,9 @@ const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\bstep before\b|\b(?:pi(
 /** "Done with the last step, what's next?" names a step, and wants to go on from it. */
 const THROUGH = /(?<!\bnot |n't )\b(?:done|finished|completed|next)\b/i;
 /** "I didn't ask you to go back." It has the words for going back in it, and wants the opposite. */
-export const STAY = /\b(?:do not|did not|(?:don't|didn't|dont|didnt)|never|not|why (?:did|do|are|would) (?:you|we)|no need to)\b.{0,24}\bback\b|(?:पीछे|वापस|pe?i?e?chh?e|[wv]aa?pa?s)\s+(?:मत|नहीं|क्यों|क्यूँ|mat|nah?i+n?|kyu?o?n?)/i;
+export const STAY = /\b(?:do not|did not|don't|didn't|dont|didnt|never|no need to)\s+(?:(?:ask|say|tell|want|mean|need|have)\w*\s+(?:\w+\s+){0,4})?(?:go|going|move|step|take me)\s+back\b|\bwhy (?:did|do|are|would|have) (?:you|we|it)\s+(?:\w+\s+){0,2}(?:go|going|gone|move|moved|take|taking|taken)\s+(?:me\s+)?back\b|(?:पीछे|वापस|\bpe?i?e?chh?e|\b[wv]aa?pa?s)\s+(?:मत|नहीं|क्यों|क्यूँ|mat|nah?i+n?|kyu?o?n?)\s+(?:जा|चल|ग[एय]|ले|ja|cha?l|ga|le)/i;
 /** The app is ahead of them. Prism is torn between waiting and going back a step. */
-const SLOWER = /\bslow down\b|\byou(?:'re| are)(?: (?:going|moving|talking|speaking))?(?: way| a bit| a little| much)? too fast\b|^(?:hey )?hold up\b/i;
+const SLOWER = /\bslow down\b|\byou(?:'re| are)(?: (?:going|moving|talking|speaking))?(?: way| a bit| a little| much)? too fast\b/i;
 /** "Okay" and the like never take the drawing back, whatever Prism makes of them. */
 const AGREED = /^(?:(?:all ?right|okay|ok|cool|sure|fine|yeah|yes|yep|right|great|nice|good|got it|hmm+|हाँ|हां|ठीक है|अच्छा|ओके|theek hai|thik hai|achh?a|haan?)\s*)+$/i;
 /** Calling us, and nothing more. */
@@ -88,7 +88,7 @@ export function aboutPage(words: string) {
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
   const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
-  if (/^(?:(?:hey|please|arre|arey) )?(?:wait|stop|hold on|hang on|pause|one sec(?:ond)?|ruko|ruk jao|ek second|bas ruko|रुको|रुक जाओ|एक सेकंड)(?: please| zara| ना)?$/i.test(plain)) return { wants: "wait", sure: 1 };
+  if (/^(?:(?:hey|please|arre|arey) )?(?:wait|stop|hold on|hold up|hang on|pause|one sec(?:ond)?|ruko|ruk jao|ek second|bas ruko|रुको|रुक जाओ|एक सेकंड)(?: please| zara| ना)?$/i.test(plain)) return { wants: "wait", sure: 1 };
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
   if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
   if (FEEDBACK.test(plain) && (!OKAY.test(plain) || words.includes("?"))) return { wants: "check", sure: 1 };
