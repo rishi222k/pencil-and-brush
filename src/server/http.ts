@@ -18,6 +18,8 @@ const NETWORK = 3;
 
 /** Questions about the photo of the finished drawing. The lines of the Box are measured in a second one. */
 const lastLooks = (b: Body) => (b.lesson === "box" ? 2 : 1);
+/** How long a recording from our own page is, from its size alone. */
+const secondsIn = (v: unknown) => (typeof v === "string" ? Math.min(30, (v.length * 3) / 4 / 32_000) : 0);
 /** Roughly what one call costs in rupees. */
 const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   say: (b) => Math.min(600, typeof b.text === "string" ? b.text.length : 0) * (b.lang && b.lang !== "en-IN" ? PRICE.translatedLetter : PRICE.letter),
@@ -25,6 +27,8 @@ const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   check: (b) => (b.live === true ? asking(b.lesson, b.step, b).rupees : PRICE.look),
   ask: () => PRICE.answer,
   after: (b) => PRICE.look * lastLooks(b),
+  caption: (b) => PRICE.dictated * secondsIn(b.audio),
+  wish: (b) => PRICE.wish + (b.audio === undefined ? 0 : PRICE.clip),
 };
 /** The most rupees an hour. A long, very talkative lesson counts as about 45. */
 const SPEND: Most = { visitor: 100, network: 200, all: 300 };
@@ -114,6 +118,14 @@ export function image(v: unknown, name: string) {
   const s = text(v, 1_800_000, name);
   if (!/^data:image\/(png|jpeg);base64,/.test(s)) throw new HttpError(400, `Check "${name}"`);
   return s;
+}
+
+/** Sound the way our own recorder writes it: one channel, 16,000 samples a second, 16 bits each. Nothing else gets through, so its size says how long it is and what it costs. */
+export function sound(v: unknown, seconds: number, name: string) {
+  const wav = Buffer.from(text(v, Math.ceil(((44 + seconds * 32_000) * 4) / 3) + 4, name), "base64");
+  const ours = wav.length > 44 && wav.toString("latin1", 0, 4) === "RIFF" && wav.toString("latin1", 8, 16) === "WAVEfmt " && wav.readUInt16LE(20) === 1 && wav.readUInt16LE(22) === 1 && wav.readUInt32LE(24) === 16_000 && wav.readUInt16LE(34) === 16;
+  if (!ours) throw new HttpError(400, `Check "${name}"`);
+  return wav;
 }
 
 /** Turns away other sites, and turns what goes wrong into something the browser can show. */

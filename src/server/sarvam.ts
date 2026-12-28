@@ -16,7 +16,8 @@ import { LINES } from "@/live/words";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
-async function request(path: string, body: FormData | object, signal: AbortSignal) {
+/** `quiet` keeps what Sarvam answered out of the log, for calls whose answer could repeat what someone said. */
+async function request(path: string, body: FormData | object, signal: AbortSignal, quiet = false) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new HttpError(503, "Sarvam is not connected");
   const form = body instanceof FormData;
@@ -32,12 +33,18 @@ async function request(path: string, body: FormData | object, signal: AbortSigna
     throw new HttpError(504, e instanceof Error && e.name === "TimeoutError" ? "Sarvam took too long" : "Could not reach Sarvam");
   }
   if (!r.ok) {
-    console.error("sarvam", path, r.status, (await r.text()).slice(0, 400));
+    console.error("sarvam", path, r.status, quiet ? "" : (await r.text()).slice(0, 400));
     throw new HttpError(r.status === 429 ? 429 : 502, `Sarvam returned ${r.status}`);
   }
   return r;
 }
 const call = async <T>(path: string, body: FormData | object, ms = 15000) => (await request(path, body, AbortSignal.timeout(ms))).json() as Promise<T>;
+
+/** For what people say or type themselves. Whatever goes wrong, none of their words end up in the log. */
+const discreet = async <T>(path: string, body: FormData | object, ms: number) => {
+  try { return (await (await request(path, body, AbortSignal.timeout(ms), true)).json()) as T; }
+  catch (e) { throw e instanceof HttpError ? e : new HttpError(502, "The answer could not be read"); }
+};
 
 /** Everything the app says is already written in each language. Anything else goes through Sarvam's Mayura, in its everyday spoken style. */
 export async function translate(text: string, lang: Lang) {
@@ -79,7 +86,28 @@ export async function hear(wav: Buffer, lang: Lang) {
   form.set("model", "saaras:v4");
   form.set("mode", "transcribe");
   form.set("language_code", lang);
-  return (await call<{ transcript: string }>("/speech-to-text", form)).transcript.trim();
+  return (await discreet<{ transcript: string }>("/speech-to-text", form, 15000)).transcript.trim();
+}
+
+/** What the shorter text should be. Which of the two is used is decided in caption.ts. */
+const CAPTION = "A caption for a drawing. Keep who it is for and when, in the words the person used, at most 12 words. Add nothing. No quotation marks.";
+/** Dictate: a caption the way they meant it, without the "um" and the false starts. `text` is all they said, tidied. `output` is the shorter one. */
+export async function dictate(wav: Buffer, lang: Lang, word: string, /** Hindi and the others in English letters, for people who chose to read them that way. */ latin: boolean) {
+  const form = new FormData();
+  form.set("file", new Blob([new Uint8Array(wav)], { type: "audio/wav" }), "caption.wav");
+  form.set("model", "dictate-v1");
+  form.set("language_code", lang);
+  if (lang !== "en-IN") form.set("mode", latin ? "translit" : "codemix");
+  form.set("vocabulary", JSON.stringify([{ word }]));
+  form.set("output_rules", CAPTION);
+  return discreet<{ text?: unknown; transcript?: unknown; output?: { text?: unknown } | null }>("/v2/dictate", form, 6000);
+}
+
+/** EmbeddingGemma 2: turns a wish into numbers that can be compared with those of our drawings. The words before it are what the model expects. */
+export async function embed(wish: string) {
+  const r = await discreet<{ data?: { embedding?: unknown }[] }>("/v2/embeddings", { model: "embeddinggemma-2", input: [`task: search result | query: ${wish}`] }, 4000), v = r.data?.[0]?.embedding;
+  if (!Array.isArray(v) || !v.length || !v.every((n) => typeof n === "number" && Number.isFinite(n))) throw new HttpError(502, "The answer could not be read");
+  return v as number[];
 }
 
 const INTENTS = {
