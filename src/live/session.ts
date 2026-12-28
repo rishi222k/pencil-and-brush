@@ -64,6 +64,8 @@ const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?
 const THANKS = /^(?:(?:ok|okay|oh|great|nice|cool|अच्छा|ओके|achh?a) )?(?:thanks|thank you|थैंक यू|थैंक्स|शुक्रिया|धन्यवाद|shukriya|dhanyavaa?d)(?: so much| a lot| very much)?$/i;
 /** A direct request for feedback needs a fresh photo, even if classified as a general question. */
 const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|(?:ab )?kais[ai] (?:ban rah[ai]|lag rah[ai]|hai)(?: hai)?|(?:ab |ye |yeh )?(?:theek|thik|sahi) (?:hai|lag raha hai)(?: kya)?|(?:ek baar )?(?:dekh lo|check karo)|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
+/** "Theek hai" is how people say okay. Only as a question does it ask us to look. */
+const OKAY = /^(?:ab |ye |yeh )?(?:theek|thik|sahi) (?:hai|lag raha hai)$/i;
 /** A provisional cue can start vision, never a reply or navigation. Other
  * languages and phrasings still go through Prism on the complete transcript. */
 export function aboutPage(words: string) {
@@ -76,7 +78,7 @@ export function meaning(words: string, wants: string, p: Record<string, number>,
   if (/^(?:(?:hey|please|arre|arey) )?(?:wait|stop|hold on|hang on|pause|one sec(?:ond)?|ruko|ruk jao|ek second|bas ruko|रुको|रुक जाओ|एक सेकंड)(?: please| zara| ना)?$/i.test(plain)) return { wants: "wait", sure: 1 };
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
   if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
-  if (FEEDBACK.test(plain)) return { wants: "check", sure: 1 };
+  if (FEEDBACK.test(plain) && (!OKAY.test(plain) || words.includes("?"))) return { wants: "check", sure: 1 };
   const sure = certain(wants, p, whole), back = BACK.test(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
   return back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5)) ? { wants: "back", sure: 0.95 } : { wants, sure };
 }

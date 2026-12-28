@@ -315,7 +315,7 @@ function led(m: Mind): [Mind, Act[]] {
   // If something never stops moving, such as light on a shiny pencil, waiting for a rest would mean never saying it. So the same thing seen often enough will do.
   if (quiet && !m.kind && g?.off && m.same >= 2 && (still || m.same > 3) && !m.light && !m.loose.includes(m.step) && !m.told.includes(g.off) && !SPOTS.some((x) => m.told.includes(x)) && !pending(m) && !worth(m) && m.nudges < limit(m) && spaced(m) && since >= RULES.breath) return tell({ ...m, told: [...m.told, g.off, ...SPOTS], nudges: m.nudges + 1, nudgedAt: m.now }, g.note);
   // Some of the step is there, and the same thing is still to do. "add" can be said while they draw, in a short rest. "more" is about the part they are on, so it waits until they have stopped.
-  if (quiet && m.nudges < limit(m) && !m.kind && g?.need && !g.off && g.done > 0 && m.same >= 2 && !m.light && !m.told.includes(g.need) && spaced(m) && since >= RULES.nudge && m.now - m.begunAt >= RULES.idle && (g.need.startsWith("add") ? still || m.same > 3 : rest)) return tell({ ...m, nudges: m.nudges + 1, nudgedAt: m.now, told: [...m.told, g.need] }, g.note);
+  if (quiet && (m.coaching !== "quiet" || !m.told.includes("reminded")) && !m.kind && g?.need && !g.off && g.done > 0 && m.same >= 2 && !m.light && !m.told.includes(g.need) && spaced(m) && since >= RULES.nudge && m.now - m.begunAt >= RULES.idle && (g.need.startsWith("add") ? still || m.same > 3 : rest)) return tell({ ...m, nudgedAt: m.now, told: [...m.told, g.need, "reminded"] }, g.note);
   // A settled page can be examined while they speak. All speech above still waits for quiet.
   return m.talking && (m.changedAt === null || m.now - m.changedAt >= RULES.fresh) || !due(m) ? [m, []] : glanceAt(m);
 }
@@ -352,11 +352,12 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
       erased: [...m.effort.erased.filter(t => now - t < 30000), ...(f.lightened ? [now] : [])].slice(-2) };
     m = { ...m, effort, reusable: null, good: null, cut: m.cut?.clip === "tell" ? null : m.cut, changedAt: now, prepared: null, stirred: true, hint: once(m.hint), open: once(m.open), looking: m.prepared || sooner({ ...m, changedAt: now }) ? null : m.looking };
     // A changed page invalidates a queued visual answer, never a general question or instruction.
-    if (m.saying?.visualQuestion !== undefined || (m.saying?.clip === "tell" || m.saying?.line) && (!m.kind || m.open || m.refining)) {
-      const { visualQuestion, refreshed } = m.saying;
+    // One they can already hear is finished. People draw while they listen, and half a sentence helps nobody.
+    // An answer about one part takes a newer photo once, and then it is said, or they would never hear it while they draw on.
+    if (m.saying && !m.saying.sounds && (m.saying.visualQuestion !== undefined ? !m.saying.refreshed : m.saying.clip === "tell" && (!m.kind || m.open || m.refining))) {
+      const { visualQuestion } = m.saying;
       const stopped = { ...m, saying: null, cut: null, spokeAt: now, looking: null };
-      if (visualQuestion !== undefined && !refreshed) return partAnswer(stopped, visualQuestion, [{ do: "hush" }], true);
-      return [{ ...stopped, ...(visualQuestion !== undefined && { owed: now }) }, [{ do: "hush" }]];
+      return visualQuestion !== undefined ? partAnswer(stopped, visualQuestion, [{ do: "hush" }], true) : [stopped, [{ do: "hush" }]];
     }
     if (m.asked) {
       // A learner may move the page into view as they ask. Refresh once,
@@ -365,8 +366,8 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
         const [n, acts] = glanceAt(m, true);
         return [{ ...n, asked: { ...m.asked, id: n.id, retry: true } }, acts];
       }
-      // Don't read out the now-obsolete second photo. Keep the request and wait for a pause.
-      return [{ ...m, looking: null, asked: null, owed: m.asked.at }, []];
+      // The second photo is recent enough to answer from. Waiting for a pause left people who draw without stopping with no answer at all.
+      return [{ ...m, looking: was.looking }, []];
     }
     return led(m);
   }

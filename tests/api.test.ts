@@ -211,16 +211,16 @@ test("only Sarvam is ever asked, whatever other keys this computer has", async (
   expect(new Set(all)).toEqual(new Set([process.env.SARVAM_BASE_URL])); expect(all.length).toBeGreaterThanOrEqual(6);
 });
 
-test("a finished drawing uses visible details for the first strength and practice suggestion", async () => {
+test("the look back only uses our own sentences, whatever the model writes", async () => {
   const details = { view: "clear", point1: "yes", point2: "partly", point3: "yes", point4: "yes",
     see1: "Your front corner sits straight below the top.", local1: "सामने वाला corner एकदम सीधा है।",
     see2: "Your side is one grey. Darken the corner.", local2: "Side एक ही grey है। Corner को dark करो।" };
   box = details;
   const { json } = await send(after, { lesson: "box", paper: views.paper, lang: "hi-IN" });
-  expect(json.back.good[0]).toBe(details.see1); expect(json.said.good[0]).toBe(details.local1);
-  expect(json.back.next[0]).toBe(details.see2); expect(json.said.next[0]).toBe(details.local2);
+  const { points } = AFTER.box; expect(json.back.good[0]).toBe(points[0].good); expect(json.back.next[0]).toBe(points[1].next);
+  for (const own of [details.see1, details.local1, details.see2, details.local2]) expect(JSON.stringify(json)).not.toContain(own);
 });
-test("a finished drawing falls back to localised rubric sentences when detail is missing", async () => {
+test("a finished drawing is spoken about in their language, and a page nobody can see is not", async () => {
   const end = { lesson: "box", paper: views.paper, lang: "hi-IN" }, say = (view: string, ...p: string[]) => { box = { view, ...Object.fromEntries(p.map((x, i) => [`point${i + 1}`, x])) }; };
   say("clear", "yes", "no", "yes", "partly"); const r = await send(after, end), { points } = AFTER.box; expect(r.json.back).toEqual({ good: [points[0].good, points[2].good], next: [points[1].next, points[3].next], match: 60 }); expect(r.json.said).toEqual({ good: [HINDI[points[0].good], HINDI[points[2].good]], next: [HINDI[points[1].next], HINDI[points[3].next]], match: 60 });
   const { messages } = JSON.parse(seen[0].body); expect(messages[0].content.filter((c: { type: string }) => c.type === "image_url")).toHaveLength(1); for (const p of points) expect(messages[0].content[0].text).toContain(p.ask);

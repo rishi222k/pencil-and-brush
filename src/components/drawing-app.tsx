@@ -193,7 +193,7 @@ export function DrawingApp({ services }: { services: Services }) {
           <p className="text-sm leading-snug text-muted-foreground" aria-live="polite">{coaching === "quiet"
             ? "Guide me through the steps. Give extra tips only when I ask."
             : coaching === "balanced" ? "Give me space to draw. Point out one change at a time."
-            : "Check my work more often and offer tips when I pause."}</p>
+            : "Look at my page more often, and offer tips when I pause."}</p>
         </div>}
         <Pencils have={progress?.pencils ?? []} onChange={(pencils) => store.set({ ...(progress ?? fresh()), pencils })} />
         <div className="hidden pointer-coarse:block">
