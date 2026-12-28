@@ -46,6 +46,8 @@ export type Drawing = { id: string; stages: { say: string }[]; done: string; pag
 const PENCIL = /\b(?:pencil|eraser|rubber|[2-9]?[hb]b?)\b|पेंसिल|पेन्सिल|பென்சில்|పెన్సిల్|পেন্সিল|પેન્સિલ|ಪೆನ್ಸಿಲ್|പെൻസിൽ|ਪੈਨਸਿਲ|ପେନ୍ସିଲ/i;
 /** Longer than this without being sure what someone wants, and we take the safest guess. */
 const DOUBT = 900;
+/** "I didn't ask you to go back", this soon after a spoken step back, undoes it. Later it is only a wish to stay. */
+const UNDO = 30_000;
 /** After a sound with no words in it, how long to wait for words before going on with what was said before it. */
 const NOISE = 1200;
 /** It stopped talking for a sound, and no words came with it. A cough or a chair is no reason to leave a sentence unsaid. */
@@ -66,9 +68,9 @@ const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\bstep before\b|\b(?:pi(
 /** "Done with the last step, what's next?" names a step, and wants to go on from it. */
 const THROUGH = /(?<!\bnot |n't )\b(?:done|finished|completed|next)\b/i;
 /** "I didn't ask you to go back." It has the words for going back in it, and wants the opposite. */
-export const STAY = /\b(?:do not|did not|don't|didn't|dont|didnt|never|no need to)\s+(?:(?:ask|say|tell|want|mean|need|have)\w*\s+(?:\w+\s+){0,4})?(?:go|going|move|step|take me)\s+back\b|\bwhy (?:did|do|are|would|have) (?:you|we|it)\s+(?:\w+\s+){0,2}(?:go|going|gone|move|moved|take|taking|taken)\s+(?:me\s+)?back\b|(?:पीछे|वापस|\bpe?i?e?chh?e|\b[wv]aa?pa?s)\s+(?:मत|नहीं|क्यों|क्यूँ|mat|nah?i+n?|kyu?o?n?)\s+(?:जा|चल|ग[एय]|ले|ja|cha?l|ga|le)/i;
+export const STAY = /\b(?:do not|did not|don't|didn't|dont|didnt|never|no need to)\s+(?:(?:ask|say|tell|want|mean|need|have)\w*\s+(?:\w+\s+){0,4})?(?:go|going|move|step|take me)\s+back\b|\bstop\s+(?:going|moving|taking me)\s+back\b|\bwhy (?:did|do|are|would|have) (?:you|we|it)\s+(?:\w+\s+){0,2}(?:go|going|gone|move|moved|take|taking|taken)\s+(?:me\s+)?back\b|(?:पीछे|वापस|\bpe?i?e?chh?e|\b[wv]aa?pa?s)\s+(?:मत|नहीं|क्यों|क्यूँ|mat|nah?i+n?|kyu?o?n?)\s+(?:जा|चल|ग[एय]|ले|ja|cha?l|ga|le)|(?:पीछे|वापस|\bpe?i?e?chh?e|\b[wv]aa?pa?s)\s+(?:जाने|चलने|jaa?ne|chalne)\s+(?:को|के लिए|ko|ke liye)\s+(?:\S+\s+)?(?:नहीं|nah?i+n?)/i;
 /** The app is ahead of them. Prism is torn between waiting and going back a step. */
-const SLOWER = /\bslow down\b|\byou(?:'re| are)(?: (?:going|moving|talking|speaking))?(?: way| a bit| a little| much)? too fast\b/i;
+const SLOWER = /^(?:(?:hey|ok|okay|please|no|can you|could you|just)[\s,]+)*slow down(?: (?:please|a (?:bit|little)|for me))*[\s.!?]*$|\byou(?:'re| are)(?: (?:going|moving|talking|speaking|drawing))?(?: way| a bit| a little| much)? too fast\b/i;
 /** "Okay" and the like never take the drawing back, whatever Prism makes of them. */
 const AGREED = /^(?:(?:all ?right|okay|ok|cool|sure|fine|yeah|yes|yep|right|great|nice|good|got it|hmm+|हाँ|हां|ठीक है|अच्छा|ओके|theek hai|thik hai|achh?a|haan?)\s*)+$/i;
 /** Calling us, and nothing more. */
@@ -111,6 +113,8 @@ export class Session {
   private held: Extract<Down, { t: "judged" }> | null = null;
   /** How often they have asked us to wait. */
   private waits = 0;
+  /** When we last went back because of something we heard, and not because of a button. */
+  private wentBack = -1e9;
   private body: Body; private lesson: Drawing;
   constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0, coaching: Coaching = "balanced", again = false) {
     this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from, coaching, again }); this.mind = m; this.act(acts, m);
@@ -176,9 +180,9 @@ export class Session {
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); this.tell({ t: "words" }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); this.tell({ t: "words", lost: true }); }
     if (m.t === "judged") {
-      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
+      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.wentBack = wants === "back" ? this.body.now() : -1e9; this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       const { mind } = this, early = m.wants === "wait" && mind.step > 0 && !mind.again && this.body.now() - mind.begunAt < JUST && unfinished(m.id);
-      if (STAY.test(m.id.replace(/’/g, "'")) && mind.again && mind.step + 1 < mind.steps) return go("next"); // we misheard them and went back, so this puts it right
+      if (STAY.test(m.id.replace(/’/g, "'")) && mind.again && mind.step + 1 < mind.steps && this.body.now() - this.wentBack < UNDO) return go("next"); // we misheard them and went back, so this puts it right
       if (m.whole > 0.7 && m.sure > 0.7) return go(early ? "back" : m.wants as Wants);
       this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }
