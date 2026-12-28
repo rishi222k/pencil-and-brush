@@ -14,7 +14,7 @@ All three run at once, and every model behind them runs on Sarvam. [What works t
 
 **Try it: https://pencil-and-brush.vercel.app** · [How it works](#how-the-live-lesson-works)
 
-![Three screens: the home page with every drawing by category, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. On both steps the app has named a part, and that part has drawn itself again in orange](docs/screens.png)
+![Three screens: the home page with every drawing by category, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. What to draw now is in blue, what is on the paper already is in grey, and a soft glow shows that the app is talking](docs/screens.png)
 
 Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
 
