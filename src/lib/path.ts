@@ -1,4 +1,5 @@
 import type { Lang } from "./languages";
+import { DRAWINGS } from "./lessons";
 import { pick, type Progress } from "./progress";
 
 const HINDI: Record<string, [title: string, learn: string]> = {
@@ -16,10 +17,12 @@ const HINDI: Record<string, [title: string, learn: string]> = {
   shell: ["Shell", "Shape के साथ मुड़ती हुई lines, और हल्की layers."],
   eye: ["आँख", "Soft skin, तेज़ light और सबसे dark हिस्से, सब एक साथ।"],
 };
-/** After a drawing: what comes next, and what it is for. Null in languages where nobody has written it yet. */
-export function afterwards(p: Progress, lang: Lang) {
-  const next = pick(p), all = !!p.done[next.id];
-  if (lang === "en-IN") return all ? "You've drawn everything here now. Any of them is worth drawing again." : `Next up: ${next.title}. ${next.learn}`;
-  if (lang === "hi-IN") return all ? "अब तो सब बना लिया। जो पसंद आए, फिर से बना लो।" : `अगला है ${HINDI[next.id][0]}. ${HINDI[next.id][1]}`;
-  return null;
+const ALL = "You've drawn everything here now. Any of them is worth drawing again.";
+const upNext = (d: { title: string; learn: string }) => `Next up: ${d.title}. ${d.learn}`;
+/** Every one of these lines in English, with our own Hindi. The other languages have them next to the pencil tips, in src/lib/tips, which the lesson has already loaded. */
+export const NEXT: Record<string, string> = { [ALL]: "अब तो सब बना लिया। जो पसंद आए, फिर से बना लो।", ...Object.fromEntries(DRAWINGS.map((d) => [upNext(d), `अगला है ${HINDI[d.id][0]}. ${HINDI[d.id][1]}`])) };
+/** After a drawing: what comes next, and what it is for. Null while their language is still on its way, because an English line would stand out. */
+export function afterwards(p: Progress, lang: Lang, said?: Record<string, string>) {
+  const next = pick(p), line = p.done[next.id] ? ALL : upNext(next);
+  return lang === "en-IN" ? line : (lang === "hi-IN" ? NEXT : said)?.[line] ?? null;
 }

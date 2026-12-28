@@ -1,0 +1,374 @@
+{
+ "That looks good.": {
+  "said": "బాగుంది.",
+  "file": "9a79f269e6a1.mp3"
+ },
+ "I can't see the whole drawing right now. Move your hand away for a second.": {
+  "said": "drawing మొత్తం కనిపించట్లేదు. ఒక్క second మీ చేతిని పక్కకి తీయండి.",
+  "file": "d53a8305de56.mp3"
+ },
+ "I can't tell yet. Draw a little more and I'll look again.": {
+  "said": "ఇంకా clear గా తెలియట్లేదు. ఇంకొంచెం గీయండి, మళ్ళీ చూస్తాను.",
+  "file": "7e5727f432e2.mp3"
+ },
+ "There's nothing on the page for this step yet. No rush.": {
+  "said": "ఈ step కి ఇంకా page మీద ఏమీ లేదు. తొందరేం లేదు.",
+  "file": "a38d1125b43f.mp3"
+ },
+ "I can't hear you right now, but I can still see your page. Keep drawing.": {
+  "said": "మీ మాట వినిపించట్లేదు, కానీ page కనిపిస్తోంది. గీస్తూ ఉండండి.",
+  "file": "3303a0a969cc.mp3"
+ },
+ "I can see your marks. Add as many as you like, then say next.": {
+  "said": "మీ marks కనిపిస్తున్నాయి. ఎన్ని కావాలంటే అన్ని వేయండి, తర్వాత next అనండి.",
+  "file": "8493816feedb.mp3"
+ },
+ "One second.": {
+  "said": "ఒక్క second.",
+  "file": "697b0a49958d.mp3"
+ },
+ "I can't see it well yet. Keep drawing, and I'll tell you as soon as I can.": {
+  "said": "ఇంకా సరిగ్గా కనిపించట్లేదు. గీస్తూ ఉండండి, కనిపించగానే చెప్తాను.",
+  "file": "48953e29cb21.mp3"
+ },
+ "It's still not clear. Tilt the page a little, or move the light to one side.": {
+  "said": "ఇంకా clear గా లేదు. page కొంచెం tilt చేయండి, లేదా light ని ఒక side కి జరపండి.",
+  "file": "daa41cee37c3.mp3"
+ },
+ "Light is bouncing off your page, so I can't see that part. Tilt it a little.": {
+  "said": "మీ page మీద light పడి మెరుస్తోంది, అందుకే ఆ part కనిపించట్లేదు. కొంచెం tilt చేయండి.",
+  "file": "ca5433c9e3c0.mp3"
+ },
+ "It's a bit dark for me here. A lamp at one side would help.": {
+  "said": "ఇక్కడ కొంచెం చీకటిగా ఉంది. ఒక side లో lamp పెడితే బాగా కనిపిస్తుంది.",
+  "file": "67f6e56abc4a.mp3"
+ },
+ "Sorry, I lost that. Ask me again.": {
+  "said": "sorry, అది miss అయింది. మళ్ళీ అడగండి.",
+  "file": "827cb19158e9.mp3"
+ },
+ "Sure, let's go back.": {
+  "said": "సరే, వెనక్కి వెళ్దాం.",
+  "file": "39a3dc9b3a85.mp3"
+ },
+ "Take your time.": {
+  "said": "మెల్లగా చేయండి, తొందరేం లేదు.",
+  "file": "c8c1c1f7dbc5.mp3"
+ },
+ "I'm here, and I can see your page.": {
+  "said": "నేను ఇక్కడే ఉన్నా, మీ page కనిపిస్తోంది.",
+  "file": "ff570b2500b4.mp3"
+ },
+ "Draw the same light lines on your paper. Then match one square at a time.": {
+  "said": "మీ paper మీద కూడా ఇవే light lines గీయండి. తర్వాత ఒక్కో box చూసుకుంటూ వేయండి.",
+  "file": "80ce8b0aeb3a.mp3"
+ },
+ "Keep your paper upright for this one, and use most of the page.": {
+  "said": "దీనికి paper ని నిలువుగా పెట్టండి, దాదాపు page అంతా వాడండి.",
+  "file": "2aec9a722f6d.mp3"
+ },
+ "Turn your paper sideways for this one, and use most of the page.": {
+  "said": "దీనికి paper ని అడ్డంగా తిప్పండి, దాదాపు page అంతా వాడండి.",
+  "file": "8537c50b341a.mp3"
+ },
+ "Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.": {
+  "said": "ముందు మీ చేతిని warm up చేద్దాం. పైన ఒక row లో slanted lines గీయండి. ఒక్కోటి ఒక్క quick stroke లో.",
+  "file": "38305f0809bb.mp3"
+ },
+ "Under that, draw a row of S curves. Press at the start, then lift off.": {
+  "said": "దాని కింద ఒక row లో S curves గీయండి. మొదట్లో నొక్కండి, తర్వాత pencil ఎత్తేయండి.",
+  "file": "41a70afe916d.mp3"
+ },
+ "Now a row of circles. Draw each one in one go. Keep them about the same size.": {
+  "said": "ఇప్పుడు ఒక row లో circles. ఒక్కోటి ఒకేసారి గీసేయండి. అన్నీ దాదాపు ఒకే size లో ఉండాలి.",
+  "file": "6e106430b9e8.mp3"
+ },
+ "Last step. Draw a row of ovals. Lean them all the same way.": {
+  "said": "Last step. ఒక row లో ovals గీయండి. అన్నీ ఒకే వైపు వాలేలా వేయండి.",
+  "file": "efc9bed747b5.mp3"
+ },
+ "That's your hand warmed up. Every sketch you make is built from these four.": {
+  "said": "మీ చేతికి warm up అయిపోయింది. మీరు గీసే ప్రతి sketch ఈ నాలుగింటితోనే వస్తుంది.",
+  "file": "b2c97d1164a4.mp3"
+ },
+ "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
+  "said": "పైన left లో ఒక box గీద్దాం. ముందు ఒక flat diamond గీయండి. కిందకి మూడు lines వేసి, వాటిని కలపండి.",
+  "file": "2bd746c480dd.mp3"
+ },
+ "Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.": {
+  "said": "దాని పక్కన ఒక cylinder గీయండి, can లాగా. పైన ఒక oval, కిందకి రెండు lines, కింద ఒక curve.",
+  "file": "5b76d6f7b020.mp3"
+ },
+ "Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.": {
+  "said": "Box కింద ఒక cone గీయండి. ఒక point నుంచి కిందకి రెండు lines గీయండి. వాటిని ఒక curve తో కలపండి.",
+  "file": "b3b3f686d826.mp3"
+ },
+ "Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.": {
+  "said": "Last step. Cone పక్కన ఒక pyramid గీయండి. ఒక point నుంచి కిందకి మూడు lines, తర్వాత వాటి చివర్లు కలపండి.",
+  "file": "5ffa23128264.mp3"
+ },
+ "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
+  "said": "నాలుగు solid shapes, అది కూడా ఒట్టి lines తోనే. room లో చుట్టూ చూడండి, అన్ని చోట్లా ఇవే కనిపిస్తాయి.",
+  "file": "f80dee289bbf.mp3"
+ },
+ "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
+  "said": "Page కి అడ్డంగా ఒక పొడవాటి line గీయండి, మధ్య కంటే కొంచెం పైన. ఆ line మధ్యలో ఒక dot పెట్టండి.",
+  "file": "698a7dbeb625.mp3"
+ },
+ "Now draw three squares. Two go under the line, one left and one right. One goes above the dot.": {
+  "said": "ఇప్పుడు మూడు squares గీయండి. రెండు line కింద, ఒకటి left లో, ఒకటి right లో. ఇంకోటి dot పైన.",
+  "file": "08787ad71da4.mp3"
+ },
+ "Take the two lower squares. Draw light lines from their corners to the dot. Then close each box.": {
+  "said": "కింద ఉన్న రెండు squares తీసుకోండి. వాటి corners నుంచి dot దాకా light lines గీయండి. తర్వాత ఒక్కో box ని close చేయండి.",
+  "file": "b637d57bce35.mp3"
+ },
+ "Last step. Do the same with the top square. Start from its bottom corners.": {
+  "said": "Last step. పైన ఉన్న square కి కూడా అలాగే చేయండి. దాని కింది corners నుంచి start చేయండి.",
+  "file": "61940cb1d2ff.mp3"
+ },
+ "One dot, and three flat squares turned into boxes. That's how perspective works.": {
+  "said": "ఒక dot, అలాగే మూడు flat squares boxes గా మారాయి. Perspective ఇలాగే పనిచేస్తుంది.",
+  "file": "572582264648.mp3"
+ },
+ "Draw a long box across the page. Split it into four parts.": {
+  "said": "Page కి అడ్డంగా ఒక పొడవాటి box గీయండి. దాన్ని నాలుగు భాగాలు చేయండి.",
+  "file": "ef72abb85c8a.mp3"
+ },
+ "Leave the first box white. Fill the last box, on the right. Make it really dark.": {
+  "said": "మొదటి box ని white గా వదిలేయండి. Right లో ఉన్న last box ని నింపండి. బాగా dark చేయండి.",
+  "file": "9c65c318ec35.mp3"
+ },
+ "Now fill the two in the middle. First a light grey, then a darker one.": {
+  "said": "ఇప్పుడు మధ్యలో ఉన్న రెండూ నింపండి. ముందు light grey, తర్వాత దానికంటే dark.",
+  "file": "7cc6ba133fb7.mp3"
+ },
+ "Last step. Shade one long strip under the boxes. Start white, and slowly go dark.": {
+  "said": "Last step. Boxes కింద ఒక పొడవాటి strip ని shade చేయండి. White తో start చేసి, మెల్లగా dark చేయండి.",
+  "file": "a5cb525d23ba.mp3"
+ },
+ "Those are all the shades you need. Shading is only putting them in the right places.": {
+  "said": "మీకు కావాల్సిన shades అన్నీ ఇవే. shading అంటే వీటిని సరైన చోట పెట్టడమే.",
+  "file": "194c89bc75a8.mp3"
+ },
+ "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
+  "said": "ఒక light plus గీయండి, వెడల్పుగా, ఎత్తు తక్కువగా. దాని చివర్లు కలిపి diamond చేయండి. కిందకి మూడు lines వేసి, వాటినీ కలపండి.",
+  "file": "cb2f486150f0.mp3"
+ },
+ "The light comes from the upper left. Leave the top white. Shade the left side light grey.": {
+  "said": "Light పైన left నుంచి వస్తోంది. పై భాగాన్ని white గా వదిలేయండి. Left side మీద light grey వేయండి.",
+  "file": "da22fa8abaa0.mp3"
+ },
+ "Now shade the right side, much darker. Keep the edge between the two sides sharp.": {
+  "said": "ఇప్పుడు right side ని shade చేయండి, చాలా dark గా. రెండు sides మధ్య edge ని sharp గా ఉంచండి.",
+  "file": "ae0f022a202a.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.": {
+  "said": "Last step. Table మీద shadow గీయండి, right లో. Box పక్కన అన్నిటికంటే dark చేయండి.",
+  "file": "826eba4ff6ad.mp3"
+ },
+ "That's your box done. Hold it up and look at it from a little further away.": {
+  "said": "అంతే, మీ box ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
+  "file": "a6767702dd42.mp3"
+ },
+ "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
+  "said": "ఒక light plus గీయండి. ఇప్పుడు ఆ నాలుగు చివర్లని తాకేలా ఒక పెద్ద circle గీయండి. Shadow కోసం right లో చోటు వదలండి.",
+  "file": "9480db608e69.mp3"
+ },
+ "The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.": {
+  "said": "Light పైన left నుంచి వస్తోంది. కింద right లో light grey వేయండి, లావు చందమామ లాగా.",
+  "file": "958c9d15c566.mp3"
+ },
+ "Now make it round. Add soft layers, lighter each time. Leave one spot white.": {
+  "said": "ఇప్పుడు దీన్ని round చేద్దాం. Soft layers వేయండి, ప్రతిసారీ ఇంకా light గా. ఒక spot white గా వదిలేయండి.",
+  "file": "ed34875772dc.mp3"
+ },
+ "Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.": {
+  "said": "Last step. Table మీద shadow గీయండి, right లో. Ball కింద అన్నిటికంటే dark చేయండి.",
+  "file": "498c9c266611.mp3"
+ },
+ "And that's your ball. Hold it up and look at it from a little further away.": {
+  "said": "అంతే, మీ ball ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
+  "file": "6fbd95216aaa.mp3"
+ },
+ "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
+  "said": "మూడు light circles తో start చేయండి. పైన రెండు, కింద ఒకటి. ఒక్కోటి ఒక head అవుతుంది.",
+  "file": "9664277a0454.mp3"
+ },
+ "Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.": {
+  "said": "ఇప్పుడు ఒక్కో ముఖం ఎటు చూస్తోందో చూపిద్దాం. కనుబొమ్మల కోసం అడ్డంగా ఒక curved line గీయండి. మధ్యలో పై నుంచి కిందకి ఇంకోటి.",
+  "file": "001c665b570f.mp3"
+ },
+ "Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.": {
+  "said": "ఒక్కో circle కింద దవడ గీయండి. Straight strokes తో, గడ్డం దాకా. మెడ కోసం రెండు lines వేయండి.",
+  "file": "0aecd21f59f9.mp3"
+ },
+ "Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.": {
+  "said": "ఒక్కో head కి side ని flat చేసి, ఒక చిన్న చెవి వేయండి. ముక్కు కోసం ఒక wedge, నోటి కోసం ఒక line గీయండి.",
+  "file": "74369d0493d0.mp3"
+ },
+ "Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.": {
+  "said": "Last step. ఒక్కో head చుట్టూ చిన్న straight strokes వేయండి. తర్వాత side మీద, దవడ కింద shade చేయండి.",
+  "file": "663eb4f00a7c.mp3"
+ },
+ "One head, from three angles. Now you can turn a face any way you like.": {
+  "said": "ఒకే head, మూడు angles నుంచి. ఇక ముఖాన్ని మీకు కావాల్సిన వైపు తిప్పొచ్చు.",
+  "file": "cd4e9326fbdf.mp3"
+ },
+ "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
+  "said": "మీ left అరచేతిని చూడండి. దాన్ని ఒక box లాగా గీయండి, పైన వెడల్పుగా. కింద మణికట్టు కోసం రెండు lines వేయండి.",
+  "file": "8a4afcce6b6c.mp3"
+ },
+ "Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.": {
+  "said": "పైన నాలుగు light tubes గీయండి, వేళ్ళ కోసం. ఒక్కోదాని మీద అడ్డంగా రెండు చిన్న lines వేయండి, joints కోసం.",
+  "file": "a5d755f5135e.mp3"
+ },
+ "Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.": {
+  "said": "ఇప్పుడు బొటనవేలు. Left side లో కింద నుంచి start చేయండి. ముందు ఒక wedge, తర్వాత పైకి బయటికి రెండు చిన్న భాగాలు.",
+  "file": "8d1b6443f48b.mp3"
+ },
+ "Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.": {
+  "said": "ఇప్పుడు అసలు outline, కొంచెం dark గా. చిన్న straight strokes వేయండి. ప్రతి joint దగ్గర ఒక corner తిప్పండి.",
+  "file": "2c3822ad7f2c.mp3"
+ },
+ "Last step. Draw the creases, and the big lines in the palm. Then shade the right side with quick strokes.": {
+  "said": "Last step. మడతలు, అరచేతిలో పెద్ద గీతలు గీయండి. తర్వాత right side ని quick strokes తో shade చేయండి.",
+  "file": "197806713aa4.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
+  "said": "అంతే, చేయి ready, అందరికీ కష్టంగా అనిపించేది ఇదే. Next time, మీ చేతినే గీయండి.",
+  "file": "a828b4280b17.mp3"
+ },
+ "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
+  "said": "పైన ఒక చిన్న oval గీయండి, head కోసం. దాని పక్క నుంచి ఒక పొడవాటి curve, కిందకి పాదం దాకా గీయండి.",
+  "file": "166a4de2c56a.mp3"
+ },
+ "Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.": {
+  "said": "Curve మీద ఒక block గీయండి, పక్కటెముకల కోసం. దాని కింద hips కోసం ఇంకా చిన్నది. దాన్ని రెండో వైపుకి వాల్చండి.",
+  "file": "fdb4a60cd0c2.mp3"
+ },
+ "Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.": {
+  "said": "ఇప్పుడు చేతులు, కాళ్ళు. వాటిని సన్నటి tubes లాగా గీయండి. ప్రతి joint దగ్గర ఒక చిన్న circle పెట్టండి.",
+  "file": "7d4faa4b9330.mp3"
+ },
+ "Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.": {
+  "said": "ఇప్పుడు అసలు outline, కొంచెం dark గా. పొడవాటి straight strokes వేయండి. Hips, మోకాళ్ళ దగ్గర ఒక corner తిప్పండి.",
+  "file": "4c6310997d6b.mp3"
+ },
+ "Last step. Shade the right side of the body with quick strokes. Add a few folds, and a shadow under the foot.": {
+  "said": "Last step. Body right side ని quick strokes తో shade చేయండి. బట్టల మడతలు కొన్ని, పాదం కింద ఒక shadow వేయండి.",
+  "file": "1c1e41d8376a.mp3"
+ },
+ "A whole body, and it moves. Hold it up and look at it from a little further away.": {
+  "said": "మొత్తం body వచ్చేసింది, అది కదులుతోంది కూడా. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
+  "file": "aa0a2cbf41c5.mp3"
+ },
+ "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
+  "said": "చాలా light గా start చేయండి. కింద వైపు ఒక పెద్ద circle గీయండి. దాని పైన ఒక చిన్నది, కొంచెం overlap అయ్యేలా.",
+  "file": "1893a234af0c.mp3"
+ },
+ "Now draw one outline around both circles. Curve it in at the neck. Add a short stem on top.": {
+  "said": "ఇప్పుడు రెండు circles చుట్టూ ఒకే outline గీయండి. Neck దగ్గర లోపలికి వంచండి. పైన ఒక చిన్న stem వేయండి.",
+  "file": "12a22283c949.mp3"
+ },
+ "Time to shade. The light comes from the upper left. Put a light grey on the right side, and on the table.": {
+  "said": "ఇప్పుడు shade చేద్దాం. Light పైన left నుంచి వస్తోంది. Right side మీద light grey వేయండి, table మీద కూడా.",
+  "file": "355104e6c6ce.mp3"
+ },
+ "Now make it round. Bring the grey across in soft layers, lighter each time. Leave one spot white.": {
+  "said": "ఇప్పుడు దీన్ని round చేద్దాం. Grey ని soft layers లో ముందుకి తీసుకెళ్ళండి, ప్రతిసారీ ఇంకా light గా. ఒక spot white గా వదిలేయండి.",
+  "file": "025fa9d86ebe.mp3"
+ },
+ "Last step, the darkest parts. Press harder under the pear, low on the right side, and on the stem.": {
+  "said": "Last step, అన్నిటికంటే dark చోట్లు. Pear కింద, right side లో కింద భాగం, stem మీద ఇంకా గట్టిగా నొక్కండి.",
+  "file": "800d4a48a43a.mp3"
+ },
+ "And that's your pear. Hold it up and look at it from a little further away.": {
+  "said": "అంతే, మీ pear ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
+  "file": "45e487d942b8.mp3"
+ },
+ "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
+  "said": "చాలా light గా start చేయండి. పైకి right వైపు ఒక పొడవాటి curve గీయండి. దాని చుట్టూ పొడవాటి leaf shape వేయండి. కింద ఖాళీగా వదిలేయండి.",
+  "file": "8b9d12459474.mp3"
+ },
+ "Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.": {
+  "said": "ఇప్పుడు అసలు edge. Leaf shape వెంట గీయండి. నిజమైన feather లాగా కొన్ని సన్నటి gaps వదలండి.",
+  "file": "a2292d3ff9e9.mp3"
+ },
+ "Fill it with quick strokes. Start at the middle line, sweep out to the edge, and lift off.": {
+  "said": "దీన్ని quick strokes తో నింపండి. మధ్య line దగ్గర start చేయండి, edge దాకా లాగండి, pencil ఎత్తేయండి.",
+  "file": "274ad0399728.mp3"
+ },
+ "Add a second layer. Use short strokes, close to the middle line. It should get darker there.": {
+  "said": "ఇంకో layer వేయండి. చిన్న strokes, మధ్య line కి దగ్గరగా. అక్కడ ఇంకా dark అవ్వాలి.",
+  "file": "8c334e6e834e.mp3"
+ },
+ "Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.": {
+  "said": "Last step. కొన్ని dark bands గీయండి. Tip ని dark చేయండి. కింద కొంచెం loose fluff వేయండి.",
+  "file": "98c6a7a006a0.mp3"
+ },
+ "And that's your feather. Hold it up and look at it from a little further away.": {
+  "said": "అంతే, మీ feather ready. దాన్ని పైకి పట్టి కొంచెం దూరం నుంచి చూడండి.",
+  "file": "0f6e56b03acf.mp3"
+ },
+ "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
+  "said": "చాలా light గా start చేయండి. Body కోసం ఒక పెద్ద oval గీయండి. Tip దాకా ఒక cone వేయండి, opening కోసం ఒక చిన్న oval.",
+  "file": "b7228344d69a.mp3"
+ },
+ "Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.": {
+  "said": "ఇప్పుడు ఆ shapes మీద అసలు outline గీయండి. Tip దగ్గర కొన్ని slanted lines వేయండి, rings కోసం.",
+  "file": "149ef3fb5657.mp3"
+ },
+ "Next, the ribs. Draw curved lines down the shell. Bend them with its shape.": {
+  "said": "Next, ribs. Shell మీద పై నుంచి కిందకి curved lines గీయండి. వాటిని shape తో పాటే వంచండి.",
+  "file": "b62969753927.mp3"
+ },
+ "Time to shade. Put a light grey on the lower right, inside the opening, and on the table.": {
+  "said": "ఇప్పుడు shade చేద్దాం. కింద right లో light grey వేయండి, opening లోపల కూడా, table మీద కూడా.",
+  "file": "5f6ab985e77f.mp3"
+ },
+ "Now make it look round. Go darker towards the lower right. Leave the upper left bright.": {
+  "said": "ఇప్పుడు దీన్ని round గా చేద్దాం. కింద right వైపు వెళ్తూ dark చేయండి. పైన left ని bright గానే వదిలేయండి.",
+  "file": "b201cc4734df.mp3"
+ },
+ "Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.": {
+  "said": "Last step, అన్నిటికంటే dark చోట్లు. Opening లోపల, rings మధ్యలో, shell కింద ఇంకా గట్టిగా నొక్కండి.",
+  "file": "0d29f1c3ab8b.mp3"
+ },
+ "And that's your shell. Hold it up and look at it from a little further away.": {
+  "said": "అంతే, మీ shell ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
+  "file": "aa5b46e63fea.mp3"
+ },
+ "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
+  "said": "చాలా light గా start చేయండి. అడ్డంగా ఒక line, పై నుంచి కిందకి ఒక line గీయండి. వాటి మీద వెడల్పుగా ఒక lemon shape గీయండి.",
+  "file": "a72ed253675f.mp3"
+ },
+ "Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.": {
+  "said": "మధ్యలో ఒక పెద్ద circle గీయండి. దాని పై భాగాన్ని lid కింద దాచేయండి. లోపల ఒక చిన్న circle, light కోసం ఒక చిన్న window వేయండి.",
+  "file": "adc0fe0deb69.mp3"
+ },
+ "Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.": {
+  "said": "ఇప్పుడు lids. కంటి పైన ఒక పొడవాటి fold, కింద ఒక సన్నటి rim గీయండి. ఆ రెండు straight lines ని చెరిపేయండి.",
+  "file": "f8c4348ae005.mp3"
+ },
+ "Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.": {
+  "said": "కంటి రెండు corners లో చాలా light గా shade చేయండి. తర్వాత పై lid కింద ఒక soft shadow వేయండి.",
+  "file": "9de52fc6906d.mp3"
+ },
+ "Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.": {
+  "said": "చిన్న circle ని dark గా నింపండి. Window ని white గా వదిలేయండి. పెద్ద circle దాకా సన్నటి lines గీయండి, తర్వాత దాని edge dark చేయండి.",
+  "file": "59956c77fb78.mp3"
+ },
+ "Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.": {
+  "said": "కంటి చుట్టూ skin ని shade చేయండి. Fold వెంట, లోపలి corner దగ్గర ఇంకా dark చేయండి. మిగతాది fade అవ్వనివ్వండి.",
+  "file": "fc67d6ffd29c.mp3"
+ },
+ "Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.": {
+  "said": "Last step, lashes. Lid దగ్గర start చేయండి, పైకి బయటికి వంచండి, pencil ఎత్తేయండి. కింద చిన్నవి వేయండి.",
+  "file": "fcd031b0bc26.mp3"
+ },
+ "And the eye is done. Hold it up and look at it from a little further away.": {
+  "said": "అంతే, కన్ను ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
+  "file": "b23b222f8b59.mp3"
+ }
+}

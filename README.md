@@ -56,7 +56,7 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 | **Sarvam Translate** (Mayura) | Puts anything we have not written yet into your language, in its everyday spoken style. Live answers are generated in your language |
 | **Bulbul** | Speaks it |
 
-**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. English, Hindi and Tamil have prerecorded instructions.
+**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. All 11 languages have prerecorded instructions.
 
 ## How the live lesson works
 
@@ -120,7 +120,7 @@ For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_A
 On the setup screen, **Test voice** plays a sample. **Test mic** checks input locally and stops as soon as it detects sound or after five seconds of listening. To talk during a lesson, leave **Let it hear me while I draw** ticked, or tap the mic later. If access was blocked, allow the microphone in your browser's site settings and try again. **Replay** also resumes audio after a browser pause.
 
 - **Live conversation on this computer**: run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
-- **Follow the pictures without a key**: run `npm run dev`. Recorded instructions play in English, Hindi and Tamil. The camera stays on the device, and live conversation and page feedback are unavailable.
+- **Follow the pictures without a key**: run `npm run dev`. Recorded instructions play in all 11 languages. The camera stays on the device, and live conversation and page feedback are unavailable.
 - **Test a live lesson**: open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
 - **Check the code**: `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the thirteen whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
 
@@ -151,7 +151,7 @@ For a release, see [browser tests, cost estimates and the language checklist](do
 | `src/live/eyes.ts` | Following lines on paper, on the device, for drawings whose lines are traced. The ones in the app are watched through photos instead |
 | `src/server/talk.ts` | The live line to Sarvam |
 | `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
-| `public/voices/` | Prepared instructions fetched as audio files without a new synthesis call |
+| `public/voices/` | Prepared instructions in all 11 languages, fetched as audio files without a new synthesis call. English, Hindi and Tamil also have the lines about a finished drawing |
 | `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
 | `public/guides/` | How the lines of each step run, for the drawing that draws itself. Made by `scripts/guides.py` |
 | `docs/path.md` | The catalog, why the drawings come in this order, and how to add a drawing |

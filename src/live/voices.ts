@@ -3,7 +3,8 @@ import type { Lang } from "../lib/languages.ts";
 import type { Sound } from "./sound.ts";
 
 export type Line = { said: string; sound: AudioBuffer };
-export const hasRecordings = (lang: Lang) => ["en-IN", "hi-IN", "ta-IN"].includes(lang);
+/** These have every sentence recorded. The others have every step, every ending and the common lines, and only what it says about a finished drawing is made when it is needed. */
+export const FULL: Lang[] = ["en-IN", "hi-IN", "ta-IN"];
 /** The prepared sentences, loaded once at the start of a lesson. Anything not recorded yet is asked for as it is needed. */
 export class Voices {
   private kept = new Map<string, Promise<Line>>(); private known = new Map<string, string>(); private index: Promise<Record<string, { said: string; file: string }>>;

@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { ArrowLeft, Ellipsis, Eye, Flashlight, Grid3x3, Mic, MicOff, RotateCcw, Volume2, X } from "lucide-react";
-import { hasRecordings } from "@/live/voices";
+import { ArrowLeft, Ellipsis, Eye, Flashlight, Grid3x3, Mic, MicOff, Volume2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, permissionNote } from "@/lib/lesson-text";
@@ -46,7 +45,7 @@ function More({ s, canLook, have, act }: { s: LessonState; canLook: boolean; hav
           <How s={s} have={have} />
           <div className="grid gap-2">
             {canLook && !!s.seen && !!s.stream && <Button className={item} disabled={s.status !== "watching"} onClick={then(act.check)}><Eye />{momentOf(s) === "fixing" ? t.recheck : t.check}</Button>}
-            <Button variant="secondary" className={item} onClick={then(act.repeat)}>{s.mode === "sarvam" || hasRecordings(s.lang) ? <Volume2 /> : <RotateCcw />}{t.again}</Button>
+            <Button variant="secondary" className={item} onClick={then(act.repeat)}><Volume2 />{t.again}</Button>
             <Button variant="secondary" className={item} onClick={then(act.toggleGrid)} aria-pressed={s.grid}><Grid3x3 />{t.grid}<State on={s.grid} /></Button>
             {s.torch !== null && <Button variant="secondary" className={item} onClick={then(act.toggleTorch)} aria-pressed={s.torch}><Flashlight />{t.light}<State on={s.torch} /></Button>}
           </div>
