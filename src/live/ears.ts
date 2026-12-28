@@ -25,18 +25,22 @@ export class Ears {
   private pauseMs: number;
   constructor(pauseMs = 200) { this.pauseMs = pauseMs; }
 
+  /** What we took for a person turned out to be ourselves: the echo changed, so learn it quickly once more. */
+  mine() { this.learnt = 0; }
+
   /** `own` is how loud the app's own voice was in this frame, or 0. */
   hear(x: Float32Array, own = 0): Heard {
     let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; const loud = Math.sqrt(e / x.length);
     this.past.copyWithin(0, FRAME); this.past.set(x, FRAME); this.echo.push(own); if (this.echo.length > 25) this.echo.shift();
-    const back = Math.max(...this.echo); if (own > 0.01 && !this.speaking) this.learnt++; // time spent talking, heard back or not
+    // An echo comes back within a quarter of a second. What we said longer ago counts for half: that is only the room.
+    const back = Math.max(...this.echo.map((v, i, all) => v * (all.length - 1 - i <= 12 ? 1 : 0.5))); if (own > 0.01 && !this.speaking) this.learnt++; // time spent talking, heard back or not
     const fresh = back > 0.01 && this.learnt < 50, expected = back * (fresh ? Math.max(0.35, this.leak) : this.leak), over = loud > Math.max(0.008, this.floor * 2.5, expected * 1.7), voice = (over || back > 0.01) && hum(this.past) > 0.55, human = over && voice;
     if (!human) {
-      // Echo: remember the loudest share that comes back, and forget it slowly. Room: follow the quiet moments, not the pencil.
-      if (back > 0.01) { if (!voice) { if (!this.speaking) this.voiced = Math.max(0, this.voiced - 0.5); return this.after(over); } if (back > 0.05 && loud > this.floor * 2) { const part = Math.min(1, loud / back); this.leak += (part - this.leak) * (part > this.leak ? 0.5 : 0.01); } }
+      // Echo: remember the loudest share that comes back, and forget it slowly. After the first second it grows slowly too. A voice rises over a few frames, and used to be learnt as echo before it was loud enough to be heard. Room: follow the quiet moments, not the pencil.
+      if (back > 0.01) { if (!voice) { if (!this.speaking) this.voiced = Math.max(0, this.voiced - 0.5); return this.after(over); } if (back > 0.05 && loud > this.floor * 2) { const part = Math.min(1, loud / back); this.leak += (part - this.leak) * (part > this.leak ? (this.learnt < 60 ? 0.5 : 0.04) : 0.01); } }
       else if (!this.speaking) this.floor += (Math.min(loud, this.room) - this.floor) * (loud < this.floor ? 0.2 : 0.008);
     }
-    if (!this.speaking) { this.voiced = human ? this.voiced + 1 : Math.max(0, this.voiced - 0.5); if (this.voiced >= (back > 0.01 && (fresh || loud < expected * 3) ? 4 : 3)) { this.speaking = true; this.quiet = this.long = 0; this.lately = this.low = loud; return "start"; } return null; }
+    if (!this.speaking) { this.voiced = human ? this.voiced + 1 : Math.max(0, this.voiced - 0.5); if (this.voiced >= (back > 0.01 && (fresh || loud < expected * 3) ? 6 : 3)) { this.speaking = true; this.quiet = this.long = 0; this.lately = this.low = loud; return "start"; } return null; }
     this.lately += (loud - this.lately) * 0.1; this.low = Math.min(this.low, this.lately);
     if (++this.long < LONGEST) return this.after(over);
     this.room = Math.max(0.01, Math.min(0.05, this.low)); this.floor = Math.max(this.floor, this.room); this.speaking = false; this.voiced = 0; return "pause";

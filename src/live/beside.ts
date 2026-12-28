@@ -65,6 +65,7 @@ export class Beside {
   loud = () => ({ you: this.state.hearing ? this.level : 0, app: this.state.talking ? this.sound?.loud() ?? 0 : 0 });
   private level = 0; private breath: ReturnType<typeof setTimeout> | undefined; private before = "";
   /** For the screen only: someone is talking, or has stopped. What it means for the lesson is decided elsewhere. */
+  private ears: Ears | null = null;
   private hears(on: boolean) {
     clearTimeout(this.breath); if (on) { if (!this.state.hearing) { this.before = this.state.waiting ? this.state.you ?? "" : ""; this.set({ hearing: true, waiting: false, you: this.before }); } return; }
     this.breath = setTimeout(() => { this.set({ hearing: false, waiting: !!this.state.you && !this.state.talking }); this.breath = setTimeout(() => this.set({ waiting: false }), WAITING); }, BREATH);
@@ -117,7 +118,7 @@ export class Beside {
       look: (id, step, { asked, ...more }) => { if (asked) { this.looked = true; if (!this.session?.mind.prepared) this.set({ eye: "looking", waiting: false }); } void this.compare(id, step, run, more); },
       point: (focus, region) => this.point(focus, region),
       reused: (ready) => { if (this.trial) this.trial.live.reused++; if (ready) this.set({ view: "clear" }); },
-      cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (this.state.eye === "looking") this.set({ eye: "small" }); if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, left: () => this.sound?.left ?? 0, echoed: () => this.notes?.add("heard itself"),
+      cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (this.state.eye === "looking") this.set({ eye: "small" }); if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, left: () => this.sound?.left ?? 0, echoed: () => { this.ears?.mine(); this.notes?.add("heard itself"); },
       send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer" || m.t === "tell") { this.topic = m.t === "tell" || m.look || this.looked ? "page" : "answer"; this.looked = false; this.trial?.answering(m.id); }
         if (m.t === "answer" && m.look) this.set({ eye: "looking", waiting: false }); // it answers from their page, so their page is in front until it does
         if (m.t === "answer" && m.look && !this.shown) this.showPage();
@@ -303,7 +304,7 @@ export class Beside {
       },
       wire: (up) => { this.shown = false; this.pictured = -1; this.set({ linked: up, ...(!up && { hearing: false, waiting: false }) }); if (!up) { this.notes?.add("connection dropped"); this.lost(); if (this.trial) this.trial.drops++; } this.session?.wire(up); },
     });
-    const pause = 200, ears = new Ears(pause), before: ArrayBuffer[] = [], stop = await microphone(stream, (x) => {
+    const pause = 200, ears = (this.ears = new Ears(pause)), before: ArrayBuffer[] = [], stop = await microphone(stream, (x) => {
       if (gone() || !this.wire) return;
       const was = ears.speaking, h = ears.hear(x, this.sound?.loud() ?? 0), raw = toRaw(x); this.level = ears.speaking ? Math.sqrt(x.reduce((e, v) => e + v * v, 0) / x.length) : 0; if (h) this.hears(h === "start");
       if (h === "start") { if (this.trial && this.state.talking) this.trial.interruptions++; this.session?.voice(true); before.splice(0).forEach((b) => this.wire?.send(b)); }
