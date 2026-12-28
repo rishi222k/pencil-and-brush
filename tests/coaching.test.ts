@@ -30,6 +30,22 @@ it("does not confirm a shape claim across two different regions", () => {
   go(10900); expect(seen(11200, { remark: { ...remark, region: 0 } })).toMatchObject([{ do: "tell", note: remark.tip }]);
 });
 
+it("confirms the same remark when one of the two looks can't say where it is", () => {
+  for (const [first, second] of [[undefined, 1], [1, undefined]]) {
+    const { go, seen } = lesson();
+    go(8500, change); seen(9000, { remark: { ...remark, region: first } });
+    go(10200); expect(seen(10500, { remark: { ...remark, region: second } })).toMatchObject([{ do: "tell", note: remark.tip }]);
+  }
+});
+
+it("a look that can't say where never joins two different places", () => {
+  const { go, seen, state } = lesson("quiet");
+  go(8500, ask); seen(9000, { remark });
+  go(12_000, change); go(12_500, ask); seen(13_000, { remark: { ...remark, region: undefined } });
+  go(16_000, change); go(16_500, ask); seen(17_000, { remark: { ...remark, region: 0 } });
+  expect(state().hint?.n).toBe(1);
+});
+
 it("quiet leaves time to draw but still answers a deliberate check", () => {
   const { go, seen, state } = lesson("quiet");
   for (let t = 6000; t < 50000; t += 6000) {

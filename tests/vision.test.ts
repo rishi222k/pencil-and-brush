@@ -201,6 +201,12 @@ describe("a vision model leads", () => {
   it("with no connection for its voice, it still says exactly what it saw, and not that it cannot tell", () => {
     for (const there of [true, false]) { const r = play(() => ({ there, done: 0.5, off: null, note: "Draw the smaller circle on top." }), [[100, { t: "wire", up: false }], ...ask(3500)], 9000), said = r.log.filter((l) => l.act.do === "play" && l.act.clip === (there ? "fine" : "not-sure")); expect(said[0].act).toMatchObject({ line: "Draw the smaller circle on top." }); expect(r.tells).toHaveLength(0); }
   });
+  it("on shading, a part in another place gets the closer look soon, whenever they start", () => {
+    for (let start = 3000; start <= 12_000; start += 250) {
+      const stop = start + 6000, r = play((t) => (t < start + 2500 ? { done: 0, need: "add 0" } : { done: 1, off: "the grey" }), [[start, { t: "hand", moving: true }], [stop, { t: "hand", moving: false }]], 60_000, [0]);
+      expect(r.looks.find((l) => l.at >= stop && (l.act as { notice?: true }).notice)!.at - stop, `they start at ${start}`).toBeLessThan(6000);
+    }
+  });
   it("on shading it never brings up a difference by itself", () => { expect(play(() => ({ off: "the scales" }), [], 60_000, [0]).tells).toHaveLength(0); });
   it("in shading: one suggestion, then it is theirs to judge, and it never asks for more a second time", () => {
     const lighter = (_: number, step: number): Sees => step ? {} : ({ there: false, done: 0.33, note: "Press harder on the top fin." }), twice = play(lighter, [...ask(8000, "like this?"), ...ask(16_000, "like this?")], 22_000, [0]);
