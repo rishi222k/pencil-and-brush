@@ -2,6 +2,8 @@
 
 **28 December 2026** · [Public app](https://pencil-and-brush.vercel.app/) · [Release source, main at 9edc946](https://github.com/rishi222k/pencil-and-brush/tree/9edc946e162e69dc8198eb863974d15176314f91) · [Token Factory pricing and access snapshot](sarvam-token-factory-2026-12-28.csv)
 
+**For review** · [Five proposed features and the 12 model IDs behind them](sarvam-feature-proposal.md) shows which seven IDs the release already calls, what each of the five additions would contribute and how to test the ideas. The 14-row CSV is a catalog of Token Factory options, including alternatives outside this proposal.
+
 **Keep the live coach and test it on paper first.** In an earlier Pear trial the coach advanced twice before the learner finished. Repeat that trial with the latest timing fixes. The next two improvements to test are teaching Saaras the words for each drawing and filling gaps in prepared speech. Both use the existing Sarvam APIs.
 
 **Proposed feature — “Tell me when…”** A learner could say “Tell me when my pear’s top circle is small enough.” The coach could use the existing size measurement and speak once when two clear views agree. If the learner’s hand covers the circle, it would wait. This would give learners control over feedback without inventing lessons or streaming their entire camera feed.
