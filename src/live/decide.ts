@@ -29,8 +29,8 @@ export type Fact =
   | { t: "page"; done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean }
   /** A vision model compared a photo of the paper with the picture. `there`: every part of this step is drawn. `done`: how many of them, from 0 to 1. `off`: a part that is drawn, but in another place or shape. `need`: what the note asks for, such as "add 1", when a part is not finished. */
   | { t: "looked"; id: number; view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need?: string | null; note: string; technique?: "working" | "adjust"; /** Nothing when this look did not ask for it, or it did not work out. */ remark?: Remark | null; /** What is better now, if what we last mentioned has changed. */ fixed?: string | null; unchanged?: boolean; /** What the device made of the light in that photo, when it was poor. */ light?: Light }
-  /** That look did not work out. */
-  | { t: "unseen"; id: number }
+  /** That look did not work out. `refused`: our own server turned it away, because too many people draw at once or a limit is full. Their page is not to blame. */
+  | { t: "unseen"; id: number; refused?: true }
   /** Something in the camera picture started or stopped moving. */
   | { t: "hand"; moving: boolean }
   | { t: "said"; id: number }
@@ -89,6 +89,8 @@ export type Mind = {
   owed: number | null;
   /** Looks in a row that never came back, and times in a row that something was in the way when they asked. */
   misses: number; /** How long the last look took. */ took: number; blocked: number;
+  /** How many looks in a row our own server turned away, and when the next one that nobody asked for may go. A look they ask for is always tried. */
+  refused: number; spareUntil: number;
   /** Poor light in the last photo. What looks missing then may only be hidden, so nothing is corrected from such a photo. `lit`: they were told about it in this step. `lamp`: they were told without asking, once in a lesson. */
   light: Light | null; lit: boolean; lamp: boolean;
   /** The live voice made no sound last time. Until the connection is new, what we saw is said with the other voice. */
@@ -122,12 +124,12 @@ export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, res
   prepare: 5000, reuse: 2500, unchanged: 8000, change: 4600, confirm: 1100,
   background: 14,
   /* a question this soon after an answer about their page is still about it */ follow: 45000,
-  /* looks: this long after the last one, sooner to make sure, now and then while the hand never stops, and rarely when nothing seems to move */ look: 4000, again: 2500, busy: 9000, /* and sooner when most of the step was there already */ nearly: 6000, idle: 20000, /* once the step is done and praised */ after: 15000, still: 600, late: 6000, /* after one that was too slow, the next gets longer */ later: 15000, /* no sound by now means the live voice is gone */ mute: 4000, /* a look we still owe them is told for this long */ owe: 90000, /* and with a look: long enough after our last sentence, a hand that will not stop, the moment they asked for, and how fresh a look must be to say we can see */ nudge: 12000, patient: 10000, hold: 20000, fresh: 6000, /* something has moved in the picture all along, such as a phone held in the hand. That is no reason to wait */ restless: 4000,
+  /* looks: this long after the last one, sooner to make sure, now and then while the hand never stops, and rarely when nothing seems to move */ look: 4000, again: 2500, busy: 9000, /* our server turned a look away, so the next one nobody asked for waits this long, and after a second time in a row this long */ crowded: 30000, crowdedMost: 60000, /* and sooner when most of the step was there already */ nearly: 6000, idle: 20000, /* once the step is done and praised */ after: 15000, still: 600, late: 6000, /* after one that was too slow, the next gets longer */ later: 15000, /* no sound by now means the live voice is gone */ mute: 4000, /* a look we still owe them is told for this long */ owe: 90000, /* and with a look: long enough after our last sentence, a hand that will not stop, the moment they asked for, and how fresh a look must be to say we can see */ nudge: 12000, patient: 10000, hold: 20000, fresh: 6000, /* something has moved in the picture all along, such as a phone held in the hand. That is no reason to wait */ restless: 4000,
   /* and for what someone beside them would notice: time to begin first, between two corrections, how many in a step, how long before it speaks up although the hand goes on, between two closer looks, and how long a change is still worth mentioning */ settle: 8000, space: 25000, most: 2, over: 6000, notice: 8000, open: 60000,
   /* going on by itself: this long after the kind word, or after an answer; how long the hand rests first, on top of the 0.9 seconds before it counts as still; how long at most when it never does, on any step, on one that is shaded, and before the drawing is closed; and after that, how long without a new mark */ onto: 400, answered: 2500, ease: 1500, finishRest: 2500, on: 8000, shaded: 12000, close: 12000, /* and when they are busy with it */ finish: 25000, unmarked: 4000,
   /* and how long they have for something we suggested, or at most, when their hand is busy with it, or when something has moved all along */ think: 2000, attempt: 8000, enough: 15000, plenty: 10000 };
 const FRESH = { reusable: null, prepared: null, preparedAt: -1e9, changedAt: null, reactedAt: -1e9, looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, lately: [], doubt: 0, stirred: true, kind: false, readyAt: 0, again: false, hold: 0, refining: false, hint: null, good: null, open: null, nudges: 0, noticedAt: -1e9, regarded: -1e9 };
-export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, ...(lesson.again && { kind: true, again: true }), lessUntil: now, coaching: lesson.coaching ?? "balanced", effort: freshEffort(now), background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, words: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
+export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, ...(lesson.again && { kind: true, again: true }), lessUntil: now, coaching: lesson.coaching ?? "balanced", effort: freshEffort(now), background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, refused: 0, spareUntil: 0, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, words: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
 
 function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip, line?: string): [Mind, Act[]] {
   const id = m.id + 1; return [{ ...m, id, saying: { id, clip, slip, line, since: m.now, nudge: !!line && m.nudgedAt === m.now }, cut: null, last: slip ? `help: ${slip.line}` : clip, told: slip ? [...m.told, slip.line] : m.told }, [...first, { do: "play", id, clip, step: m.step, ...(slip && { slip }), ...(line && { line }) }]];
@@ -232,7 +234,7 @@ const sooner = (m: Mind) => !slow(m) && !m.moving && m.changedAt !== null && m.c
   m.looking?.at !== m.reactedAt && background(m).length < RULES.background;
 /** Whether it is time for another look. Nothing is said, so this may happen at any moment. */
 function due(m: Mind): boolean {
-  if (m.looking || m.prepared) return false; const since = m.now - m.lookedAt, still = !m.moving && m.now - m.stillAt >= RULES.still;
+  if (m.looking || m.prepared || m.now < m.spareUntil) return false; const since = m.now - m.lookedAt, still = !m.moving && m.now - m.stillAt >= RULES.still;
   if (m.owed === null && background(m).length >= RULES.background) return false;
   if (struggling(m) && m.nudges < limit(m) && spaced(m) && since >= RULES.again && m.now - m.noticedAt >= noticeGap(m)) return true;
   if (m.kind && !m.again && !m.refining && !m.open && !m.asked && m.owed === null && !m.stirred) return since >= RULES.after; // the step is done and they know it
@@ -357,6 +359,9 @@ function partAnswer(m: Mind, words: string, stop: Act[], refreshed = false): [Mi
 
 export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   let m: Mind = { ...was, now };
+  // Our server turned this look away. Asking again at once would be turned away too, and would use up turns that others need.
+  if (f.t === "unseen" && f.refused && m.looking?.id === f.id) m = { ...m, refused: m.refused + 1, spareUntil: now + Math.min(RULES.crowdedMost, RULES.crowded * 2 ** m.refused) };
+  if (f.t === "looked" && m.looking?.id === f.id && m.refused) m = { ...m, refused: 0, spareUntil: 0 };
   if (f.t === "changed") {
     if (!m.sees) return [m, []];
     // A phone in the hand can look like a changed page again and again. So what earlier photos agreed on stays until the next ones
@@ -385,7 +390,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     return led(m);
   }
   if (f.t === "prepare") {
-    if (!m.sees || reusable(m) || m.moving || m.asked || m.looking || m.prepared || slow(m) || now - m.preparedAt < RULES.prepare || background(m).length >= RULES.background ||
+    if (!m.sees || reusable(m) || m.moving || m.asked || m.looking || m.prepared || slow(m) || now - m.preparedAt < RULES.prepare || now < m.spareUntil || background(m).length >= RULES.background ||
         !m.talking && now - m.heardAt > RULES.afterThem) return [m, []];
     const [n, acts] = glanceAt(m, true);
     // Keep the normal schedule intact if these provisional words change.
@@ -417,7 +422,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   const before = m.glance?.there;
   if (f.t === "looked" || f.t === "unseen") {
     if (m.looking?.id !== f.id) return [m, []]; const quick = now - m.looking.at < RULES.late / 2; m = { ...m, looking: null, misses: f.t === "looked" ? 0 : m.misses + 1, took: f.t === "looked" ? now - m.looking.at : m.took };
-    if (f.t === "unseen" && quick && m.asked?.id === f.id && !m.asked.retry) { const [n, a] = glanceAt(m); return [{ ...n, asked: { ...m.asked, id: n.id, retry: true } }, a]; } // a stumble, so try once more before saying anything
+    if (f.t === "unseen" && quick && !f.refused && m.asked?.id === f.id && !m.asked.retry) { const [n, a] = glanceAt(m); return [{ ...n, asked: { ...m.asked, id: n.id, retry: true } }, a]; } // a stumble, so try once more before saying anything
     if (f.t === "looked") {
       const capture = was.looking!.at, effort = m.effort;
       const current = !m.moving && capture >= (m.changedAt ?? 0) && capture >= m.movedAt;
@@ -450,7 +455,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
       m = { ...m, lessUntil: now + 45000 };
     }
     const stop: Act[] = m.saying ? [{ do: "hush" }] : [], calm: Mind = { ...m, saying: null, asked: null };
-    if (f.wants === "maybe") { const [n, a] = decide(m, { ...f, wants: "nothing" }, now); if (!n.sees || n.looking) return [n, a]; const [o, b] = glanceAt(n); return [o, [...a, ...b]]; } // look now, and speak only if there is something to say
+    if (f.wants === "maybe") { const [n, a] = decide(m, { ...f, wants: "nothing" }, now); if (!n.sees || n.looking || now < n.spareUntil) return [n, a]; const [o, b] = glanceAt(n); return [o, [...a, ...b]]; } // look now, and speak only if there is something to say
     if (f.wants === "nothing") { // pick up our own sentence once. "Let me look" is not worth it: what we saw comes next
       const c = m.cut; if (!c || m.saying || c.again || c.clip === "looking" || c.clip === "answer") return [{ ...m, cut: null }, []];
       if (c.clip === "tell") return c.note ? tell({ ...m, cut: null }, c.note, true) : [{ ...m, cut: null }, []];
@@ -486,7 +491,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   if (m.saying && live(m.saying) && !m.saying.sounds && now - m.saying.since > (m.saying.note ? RULES.mute : RULES.giveUp)) return unsaid(m, m.saying); // and one that never came must not leave them waiting
   if (m.looking && now - m.looking.at > (slow(m) ? RULES.later : RULES.late)) m = { ...m, looking: null, misses: m.misses + 1 }; // a look that never came back
   // If they said something more after asking, first find out what it was.
-  if (m.asked && !m.looking && !m.talking && !m.saying && (m.heardAt <= m.asked.at || now - m.heardAt >= RULES.afterThem)) return m.glance?.id === m.asked.id ? reply(m) : say({ ...m, asked: null, owed: m.asked.seen ? m.owed : now }, "no-look");
+  if (m.asked && !m.looking && !m.talking && !m.saying && (m.heardAt <= m.asked.at || now - m.heardAt >= RULES.afterThem)) return m.glance?.id === m.asked.id ? reply(m) : say({ ...m, asked: null, owed: m.asked.seen ? m.owed : now }, m.refused ? "not-sure" : "no-look"); // turned away by our server: their page is fine, so it must not say that it can't see it
   if (m.sees) return led(m);
   // From here on it would be us starting, unasked. Every one of these has to hold.
   if (m.talking || m.saying || now - m.heardAt < RULES.afterThem || now - m.spokeAt < RULES.wait) return [m, []];

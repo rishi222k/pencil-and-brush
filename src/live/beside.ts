@@ -135,6 +135,7 @@ export class Beside {
     const tick = setInterval(() => {
       const s = this.saying; if (s && !s.more && !this.sound?.busy) { this.saying = null; this.session?.said(s.id); this.set({ ...this.reveal(), talking: false }); this.fold(2200); }
       this.notes?.tick(); const m = this.session?.mind, ready = !!m?.kind && !m.again; if (ready !== this.state.ready) this.set({ ready });
+      const turnedAway = !!m?.refused; if (turnedAway !== !!this.state.turnedAway) this.set({ turnedAway }); // while our server turns looks away, the screen asks them to say next
       if (m?.asked && this.state.status === "watching") { this.looked = true; this.set({ status: "checking", eye: "looking", waiting: false }); }
       if (this.state.status === "checking" && !m?.asked) this.set({ status: "watching" });
       if (this.state.eye === "looking" && !m?.asked && !this.saying) this.set({ eye: "small" }); // until then it has something to say about it, and their page stays in front
@@ -212,10 +213,10 @@ export class Beside {
       }
       this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark, ...(r.unchanged === true && { unchanged: true }), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }), ...(light && { light }) });
     } catch (e) {
-      if (gone()) return; this.notes?.add("look failed", performance.now() - t, Number((e as { status?: number }).status) || 0);
+      const status = Number((e as { status?: number }).status) || 0; if (gone()) return; this.notes?.add("look failed", performance.now() - t, status);
       this.trial?.checked(id, false, false, false);
       this.film?.note("look failed", { step, why: e instanceof Error ? e.message : "" });
-      this.session?.tell({ t: "unseen", id });
+      this.session?.tell({ t: "unseen", id, ...(status === 429 && { refused: true as const }) }); // 429 is our own server: too many at once, or a limit is full
     }
   }
   /** Sample only new camera frames. A small local view keeps running during

@@ -5,7 +5,7 @@ import { Hands } from "@/live/hands";
 import { Look } from "@/live/look";
 import { lines } from "./whole";
 
-type Sees = Partial<Extract<Fact, { t: "looked" }>> | "fails" | "never";
+type Sees = Partial<Extract<Fact, { t: "looked" }>> | "fails" | "never" | /** our own server turned it away */ "refused";
 /** What was passed on, in order. */
 const notes = (r: ReturnType<typeof play>) => r.tells.map((t) => (t.act as { note: string }).note);
 /** They say something that means this. */
@@ -15,7 +15,7 @@ function play(sees: (t: number, step: number) => Sees, facts: [number, Fact][] =
   let [m, acts]: [Mind, Act[]] = begin(3, 0, { sees: true, loose }); const log: { at: number; act: Act }[] = [], soon: [number, Fact][] = [...facts];
   const carry = (list: Act[], t: number) => { for (const act of list) {
     log.push({ at: t, act }); if (act.do === "hush") for (const x of [...soon]) if (x[1].t === "said") soon.splice(soon.indexOf(x), 1);
-    if (act.do === "look") { const s = sees(t, act.step); if (s === "fails") soon.push([t + 600, { t: "unseen", id: act.id }]); else if (s !== "never") soon.push([t + 600, { t: "looked", id: act.id, view: "clear", there: false, done: 0.5, off: null, note: `note ${act.step}`, ...s }]); }
+    if (act.do === "look") { const s = sees(t, act.step); if (s === "fails") soon.push([t + 600, { t: "unseen", id: act.id }]); else if (s === "refused") soon.push([t + 100, { t: "unseen", id: act.id, refused: true }]); else if (s !== "never") soon.push([t + 600, { t: "looked", id: act.id, view: "clear", there: false, done: 0.5, off: null, note: `note ${act.step}`, ...s }]); }
     else if ("id" in act) soon.push([t + 2000, { t: "said", id: act.id }]);
   } };
   carry(acts, 0);
@@ -416,4 +416,25 @@ describe("a phone held in the hand", () => {
   const seen = (t: number, draws: boolean) => { const dx = Math.round(2 * Math.sin(t * 7)), dy = Math.round(1.5 * Math.sin(t * 5 + 1)), hx = 50 + 6 * Math.sin(t * 9); return Uint8Array.from({ length: 96 * 96 }, (_, i) => { const x = (i % 96) - dx, y = Math.floor(i / 96) - dy; return draws && x > hx && y > 45 && x - hx < y - 40 ? 120 : x < 12 || x > 84 || y < 10 || y > 86 ? 50 : Math.abs(Math.hypot(x - 45, y - 45) - 20) < 1 ? 110 : 225; }); };
   const moving = (draws: boolean) => { const h = new Hands(300); let n = 0; for (let i = 0; i < 100; i++) { h.feed(seen(i / 10, draws), i * 100); if (h.moving) n++; } return n; };
   it("is not a hand that draws, and a hand still is", () => { expect(moving(false)).toBeLessThan(5); expect(moving(true)).toBeGreaterThan(80); });
+});
+
+describe("looks that our own server turns away, because many people draw at once or a limit is full", () => {
+  it("they ask: it says that it can't tell yet, never that it can't see their page, and does not ask again at once", () => {
+    const r = play((t) => (t < 9000 ? { there: false } : "refused"), ask(10_000), 30_000);
+    expect(r.clips.map((c) => c.what).slice(1)).toEqual(["not-sure"]); expect(r.looks.filter((l) => l.at >= 10_000)).toHaveLength(1); expect(r.m.refused).toBe(1);
+  });
+  it("nobody asked: the next look waits half a minute, then a minute each time, and nothing is said", () => {
+    const r = play(() => "refused", [], 200_000), at = r.looks.map((l) => l.at), gaps = at.slice(1).map((t, i) => t - at[i]);
+    expect(gaps[0]).toBeGreaterThanOrEqual(RULES.crowded); expect(gaps[0]).toBeLessThan(RULES.crowded + 1000); for (const g of gaps.slice(1)) { expect(g).toBeGreaterThanOrEqual(RULES.crowdedMost); expect(g).toBeLessThan(RULES.crowdedMost + 1000); }
+    expect(at).toHaveLength(4); expect(r.clips.map((c) => c.what)).toEqual(["step"]); expect(r.tells).toHaveLength(0); expect(r.m.refused).toBe(4);
+  });
+  it("the first look that works again tells them what they asked about, and looks come as often as before", () => {
+    const r = play((t, step) => (t < 9000 ? { there: false } : t < 30_000 ? "refused" : { there: step === 0, note: "Both sides are there." }), ask(10_000), 60_000);
+    expect(notes(r)).toEqual(["Both sides are there."]); expect(r.tells[0].at).toBeGreaterThan(40_000); expect(r.tells[0].at).toBeLessThan(45_000); expect(r.m.refused).toBe(0); expect(r.m.spareUntil).toBe(0);
+    const calm = play((t) => (t < 30_000 ? "refused" : { there: false }), [], 120_000), later = calm.looks.filter((l) => l.at > 40_000).map((l) => l.at);
+    expect(later.length).toBeGreaterThanOrEqual(3); expect(Math.max(...later.slice(1).map((t, i) => t - later[i]))).toBeLessThanOrEqual(RULES.idle + 1000);
+  });
+  it("a look that fails for another reason is tried once more at once, as before", () => {
+    const r = play((t) => (t < 9000 ? { there: false } : "fails"), ask(10_000), 22_000); expect(r.looks.filter((l) => l.at >= 10_000).length).toBeGreaterThanOrEqual(2); expect(r.clips.at(-1)!.what).toBe("no-look"); expect(r.m.refused).toBe(0);
+  });
 });
