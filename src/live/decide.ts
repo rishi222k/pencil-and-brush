@@ -418,7 +418,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   if (f.t === "words") return f.lost ? (m.talking || m.saying ? [{ ...m, words: null }, []] : say({ ...m, words: null }, "lost")) : [{ ...m, words: now }, []];
   if (f.t === "voice") {
     if (f.on) return m.saying ? [{ ...m, talking: true, cut: m.saying, saying: null, spokeAt: now }, [{ do: "hush" }]] : [{ ...m, talking: true }, []]; // stop first, understand later
-    m = { ...m, talking: false, heardAt: now }; return m.up || m.warned || m.saying ? [m, []] : say({ ...m, warned: true }, "offline");
+    m = { ...m, talking: false, heardAt: now }; return m.up || m.warned || m.saying || m.refused ? [m, []] : say({ ...m, warned: true }, "offline"); // the line says "I can still see your page", so it waits while looks are being turned away too
   }
   if (f.t === "grid") return m.talking || m.asked ? [m, []] : say(m, "grid", m.saying ? [{ do: "hush" }] : []);
   if (f.t === "wire" && !f.up && m.saying && live(m.saying)) return unsaid({ ...m, up: false }, m.saying);

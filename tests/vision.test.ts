@@ -439,6 +439,22 @@ describe("looks that our own server turns away, because many people draw at once
   });
 });
 
+describe("nothing can be heard and no look gets through, as when the credits have run out", () => {
+  const speaks = (at: number): [number, Fact][] => [[at - 900, { t: "voice", on: true }], [at - 200, { t: "voice", on: false }]];
+  it("does not say that it can still see their page", () => {
+    const r = play(() => "refused", [[1000, { t: "wire", up: false }], ...speaks(12_000), ...speaks(30_000)], 60_000);
+    expect(r.clips.map((c) => c.what)).toEqual(["step"]); expect(r.tells).toHaveLength(0);
+  });
+  it("says so once a look works again, because then it is true", () => {
+    const r = play((t) => (t < 20_000 ? "refused" : { there: false }), [[1000, { t: "wire", up: false }], ...speaks(12_000), ...speaks(70_000)], 80_000);
+    expect(r.clips.filter((c) => c.what === "offline").map((c) => c.at)).toEqual([69_800]);
+  });
+  it("with looks that work, it says so the first time they speak, as before", () => {
+    const r = play(() => ({ there: false }), [[1000, { t: "wire", up: false }], ...speaks(12_000), ...speaks(30_000)], 40_000);
+    expect(r.clips.filter((c) => c.what === "offline").map((c) => c.at)).toEqual([11_800]);
+  });
+});
+
 describe("a lesson that nobody is at", () => {
   /** How many looks from this moment up to, and not counting, that one. */
   const between = (r: ReturnType<typeof play>, from: number, to: number) => r.looks.filter((l) => l.at >= from && l.at < to).length;
