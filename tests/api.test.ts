@@ -193,14 +193,14 @@ test("only Sarvam is ever asked, whatever other keys this computer has", async (
   expect(new Set(all)).toEqual(new Set([process.env.SARVAM_BASE_URL])); expect(all.length).toBeGreaterThanOrEqual(6);
 });
 
-test("a finished drawing uses visible details for the first strength and practice suggestion", async () => {
+test("the look back only uses our own sentences, whatever the model writes", async () => {
   const details = { view: "clear", point1: "yes", point2: "partly", point3: "yes", point4: "yes",
     see1: "Your front corner sits straight below the top.", local1: "सामने वाला corner एकदम सीधा है।",
     see2: "Your side is one grey. Darken the corner.", local2: "Side एक ही grey है। Corner को dark करो।" };
   box = details;
   const { json } = await send(after, { lesson: "box", paper: views.paper, lang: "hi-IN" });
-  expect(json.back.good[0]).toBe(details.see1); expect(json.said.good[0]).toBe(details.local1);
-  expect(json.back.next[0]).toBe(details.see2); expect(json.said.next[0]).toBe(details.local2);
+  const { points } = AFTER.box; expect(json.back.good[0]).toBe(points[0].good); expect(json.back.next[0]).toBe(points[1].next);
+  expect(JSON.stringify(json)).not.toContain(details.see1); expect(JSON.stringify(json)).not.toContain(details.local2);
 });
 test("a finished drawing falls back to localised rubric sentences when detail is missing", async () => {
   const end = { lesson: "box", paper: views.paper, lang: "hi-IN" }, say = (view: string, ...p: string[]) => { box = { view, ...Object.fromEntries(p.map((x, i) => [`point${i + 1}`, x])) }; };

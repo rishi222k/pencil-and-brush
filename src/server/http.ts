@@ -73,6 +73,8 @@ export function seat({ visitor, network }: Who) {
 const KEEP = 50;
 /** Sarvam answers 50 questions about photos a minute for all of us together. Past this many, only the lesson itself still asks. */
 const BUSY = 35;
+/** The same count for questions asked while talking. What isn't needed for an answer only goes ahead while there is room. */
+export const photos = (n: number, extra?: true) => !take([{ key: "minute:photos", amount: n, most: extra ? BUSY : Infinity, ms: MINUTE }]);
 /** Counts what this call will cost before it is made. Returns a way to take that back. */
 function charge(name: string, body: Body, who: Who) {
   if (name === "check") {

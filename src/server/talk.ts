@@ -8,7 +8,7 @@ import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
 import type { Past } from "../live/memory.ts";
 import { misfit, partFocus, SIZING, sizing } from "../live/size.ts";
-import { answering, asked, CANNOT_TELL, CLOSE_TO, differs, LANGUAGE, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
+import { answering, asked, CANNOT_TELL, CLOSE_TO, differs, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { friendly, ours, toTranslate } from "./lines.ts";
 import { howTo } from "../lib/lesson-text.ts";
@@ -73,7 +73,7 @@ const jpeg = (v: unknown) => (typeof v === "string" && v.length <= PAGE_SIZE && 
 export const useful = (text: string) => text.trim().replace(/^(?:(?:(?:ok(?:ay)?[ ,]+)?(?:one (?:sec(?:ond)?|moment)|just a (?:sec(?:ond)?|moment)|(?:let me|i’ll|i'll|i will) (?:just )?(?:take a look|look|check)(?: (?:at )?(?:it|this|that|your (?:page|drawing)))?|ek second|एक (?:सेकंड|second)|देख लेती हूँ|देखने दो|dekhne do))(?=$|[.!?,।…])[\s.!?,।…]*)+/iu, "").trim();
 
 /** A spending limit ends the connection. The lesson continues with its recorded sentences. */
-export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true) {
+export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true, /** Whether there is room for this many more questions about photos this minute. All of us share them. */ photos: (n: number, extra?: true) => boolean = () => true) {
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(lang === "en-IN" && { keyterms: KEYTERMS }) })}`, head);
@@ -186,8 +186,9 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     [...images.map((url) => ({ type: "image_url", image_url: { url } })), { type: "text", text }], CALL.notice)) as Record<string, unknown>;
   /** Gemma looks at the very part they ask about, and only what it says to them is spoken. Meanwhile it also measures that part, because it can't judge a size by eye. An answer never fails or waits long for that. */
   const regard = async (signal: AbortSignal, id: string, text: string, measure: string[], images: string[]) => {
-    const look = () => see(signal, REGARDING, text, images), looked = look().catch(async (e: Error) => { if (!e.message.startsWith("429")) throw e; await new Promise((ok) => setTimeout(ok, BUSY)); return look(); });
-    const size = Promise.all(measure.map((m) => see(signal, SIZING, m, images))).catch(() => undefined), { say: s, differs, x, y } = await looked;
+    const look = () => { photos(1); return see(signal, REGARDING, text, images); }, prepared = (line: string) => ours(line, lang as Lang) ?? line, looked = look().catch(async (e: Error) => { if (!e.message.startsWith("429")) throw e; await new Promise((ok) => setTimeout(ok, BUSY)); return look(); });
+    const size = photos(measure.length, true) ? Promise.all(measure.map((m) => see(signal, SIZING, m, images))).catch(() => undefined) : Promise.resolve(undefined), { say: s, differs, x, y } = await looked;
+    if (differs === "covered") return prepared(LINES.hand);
     let what = s; if (differs !== "absent") {
       let late: ReturnType<typeof setTimeout>;
       const boxes = await Promise.race([size, new Promise<undefined>((ok) => { late = setTimeout(() => ok(undefined), MEASURE); })]);
@@ -196,7 +197,10 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const off = boxes && misfit(boxes), measured = off || (off === "" && differs === "size" && CLOSE_TO);
       const focus = partFocus(x, y, boxes?.[0]?.two);
       if (focus && (off || differs === "clear" && !measured)) say({ t: "point", id, focus });
-      if (measured) what = lang === "en-IN" ? measured : await gemma(signal, {}, retell(measured, LANGUAGE[lang], lang), PRICE.answer);
+      if (measured) what = lang === "en-IN" ? measured : await gemma(signal, {}, retell(measured, LANGUAGE[lang], lang), PRICE.answer).catch(() => {
+        signal.throwIfAborted(); // they moved on, so nobody waits for it
+        return off && (differs === "size" || differs === "clear") ? s : prepared(LINES["not-sure"]); // what it said by itself is in their language too, and says the same
+      });
     }
     if (typeof what !== "string" || !what.trim()) throw new Error("nothing to say");
     return lang === "en-IN" ? untagged(what.trim().slice(0, 300)) : what.trim().slice(0, 300);
@@ -220,11 +224,11 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
       // "Please speak in Hindi" and no more: say the step again in Hindi.
       const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
-      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), part = a.part?.noul > 0.4, fact = a.about?.noul > 0.7;
+      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), part = a.part?.noul > 0.4, elsewhere = a.part?.noul < 0.15, fact = a.about?.noul > 0.7;
       // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.
       if (part && (what.wants === "check" || what.wants === "question")) what.sure = Math.max(what.sure, (p.check ?? 0) + (p.question ?? 0));
       if (what.wants !== "check" && what.wants !== "question") page = "";
-      say({ t: "judged", id, whole: a.done.noul, ...what, ...(part ? { part } : fact && { part: false, about: true }), ...(other && { lang: to }), ...(asked && { asked: true }) });
+      say({ t: "judged", id, whole: a.done.noul, ...what, ...(part ? { part } : (fact || elsewhere && what.wants === "question") && { part: false }), ...(!part && fact && { about: true as const }), ...(other && { lang: to }), ...(asked && { asked: true }) });
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {

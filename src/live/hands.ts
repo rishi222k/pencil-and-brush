@@ -21,7 +21,7 @@ function range(g: Grey, side: number, x: number, y: number, near: number) {
 }
 
 export class Hands {
-  moving = false; private last: Grey | null = null; private at = -1e9;
+  moving = false; private last: Grey | null = null; private at = -1e9; private past: [number, Grey][] = [];
   private hold: number;
   constructor(hold = 900) { this.hold = hold; }
   /** Returns true when the answer has changed. */
@@ -33,6 +33,13 @@ export class Hands {
     let n = 0; for (let i = 0; i < now.length; i++) if (Math.abs(now[i] - was[i]) > 26 && Math.abs(now[i] - was[i] * k) > 26) n++;
     const enough = now.length * 0.004; // the tip of a pencil and a finger. In a film of someone drawing, a shaking camera alone gave none at all
     if (n > enough && this.apart(was, now, k) > enough) this.at = t;
+    // Someone drawing slowly and carefully hardly changes anything between two frames. Next to the page of about a second ago, it shows.
+    this.past.push([t, now]); while (this.past.length > 1 && this.past[1][0] <= t - 900) this.past.shift();
+    const [then, before] = this.past[0];
+    if (t - then >= 720 && t - then < 2000) {
+      let c = 0; for (let i = 0; i < before.length; i++) c += before[i];
+      if (this.apart(before, now, c > 0 && b > 0 ? Math.min(1.6, Math.max(0.6, b / c)) : 1) > enough) this.at = t;
+    }
     this.moving = t - this.at < this.hold; return this.moving !== old;
   }
   /** How much moved by itself, and not because the phone did. A phone in the hand always shakes a little, and then every line and edge of the page moves at once. */

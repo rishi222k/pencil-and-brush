@@ -321,7 +321,7 @@ describe("noticing the hand", () => {
   const grey = (v: (i: number) => number) => Float32Array.from({ length: 2304 }, (_, i) => v(i));
   it("a hand that draws is moving, a page that lies still is not, and flicker from the camera does not count", () => {
     const h = new Hands(), changes: [number, boolean][] = []; for (let t = 0; t < 8000; t += 100) { const busy = t > 2000 && t < 5000; if (h.feed(grey((i) => (busy && i < 60 && (t / 100) % 2 ? 60 : 180) + ((i * 7 + t) % 9)), t)) changes.push([t, h.moving]); }
-    expect(changes.map((c) => c[1])).toEqual([true, false]); expect(changes[0][0]).toBeLessThan(2300); expect(changes[1][0]).toBeGreaterThan(5500); expect(changes[1][0]).toBeLessThan(6200);
+    expect(changes.map((c) => c[1])).toEqual([true, false]); expect(changes[0][0]).toBeLessThan(2300); expect(changes[1][0]).toBeGreaterThan(5500); expect(changes[1][0]).toBeLessThan(6800); // it also compares with the page of a second ago, so a slow line counts too
   });
   it("light that changes all over the picture is not a hand, and a hand under changing light still is", () => {
     const moved = (busy: boolean) => { const h = new Hands(); let n = 0; for (let t = 0; t < 8000; t += 100) { const lamp = (t / 100) % 3 ? 1 : 0.8; h.feed(grey((i) => (busy && i < 60 && (t / 100) % 2 ? 60 : 200) * lamp), t); if (h.moving) n++; } return n; };

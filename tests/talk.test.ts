@@ -60,7 +60,7 @@ test("a tentative visual question starts one silent check, and unfinished words 
 });
 test("sound goes up, words come back, and what they want comes back with them", async () => {
   const c = await call(); c.send({ t: "start" }); c.w.send(Buffer.alloc(640)); c.send({ t: "pause" }); expect(await c.until("heard")).toEqual({ t: "heard", text: "Where is the mouth?" }); expect(heard).toEqual(["speech_start", 640, "speech_end"]);
-  c.send({ t: "judge", id: "Where is the mouth?", lesson: "shell", step: 1 }); expect(await c.until("judged")).toEqual({ t: "judged", id: "Where is the mouth?", whole: 0.9, wants: "question", sure: 0.8 }); c.w.close();
+  c.send({ t: "judge", id: "Where is the mouth?", lesson: "shell", step: 1 }); expect(await c.until("judged")).toEqual({ t: "judged", id: "Where is the mouth?", whole: 0.9, wants: "question", sure: 0.8, part: false }); c.w.close();
 });
 test("an answer they talked over may fail without taking the next one with it", async () => {
   fail = 1; const c = await call(); c.send(answer); await wait(20); c.send({ t: "hush" }); c.send({ ...answer, id: "8" }); await c.until("spoken"); await wait(60);
@@ -217,7 +217,8 @@ test("we notice that they ask about one part, or tell us something about themsel
   const c = await call("/en"), judge = async (id: string) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1 }); return c.until("judged"); };
   part = 0.9; expect(await judge("Is my left ear okay?")).toMatchObject({ part: true }); part = 0;
   about = 0.9; expect(await judge("I only have an HB pencil")).toMatchObject({ part: false, about: true }); about = 0;
-  expect(await judge("Where is the mouth?")).not.toHaveProperty("part"); c.w.close();
+  expect(await judge("Where is the mouth?")).toMatchObject({ part: false }); // so it is answered from the lesson, also right after a question about their page
+  part = 0.3; expect(await judge("What about that one?")).not.toHaveProperty("part"); part = 0; c.w.close();
 });
 test("the talk so far goes to the model right before the question, cut to size", async () => {
   const c = await call("/en"); c.send({ ...answer, words: "Which pencil?", past: { turns: [{ you: true, text: "x".repeat(900) }, { text: 5 }, null], facts: ["I only have an HB pencil"], earlier: "no list" } }); await c.until("spoken");

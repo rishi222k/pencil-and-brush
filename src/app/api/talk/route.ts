@@ -1,7 +1,7 @@
 import { upgradeWebSocket } from "@vercel/functions";
 import { connection } from "next/server";
 import { isLang } from "@/lib/languages";
-import { admit, guarded, HttpError, pay, seat } from "@/server/http";
+import { admit, guarded, HttpError, pay, photos, seat } from "@/server/http";
 import { PRICE } from "@/lib/prices";
 import { PAGE_SIZE, talk } from "@/server/talk";
 
@@ -14,7 +14,7 @@ const handleTalk = guarded(async (req) => {
   if (!key) throw new HttpError(503, "Sarvam is not connected"); if (pay(PRICE.meaning, who)) throw new HttpError(429, "That is all for this hour");
   return upgradeWebSocket((ws) => {
     const leave = seat(who); if (!leave) return ws.close(4029, "limit");
-    ws.on("close", leave); talk(ws, isLang(lang) ? lang : "en-IN", key, (rupees) => !pay(rupees, who));
+    ws.on("close", leave); talk(ws, isLang(lang) ? lang : "en-IN", key, (rupees) => !pay(rupees, who), photos);
   }, { maxPayload: 2 * PAGE_SIZE + 1000 });
 });
 
