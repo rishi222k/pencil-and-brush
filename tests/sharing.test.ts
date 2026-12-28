@@ -46,6 +46,41 @@ test("if the page changes while it waits, what was seen before doesn't count for
   const { go, seen, state } = lesson(); go(8500, { t: "changed" }); seen(9000, { remark }); go(10_200); seen(10_400, { later: 30_000 });
   expect(state().hint!.at).toBe(40_400); go(12_000, { t: "changed" }); expect(state().hint!.at).toBeLessThanOrEqual(12_000); expect(12_000 + RULES.recent).toBeLessThan(40_400);
 });
+/** Ticks on with the hand moving, and answers every look with what that kind of look would see. */
+function drawing(from: number, to: number, plain: object, closer: object, also: object = {}) {
+  const l = lesson(), said: string[] = [], looks: { at: number; closer: boolean }[] = []; l.go(1000, { t: "hand", moving: true }); l.go(8000, { t: "changed" });
+  for (let t = from; t <= to; t += 100) { if (t % 1500 === 0) l.go(t, { t: "changed" }); for (const a of l.go(t)) { if (a.do === "tell") said.push(a.note); if (a.do === "look") { looks.push({ at: t, closer: !!a.notice }); for (const b of l.seen(t, { shared: true, ...also, ...(a.notice ? closer : plain) })) if (b.do === "tell") said.push(b.note); } } }
+  return { ...l, said, looks };
+}
+test("with someone else drawing and a hand that never rests, a finished step is still made sure of closely before it is praised", () => {
+  const there = { there: true, off: null, done: 1, note: "The side is grey." }, { looks, said } = drawing(8500, 45_000, there, { ...there, remark });
+  expect(looks.slice(0, 3).map((l) => l.closer)).toEqual([false, true, true]); expect(said).toHaveLength(1);
+});
+test("with someone else drawing and a hand that never rests, another subject is still noticed", () => {
+  const cat = { about: "subject", other: "cat", tip: "This looks like a cat. Round it into an apple.", good: "", claim: "signed" }, nothing = { there: false, off: null, done: 0, note: "" };
+  expect(drawing(8500, 60_000, nothing, { ...nothing, remark: cat }).said).toContain(cat.tip);
+});
+test("with someone else drawing, what a closer look saw is made sure of although the hand starts again", () => {
+  const { go, seen, state } = lesson(); go(8500, { t: "changed" }); seen(9000, { off: null, done: 0.5, remark, shared: true }); go(9200, { t: "hand", moving: true });
+  let next: { notice?: unknown } | undefined; for (let t = 9300; !next && t < 20_000; t += 100) next = go(t).find((a) => a.do === "look") as typeof next;
+  expect(state().shared).toBe(true); expect(next).toMatchObject({ notice: true, sure: true });
+});
+test("with no room, a slip that a plain look sees is made sure of as soon as before, and a still page isn't looked at more often", () => {
+  const times = (later?: number) => { const l = lesson(); l.go(8500, { t: "changed" }); l.seen(8600, { off: "the left side", done: 0.5, ...(later && { later }) }); for (let t = 8700; t < 30_000; t += 100) for (const a of l.go(t)) if (a.do === "look") return t; return null; };
+  expect(times(60_000)).toBe(times());
+  const still = (later?: number) => { const l = lesson(); l.go(8500, { t: "changed" }); l.seen(8600, { off: null, done: 0.5, ...(later && { later }) }); let n = 0; for (let t = 8700; t < 68_700; t += 100) for (const a of l.go(t)) if (a.do === "look") { n++; l.seen(t, { off: null, done: 0.5, ...(later && { later }) }); } return n; };
+  expect(still(60_000)).toBeLessThanOrEqual(still());
+});
+test("what was seen on an older page never lives longer because there is no room, however often that happens", () => {
+  const { go, seen, state } = lesson(); go(8500, { t: "changed" }); seen(9000, { remark }); go(10_200); seen(10_400, { later: 30_000 }); expect(state().hint!.at).toBe(40_400);
+  go(12_000, { t: "changed" }); let t = 12_100; while (!state().looking) go(t += 100); seen(t += 100, { later: 30_000 }); expect(state().hint!.at).toBeLessThanOrEqual(12_000);
+});
+test("nor when the page changed between the photo and its answer", () => {
+  const { go, seen, state } = lesson(); go(8500, { t: "changed" }); const taken = state().looking!.at; expect(state().looking).not.toBeNull();
+  let t = 8700; go(t, { t: "hand", moving: true }); go(t += 100, { t: "changed" }); if (!state().looking) while (!state().looking) go(t += 100);
+  const from = state().looking!.at; go(t += 50, { t: "changed" }); if (state().looking?.at !== from) return; // that photo was dropped, so nothing came of it
+  seen(t += 400, { remark }); expect(state().hint!.from).toBe(from); expect(taken).toBeLessThanOrEqual(from); while (!state().looking) go(t += 100); seen(t += 100, { later: 30_000 }); expect(state().hint?.at ?? 0).toBeLessThan(t);
+});
 test("a finished step is still seen, praised and left behind while closer looks wait", () => {
   const { go, seen, run, state } = lesson(); go(8500, { t: "changed" }); seen(9000, { off: null, done: 0.5, later: 50_000, shared: true });
   go(12_000, { t: "changed" }); const { said } = run(12_100, 24_000, { there: true, off: null, done: 1, note: "The left side is light." }); expect(said.length + Number(state().kind) + state().step).toBeGreaterThan(0); expect(state().kind || state().step === 1).toBe(true);

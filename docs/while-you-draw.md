@@ -115,7 +115,7 @@ The limits are unchanged: ₹100 an hour for one person and ₹500 a day for the
 
 **The tighter limit is speed.** Sarvam's published limit for this model on the pay-as-you-go plan is 50 questions a minute, for everyone using our key together. One lesson can ask 26 in its busiest minute. So past 42 in a minute the remarks wait, and the lesson itself carries on. When two people draw at once, each gets half, and what one look didn't need is free again at once. The app is told when there will be room for a closer look, and until then it doesn't spend questions on a page that hasn't changed. This is counted on each server, so with several servers running it is only a rough guard.
 
-In a simulation with the app's own rules (28 December, no real people or photos), grey on the wrong side was mentioned within 10 seconds in 90% of cases for one person (60% before), in 70% with two people at once (15% before) and in 31% with three (14% before). Three or more need a plan with a higher limit.
+In a simulation with the app's own rules (29 December, no real people or photos), grey on the wrong side was mentioned within 10 seconds in 77% of cases for one person (53% before), in 57% with two people at once (18% before) and in 28% with three (14% before). Three or more need a plan with a higher limit.
 
 ## Still unproven
 

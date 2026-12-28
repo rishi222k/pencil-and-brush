@@ -267,6 +267,6 @@ test("one visitor can't use up the photo questions that everyone shares, and alo
   const until = (visitor: string, kind: "lesson" | "extra") => { let n = 0; while (n < 60 && reservePhotos(1, kind, visitor)) n++; return n; };
   vi.setSystemTime(now += 61_000); expect(until("a", "lesson")).toBe(50);
   vi.setSystemTime(now += 61_000); expect(reservePhotos(1, "lesson", "b")).toBeTruthy(); expect(until("a", "extra")).toBe(21); expect(until("a", "lesson")).toBe(4); expect(until("b", "lesson")).toBe(24); expect(until("c", "lesson")).toBe(0); // half each, 50 in all
-  vi.setSystemTime(now += 61_000); for (const v of ["b", "c"]) expect(reservePhotos(1, "lesson", v)).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(6); // three people
+  vi.setSystemTime(now += 61_000); for (const v of ["b", "c"]) expect(reservePhotos(1, "lesson", v)).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(10); // three people
   vi.setSystemTime(now += 61_000); expect(until("a", "extra")).toBe(42);
 });

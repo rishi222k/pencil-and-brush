@@ -8,8 +8,8 @@ const tidy = (now: number) => { while (recent.length && now - recent[0].at >= MI
 const sum = (list: Reservation[], start: number) => list.reduce((total, r) => total + r.count, start);
 
 /** Sarvam answers 50 photo questions a minute, for everybody together. The last 8 are only for the plain looks that move a lesson on.
- * As soon as someone else draws too, everybody gets the same share, but never less than 20, or 14 with extras. Alone, they may have them all. */
-const MOST: Record<Priority, { all: number; least: number }> = { lesson: { all: 50, least: 20 }, extra: { all: 42, least: 14 } };
+ * As soon as someone else draws too, everybody gets the same share, but never less than 24, or 14 with extras. Alone, they may have them all. */
+const MOST: Record<Priority, { all: number; least: number }> = { lesson: { all: 50, least: 24 }, extra: { all: 42, least: 14 } };
 function fits(list: Reservation[], count: number, priority: Priority, visitor: string) {
   const { all, least } = MOST[priority], people = new Set([...list.map((r) => r.visitor), visitor]).size;
   if (sum(list, count) > all) return false;
