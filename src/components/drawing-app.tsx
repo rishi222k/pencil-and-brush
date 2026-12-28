@@ -13,7 +13,7 @@ import type { Coaching } from "@/live/coaching";
 import { Room } from "@/lib/room";
 import { Voice } from "@/lib/voice";
 import type { Drawing } from "@/lib/lessons";
-import { fresh, store, type Progress } from "@/lib/progress";
+import { fresh, store, type Progress, type Ways } from "@/lib/progress";
 import { Bar } from "./bar";
 import { FirstTime } from "./first-time";
 import { Home } from "./home";
@@ -164,10 +164,10 @@ export function DrawingApp({ services }: { services: Services }) {
   /** Kept with their progress. On a first visit there is nothing to keep it with yet, so it waits here. */
   const [picked, setPicked] = useState<Lang | null>(null), lang = picked ?? progress?.lang ?? "en-IN";
   const setLang = (l: Lang) => { setPicked(l); if (progress) store.set({ ...progress, lang: l }); };
-  const [own, setOwn] = useState(false);
-  const [camera, setCamera] = useState<PhoneCamera>("environment");
-  const [coaching, setCoaching] = useState<Coaching>("balanced");
-  const [useMic, setUseMic] = useState(true);
+  /** The other choices are kept with it, so nobody has to make them again on their next visit. */
+  const [changed, setChanged] = useState<Ways>({}), { own, camera, coaching, mic: useMic } = { own: false, camera: "environment" as PhoneCamera, coaching: "balanced" as Coaching, mic: true, ...progress?.ways, ...changed };
+  const keep = (w: Ways) => { setChanged((c) => ({ ...c, ...w })); if (progress) store.set({ ...progress, ways: { ...progress.ways, ...w } }); };
+  const setOwn = (v: boolean) => keep({ own: v }), setCamera = (v: PhoneCamera) => keep({ camera: v }), setCoaching = (v: Coaching) => keep({ coaching: v }), setUseMic = (v: boolean) => keep({ mic: v });
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
   /** The first-time screens, opened again from the catalog. */

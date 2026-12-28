@@ -12,7 +12,15 @@ export type Progress = {
   pencils?: Pencil[];
   /** The language they picked. Left out until they pick one. */
   lang?: Lang;
+  /** The other choices on the set-up screen, as they left them. Left out until they change one. */
+  ways?: Ways;
 };
+export type Ways = { /** Words in the language's own letters, not in English ones. */ own?: boolean; camera?: "environment" | "user"; coaching?: "quiet" | "balanced" | "intensive"; mic?: boolean };
+/** Only what we know, so that an old or odd value never reaches the screen. */
+function waysIn(v: unknown): Ways {
+  const w = (v ?? {}) as Record<string, unknown>;
+  return { ...(typeof w.own === "boolean" && { own: w.own }), ...((w.camera === "environment" || w.camera === "user") && { camera: w.camera }), ...((w.coaching === "quiet" || w.coaching === "balanced" || w.coaching === "intensive") && { coaching: w.coaching }), ...(typeof w.mic === "boolean" && { mic: w.mic }) };
+}
 export const fresh = (): Progress => ({ done: {}, days: [] });
 
 export function finish(p: Progress, d: Drawing, now = new Date()): Progress {
@@ -40,7 +48,7 @@ export function streak(days: string[], now = new Date()) {
 export function read(kept: string | null): Progress | null {
   try {
     const v = JSON.parse(kept ?? "null"); if (!v || typeof v.done !== "object" || !v.done || !Array.isArray(v.days)) return null;
-    return { done: Object.fromEntries(Object.entries(v.done as Progress["done"]).filter(([, d]) => typeof d?.at === "number").map(([id, d]) => [id, { at: d.at }])), days: v.days, ...(pencilsIn(v.pencils).length && { pencils: pencilsIn(v.pencils) }), ...(isLang(v.lang) && { lang: v.lang }) };
+    return { done: Object.fromEntries(Object.entries(v.done as Progress["done"]).filter(([, d]) => typeof d?.at === "number").map(([id, d]) => [id, { at: d.at }])), days: v.days, ...(pencilsIn(v.pencils).length && { pencils: pencilsIn(v.pencils) }), ...(isLang(v.lang) && { lang: v.lang }), ...(Object.keys(waysIn(v.ways)).length && { ways: waysIn(v.ways) }) };
   } catch { return null; }
 }
 /** Progress lives on this device only. */

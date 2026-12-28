@@ -67,3 +67,10 @@ describe("drawings", () => {
     for (const f of readdirSync("src/components").filter((x) => x.endsWith(".tsx"))) expect(readFileSync("src/components/" + f, "utf8"), f).not.toMatch(/rating|first try|\b\d+ points?\b|score|delta|\blevel \d/i);
   });
 });
+
+it("the choices from the set-up screen are still there on the next visit, and odd ones are left behind", () => {
+  const kept = JSON.stringify({ ...fresh(), lang: "ta-IN", ways: { own: true, camera: "user", coaching: "quiet", mic: false } });
+  expect(read(kept)?.ways).toEqual({ own: true, camera: "user", coaching: "quiet", mic: false });
+  expect(read(JSON.stringify({ ...fresh(), ways: { own: "yes", camera: "drone", coaching: 3 } }))?.ways).toBeUndefined();
+  expect(read(JSON.stringify(fresh()))?.ways).toBeUndefined();
+});
