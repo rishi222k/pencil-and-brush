@@ -34,7 +34,7 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
     <div className="space-y-2">
       <label id={id} className="font-medium">{label}</label>
       <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
-        <SelectTrigger aria-labelledby={id} className="h-12! w-full rounded-2xl bg-card px-4 text-base"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-labelledby={id} className="h-14! w-full rounded-lg bg-card px-4 text-base"><SelectValue /></SelectTrigger>
         <SelectContent>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
       </Select>
     </div>
