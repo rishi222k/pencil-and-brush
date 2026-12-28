@@ -26,7 +26,7 @@ export const TECHNIQUE: Record<string, Technique[]> = {
     { part: 0, working: "I can see separate fine lines on both sides. That keeps the feather light.",
       adjust: "The lines blend into one grey patch. Leave small gaps between a few strokes." },
     { part: 0, working: "It's darker near the middle line, so it has some depth.",
-      adjust: "The edges are as dark as the middle. Keep the next few strokes short and close to the stem." },
+      adjust: "The edges are too dark. Keep the next strokes short, close to the stem." },
     { part: 0, working: "The dark bands stand out, and give it a pattern.",
       adjust: "The bands blend into the spaces between them. Deepen just the bands with short strokes." },
   ],
@@ -42,7 +42,7 @@ export const TECHNIQUE: Record<string, Technique[]> = {
     { part: 0, working: "The shading fades towards the upper left, so the shell looks round.",
       adjust: "There's a hard edge between light and dark. Soften it with a light layer along the ribs." },
     { part: 0, working: "The opening is dark, so it looks deep.",
-      adjust: "The opening is as light as the outside. Add a dark layer just inside the rim." },
+      adjust: "The opening is still too light. Add a dark layer just inside the rim." },
   ],
   eye: [
     { part: 1, working: "The top curve rises higher than the lower one dips. That gives the lid room.",

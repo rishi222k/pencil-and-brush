@@ -36,7 +36,7 @@ export class Ears {
       if (back > 0.01) { if (!voice) { if (!this.speaking) this.voiced = Math.max(0, this.voiced - 0.5); return this.after(over); } if (back > 0.05 && loud > this.floor * 2) { const part = Math.min(1, loud / back); this.leak += (part - this.leak) * (part > this.leak ? 0.5 : 0.01); } }
       else if (!this.speaking) this.floor += (Math.min(loud, this.room) - this.floor) * (loud < this.floor ? 0.2 : 0.008);
     }
-    if (!this.speaking) { this.voiced = human ? this.voiced + 1 : Math.max(0, this.voiced - 0.5); if (this.voiced >= (back > 0.01 ? 4 : 3)) { this.speaking = true; this.quiet = this.long = 0; this.lately = this.low = loud; return "start"; } return null; }
+    if (!this.speaking) { this.voiced = human ? this.voiced + 1 : Math.max(0, this.voiced - 0.5); if (this.voiced >= (back > 0.01 && (fresh || loud < expected * 3) ? 4 : 3)) { this.speaking = true; this.quiet = this.long = 0; this.lately = this.low = loud; return "start"; } return null; }
     this.lately += (loud - this.lately) * 0.1; this.low = Math.min(this.low, this.lately);
     if (++this.long < LONGEST) return this.after(over);
     this.room = Math.max(0.01, Math.min(0.05, this.low)); this.floor = Math.max(this.floor, this.room); this.speaking = false; this.voiced = 0; return "pause";

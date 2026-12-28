@@ -1,5 +1,5 @@
 import type { Lang } from "../lib/languages";
-import { PRICE } from "../lib/prices.ts";
+import { CALL, PRICE } from "../lib/prices.ts";
 import type { Up } from "./wire";
 
 /** Opt-in, in-memory timings. Never include words, images, audio, pass tokens or provider identifiers. */
@@ -18,6 +18,7 @@ export class Trial {
   interruptions = 0;
   pagesDuringSpeech = 0;
   pagesDuringListening = 0;
+  readonly live = { changes: 0, earlyChecks: 0, reused: 0, comparisons: 0 };
   drops = 0;
   connectionFailures = 0;
   private pending: { id: number; at: number } | null = null;
@@ -52,7 +53,7 @@ export class Trial {
   sent(m: Up | ArrayBuffer, lang: Lang) {
     if (m instanceof ArrayBuffer) this.rupees += m.byteLength / 32_000 * PRICE.secondHeard;
     else if (m.t === "judge") this.rupees += PRICE.meaning;
-    else if (m.t === "answer") this.rupees += PRICE.answer; else if (m.t === "tell" && lang !== "en-IN") this.rupees += m.note.length * (PRICE.translatedLetter - PRICE.letter);
+    else if (m.t === "answer") this.rupees += m.look ? 3 * CALL.notice : PRICE.answer; else if (m.t === "tell" && lang !== "en-IN") this.rupees += m.note.length * (PRICE.translatedLetter - PRICE.letter);
   }
   spoken(letters: number) { this.rupees += letters * PRICE.letter; }
   prepared = (letters: number, lang: Lang) => { this.rupees += Math.min(600, letters) * (lang === "en-IN" ? PRICE.letter : PRICE.translatedLetter); };
@@ -78,6 +79,7 @@ export class Trial {
       lesson, lang, camera: ["user", "environment", "none"].includes(camera) ? camera : "unknown",
       durationSeconds: Math.round((performance.now() - this.start) / 1000),
       vision: { ...this.vision, ...timings(this.checks) }, estimatedSarvamInr: +this.rupees.toFixed(2),
+      live: { ...this.live },
       replies: this.replies, medianMs, ...timings(times), unanswered: this.replies.length - n,
       interruptions: this.interruptions, drops: this.drops, connectionFailures: this.connectionFailures, pagesDuringSpeech: this.pagesDuringSpeech,
       pagesDuringListening: this.pagesDuringListening,

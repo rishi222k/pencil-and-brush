@@ -6,7 +6,7 @@ export type Line = { said: string; sound: AudioBuffer };
 export const hasRecordings = (lang: Lang) => ["en-IN", "hi-IN", "ta-IN"].includes(lang);
 /** The prepared sentences, loaded once at the start of a lesson. Anything not recorded yet is asked for as it is needed. */
 export class Voices {
-  private kept = new Map<string, Promise<Line>>(); private index: Promise<Record<string, { said: string; file: string }>>;
+  private kept = new Map<string, Promise<Line>>(); private known = new Map<string, string>(); private index: Promise<Record<string, { said: string; file: string }>>;
   private lang: Lang; private sound: Pick<Sound, "decode">;
   private synthesise: boolean;
   private requested?: (letters: number, lang: Lang) => void;
@@ -18,12 +18,15 @@ export class Voices {
   get(text: string) {
     let line = this.kept.get(text); if (!line) { line = this.load(text); line.catch(() => this.kept.delete(text)); this.kept.set(text, line); } return line;
   }
+  /** The words of a line in their language, for when only the voice was lost. */
+  words(text: string) { return this.known.get(text) ?? text; }
   private async load(text: string): Promise<Line> {
-    const f = (await this.index)[text];
+    const f = (await this.index)[text]; if (f) this.known.set(text, f.said);
     if (f) { const r = await fetch(`/voices/${this.lang}/${f.file}`); if (r.ok) return { said: f.said, sound: await this.sound.decode(await r.arrayBuffer()) }; }
     if (!this.synthesise) throw new Error("No recording for this line");
     this.requested?.(text.length, this.lang);
-    const r = await post<{ said: string; audio: string }>("say", { text, lang: this.lang }); return { said: r.said, sound: await this.sound.decode(Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0)).buffer) };
+    const r = await post<{ said: string; audio: string }>("say", { text, lang: this.lang }); this.known.set(text, r.said); if (!r.audio) throw new Error("The words came without a voice");
+    return { said: r.said, sound: await this.sound.decode(Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0)).buffer) };
   }
   /** Recorded sentences come at once. The rest are spaced out, because everyone shares one limit. */
   async ready(texts: string[], active: () => boolean) {

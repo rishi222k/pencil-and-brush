@@ -1,5 +1,6 @@
 import type { Lang } from "../lib/languages.ts";
 import { HINDI } from "../live/says.ts";
+import { CLOSE_TO } from "../live/words.ts";
 import bn from "./lines/bn-IN.json" with { type: "json" };
 import gu from "./lines/gu-IN.json" with { type: "json" };
 import kn from "./lines/kn-IN.json" with { type: "json" };
@@ -9,6 +10,23 @@ import od from "./lines/od-IN.json" with { type: "json" };
 import pa from "./lines/pa-IN.json" with { type: "json" };
 import ta from "./lines/ta-IN.json" with { type: "json" };
 import te from "./lines/te-IN.json" with { type: "json" };
+
+/** No second model call needed for a close match. If rewording a correction
+ * fails and the first answer disagreed, keep the measured size cue. */
+export const SIZE_LINES: Record<Lang, { close: string; compare: string }> = {
+  "en-IN": { close: CLOSE_TO, compare: "Compare the size of this part with the shape next to it." },
+  "hi-IN": { close: "मुझे ये तस्वीर जैसा ही लग रहा है।", compare: "इस हिस्से का साइज़ पास वाली आकृति से मिलाकर देखो।" },
+  "bn-IN": { close: "আমার তো ছবির মতোই লাগছে।", compare: "এই অংশটা পাশের আকৃতির তুলনায় কতটা বড়, মিলিয়ে দেখো।" },
+  "gu-IN": { close: "મને તો આ ચિત્ર જેવું જ લાગે છે.", compare: "આ ભાગનું માપ બાજુના આકાર સાથે સરખાવી જુઓ." },
+  "kn-IN": { close: "ನನಗೆ ಇದು ಚಿತ್ರದಂತೆಯೇ ಕಾಣುತ್ತಿದೆ.", compare: "ಈ ಭಾಗದ ಗಾತ್ರವನ್ನು ಪಕ್ಕದ ಆಕಾರದ ಜೊತೆ ಹೋಲಿಸಿ ನೋಡು." },
+  "ml-IN": { close: "എനിക്ക് ഇത് ചിത്രത്തിലേതു പോലെ തന്നെ തോന്നുന്നു.", compare: "ഈ ഭാഗത്തിന്റെ വലുപ്പം അടുത്തുള്ള ആകൃതിയുമായി താരതമ്യം ചെയ്തു നോക്കൂ." },
+  "mr-IN": { close: "मला हे चित्रासारखंच दिसतंय.", compare: "या भागाचा आकार शेजारच्या आकाराशी ताडून बघ." },
+  "od-IN": { close: "ମୋତେ ଏହା ଚିତ୍ର ଭଳି ହିଁ ଦିଶୁଛି।", compare: "ଏହି ଅଂଶଟି ପାଖ ଆକୃତି ତୁଳନାରେ କେତେ ବଡ଼, ମିଳାଇ ଦେଖ।" },
+  "pa-IN": { close: "ਮੈਨੂੰ ਇਹ ਤਸਵੀਰ ਵਰਗਾ ਹੀ ਲੱਗਦਾ ਹੈ।", compare: "ਇਸ ਹਿੱਸੇ ਦਾ ਆਕਾਰ ਨਾਲ ਵਾਲੀ ਸ਼ਕਲ ਨਾਲ ਮਿਲਾ ਕੇ ਵੇਖੋ।" },
+  "ta-IN": { close: "எனக்கு இது படத்தில் இருப்பது போலவே தெரிகிறது.", compare: "இந்தப் பகுதியின் அளவைப் பக்கத்தில் உள்ள வடிவத்துடன் ஒப்பிட்டுப் பார்." },
+  "te-IN": { close: "నాకు ఇది బొమ్మలో ఉన్నట్టే కనిపిస్తోంది.", compare: "ఈ భాగం పరిమాణాన్ని పక్కనున్న ఆకారంతో పోల్చి చూడు." },
+};
+
 /** Everything the app says, already in their language, the way people talk. Hindi is written by hand, the rest by `lab/lines.ts` in the same tone. A translator that works live only knows how to be formal. */
 export const LINES_IN: Partial<Record<Lang, Record<string, string>>> = { "hi-IN": HINDI, "bn-IN": bn, "gu-IN": gu, "kn-IN": kn, "ml-IN": ml, "mr-IN": mr, "od-IN": od, "pa-IN": pa, "ta-IN": ta, "te-IN": te };
 export const ours = (text: string, lang: Lang): string | undefined => { const l = LINES_IN[lang]; return l && Object.hasOwn(l, text) ? l[text] : undefined; };

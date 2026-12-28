@@ -10,10 +10,10 @@ export async function pretend(o: { slipIn?: number; lying?: boolean; seed?: numb
   const a = new AudioContext({ sampleRate: 16000 }), mic = a.createMediaStreamDestination(), clips = new Map<string, AudioBuffer>(); for (const s of o.say ?? []) clips.set(s.clip, await a.decodeAudioData(await (await fetch(`${base}/voice/${s.clip}.wav`)).arrayBuffer()));
   const log: { at: number; what: string }[] = [], last = new Map<string, string>(), note = (what: string) => { const k = what.split(":")[0]; if (last.get(k) === what) return; last.set(k, what); log.push({ at: +now().toFixed(2), what }); }; let step = -1, since = 0, told = 0; const spoke = new Set<number>();
   setInterval(() => {
-    const at = Number(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow") ?? 0) - 1, eye = document.querySelector("[data-eye]")?.getAttribute("data-eye"), said = document.querySelector("[data-eye] p")?.textContent, small = [...document.querySelectorAll('[role="status"]')].at(-1)?.textContent;
-    if (at >= 0 && at !== step) { step = at; since = now(); person.begin(step, since); note(`step ${step + 1}: ${document.querySelector("p.font-heading")?.textContent}`); }
-    if (eye && eye !== "small") note(`${eye}: ${said}`); if (small) note(`note: ${small}`);
-    if (eye === "fix") { told ||= now(); if (now() > told + 4) person.redo(now()); }
+    const at = Number(document.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow") ?? 0) - 1, moment = document.querySelector("main.lesson")?.getAttribute("data-moment"), said = document.querySelector("h1.words")?.textContent, small = document.querySelector('[role="status"]')?.textContent;
+    if (at >= 0 && at !== step) { step = at; since = now(); person.begin(step, since); note(`step ${step + 1}: ${said}`); }
+    if (moment && moment !== "step" && moment !== "drawing") note(`${moment}: ${said}`); if (small) note(`note: ${small}`);
+    if (moment === "fix" || moment === "fixing") { told ||= now(); if (now() > told + 4) person.redo(now()); }
     (o.say ?? []).forEach((s, i) => { if (s.step === step && now() > since + s.after && !spoke.has(i)) { spoke.add(i); note(`person says ${s.clip}`); const n = a.createBufferSource(); n.buffer = clips.get(s.clip)!; n.connect(mic); n.start(); } });
     const f = person.frame(now()); x.putImageData(new ImageData(f.data as Uint8ClampedArray<ArrayBuffer>, 1280, 720), 0, 0);
   }, 150);

@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { begin, decide, type Act, type Fact, type Mind } from "../src/live/decide.ts";
+import { Session, type Body } from "../src/live/session.ts";
+import type { Up } from "../src/live/wire.ts";
+
+/** Everything here was found by reading and replaying the lesson before 28 December's version went live. */
+type Seen = Partial<Extract<Fact, { t: "looked" }>>;
+const there: Seen = { there: true, done: 1, note: "The shape is there." };
+function run({ steps = 3, from = 0, again = false, loose = [] as number[], page, facts = [], ms = 60_000, voice = 700, meaning = 400, sure = 0.95 }: { steps?: number; from?: number; again?: boolean; loose?: number[]; page: (t: number, step: number) => Seen; facts?: [number, (s: Session, ask: (words: string) => void) => void][]; ms?: number; voice?: number; meaning?: number; sure?: number }) {
+  let t = 0, step = from, over = 0, playing: { id: number; until: number } | null = null; const jobs: { at: number; f: () => void }[] = [], moves: number[] = [], heard: string[] = [], told: string[] = [];
+  const later = (wait: number, f: () => void) => { const j = { at: t + wait, f }; jobs.push(j); return () => { j.f = () => {}; }; };
+  const body: Body = { now: () => t, later, show: (n) => { if (n !== step) moves.push(t); step = n; }, over: () => { over = t; }, live: (id) => { playing = { id, until: Infinity }; }, hush: () => { playing = null; },
+    play: (id, clip) => { heard.push(clip); playing = { id, until: t + 2500 }; },
+    look: (id, n) => later(1200, () => session.tell({ t: "looked", id, view: "clear", there: false, done: 0, off: null, need: null, note: "", ...page(t, n) })),
+    send: (m: Up) => { if (m.t === "judge") later(meaning, () => session.down({ t: "judged", id: m.id, whole: 0.95, wants: m.id.includes("right") ? "check" : "question", sure })); if (m.t === "tell" || m.t === "answer") { const id = Number(m.id); later(voice, () => { if (playing?.id !== id) return; heard.push(m.t); if (m.t === "tell") told.push(m.note); session.sounds(id); playing = { id, until: t + 2500 }; }); } } };
+  const session: Session = new Session(body, { id: "x", stages: Array.from({ length: steps }, (_, i) => ({ say: `Step ${i}.` })), done: "Done." }, loose, true, from, "balanced", again); session.wire(true);
+  const ask = (words: string) => { session.voice(true); later(900, () => { session.voice(false); later(300, () => session.down({ t: "heard", text: words })); }); };
+  for (; t < ms && !over; t += 50) { for (const j of jobs.filter((x) => x.at <= t)) { jobs.splice(jobs.indexOf(j), 1); j.f(); } const now = playing as { id: number; until: number } | null; if (now && t >= now.until) { const { id } = now; playing = null; session.said(id); } while (facts.length && facts[0][0] <= t) facts.shift()![1](session, ask); session.tell({ t: "tick" }); }
+  return { over, step, moves, heard, told, mind: session.mind };
+}
+/** Someone drawing: a stroke of two seconds or so, a short lift, and a new mark. */
+const drawing = (from: number, to: number) => Array.from({ length: Math.floor((to - from) / 3000) }, (_, i): [number, (s: Session) => void][] => [[from + i * 3000, (s) => s.tell({ t: "hand", moving: true })], [from + 2400 + i * 3000, (s) => s.tell({ t: "hand", moving: false })], [from + 2700 + i * 3000, (s) => s.tell({ t: "changed" })]]).flat();
+
+describe("going on by itself", () => {
+  it("never closes the drawing in the middle of a stroke, also after it suggested something", () => {
+    for (const page of [{ ...there, technique: "adjust" as const, note: "Add a dark layer at the base." }, there]) { const r = run({ steps: 2, from: 1, loose: [1], page: () => page, facts: drawing(9000, 48_000), ms: 70_000 }); expect(r.over === 0 || r.over > 48_000, String(r.over)).toBe(true); expect(run({ steps: 2, from: 1, loose: [1], page: () => page }).over).toBeGreaterThan(0); }
+  });
+  it("answers a question before it goes on, however long it takes to work out what they meant", () => {
+    for (const [sure, meaning] of [[0.6, 400], [0.95, 1300], [0.95, 3000]]) for (const [steps, from] of [[2, 1], [3, 0]]) {
+      const r = run({ steps, from, sure, meaning, page: (_, n) => n === from ? there : {}, facts: [[9400, (_, ask) => ask("Can I make the shadow darker here")]], ms: 30_000 }), went = r.over || r.moves[0];
+      expect(r.heard).toContain("answer"); expect(went).toBeGreaterThan(9400 + 900 + 300 + meaning + 700 + 2500);
+    }
+  });
+  it("still answers when they draw on before its first sound, and a tip nobody heard is not held against them", () => {
+    const off: Seen = { there: false, done: 1, off: "a lemon shape", note: "The lemon shape is too round." };
+    const asked = run({ page: () => off, voice: 900, facts: [[4000, (_, ask) => ask("is this right")], [8400, (s) => s.tell({ t: "changed" })]], ms: 14_000 }); expect(asked.told).toEqual(["The lemon shape is too round."]);
+    let [m] = begin(3, 0, { sees: true }) as [Mind, Act[]], acts: Act[] = [], t = 0; const jobs: [number, Fact][] = [[2500, { t: "said", id: 1 }]]; // the same, without asking
+    for (; t < 60_000 && !acts.some((a) => a.do === "tell"); t += 50) for (const f of [...jobs.filter((j) => j[0] <= t).map((j) => { jobs.splice(jobs.indexOf(j), 1); return j[1]; }), { t: "tick" } as Fact]) { [m, acts] = decide(m, f, t); for (const a of acts) if (a.do === "look") jobs.push([t + 600, { t: "looked", id: a.id, view: "clear", need: null, there: false, done: 1, off: "a lemon shape", note: "The lemon shape is too round." }]); if (acts.some((a) => a.do === "tell")) break; }
+    expect(m.told).toContain("a lemon shape"); [m] = decide(m, { t: "changed" }, t + 100); expect([m.told, m.nudges, m.saying]).toEqual([[], 0, null]);
+  });
+  it("goes on when a hand covers the page before the kind word", () => {
+    let on = false; for (let k = 2000; k < 12_000; k += 500) { const r = run({ page: (t, n) => n ? {} : t < k + 4000 ? there : { view: "covered" }, facts: [[k, (s) => s.tell({ t: "hand", moving: true })]], ms: 60_000 }); if (r.mind.agree >= 2 || r.step) { on = true; expect(r.step, String(k)).toBeGreaterThan(0); } } expect(on).toBe(true);
+  });
+  it("stays when they come back to a step, until they have changed something and stopped", () => {
+    expect(run({ steps: 5, from: 4, again: true, page: () => there, ms: 90_000 }).over).toBe(0);
+    const r = run({ steps: 5, from: 4, again: true, page: () => there, facts: drawing(5000, 32_000), ms: 90_000 }); expect(r.over).toBeGreaterThan(32_000);
+  });
+  it("says so when what they asked is lost with the connection", () => {
+    const words = (s: Session, ask: (w: string) => void) => ask("How big should it be in the end"), r = (what: (s: Session) => void) => run({ page: () => ({ done: 0.3, need: "add 1", note: "Add the stem." }), meaning: 1e6, facts: [[4000, words], [5600, what]], ms: 9000 }).heard;
+    expect(r((s) => s.wire(false))).toContain("lost"); expect(r((s) => s.down({ t: "trouble", at: "judge" } as never))).toContain("lost"); expect(r(() => {})).not.toContain("lost");
+  });
+});

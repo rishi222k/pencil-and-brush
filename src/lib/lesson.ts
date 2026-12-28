@@ -12,8 +12,9 @@ import { isEcho, Voice } from "./voice";
 /** What is connected. `talk` is where the open connection for live talking is, when there is one. */
 export type Services = { sarvam: boolean; talk?: string };
 /** One turn in the talk between them and the app. */
-export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean };
+export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean; /** They told us something about themselves, so it is remembered all lesson. */ keep?: true; /** Meant for someone else in the room. */ aside?: true };
 export type LessonState = {
+  focus?: { x: number; y: number; width: number; height: number } | null;
   drawing: Drawing;
   screen: "start" | "lesson" | "done";
   step: number;
@@ -25,8 +26,21 @@ export type LessonState = {
   talking: boolean;
   /** What the app is doing: "looking" when asked to look, "glance" for a quiet look, "fix" with a part to change, "say" with words, "right" when it's good. */
   eye: "small" | "glance" | "looking" | "fix" | "say" | "right";
-  /** They opened the camera to see their paper bigger. It never opens by itself. */
-  big: boolean;
+  /** What it is talking about, so the screen shows that. */
+  about?: "step" | "page" | "fix" | "answer";
+  /** The words it is saying now, once we have them. */
+  aloud?: string;
+  /** Whether what they say gets through right now. False while the connection is being made, also when it dropped. */
+  linked?: boolean;
+  /** False until it has said the first thing. */
+  begun?: boolean;
+  /** What to change now, in its own words. Empty when there is nothing, or once it is changed. */
+  fix?: string;
+  /** They are talking now, and these are their words so far. */
+  hearing?: boolean;
+  you?: string;
+  /** They stopped, and the app is working out what they meant. */
+  waiting?: boolean;
   /** What the last look saw of the page. */
   view: "clear" | "covered" | "nothing_yet" | null;
   /** The talk so far, both sides. */
@@ -62,7 +76,7 @@ export type LessonState = {
   after: LookBack | "looking" | null;
   trial?: import("../live/trial").TrialReport;
 };
-const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, grid: false, mic: null, micPending: false, micLimit: false, micError: "", seen: null, shot: null, after: null, big: false, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
+const START: LessonState = { drawing: DRAWINGS[0], screen: "start", step: 0, task: "", line: "", talking: false, eye: "small", note: "", status: "idle", mode: "steps", lang: "en-IN", stream: null, facing: false, torch: null, grid: false, mic: null, micPending: false, micLimit: false, micError: "", seen: null, shot: null, after: null, view: null, talk: [], ready: false, show: { part: null, n: 0 } };
 
 type Eye = LessonState["eye"];
 
@@ -86,6 +100,8 @@ export class Lesson {
   constructor(private services: Services) {}
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
   get = () => this.state;
+  /** How loud each side is now, for the glow. Without an open connection there is nothing to measure. */
+  loud = () => ({ you: 0, app: 0 });
   static initial = () => START;
   private set(p: Partial<LessonState>) { this.state = { ...this.state, ...p }; this.listeners.forEach((f) => f()); }
 
@@ -180,6 +196,9 @@ export class Lesson {
   back = () => { this.voice?.chime(); this.set({ note: "" }); this.go(Math.max(0, this.state.step - 1)); };
   /** The learner moves on by themselves. */
   next = () => { this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1); };
+  /** On the last page: no more talking, or the last sentence again. */
+  quiet = () => { this.saying++; this.voice?.stop(); this.set({ talking: false }); };
+  replay = () => { this.voice?.unlock(); this.announce(this.state.drawing.done); };
   repeat = () => { this.voice?.unlock(); this.strokes(); this.announce(this.state.drawing.stages[this.state.step].say, "task"); };
   /** Plays the strokes on the drawing once more. */
   private strokes() { this.set({ show: { part: null, n: this.state.show.n + 1 } }); }
@@ -249,8 +268,6 @@ export class Lesson {
     try { await this.state.stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] }); this.set({ torch: on }); } catch { this.set({ torch: null }); }
   };
 
-  /** Opens the camera to see their paper bigger, or makes it small again. */
-  toggleEye = () => this.set({ big: !this.state.big });
   toggleMic = () => {
     if (!this.services.sarvam) return;
     this.voice?.unlock();

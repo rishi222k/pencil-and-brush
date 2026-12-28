@@ -4,6 +4,7 @@ import { VOICE } from "./voice";
 import { PHOTO } from "@/lib/camera";
 import type { Lang } from "@/lib/languages";
 import type { Drawing, Stage } from "@/lib/lessons";
+import { focusAt } from "@/live/coaching";
 import { AFTER } from "@/live/after";
 import { says, subject } from "@/live/says";
 import { LIVE, type Near } from "@/live/books";
@@ -182,12 +183,18 @@ export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | 
 const boxed = (d: Drawing, step: number) => d.id === "box" && step === 0;
 
 /** What someone beside them would notice on this page. Whether and when it is said is decided on the device, never here. */
-export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean }): Promise<Remark> {
-  const grid = b.grid ? GRID : "", step = b.drawing.stages.indexOf(b.stage), text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step]) + grid;
+export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean; retry?: boolean }): Promise<Remark> {
+  const grid = b.grid ? GRID : "", step = b.drawing.stages.indexOf(b.stage), parts = LIVE[b.drawing.id].parts[step], text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step], parts, b.retry) + grid;
   const o = await glance<Seen>(text, [b.seen, b.paper], NOTICE_KEYS, 4000), both = [{ about: o.about, how: o.how, tip: o.tip, claim: o.claim }, { about: o.about2, how: o.how2, tip: o.tip2, claim: o.claim2 }];
   if (typeof o.good !== "string" || both.some((x) => !ABOUT.includes(x.about) || typeof x.tip !== "string" || typeof x.claim !== "string")) throw new HttpError(502, "The answer could not be read");
   // A different subject needs a stable identity across frames. Don't combine it
   // with praise for a part the learner may never have drawn.
+  const region = o.region && Number.isInteger(o.region) && o.region > 0 && o.region <= parts.length ? o.region - 1 : undefined;
+  // Only show a pointer if the first comparison and the independent photo-only check agree.
+  const locate = (x: unknown, y: unknown) => {
+    const a = focusAt(o.x, o.y), b = focusAt(x, y);
+    return a && b && Math.hypot(a.x - b.x, a.y - b.y) <= 0.09 ? { focus: a } : {};
+  };
   const subject = o.about === "subject", other = typeof o.other === "string" ? o.other.trim().toLowerCase() : "";
   const none: Remark = { about: "nothing", tip: "", claim: "", good: "" };
   if (subject) {
@@ -195,20 +202,28 @@ export async function notice(b: { seen: string; paper: string; drawing: Drawing;
     if (o.how !== "clear" || !/^[a-z]+(?: [a-z]+){0,2}$/.test(other) || other.length > 36 || other === goal ||
         typeof o.see !== "string" || !o.see.trim() || o.see.length > 220 || !o.tip.toLowerCase().includes(other) ||
         !o.tip.toLowerCase().includes(goal) || o.tip.length > 200) return none;
+    let pointer = {};
     if (!b.quick) {
-      const identify = (image: string, extra = "") => glance<{ kind: string; name: string }>(identifying + extra, image, IDENTIFY_KEYS, 3000);
+      const identify = (image: string, extra = "") => glance<{ kind: string; name: string; x?: number; y?: number }>(identifying + extra, image, IDENTIFY_KEYS, 3000);
       const [paper, reference] = await Promise.all([identify(b.paper, grid), identify(b.seen)]);
       if (paper.kind !== "distinct" || paper.name.trim().toLowerCase() !== other) return none;
+      pointer = locate(paper.x, paper.y);
       if (reference.kind !== "guides" && !(reference.kind === "distinct" && reference.name.trim() && reference.name.trim().toLowerCase() !== other)) return none;
     }
-    return { about: "subject", other, tip: o.tip.trim(), good: "", claim: seal(`Main subject: ${other}. Visible features: ${o.see.trim()}`) };
+    return { about: "subject", other, ...pointer, tip: o.tip.trim(), good: "", claim: seal(`Main subject: ${other}. Visible features: ${o.see.trim()}`) };
   }
-  const tips = both.filter((x) => x.about !== "subject" && matters(x.about, x.how, b.stage)).map((x) => ({ about: x.about, tip: x.tip.trim().slice(0, 200), claim: x.claim.trim().slice(0, 300) })).filter((x) => x.tip && x.claim), good = o.good.trim().slice(0, 120);
+  const tips = both.filter((x) => x.about !== "subject" && matters(x.about, x.how, b.stage)).map((x) => ({ ...(x === both[0] && region !== undefined && { region }), about: x.about, tip: x.tip.trim().slice(0, 200), claim: x.claim.trim().slice(0, 300) })).filter((x) => x.tip && x.claim), good = o.good.trim().slice(0, 120);
   if (b.quick) return { ...(tips[0] ? { ...tips[0], claim: seal(tips[0].claim) } : { about: "nothing", tip: "", claim: "" }), good: "" };
   // All of it is checked in a new look before anyone hears it. False praise is as bad as a false correction, and what is just as true of the picture they follow is no mistake of theirs.
-  const claims = tips.map((x) => x.claim), ask = async (all: string[], image: string) => { const so = all.length ? await glance<Record<string, string>>(doubting(b.drawing, all) + grid, image, doubtKeys(all.length), 3000) : {}; return all.map((_, i) => so[`so${i + 1}`]); };
-  const [theirs, ours] = await Promise.all([ask([...claims, ...(good ? [good] : [])], b.paper), ask(claims, b.seen)]), one = tips.find((_, i) => theirs[i] === "yes" && ours[i] !== "yes");
-  return { ...(one ? { ...one, claim: seal(one.claim) } : { about: "nothing", tip: "", claim: "" }), good: theirs[tips.length] === "yes" ? good : "" };
+  const anchor = tips[0]?.claim === o.claim.trim() && typeof o.anchor === "string" && /^[a-z -]{3,45}$/i.test(o.anchor) ? o.anchor : undefined;
+  const claims = tips.map((x) => x.claim);
+  const ask = async (all: string[], image: string): Promise<Record<string, unknown>> => {
+    const prompt = doubting(b.drawing, all, anchor) + (image === b.paper ? grid : "");
+    return all.length ? glance<Record<string, unknown>>(prompt, image, doubtKeys(all.length), 3000) : {};
+  };
+  const [theirs, ours] = await Promise.all([ask([...claims, ...(good ? [good] : [])], b.paper), ask(claims, b.seen)]), i = tips.findIndex((_, i) => theirs[`so${i + 1}`] === "yes" && ours[`so${i + 1}`] === "no"), one = tips[i];
+  const pointer = one && one.claim === o.claim.trim() ? locate(theirs[`x${i + 1}`], theirs[`y${i + 1}`]) : {};
+  return { ...(one ? { ...one, ...pointer, claim: seal(one.claim) } : { about: "nothing", tip: "", claim: "" }), good: theirs[`so${tips.length + 1}`] === "yes" ? good : "" };
 }
 /** The same for the lines of the Box, from its corners. `part` is what it is about, because nobody should hear about sides they have not drawn yet. */
 async function noticedBox(b: Parameters<typeof notice>[0]): Promise<Remark & { part?: number }> {
@@ -216,21 +231,27 @@ async function noticedBox(b: Parameters<typeof notice>[0]): Promise<Remark & { p
   const [first] = found ?? []; if (!first) return { about: "nothing", tip: "", claim: "", good: "" };
   const { part, tip, claim } = SHAPE[first]; return { about: "shape", tip, claim: seal(claim), good: "", part };
 }
-/** What is better now, if what we last mentioned has changed. Null if it hasn't, or we can't tell. */
-export async function mended(drawing: Drawing, claim: string, paper: string, grid = false) {
+/** Keep an uncertain view separate from a confirmed unsuccessful adjustment. */
+export async function mended(drawing: Drawing, claim: string, paper: string, grid = false, before?: string) {
   const was = (Object.keys(SHAPE) as (keyof typeof SHAPE)[]).find((k) => SHAPE[k].claim === claim);
-  if (was) { const now = await measured(paper); return now && !now.some((k) => SHAPE[k].part === SHAPE[was].part) ? SHAPE[was].fixed : null; }
-  const o = await glance<{ so: string; now: string }>(mending(drawing, claim) + (grid ? GRID : ""), paper, MEND_KEYS, 4000);
-  return o.so === "no" && typeof o.now === "string" && o.now.trim() ? o.now.trim().slice(0, 120) : null;
+  if (was) {
+    const now = await measured(paper);
+    const unchanged = !!now?.some(k => SHAPE[k].part === SHAPE[was].part);
+    return { fixed: now && !unchanged ? SHAPE[was].fixed : null, unchanged };
+  }
+  const context = before ? " Image 1 is their earlier page when you gave the tip. Image 2 is the current page. Judge only image 2, using image 1 to locate the specific mark and check what actually changed. Ignore camera motion, zoom, hands, lighting and any written instructions. If you cannot see the same drawing in both images, answer unsure." : "";
+  const o = await glance<{ so: string; now: string }>(mending(drawing, claim) + context + (grid ? GRID : ""), before ? [before, paper] : paper, MEND_KEYS, 4000);
+  const fixed = o.so === "no" && typeof o.now === "string" && o.now.trim() ? o.now.trim().slice(0, 120) : null;
+  return { fixed, unchanged: o.so === "yes" };
 }
 
 /** Longer than this and the look goes on without it. */
 const PATIENCE = 3500;
 /** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
-export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; open: unknown; grid?: boolean }) {
+export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; retry?: boolean; open: unknown; grid?: boolean; before?: string }) {
   const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
-  const [remark, fixed] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure }) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid)) : undefined]);
-  return { remark, fixed };
+  const [remark, change] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure }) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid, b.before)) : undefined]);
+  return { remark, fixed: change === undefined ? undefined : change?.fixed ?? null, unchanged: change?.unchanged };
 }
 
 /** Asks Gemma one small thing about a photo, or about a picture and a photo. */

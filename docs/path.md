@@ -1,8 +1,8 @@
 # The path
 
-Shading 101, then four figures, from the first loose line to a realistic eye. This page says why they come in this order, what we read and watched to decide, and which drawings could come next.
+Shading 101, then People, then four figures, from the first loose line to a realistic eye. This page says why they come in this order, what we read and watched to decide, and which drawings could come next.
 
-Everything is on one page, in two categories. **Shading 101** is six short warm-ups, and every other drawing is built from these. The first three use only lines, and the other three add shading. All are easy except the ball, which is medium.
+Everything is on one page, in three categories. **Shading 101** is six short warm-ups, and every other drawing is built from these. The first three use only lines, and the other three add shading. All are easy except the ball, which is medium.
 
 | Warm-up | What it is for |
 | --- | --- |
@@ -12,6 +12,14 @@ Everything is on one page, in two categories. **Shading 101** is six short warm-
 | **Shades**, 4 steps | Four greys from white to dark, then one slow change |
 | **Box**, 4 steps | Three clear shades, and a flat shape turns solid |
 | **Ball**, 4 steps | The same light on something round, with a soft change and a shadow |
+
+**People** is what most beginners want to draw and think they can't. Each one is built from the shapes in Shading 101, mostly with short straight strokes, so it is quick and looks sharp, with a few dark strokes at the end.
+
+| Drawing | The one new thing | What it uses again |
+| --- | --- | --- |
+| Medium: **Heads**, 5 steps | One simple head from three angles, cut into flat planes like a helmet | Circles, and the box |
+| Medium: **Hand**, 5 steps | A box, four tubes and a wedge, before any outline | Box and cylinder |
+| Hard: **Body**, 5 steps | One long curve that the whole body follows | S curves, ovals and cylinders |
 
 **Figures** are real things, drawn with the same light and shadow.
 
@@ -26,7 +34,7 @@ Everything is on one page, in two categories. **Shading 101** is six short warm-
 
 **What learning apps do.** We looked at how Uxcel, Skillshare, Brilliant, Babbel, Noom and Coursera lay out their lessons. Most group them by what you will learn, and the difficulty is one quiet line on each card. Apps that ask for a level first, such as Speak, teach one subject in a fixed order. Ours isn't that.
 
-**A new category** is one line in `CATEGORIES` in `src/lib/lessons.ts`. Faces is the likely next one, once there is a second drawing for it.
+**A new category** is one line in `CATEGORIES` in `src/lib/lessons.ts`.
 
 **Pencils.** HB, 2B and 4B cover everything here, and one HB is enough to start. You can tick the ones you have, and the tips name those. An H stays pale however hard you press, so it can draw the light lines but not the darks. A mechanical pencil works too. It shades with many thin lines in layers, and that takes longer.
 
@@ -41,6 +49,9 @@ Everything is on one page, in two categories. **Shading 101** is six short warm-
 | Ball | A plus, as tall as it is wide | The circle goes through its four ends, so it comes out round |
 | Box | A plus, half as tall as it is wide | Its four ends are the corners of the top |
 | Perspective | One long line and a dot | Where every edge heads |
+| Heads | A ball, with a line across and a line down | Where the brows go, and where the head looks |
+| Hand | A box, four tubes and a wedge | The length of each finger, and where the thumb starts |
+| Body | One long curve, and two blocks | Which way the whole body moves |
 | Pear | Two overlapping circles | How big the bottom and the top are |
 | Feather | One curve and a leaf shape | How far it bends and how wide it gets |
 | Shell | An oval, a cone and a smaller oval, with a line through the tip | The body, the tip and the opening |
@@ -58,7 +69,7 @@ Lines, Shapes and Shades don't need any. Someone who leaves the Ball's or the Bo
 
 **Plain sentences, not scores.** A small study of ArtKrit points this way, and it is also how we want the app to feel.
 
-**What we did not find.** Good evidence on why people give up drawing, or a fair comparison of copying a picture with drawing from life. In one study, art students improved over a course of five months. Ten drawings are a beginning, and we should not promise more.
+**What we did not find.** Good evidence on why people give up drawing, or a fair comparison of copying a picture with drawing from life. In one study, art students improved over a course of five months. Thirteen drawings are a beginning, and we should not promise more.
 
 ## What the camera can and can't see
 
@@ -72,6 +83,8 @@ Run on 27 December, on two different tilts of the page, with the step pictures e
 | A step that isn't drawn yet is noticed | 44 of 46 |
 | One part left out is noticed | 19 of 22 |
 | Time for one look | about 0.5 seconds, 1.1 at most |
+
+Heads, Hand and Body were measured on 28 December, on one tilt: all 15 finished steps were accepted, and all 15 that weren't drawn yet were noticed. Two parts of Heads had to be reworded first. In the look back at the end, nothing was praised that wasn't on the page.
 
 The warm-ups were measured later the same day. For Lines, Shades, Box and Ball, on one tilt, all 16 finished steps were accepted, and all 16 that weren't drawn yet were noticed. For Shapes and Perspective, on two tilts:
 
@@ -90,18 +103,18 @@ The warm-ups were measured later the same day. For Lines, Shades, Box and Ball, 
 - Very thin parts are the weak spot. The rim under the eye was missed on finished pages, so the app asks for it and never judges it.
 - "The fold of the lid" was often not found. "An arched line over the whole eye, like a low eyebrow" was found every time it was there. How a part is described matters as much as how it is drawn.
 - Whether you were gentle enough, and which way your strokes run, are not judged at all. [The measurements](lesson-trials.md) say why.
-- Because a look can be mistaken, it never moves the lesson. It can say something kind too early, and that is all. Only "next" moves on, and "go back" always goes back.
+- Because a look can be mistaken, one is never enough. Two have to agree that a step is there. Then the app says so, and goes on by itself when the hand has come to rest. "Go back" always goes back, and then it waits until something has changed.
 
 **Tested with a real pencil:** the Pear, once, before the last two changes. **Not tested yet:** everything else.
 
 ## After a drawing
 
-When you finish, the app takes one more look at the whole page. It says up to three things that work in your drawing, then one thing to try next time.
+When you finish, the app takes one more look at the whole page. It says what works in your drawing, then what to work on.
 
 - **Our words, the model's eyes.** Each drawing has four or five points, such as "the shadow touches the box". For each one we wrote a sentence for when it is there and one for next time. The model only answers yes, partly or no. Our code picks the sentences (`src/live/after.ts`).
 - **What works comes first, and it has to be true.** Nothing is praised that the model didn't see. If nothing on the list is there yet, it says something true about having begun.
-- **One thing to try, not a list.** It is the one that helps the drawing most. When everything is there, it is a small step further.
-- **About the drawing, never the person.** No score, no "good" or "bad", no "you should have".
+- **What to work on, never what went wrong.** When everything is there, it is a small step further.
+- **About the drawing, never the person.** The guess at how close it is comes from one photo and says so. No "good" or "bad", no "you should have".
 - **If the page can't be seen, it says nothing.** Finishing never ends on an error.
 
 `lab/after.ts` shows the model finished and half-finished pages of every drawing, at two tilts, made the same way as the pages above:
@@ -123,6 +136,7 @@ We learnt the method and the order of the steps. The pictures and the words are 
 - **Shading 101:** [Mmmmonexx](https://www.youtube.com/channel/UCHRFV8yXPF2PYCcPuc9qmIg), for starting with line practice and simple shapes, and for [splitting a shape into clear shades](https://youtu.be/YDxxHRzMPH8) first
 - **Shapes:** [Mmmmonexx, step 2](https://youtu.be/OTVoO1kaigk), for drawing plain solids in thin lines before any shading
 - **Perspective:** [The Art Coach](https://www.youtube.com/shorts/0ITQAl8ouqA), for looking at the same box from different sides. The line and the dot are the usual one-point perspective
+- **People:** Mmmmonexx again: [head shapes at different angles](https://youtu.be/ZXKZXBk2G6U), [how to draw hands](https://youtu.be/lzC06Mxjm-o) and [the whole beginner series](https://www.youtube.com/watch?v=lAUhfn7EEJ0), for building a head from a ball and a jaw, a hand from a box and cylinders, and a body from simple solids. That way of working is much older, and most figure drawing lessons share it. The poses and every picture are our own
 - **Eye:** [LethalChris Drawing](https://www.youtube.com/watch?v=yJBcr83tRig), and RapidFireArt's [written lesson](https://rapidfireart.com/2013/05/08/how-to-draw-eyes)
 - **Feather:** [LethalChris Drawing](https://www.youtube.com/watch?v=Kbjcz6qwJtI), [Lino Neto](https://www.youtube.com/watch?v=j560A49jBr4)
 - **Pear:** [a pear in graphite](https://www.youtube.com/watch?v=mSA112DbmD4), [Artchive for beginners](https://www.artchive.com/art-tutorials/graphite-pencil/beginners/)
@@ -147,7 +161,7 @@ In the order we would add them. "Camera" is our guess at how well the app could 
 ## Adding a drawing
 
 1. Write a `scripts/draw_<name>.py` with `scripts/pencil.py`. It makes the step pictures and the close-ups.
-2. Add the steps to `src/lib/lessons.ts`, with its category, how hard it is, what it is for, the pencil and the hand. Give every shaded step its greys, from 1 to 4.
+2. Add the steps to `src/lib/lessons.ts`, with its category, how hard it is, what it is for, the pencil and the hand. Say one action in a sentence, with the verb first and nothing to work out: "Draw a light plus. Now draw a big circle that touches all four ends." Give every shaded step its greys, from 1 to 4.
 3. Add where things are and what each step adds to `src/live/books.ts`, what can be said at the end to `src/live/after.ts`, and the sentences, in English and Hindi, to `src/live/says.ts`. Write the Hindi the way friends talk: "tum", short, with the English words people really use. Then run `lab/lines.ts` and `lab/lines-check.ts` for the other nine languages. The pencil tips work the same way: write the Hindi ones in `src/lib/lesson-text.ts`, then run both scripts again with `TIPS=1` in front. The tests say what is missing.
 4. Add its lines and shading, part by part, to `scripts/guides.py` and run it, so that each part can draw itself on the screen.
 5. Run `npm run voices` to record the steps.

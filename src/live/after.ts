@@ -10,7 +10,7 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
   lines: { more: "Next time, try the same page a little faster.", points: [
     { ask: "the slanted lines in the top row all lean about the same way", good: "Your slanted lines all lean the same way.", next: "The slanted lines lean different ways. Look at the last one before you draw the next." },
     { ask: "each line is one long stroke, not many short scratchy pieces", good: "Your lines are smooth, each one in a single stroke.", next: "Some lines are made of short pieces. Go a little faster, in one stroke." },
-    { ask: "most of the circles close up and look roughly round", good: "Your circles close up, and they look round.", next: "Some circles stay open or look flat. Keep your hand moving past the start, so the ends meet." },
+    { ask: "most of the circles close up and look roughly round", good: "Your circles close up, and they look round.", next: "Some circles are still open. Go a little past the start, so the ends meet." },
     { ask: "the ovals in the bottom row are tilted the same way and about the same size", good: "Your ovals belong together. Same lean, same size.", next: "The ovals lean different ways. Draw two faint lines first, and fit the ovals between them." },
   ] },
   shapes: { more: "Next time, try one of them lying on its side.", points: [
@@ -20,8 +20,8 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
     { ask: "the pyramid shows two sides, with an edge between them that comes down from its point", good: "The pyramid shows two sides, so it looks solid.", next: "The pyramid looks flat. Start all three lines at the same point, so both sides show." },
   ] },
   perspective: { more: "Next time, move the dot to one side, and watch the boxes turn.", points: [
-    { ask: "the light lines from the squares all come together at the dot", good: "Your lines all come together at the dot, so the page looks deep.", next: "Some light lines don't reach the dot. Start each one there, and pull it out to the corner." },
-    { ask: "each of the two lower boxes shows a front, a top and a side", good: "The two lower boxes show a front, a top and a side.", next: "The lower boxes don't show all three sides. Keep the back lines level and upright, like the front ones." },
+    { ask: "the light lines from the squares all come together at the dot", good: "Your lines all come together at the dot, so the page looks deep.", next: "Some light lines miss the dot. Start at the dot, and go out to the corner." },
+    { ask: "each of the two lower boxes shows a front, a top and a side", good: "The two lower boxes show a front, a top and a side.", next: "The lower boxes don't show all three sides yet. Draw the back lines straight, like the front ones." },
     { ask: "there are three squares, two under the long line and one above it", good: "Two squares below the line and one above it, so each box looks different.", next: "One of the three squares isn't there yet. Two go below the line, and one above it." },
     { ask: "one long line runs across the page and is roughly level", good: "Your long line runs level, and that keeps the whole page steady.", next: "The long line is tilted. Draw it in one go, and look at where it ends." },
   ] },
@@ -40,22 +40,42 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
   ball: { more: "Next time, put an orange on the table, and draw that.", points: [
     { ask: "the lower right of the ball is dark, and the grey gets lighter little by little towards the upper left", good: "The shading changes slowly, and that's what makes it round.", next: "The shading jumps from dark to light. Add a middle layer, so it changes slowly." },
     { ask: "there is a dark shadow on the table right under the ball", good: "That dark line under the ball puts it on the table.", next: "The shadow is too light under the ball. Go darker right where it touches the table." },
-    { ask: "one small spot at the upper left of the ball is bright white, with grey around it", good: "You kept the bright spot white.", next: "The bright spot got lost in the grey. Keep it white, or lift it out with an eraser." },
+    { ask: "one small spot at the upper left of the ball is bright white, with grey around it", good: "You kept the bright spot white.", next: "The bright spot is gone. Lift the grey out with an eraser." },
     { ask: "the ball is roughly round", good: "The ball is nicely round.", next: "The ball isn't quite round yet. Turn the page upside down, and the flat bits show up." },
     { ask: "the grey is smooth and even, without scratchy lines or gaps of bare paper in it", good: "The grey is smooth, with hardly any gaps.", next: "The shading looks scratchy. Use light strokes close together, in two or three layers." },
   ] },
+  heads: { more: "Next time, try a head that looks up.", points: [
+    { ask: "there are three heads, and each one has a jaw and a neck", good: "All three heads have a jaw and a neck, so they feel real.", next: "One of the heads has no jaw yet. Hang it from the circle, down to a chin." },
+    { ask: "the three heads clearly look in different directions", good: "Each head looks a different way, and that's the hard part.", next: "The heads all look the same way. Bend the line down the face further to the side." },
+    { ask: "at least one head shows a flat side next to the front of the face", good: "The front and the side meet in a clear edge, so the heads look solid.", next: "The heads look like flat circles. Slice the side off, and put the ear on it." },
+    { ask: "the outline of the jaw has corners and is not one round curve", good: "The jaw has real corners, and that makes it sharp.", next: "The jaw is a bit round. Use short straight strokes, and turn at the corner." },
+    { ask: "there are grey strokes on the side of a head or under a jaw", good: "The grey on the side turns the head away from the light.", next: "The side is still white. A few quick strokes there make the head turn." },
+  ] },
+  hand: { more: "Next time, draw your own hand holding a cup.", points: [
+    { ask: "the hand has four fingers and a thumb", good: "Four fingers and a thumb, all in place.", next: "A finger or the thumb isn't there yet. Look at your own hand, then add it." },
+    { ask: "the middle finger is the longest and the little finger is the shortest", good: "The middle finger is the longest, so the hand has a natural shape.", next: "The fingers are all about the same length. Take the middle one higher, and keep the little one low." },
+    { ask: "the thumb starts low on the side of the palm, near the wrist, not next to the fingers", good: "The thumb starts low, the way a real one does.", next: "The thumb starts a bit high. Begin it close to the wrist." },
+    { ask: "there are lines across the palm or creases on the fingers", good: "The lines in the palm make it look real.", next: "The palm is still empty. Add the big curve around the thumb first." },
+  ] },
+  body: { more: "Next time, try the same body in a jump.", points: [
+    { ask: "one long curve runs through the whole body, and it does not look stiff", good: "One long curve runs through the body, so it really moves.", next: "The body stands a bit stiff. Draw the long curve first, and hang everything on it." },
+    { ask: "the figure has two arms and two legs", good: "Both arms and both legs are there.", next: "An arm or a leg isn't there yet. Start it at the joint, with a small circle." },
+    { ask: "the head is small compared to the body", good: "The head is small enough, so the body looks tall.", next: "The head is a bit big. Make it smaller, or the legs longer." },
+    { ask: "the arms and legs get narrower towards the wrists and ankles", good: "The arms and legs get narrower at the ends, like real ones.", next: "The arms and legs are the same width all along. Narrow them at the wrists and the ankles." },
+    { ask: "there is a shadow on the floor under the standing foot", good: "The shadow holds the foot to the floor.", next: "There's no shadow under the foot yet. A few flat strokes will do." },
+  ] },
   pear: { more: "Next time, put a real one on the table, and draw that.", points: [
-    { ask: "the pear is narrow at the top and wide at the bottom, and dips in at the neck", good: "The shape is there. Narrow at the top, wide at the bottom.", next: "The neck is too wide. Make it narrower than feels right." },
+    { ask: "the pear is narrow at the top and wide at the bottom, and dips in at the neck", good: "The shape is there. Narrow at the top, wide at the bottom.", next: "The neck is too wide. Make it a lot narrower." },
     { ask: "the right side of the pear is darker than its left side, and the grey gets lighter little by little in between", good: "The grey fades slowly from right to left, so it looks round.", next: "The shading jumps from dark to light. Add a middle layer, so it changes slowly." },
     { ask: "the table is very dark, nearly black, right under the pear where it touches", good: "The darkest part is right under the pear, so it sits on the table.", next: "The shadow is too light under the pear. Go darker right where it touches the table." },
-    { ask: "one small spot on the left side of the pear is bright white, with grey around it", good: "You kept the bright spot white.", next: "The bright spot got lost in the grey. Keep it white, or lift it out with an eraser." },
+    { ask: "one small spot on the left side of the pear is bright white, with grey around it", good: "You kept the bright spot white.", next: "The bright spot is gone. Lift the grey out with an eraser." },
     { ask: "the grey is smooth and even, without scratchy lines or gaps of bare paper in it", good: "The grey is smooth, with hardly any gaps.", next: "The shading looks scratchy. Use light strokes close together, in two or three layers." },
   ] },
   feather: { more: "Next time, try one that bends the other way.", points: [
-    { ask: "the middle line is one smooth curve", good: "The middle line is one smooth curve, and it carries the whole drawing.", next: "The middle line bends in small angles. Draw it in one sweep, and try it in the air first." },
-    { ask: "the strokes start at the middle line and slant towards the tip", good: "Your strokes run out from the middle line, the way a real one grows.", next: "The strokes go straight out. Slant them more towards the tip." },
+    { ask: "the middle line is one smooth curve", good: "The middle line is one smooth curve, and it carries the whole drawing.", next: "The middle line looks shaky. Draw it in one sweep, and try it in the air first." },
+    { ask: "the strokes start at the middle line and slant towards the tip", good: "Your strokes run out from the middle line, like on a real one.", next: "The strokes go straight out. Slant them more towards the tip." },
     { ask: "wide dark stripes cross the feather, with lighter parts between them", good: "The dark bands stand out, and give it a pattern.", next: "The dark bands hardly show. Press harder there, so they stand out." },
-    { ask: "the strokes are clearly darker near the middle line than at the outer edge", good: "It's darker near the middle line, so it has some depth.", next: "The middle is as light as the edges. Add a second layer close to the middle line." },
+    { ask: "the strokes are clearly darker near the middle line than at the outer edge", good: "It's darker near the middle line, so it has some depth.", next: "The middle is too light. Add a second layer close to the middle line." },
     { ask: "the outer edge has a few thin gaps where the feather has split", good: "A few thin gaps in the edge make it look like a real feather.", next: "The edge is very smooth. Cut in two or three thin gaps, where a real feather splits." },
   ] },
   shell: { more: "Next time, try it bigger. There's more room for the small rings.", points: [

@@ -46,6 +46,9 @@ test("Hindi is how friends talk today: tum, short, and never a service desk or a
   for (const s of [...Object.values(HINDI), ...Object.values(FACTS_HINDI).flatMap((f) => [f.know, ...f.where]), ...how, ...screen]) { expect(s).not.toMatch(formal); expect(s).not.toMatch(bookish); }
   expect("शुरू कीजिए").toMatch(formal); expect("circle बनाइए").toMatch(formal); expect("body के लिए").not.toMatch(formal); expect(LANGUAGE["hi-IN"]).toContain("never आप");
 });
+test("every step is easy to follow the first time you hear it", () => {
+  for (const s of DRAWINGS.flatMap((d) => d.stages.map((x) => x.say))) { expect(s, s).not.toMatch(/\bas \w+ as\b|half as|\bthe way\b|until|instead/i); for (const x of s.split(/[.?!]\s*/)) expect(x.split(" ").length, x).toBeLessThanOrEqual(15); }
+});
 test("every language has every line in its own words, with the same left and right as the English", () => {
   for (const lang of Object.keys(LANGUAGES) as Lang[]) if (lang !== "en-IN") for (const [english, hindi] of Object.entries(HINDI)) {
     const said = ours(english, lang); expect(said, `${lang}: ${english}`).toBeTruthy(); expect(said).not.toMatch(/["{}\n]/);
