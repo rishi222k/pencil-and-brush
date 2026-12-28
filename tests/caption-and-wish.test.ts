@@ -25,7 +25,7 @@ afterAll(() => { server.close(); });
 let now = Date.now(); const log = { error: vi.spyOn(console, "error"), log: vi.spyOn(console, "log"), warn: vi.spyOn(console, "warn") };
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(now += 25 * 3_600_000); // a new day, so no count is left over
-  seen = []; fail = 0; slow = 0; answer = {}; ip++; process.env.SARVAM_API_KEY = "test"; pass = newPass(); for (const l of Object.values(log)) l.mockReset().mockImplementation(() => {});
+  seen = []; fail = 0; slow = 0; answer = {}; ip++; process.env.SARVAM_API_KEY = "test"; process.env.SAY_WISH = "on"; pass = newPass(); for (const l of Object.values(log)) l.mockReset().mockImplementation(() => {});
   return () => { vi.useRealTimers(); };
 });
 const logged = () => JSON.stringify(Object.values(log).flatMap((l) => l.mock.calls.flat()).map((x) => (x instanceof Error ? `${x.message} ${x.stack}` : x)));
@@ -37,6 +37,10 @@ const send = async (h: (r: Request) => Promise<Response>, body: unknown, headers
 const recorded = (seconds: number) => wav([new Float32Array(seconds * 16_000).fill(0.1)], 16_000);
 const field = (name: string) => seen[0].body.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`))?.[1];
 
+test("a wish is not answered while it is switched off, and a caption still is", async () => {
+  for (const off of [undefined, "", "off", "true"]) { if (off === undefined) delete process.env.SAY_WISH; else process.env.SAY_WISH = off; expect((await send(wish, { text: "a shell" })).status).toBe(404); }
+  expect(seen).toEqual([]); answer = { text: "My ball" }; expect((await send(caption, { audio: recorded(1), lesson: "ball" })).status).toBe(200);
+});
 test("a caption goes to Dictate with the drawing's name, and the shorter text comes back", async () => {
   answer = { text: "This is my second pear. I made it for Amma, on a rainy Sunday.", output: { text: "“My second pear, for Amma, on a rainy Sunday”" } };
   expect(await send(caption, { audio: recorded(2), lesson: "pear", lang: "en-IN" })).toEqual({ status: 200, json: { caption: "My second pear, for Amma, on a rainy Sunday" } });
