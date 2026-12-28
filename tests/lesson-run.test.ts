@@ -189,7 +189,7 @@ test("a denied microphone leaves the camera working and denied video still permi
   expect(Object.keys(store.get()!.done)).toEqual(DRAWINGS.slice(0, 2).map((d) => d.id));
 });
 
-const advice = { good: ["The shadow touches the pear."], next: ["Keep the bright spot white."], match: 70 };
+const advice = { good: ["The shadow touches the pear."], next: ["Keep the bright spot white."] };
 test("finishing stops the devices immediately, and what it said about the drawing is not kept", async () => {
   await start();
   vi.mocked(post).mockResolvedValueOnce({ back: advice, said: advice });

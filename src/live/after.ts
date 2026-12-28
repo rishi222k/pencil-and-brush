@@ -95,26 +95,19 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
 };
 /** Said first when none of it is there yet. It is still true, and still a beginning. */
 export const BEGUN = "Your drawing is on paper now, and that's a real start.";
-/** `match`: a rough guess at how close it is to the picture, from 0 to 100 in tens. Null when there is too little to go by, and then nobody hears a number. */
 /** For a part that is not on the page at all, where a tip about how it looks would make no sense. */
 export const ABSENT = "Some parts aren't drawn yet. You can go back a step and add them.";
-export type After = { good: string[]; next: string[]; match: number | null };
-/** Below this a number would only sting. There the words do the work. */
-export const SAID = 40;
-/** One photo never shows that a drawing is just like the picture, so it never says more than this. */
-export const MOST = 90;
-const WORTH: Record<string, number> = { yes: 1, partly: 0.5 };
+export type After = { good: string[]; next: string[] };
 /**
  * Everything that is there, and everything that needs work: what isn't so comes first, then what is only weak. Nothing is praised that nobody saw.
- * `lines` is what was measured on the Box, and comes before everything else. It counts double in the guess, because the lines are the drawing.
+ * `lines` is what was measured on the Box, and comes before everything else.
  */
 export function after(lesson: string, found: string[], lines?: (keyof typeof SHAPE)[] | null): After | null {
   const a = AFTER[lesson]; if (!a || found.length !== a.points.length) return null;
   const of = (...which: string[]) => a.points.filter((_, i) => which.includes(found[i])), measured = lines ?? [], off = measured.length ? a.points[0] : null; // lines that measure wrong are never praised, whatever the model makes of them. Lines that measure fine prove little, since a tilted camera hides some slips
   const good = of("yes").filter((p) => p !== off).map((p) => p.good), next = [...measured.map((k) => SHAPE[k].tip), ...(found.includes("absent") ? [ABSENT] : []), ...[...of("no"), ...of("partly")].filter((p) => p !== off).map((p) => p.next)];
-  const worth = found.map((f, i) => (off && !i ? { of: 2, got: Math.max(0, 2 - measured.length) } : { of: 1, got: WORTH[f] ?? 0 })), match = Math.round((worth.reduce((s, w) => s + w.got, 0) / worth.reduce((s, w) => s + w.of, 0)) * 10) * 10;
   // With nothing of it on the page yet, such as after tapping through to see the end, a list of faults helps nobody. One thing to begin with does.
-  return { good: good.length ? good : [BEGUN], next: !next.length ? [a.more] : good.length ? next : next.slice(0, 1), match: match >= SAID ? Math.min(match, MOST) : null };
+  return { good: good.length ? good : [BEGUN], next: !next.length ? [a.more] : good.length ? next : next.slice(0, 1) };
 }
 /** Everything it can say, so that each line can be checked, translated and spoken. */
 export const AFTER_LINES = [...new Set([...Object.values(AFTER).flatMap((a) => [...a.points.flatMap((p) => [p.good, p.next]), a.more]), BEGUN, ABSENT, ...SHAPE_LINES])];

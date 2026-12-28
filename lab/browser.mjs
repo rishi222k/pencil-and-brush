@@ -231,12 +231,11 @@ test("a tip survives losing the voice, and the look at the finished drawing show
   await button(page, "More").click();
   await button(page, "Look again").waitFor();
   await button(page, "Close").click();
-  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: ["Try a middle layer.", "The shading runs over the edges."], match: 60 };
+  const review = { good: ["The shape is there. Narrow at the top, wide at the bottom."], next: ["Try a middle layer.", "The shading runs over the edges."] };
   network.review = { back: review, said: review };
   await finish(page, 5);
   await page.getByText(review.good[0]).waitFor();
   for (const line of review.next) await page.getByText(line).waitFor();
-  await page.getByText("About 60% like the picture").waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await button(page, "Back to the last step").click();
   await atStep(page, 5);
@@ -278,7 +277,7 @@ for (const view of [{ width: 360, height: 640 }, phone, laptop]) {
     await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await page.waitForTimeout(400); await keep("setup");
     assert.ok(await inReach(page, "Begin"));
     await button(page, "Begin").click(); await atStep(page, 1);
-    const review = { good: ["The shape is there. Narrow at the top, wide at the bottom.", "The lines are light and sure."], next: ["Try a middle layer.", "The shading runs over the edges."], match: 60 };
+    const review = { good: ["The shape is there. Narrow at the top, wide at the bottom.", "The lines are light and sure."], next: ["Try a middle layer.", "The shading runs over the edges."] };
     network.review = { back: review, said: review };
     await finish(page, 5); await page.getByText(review.next[1]).waitFor();
     // While it talks there is one tap for quiet, and nothing more is said after it.

@@ -41,7 +41,7 @@ The first visit opens with three short screens: what it does, a hello out loud i
 
 Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
 
-When you finish, you see your drawing next to the picture you followed, with what works in yours, what to work on, and what could come next. If it can tell, it also gives a rough guess at how close the two are. That is one photo's opinion, not a mark. **Stop** keeps it quiet, and **Replay** says it again.
+When you finish, you see your drawing next to the picture you followed, with what works in yours, what to work on, and what could come next. There is no score. **Stop** keeps it quiet, and **Replay** says it again.
 
 ## What Sarvam does
 
