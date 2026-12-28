@@ -326,8 +326,7 @@ test("without a server key the phone plays its recorded voice, tests the mic loc
   assert.equal(await page.evaluate(() => navigator.audioSession.type), "playback");
   assert.equal(await page.evaluate(() => window.requests.length), 0);
   await button(page, "Test mic").click();
-  await page.getByText(/Say a few words/).waitFor();
-  await button(page, "Stop").click();
+  await button(page, "Say something").click(); // the button says what to do, and a second tap ends it
   await page.waitForFunction(() => window.testTracks.every(t => t.readyState === "ended"));
   await button(page, "Begin").click();
   await page.waitForFunction(() => window.clipCount === 2);

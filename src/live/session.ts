@@ -1,7 +1,7 @@
 import { toTheStepBefore, unfinished } from "./back.ts";
 import type { Coaching, Focus } from "./coaching.ts";
 import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
-import { differs, LINES, look, PAGE, way } from "./words.ts";
+import { differs, LINES, look, PAGE, WAITS, way } from "./words.ts";
 import type { Down, Up } from "./wire.ts";
 
 /** Whether what the microphone heard was only the app itself. */
@@ -65,6 +65,12 @@ export const certain = (wants: string, p: Record<string, number>, whole: number)
 const BACK = /\b(?:go(?:ing)?|move|step|take me) back\b|\bstep before\b|\b(?:pi(?:ch|chh)l[aei]|pe?i?e?chh?e|[wv]aa?pa?s)\b|पिछल[ाेी]|पीछे|वापस/i, OLDER = /\b(?:previous|earlier) step\b/i, LAST = /\blast step\b/i;
 /** "Done with the last step, what's next?" names a step, and wants to go on from it. */
 const THROUGH = /(?<!\bnot |n't )\b(?:done|finished|completed|next)\b/i;
+/** "I didn't ask you to go back." It has the words for going back in it, and wants the opposite. */
+export const STAY = /\b(?:do not|did not|(?:don't|didn't|dont|didnt)|never|not|why (?:did|do|are|would) (?:you|we)|no need to)\b.{0,24}\bback\b|(?:पीछे|वापस|pe?i?e?chh?e|[wv]aa?pa?s)\s+(?:मत|नहीं|क्यों|क्यूँ|mat|nah?i+n?|kyu?o?n?)/i;
+/** The app is ahead of them. Prism is torn between waiting and going back a step. */
+const SLOWER = /\bslow down\b|\byou(?:'re| are)(?: (?:going|moving|talking|speaking))?(?: way| a bit| a little| much)? too fast\b|^(?:hey )?hold up\b/i;
+/** "Okay" and the like never take the drawing back, whatever Prism makes of them. */
+const AGREED = /^(?:(?:all ?right|okay|ok|cool|sure|fine|yeah|yes|yep|right|great|nice|good|got it|hmm+|हाँ|हां|ठीक है|अच्छा|ओके|theek hai|thik hai|achh?a|haan?)\s*)+$/i;
 /** Calling us, and nothing more. */
 const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
 /** Thanking us is not asking to go on, though Prism often takes it for that. */
@@ -86,6 +92,9 @@ export function meaning(words: string, wants: string, p: Record<string, number>,
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
   if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
   if (FEEDBACK.test(plain) && (!OKAY.test(plain) || words.includes("?"))) return { wants: "check", sure: 1 };
+  if (STAY.test(words.replace(/’/g, "'"))) return { wants: "nothing", sure: 1 }; // the lesson itself knows whether it has just gone back
+  if (SLOWER.test(words.replace(/’/g, "'"))) return { wants: "wait", sure: 1 };
+  if (wants === "back" && AGREED.test(plain)) return { wants: "nothing", sure: 1 };
   const sure = certain(wants, p, whole), back = BACK.test(words) || toTheStepBefore(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
   if (back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5))) return { wants: "back", sure: 0.95 };
   return (wants === "next" || wants === "wait") && unfinished(words) ? { wants: "wait", sure: 0.95 } : { wants, sure }; // whoever is not done does not want the next step
@@ -100,6 +109,8 @@ export class Session {
   mind: Mind; private parts: string[] = []; private from = 0; private forget = () => {}; private speaking = false; private live: number | null = null; private finished = false; private begun = false;
   /** What they meant, worked out while there was another sound. If that was only a noise, this still counts. */
   private held: Extract<Down, { t: "judged" }> | null = null;
+  /** How often they have asked us to wait. */
+  private waits = 0;
   private body: Body; private lesson: Drawing;
   constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0, coaching: Coaching = "balanced", again = false) {
     this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from, coaching, again }); this.mind = m; this.act(acts, m);
@@ -136,7 +147,7 @@ export class Session {
     if (m.told.length) return m.page.slip ? "moved" : "fixed"; return m.page.done >= (m.loose.includes(m.step) ? 0.05 : RULES.done) ? "first" : "moved";
   }
   private sentences(clip: Clip, step: number, slip?: Slip) {
-    if (clip === "step") { const first = step === 0 && !this.begun && this.lesson.page; this.begun = true; return [...(first ? [PAGE[first]] : []), this.lesson.stages[step].say]; } if (clip === "back") return [LINES.back, this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; return [LINES[clip]];
+    if (clip === "step") { const first = step === 0 && !this.begun && this.lesson.page; this.begun = true; return [...(first ? [PAGE[first]] : []), this.lesson.stages[step].say]; } if (clip === "back") return [LINES.back, this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; if (clip === "wait") return [WAITS[this.waits++ % WAITS.length]]; return [LINES[clip]];
   }
 
   /** Nobody is talking, nobody waits for an answer, and there has been time to find out what the last words meant. */
@@ -167,6 +178,7 @@ export class Session {
     if (m.t === "judged") {
       if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       const { mind } = this, early = m.wants === "wait" && mind.step > 0 && !mind.again && this.body.now() - mind.begunAt < JUST && unfinished(m.id);
+      if (STAY.test(m.id.replace(/’/g, "'")) && mind.again && mind.step + 1 < mind.steps) return go("next"); // we misheard them and went back, so this puts it right
       if (m.whole > 0.7 && m.sure > 0.7) return go(early ? "back" : m.wants as Wants);
       this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }

@@ -115,16 +115,13 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
               </>}
               {at === 2 && <>
                 <Drawer.Title ref={title} tabIndex={-1} className={heading}>It sees what you draw</Drawer.Title>
-                <Drawer.Description className={words}><span className="pointer-fine:hidden">Put your phone on a stand above your paper. A few books work too. Then just draw, and it helps you as you go.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span></Drawer.Description>
+                <Drawer.Description className={words}><span className="pointer-fine:hidden">Put your phone on a stand above your paper, or on a few books. Then just draw.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span> {live ? "Your camera and voice go to Sarvam so it can help. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</Drawer.Description>
                 <div className="hidden items-center gap-4 rounded-2xl bg-background p-3 pointer-fine:flex"><Code className="size-22 shrink-0 rounded-lg bg-paper p-1" /><p className="leading-snug text-pretty"><span className="font-medium">Even better on your phone.</span> <span className="text-muted-foreground">Scan to carry on there.</span></p></div>
               </>}
             </div>
             <div className="sticky bottom-0 -mx-3 space-y-4 bg-background px-3 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-linear-to-t before:from-background before:to-transparent md:before:hidden pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:p-0">
               <div className="flex justify-center gap-1.5 md:justify-start" role="img" aria-label={`${at + 1} of 3`}>{TINTS.map((t, i) => <span key={t} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-panel motion-reduce:transition-none ${i === at ? "w-6 bg-foreground" : "w-1.5 bg-foreground/20"}`} />)}</div>
-              {at < 2 ? <Button className="h-14 w-full text-lg" onClick={() => go(at + 1)}>{at === 0 ? "Get started" : "Sounds good"}</Button> : <>
-                <Button className="h-14 w-full text-lg" onClick={() => leave(onClose)}>Choose what to draw</Button>
-                <p className="text-sm text-muted-foreground">{live ? "Your camera and voice go to Sarvam so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
-              </>}
+              {at < 2 ? <Button className="h-14 w-full text-lg" onClick={() => go(at + 1)}>{at === 0 ? "Get started" : "Sounds good"}</Button> : <Button className="h-14 w-full text-lg" onClick={() => leave(onClose)}>Choose what to draw</Button>}
             </div>
           </div>
           </Drawer.Content>

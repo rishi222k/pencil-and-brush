@@ -20,6 +20,8 @@ export const LINES: Record<Exclude<Clip, "step" | "help" | "end">, string> = {
   here: "I'm here, and I can see your page.",
   grid: "Draw the same light lines on your paper. Then match one square at a time.",
 };
+/** Asked to wait, the app says one of these, and never the same one twice in a row. One recording every time sounded like a machine. */
+export const WAITS = ["Sure, no rush.", "Okay, I'll wait.", LINES.wait];
 /** Said once, before the first step: which way the paper goes. The picture fits best like that, and there is room for its shadow. */
 export const PAGE = { upright: "Keep your paper upright for this one, and use most of the page.", sideways: "Turn your paper sideways for this one, and use most of the page." };
 /** What "sideways" and "upright" mean, for when they ask which way or which side. */
@@ -37,12 +39,20 @@ export const way = (s: Slip) => { const w = s.line.split(" ")[1]; return w in WA
 export const look = (at: number) => `Look ${PLACES[at] ?? PLACES[4]} of your drawing.`, differs = (w: string) => `In the picture, that line ${WAY[w] ?? WAY.other}.`;
 export const help = (s: Slip, drawing: Pt[]) => `${look(cell(s.at, drawing))} ${differs(way(s))}`;
 /** What the app says on its own in this lesson, besides the steps. Loaded ahead of time, so it works with no connection. Pointing at a line is only for drawings whose lines are traced. */
-export const always = (traced = false) => [...Object.values(LINES), ...Object.values(PAGE), ...(traced ? [...PLACES.map((_, i) => look(i)), ...Object.keys(WAY).map(differs)] : [])];
+export const always = (traced = false) => [...new Set([...Object.values(LINES), ...WAITS]), ...Object.values(PAGE), ...(traced ? [...PLACES.map((_, i) => look(i)), ...Object.keys(WAY).map(differs)] : [])];
 
 /** How it talks: like someone at the same table, not like a greeting card. */
-const TONE = `Talk the way a relaxed friend who draws would talk across the table: warm, short, everyday words, straight to the point, and nice to talk to. Casual, but never slangy or cute, as with someone you met last week and like. Say what people really say in their language, never a phrase translated from English. If they are stuck or fed up, start with the small kind word people there use, and then give one thing to do. Say what to do, not how nice things are. Call them nothing at all: no "dear", "friend" or "sir". Never end on a tag such as "okay?", "yes?" or "right?". Say that's, it's and don't, never the long forms. Never mark the work, and never use stiff words such as "ensure", "aligns", "provides", "defined" or "utilise".`;
+const TONE = `Talk the way a relaxed friend who draws would talk across the table: warm, short, everyday words, straight to the point, and nice to talk to. Casual, but never slangy or cute, as with someone you met last week and like. Say what people really say in their language, never a phrase translated from English. If they are stuck or fed up, start with the small kind word people there use, and then give one thing to do. Never tell them to breathe, relax or calm down. Say what to do, not how nice things are. Call them nothing at all: no "dear", "friend" or "sir". Never end on a tag such as "okay?", "yes?" or "right?". Say that's, it's and don't, never the long forms. Never mark the work, and never use stiff words such as "ensure", "aligns", "provides", "defined" or "utilise".`;
 /** Takes off a pet name or a tag left hanging at the end of an English sentence. The models add one now and then, whatever they are told. */
 export const untagged = (s: string) => s.replace(/,\s*(?:(?:my )?(?:dear|friend|buddy|sir|da|yaar|na|okay|ok|please)\s*(?:[.?!]+|$)|(?:yes|yeah|no|right)\s*\?+)/gi, ".");
+/** A kind word is kind once. The second time in a lesson it sounds like a recording, so only what comes after it is said. A "yes" or "no" is never one of these. */
+const KIND = /^(?:(?:oh|hey|अरे|अरे यार),?\s+)?((?:just )?take a (?:deep |small )?breath|no (?:worries|problem|rush|stress)|don't (?:worry|stress)(?: about (?:it|that))?|(?:it's|that's) (?:okay|ok|alright|all right|fine)|all good|कोई बात नहीं|(?:चिंता|टेंशन|tension) मत (?:करो|लो))(?:\s*[.,!।]?\s+(?:and|just)\s+|\s*[.,!।]\s*|$)/iu;
+/** `said` keeps the kind words this lesson has heard. */
+export function kindOnce(line: string, said: Set<string>) {
+  const found = line.match(KIND); if (!found) return line;
+  const key = found[1].toLowerCase(), rest = line.slice(found[0].length).trim(); if (!said.has(key)) { said.add(key); return line; }
+  return rest && rest[0].toUpperCase() + rest.slice(1);
+}
 /** How answers sound in each language. Without these the other nine ran long and recited the step again whenever somebody was stuck. They are about a cup, so nothing in them can be mistaken for a fact about this drawing. */
 const SOUNDS: Record<string, [string, string][]> = {
   "en-IN": [["How big should I make it?", "Any size you like. Just keep the handle about half as tall as the cup."], ["I ruined it", "Leave that line there and draw a new one next to it. You can rub the old one out later."], ["Can I skip this?", "Sure. Say next whenever you want to move on."], ["Why so light?", "So you can rub it out later without a trace."]],
