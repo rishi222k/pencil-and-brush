@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { begin, decide, RULES, type Fact } from "@/live/decide";
 import type { Coaching } from "@/live/coaching";
-import { follows, meaning } from "@/live/session";
+import { meaning } from "@/live/session";
 import { REGARDING } from "@/live/words";
 
 const change = { t: "changed" } as const;
@@ -41,11 +41,7 @@ it("what is still missing is said, also after two tips, and once in a quiet less
 it("a question about the lesson right after one about their page is not answered from the photo", () => {
   const { go, state } = lesson(), ask = (now: number, more: object) => { const a = go(now, { t: "meant", wants: "question", words: "Where do I draw the stem?", ...more } as Fact).find((x) => x.do === "answer"); go(now + 3000, { t: "said", id: state().id }); return !!a && "look" in a && a.look === true; };
   expect(ask(5000, { part: true })).toBe(true); expect(ask(15000, { part: false })).toBe(false);
-  expect(ask(25000, {})).toBe(true); expect(ask(45000, {})).toBe(true); expect(ask(5000 + RULES.follow + 1000, {})).toBe(false); // unsure ones don't start the time again
-});
-it("tells going on about the same thing from asking about the lesson", () => {
-  for (const w of ["How do I fix that?", "And the other one?", "Is it better now?", "इसे कैसे ठीक करूँ?", "isko kaise theek karun?", "और ये वाला?"]) expect(follows(w)).toBe(true);
-  for (const w of ["Where do I draw the stem?", "How big should the circle be?", "Which pencil should I use?", "What is the plus for?", "Stem kahan banau?", "Stem कहाँ बनाऊँ?"]) expect(follows(w)).toBe(false);
+  expect(ask(20000, {})).toBe(false); expect(ask(25000, { follow: true })).toBe(true); expect(ask(45000, { follow: true })).toBe(true); expect(ask(5000 + RULES.follow + 1000, { follow: true })).toBe(false); // going on about it doesn't start the time again
 });
 it("once a step is done, it stays done, and they always hear how to go on", () => {
   const there = { there: true, done: 1, note: "Both circles are in place." };

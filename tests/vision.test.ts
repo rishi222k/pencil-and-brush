@@ -375,6 +375,28 @@ describe("a first-time tester on 27 December, issue 50", () => {
     const r = play((_, step) => (step ? {} : { there: true, technique: "adjust", note: more }), [[7000, { t: "hand", moving: true }], ...ask(14_000), [40_000, { t: "hand", moving: false }]], 60_000);
     expect(notes(r).filter((n) => n === more)).toHaveLength(1); expect(at(r, "enough")).toBeDefined(); expect(r.m.step).toBe(1);
   });
+  it("offers next once when the hand rests over a step already called done", () => {
+    const r = play((t, step) => t < 8500 && !step ? { there: true } : { view: "covered" },
+      [[8000, { t: "hand", moving: true }], [11000, { t: "hand", moving: false }]], 55_000);
+    expect(r.clips.filter(c => c.what === "enough")).toHaveLength(1);
+    expect(at(r, "enough")! - r.tells[0].at).toBeLessThan(25_000);
+  });
+  it("a hidden, empty or dark photo cannot undo done when asked again", () => {
+    for (const later of [{ view: "covered" }, { view: "nothing_yet" }, { light: "dark" }] as const) {
+      const r = play((t) => t < 9000 ? { there: true } : later,
+        [[8000, { t: "hand", moving: true }], ...ask(16_000)], 19_000);
+      expect(at(r, "enough")).toBeLessThan(18_000);
+      expect(r.clips.map(c => c.what)).not.toContain("nothing-yet");
+    }
+  });
+  it("leaves a full four seconds at rest before closing the final drawing", () => {
+    const [mind] = begin(3, 0, { sees: true });
+    const final = { ...mind, step: 2, kind: true, taken: true, parted: true, saying: null, spokeAt: 1000, stillAt: 7000 };
+    const atRest = (ms: number) => decide(final, { t: "tick" }, 7000 + ms)[0].saying?.clip;
+    expect(atRest(2500)).not.toBe("end");
+    expect(atRest(3999)).not.toBe("end");
+    expect(atRest(4000)).toBe("end");
+  });
   it("a step they came back to still gets a real answer", () => {
     const r = play((_, step) => ({ there: false, need: "add 1", note: step ? "" : "The small circle is missing." }), [[3000, { t: "next" }], [8000, { t: "back" }], ...ask(16_000)], 30_000);
     expect(notes(r)).toContain("The small circle is missing.");

@@ -17,6 +17,21 @@ const result = (id: number) => ({ t: "looked", id, view: "clear", there: false, 
 const start = { t: "voice", on: true } as const, pause = { t: "voice", on: false } as const;
 const prepare = { t: "prepare" } as const, changed = { t: "changed" } as const;
 
+it("catches a careful line too small to see between frames and lets go when it stops", () => {
+  const hands = new Hands(300);
+  for (let i = 0; i <= 28; i++) {
+    const frame = new Uint8Array(96 * 96).fill(220);
+    // Three pixels wide and two more rows each frame. Only six pixels change at once.
+    for (let y = 20; y < 20 + 2 * Math.min(i, 16); y++) frame.fill(60, y * 96 + 40, y * 96 + 43);
+    hands.feed(frame, 100 * i);
+    if (i < 6) expect(hands.moving).toBe(false);
+    if (i >= 9 && i <= 16) expect(hands.moving).toBe(true);
+  }
+  expect(hands.moving).toBe(false);
+  hands.feed(new Uint8Array(96 * 96).fill(200), 6000);
+  expect(hands.moving).toBe(false); // the camera was paused
+});
+
 it("sees persistent small strokes, including erasures, across a moving hand and a lighting change", () => {
   const watch = new PageChanges(), hands = new Hands(300), changed: number[] = [];
   for (let t = 0; t <= 4000; t += 100) {
@@ -192,11 +207,18 @@ it("looks at the page to answer about one part of it, and for what they ask righ
   l.at(7000, { t: "said", id: l.state().id });
   expect(looks(l.at(9000, { t: "meant", wants: "check", words: "Is my left ear okay?", part: true }))).toBe(true);
   l.at(12000, { t: "said", id: l.state().id });
-  expect(looks(l.at(14000, mine("How do I fix that?")))).toBe(true);
+  const follow = { ...mine("How do I fix that?"), follow: true } as const;
+  expect(looks(l.at(14000, follow))).toBe(true);
+  l.at(14500, changed); // retaking the photo mustn't extend the conversation either
+  expect(l.state().regarded).toBe(9000);
+  l.at(16000, { t: "said", id: l.state().id });
+  expect(looks(l.at(16500, { ...follow, words: "Which pencil for that?", part: false }))).toBeUndefined();
   l.at(17000, { t: "said", id: l.state().id });
   expect(looks(l.at(19000, mine("Which pencil should I use?", false)))).toBeUndefined(); // about something else
   l.at(22000, { t: "said", id: l.state().id });
-  expect(looks(l.at(14000 + RULES.follow, mine("Where do the ears go?")))).toBeUndefined(); // that talk is over
+  expect(looks(l.at(23000, mine("Where do I draw the stem?")))).toBeUndefined();
+  l.at(25000, { t: "said", id: l.state().id });
+  expect(looks(l.at(9000 + RULES.follow, follow))).toBeUndefined(); // measured from the first question
 });
 it("still checks the whole step when they ask how it is going, and can't look without a camera", () => {
   const l = lesson(); expect(l.at(5000, check).some((a) => a.do === "look")).toBe(true);

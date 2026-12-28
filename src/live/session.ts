@@ -66,9 +66,6 @@ const THANKS = /^(?:(?:ok|okay|oh|great|nice|cool|अच्छा|ओके|achh
 const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|(?:ab )?kais[ai] (?:ban rah[ai]|lag rah[ai]|hai)(?: hai)?|(?:ab |ye |yeh )?(?:theek|thik|sahi) (?:hai|lag raha hai)(?: kya)?|(?:ek baar )?(?:dekh lo|check karo)|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
 /** "Theek hai" is how people say okay. Only as a question does it ask us to look. */
 const OKAY = /^(?:ab |ye |yeh )?(?:theek|thik|sahi) (?:hai|lag raha hai)$/i;
-/** "How do I fix that?" goes on about what was just said. "Where do I draw the stem?" doesn't, and the lesson knows the answer. In numbers Prism can't tell these two apart: 0.24 and 0.17. */
-const THAT = /\b(?:it|its|that|this|these|those|them|one|ones|other|same|better|ye|yeh|ya+h|wo|woh|voh?|is(?:ko|ka|ki|ke|se|me|mein|e)|us(?:ko|ka|ki|ke|se|me|mein)|inko|unko|doosr[aie]|dusr[aie])\b|(?:^|\s)(?:ये|यह|वो|वह|इस\S*|उस\S*|इन\S*|उन\S*|दूसर\S*)(?=\s|$|[?।])/i;
-export const follows = (words: string) => THAT.test(words);
 /** A provisional cue can start vision, never a reply or navigation. Other
  * languages and phrasings still go through Prism on the complete transcript. */
 export function aboutPage(words: string) {
@@ -157,7 +154,7 @@ export class Session {
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); }
     if (m.t === "judged") {
-      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
+      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
       this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }

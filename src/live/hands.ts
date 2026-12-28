@@ -21,30 +21,41 @@ function range(g: Grey, side: number, x: number, y: number, near: number) {
 }
 
 export class Hands {
-  moving = false; private last: Grey | null = null; private at = -1e9; private past: [number, Grey][] = [];
+  moving = false; private at = -1e9;
+  private past: { at: number; frame: Grey; sum: number }[] = [];
   private hold: number;
   constructor(hold = 900) { this.hold = hold; }
   /** Returns true when the answer has changed. */
   feed(now: Grey, t: number) {
-    const was = this.last, old = this.moving; this.last = now; if (!was) return false;
-    // When the camera adjusts to the light, or a lamp flickers, the whole picture gets brighter or darker by the same share. That is not a hand.
-    let a = 0, b = 0; for (let i = 0; i < now.length; i++) { a += was[i]; b += now[i]; }
-    const k = a > 0 && b > 0 ? Math.min(1.6, Math.max(0.6, b / a)) : 1;
-    let n = 0; for (let i = 0; i < now.length; i++) if (Math.abs(now[i] - was[i]) > 26 && Math.abs(now[i] - was[i] * k) > 26) n++;
-    const enough = now.length * 0.004; // the tip of a pencil and a finger. In a film of someone drawing, a shaking camera alone gave none at all
-    if (n > enough && this.apart(was, now, k) > enough) this.at = t;
-    // Someone drawing slowly and carefully hardly changes anything between two frames. Next to the page of about a second ago, it shows.
-    this.past.push([t, now]); while (this.past.length > 1 && this.past[1][0] <= t - 900) this.past.shift();
-    const [then, before] = this.past[0];
-    if (t - then >= 720 && t - then < 2000) {
-      let c = 0; for (let i = 0; i < before.length; i++) c += before[i];
-      if (this.apart(before, now, c > 0 && b > 0 ? Math.min(1.6, Math.max(0.6, b / c)) : 1) > enough) this.at = t;
+    const old = this.moving, last = this.past.at(-1);
+    let sum = 0; for (let i = 0; i < now.length; i++) sum += now[i];
+    const current = { at: t, frame: now, sum };
+    if (!last || t - last.at >= 2000 || last.frame.length !== now.length) {
+      this.past = [current]; this.moving = false; this.at = -1e9; return old;
     }
+    // When the camera adjusts to the light, or a lamp flickers, the whole picture gets brighter or darker by the same share. That is not a hand.
+    const enough = now.length * 0.004; // the tip of a pencil and a finger. In a film of someone drawing, a shaking camera alone gave none at all
+    const changed = ({ frame, sum: before }: typeof current, reach: number) => {
+      const k = before > 0 && sum > 0 ? Math.min(1.6, Math.max(0.6, sum / before)) : 1;
+      let n = 0;
+      for (let i = 0; i < now.length; i++) {
+        if (Math.abs(now[i] - frame[i]) > 26 && Math.abs(now[i] - frame[i] * k) > 26 && ++n > enough) return this.apart(frame, now, k, reach) > enough;
+      }
+      return false;
+    };
+    // A slow stroke may only move a few pixels per frame. Compare across
+    // about a second too, allowing more camera drift. Discard frames before
+    // a fast movement so a lifted hand doesn't keep the page busy twice.
+    while (this.past.length > 1 && this.past[1].at <= t - 900) this.past.shift();
+    const first = this.past[0], age = t - first.at;
+    if (changed(last, 3)) { this.at = t; this.past = []; }
+    else if (age >= 720 && age < 2000 && first !== last && changed(first, 6)) this.at = t;
+    this.past.push(current);
     this.moving = t - this.at < this.hold; return this.moving !== old;
   }
   /** How much moved by itself, and not because the phone did. A phone in the hand always shakes a little, and then every line and edge of the page moves at once. */
-  private apart(was: Grey, now: Grey, gain: number) {
-    const side = Math.sqrt(now.length), [dx, dy] = slid(was, now, gain, side, 3); let n = 0;
+  private apart(was: Grey, now: Grey, gain: number, reach: number) {
+    const side = Math.sqrt(now.length), [dx, dy] = slid(was, now, gain, side, reach); let n = 0;
     const beyond = (v: number, [low, high]: number[]) => v < low - 26 || v > high + 26;
     for (let y = Math.max(0, -dy); y < side - Math.max(0, dy); y++) for (let x = Math.max(0, -dx); x < side - Math.max(0, dx); x++) {
       const a = was[y * side + x] * gain, b = now[(y + dy) * side + x + dx]; if (Math.abs(a - b) <= 26) continue;

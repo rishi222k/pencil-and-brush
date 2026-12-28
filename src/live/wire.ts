@@ -15,7 +15,7 @@ export type Down =
   /** A model supplied only a promise to look. Run the real page check silently. */
   | { t: "inspect"; id: string }
   | { t: "point"; id: string; focus: { x: number; y: number } }
-  | { t: "ready" } | { t: "heard"; text: string } | { t: "hearing"; /** What they have said so far, while they are still talking. Only for the screen. */ text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang; /** They named the language they want. */ asked?: boolean; /** Whether they ask about one thing on their page, so someone has to look at it. */ part?: boolean; /** They told us something about themselves. */ about?: true }
+  | { t: "ready" } | { t: "heard"; text: string } | { t: "hearing"; /** What they have said so far, while they are still talking. Only for the screen. */ text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang; /** They named the language they want. */ asked?: boolean; /** Whether they ask about one thing on their page, so someone has to look at it. */ part?: boolean; /** Refers to the last part without naming a new one. */ follow?: true; /** They told us something about themselves. */ about?: true }
   | { t: "voice"; id: string } | { t: "words"; id: string; text: string } | { t: "spoken"; id: string } | { t: "trouble"; at: string };
 
 /** Keeps one connection open. It holds no lesson, so losing it loses nothing. */
