@@ -119,7 +119,7 @@ test("noticing more is counted too, and it stops before it can use up what the l
 test("when many people draw at once, noticing more waits and the lesson carries on", async () => {
   const image = "data:image/jpeg;base64,AAAA", at = { lesson: "pear", step: 0, seen: image, paper: image, live: true }, asks: number[] = [], codes = new Set<number>();
   const look = async (i: number) => { const n = calls.length; codes.add((await visitor(`1.0.3.${i}`)(check, { ...at, notice: true, sure: true })).status); asks.push(calls.length - n); };
-  for (let i = 0; i < 14; i++) await look(i); expect(asks.slice(0, 8).every((n) => n > 1)).toBe(true); expect(asks.slice(9)).toEqual([1, 1, 1, 1, 1]); wait(MINUTE); await look(20); expect(asks.at(-1)).toBeGreaterThan(1); expect(codes.has(429)).toBe(false);
+  for (let i = 0; i < 14; i++) await look(i); expect(asks.slice(0, 10).every((n) => n > 1)).toBe(true); expect(asks.slice(10)).toEqual([1, 1, 1, 1]); wait(MINUTE); await look(20); expect(asks.at(-1)).toBeGreaterThan(1); expect(codes.has(429)).toBe(false);
 });
 test("a home with the longer kind of address counts as one", async () => {
   let ok = 0; for (let i = 1; i <= 90; i++) ok += await spend(visitor(`2405:201:aaaa:bbbb:${i.toString(16)}:2:3:4`), 1);

@@ -9,8 +9,8 @@ const tick = { t: "tick" } as const, change = { t: "changed" } as const;
 const ask = { t: "meant", wants: "check", words: "How am I doing?" } as const;
 const question = { t: "meant", wants: "question", words: "Is my left ear okay?", part: true } as const;
 const remark = { about: "shape", region: 1, tip: "Bring the tip of the ear up.", good: "", claim: "signed" };
-function lesson(coaching: Coaching = "balanced") {
-  let [m] = begin(3, 0, { sees: true, coaching });
+function lesson(coaching: Coaching = "balanced", loose: number[] = []) {
+  let [m] = begin(3, 0, { sees: true, coaching, loose });
   function go(now: number, f: Fact = tick) {
     const [n, actions] = decide(m, f, now); m = n; return actions;
   }
@@ -30,11 +30,21 @@ it("does not confirm a shape claim across two different regions", () => {
   go(10900); expect(seen(11200, { remark: { ...remark, region: 0 } })).toMatchObject([{ do: "tell", note: remark.tip }]);
 });
 
-it("confirms the same remark when one of the two looks can't say where it is", () => {
+it("on shading, confirms the same remark when one of the two looks can't say where it is", () => {
+  const off = "grey on the left side of the box";
   for (const [first, second] of [[undefined, 1], [1, undefined]]) {
-    const { go, seen } = lesson();
-    go(8500, change); seen(9000, { remark: { ...remark, region: first } });
-    go(10200); expect(seen(10500, { remark: { ...remark, region: second } })).toMatchObject([{ do: "tell", note: remark.tip }]);
+    const { go, seen } = lesson("balanced", [0]);
+    go(8500, change); seen(9000, { off, remark: { ...remark, region: first } });
+    go(10200); expect(seen(10500, { off, remark: { ...remark, region: second } })).toMatchObject([{ do: "tell", note: remark.tip }]);
+  }
+});
+
+it("anywhere else both looks have to name the same place, as before", () => {
+  for (const [loose, off] of [[[], "the ear"], [[0], null]] as [number[], string | null][]) {
+    const { go, seen, state } = lesson("balanced", loose);
+    go(8500, change); seen(9000, { off, remark });
+    go(10200); seen(10500, { off, remark: { ...remark, region: undefined } });
+    expect(state().hint?.n).toBe(1); expect(state().nudges).toBe(0);
   }
 });
 

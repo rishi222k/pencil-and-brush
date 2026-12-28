@@ -195,16 +195,16 @@ test("missing keys, bad input, other sites and outages are refused clearly", asy
   expect((await send(say, { text: "hi" })).status).toBe(503); expect((await send(check, views)).status).toBe(503);
 });
 test("lesson checks share the photo minute with speech, keep priority and recover after a minute", async () => {
-  expect(reservePhotos(35, "extra")).toBeTruthy();
+  expect(reservePhotos(42, "extra")).toBeTruthy();
   const lesson = { ...views, lesson: "pear", step: 0, live: true, notice: true, sure: true };
   looked = JSON.stringify({ view: "covered", ...Object.fromEntries(LIVE.pear.parts[0].map((_, i) => [`part${i + 1}`, "there"])), enough: true, technique: "working" });
-  expect((await send(check, lesson)).status).toBe(200);
+  const plain = await send(check, lesson); expect(plain.status).toBe(200); expect(plain.json).toMatchObject({ later: 60_000, shared: true }); // no room for the closer questions, and when to try again
   expect(seen).toHaveLength(1);
-  expect(reservePhotos(14, "lesson", "someone else")).toBeTruthy();
+  expect(reservePhotos(7, "lesson", "someone else")).toBeTruthy();
   expect((await send(check, lesson)).status).toBe(429);
   expect(seen).toHaveLength(1);
   vi.setSystemTime(now += 60_000);
-  expect(reservePhotos(35, "extra")).toBeTruthy();
+  expect(reservePhotos(42, "extra")).toBeTruthy();
   expect((await send(check, lesson)).status).toBe(200);
 });
 test("too many looks in a minute are refused", async () => {
@@ -258,6 +258,7 @@ test("shell, step 5: the small rings are never asked about, because nobody is to
 test("one visitor can't use up the photo questions that everyone shares, and alone they may have them all", () => {
   const until = (visitor: string, kind: "lesson" | "extra") => { let n = 0; while (n < 60 && reservePhotos(1, kind, visitor)) n++; return n; };
   vi.setSystemTime(now += 61_000); expect(until("a", "lesson")).toBe(50);
-  vi.setSystemTime(now += 61_000); expect(reservePhotos(1, "lesson", "b")).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(6); expect(until("b", "lesson")).toBe(19); expect(until("c", "lesson")).toBe(10); // 50 in all
-  vi.setSystemTime(now += 61_000); expect(until("a", "extra")).toBe(35);
+  vi.setSystemTime(now += 61_000); expect(reservePhotos(1, "lesson", "b")).toBeTruthy(); expect(until("a", "extra")).toBe(21); expect(until("a", "lesson")).toBe(4); expect(until("b", "lesson")).toBe(24); expect(until("c", "lesson")).toBe(0); // half each, 50 in all
+  vi.setSystemTime(now += 61_000); for (const v of ["b", "c"]) expect(reservePhotos(1, "lesson", v)).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(6); // three people
+  vi.setSystemTime(now += 61_000); expect(until("a", "extra")).toBe(42);
 });

@@ -219,7 +219,7 @@ export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | 
 const boxed = (d: Drawing, step: number) => d.id === "box" && step === 0;
 
 /** What someone beside them would notice on this page. Whether and when it is said is decided on the device, never here. */
-export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean; retry?: boolean }): Promise<Remark> {
+export async function notice(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; /** Nothing is said after this look, so it only has to say what kind of thing stands out. The next look makes sure. */ quick?: boolean; grid?: boolean; retry?: boolean; /** Two questions are kept ready for making sure. This many were not needed. */ spare?: (questions: number) => void }): Promise<Remark> {
   const grid = b.grid ? GRID : "", step = b.drawing.stages.indexOf(b.stage), parts = LIVE[b.drawing.id].parts[step], text = noticing(b.drawing, b.stage, LIVE[b.drawing.id].where[step], parts, b.retry) + grid;
   const o = await glance<Seen>(text, [b.seen, b.paper], NOTICE_KEYS, 4000), both = [{ about: o.about, how: o.how, tip: o.tip, claim: o.claim }, { about: o.about2, how: o.how2, tip: o.tip2, claim: o.claim2 }];
   if (typeof o.good !== "string" || both.some((x) => !ABOUT.includes(x.about) || typeof x.tip !== "string" || typeof x.claim !== "string")) throw new HttpError(502, "The answer could not be read");
@@ -234,10 +234,11 @@ export async function notice(b: { seen: string; paper: string; drawing: Drawing;
   const subject = o.about === "subject", other = typeof o.other === "string" ? o.other.trim().toLowerCase() : "";
   const none: Remark = { about: "nothing", tip: "", claim: "", good: "" };
   if (subject) {
+    const unsure = () => { if (!b.quick) b.spare?.(2); return none; };
     const goal = b.drawing.title.toLowerCase();
     if (o.how !== "clear" || !/^[a-z]+(?: [a-z]+){0,2}$/.test(other) || other.length > 36 || other === goal ||
         typeof o.see !== "string" || !o.see.trim() || o.see.length > 220 || !o.tip.toLowerCase().includes(other) ||
-        !o.tip.toLowerCase().includes(goal) || o.tip.length > 200) return none;
+        !o.tip.toLowerCase().includes(goal) || o.tip.length > 200) return unsure();
     let pointer = {};
     if (!b.quick) {
       const identify = (image: string, extra = "") => glance<{ kind: string; name: string; x?: number; y?: number }>(identifying + extra, image, IDENTIFY_KEYS, 3000);
@@ -253,6 +254,7 @@ export async function notice(b: { seen: string; paper: string; drawing: Drawing;
   // All of it is checked in a new look before anyone hears it. False praise is as bad as a false correction, and what is just as true of the picture they follow is no mistake of theirs.
   const anchor = tips[0]?.claim === o.claim.trim() && typeof o.anchor === "string" && /^[a-z -]{3,45}$/i.test(o.anchor) ? o.anchor : undefined;
   const claims = tips.map((x) => x.claim);
+  if (!claims.length) b.spare?.(good ? 1 : 2);
   const ask = async (all: string[], image: string): Promise<Record<string, unknown>> => {
     const prompt = doubting(b.drawing, all, anchor) + (image === b.paper ? grid : "");
     return all.length ? glance<Record<string, unknown>>(prompt, image, doubtKeys(all.length), 3000) : {};
@@ -284,7 +286,7 @@ export async function mended(drawing: Drawing, claim: string, paper: string, gri
 /** Longer than this and the look goes on without it. */
 const PATIENCE = 3500;
 /** What goes along with a look at the parts of a step. It never holds the look up for long, and never makes it fail. */
-export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; retry?: boolean; open: unknown; grid?: boolean; before?: string }) {
+export async function beside(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; notice: boolean; sure: boolean; retry?: boolean; open: unknown; grid?: boolean; before?: string; spare?: (questions: number) => void }) {
   const claim = b.open === undefined ? null : unseal(b.open), or = <T,>(p: Promise<T>) => { let t: ReturnType<typeof setTimeout>; return Promise.race([p.catch((e) => { console.error("notice", e instanceof Error ? e.message : e); return null; }), new Promise<null>((ok) => { t = setTimeout(ok, PATIENCE, null); })]).finally(() => clearTimeout(t)); };
   const [remark, change] = await Promise.all([b.notice ? or<Remark & { part?: number }>(boxed(b.drawing, b.drawing.stages.indexOf(b.stage)) ? noticedBox({ ...b, quick: !b.sure }) : notice({ ...b, quick: !b.sure })) : undefined, claim ? or(mended(b.drawing, claim, b.paper, b.grid, b.before)) : undefined]);
   return { remark, fixed: change === undefined ? undefined : change?.fixed ?? null, unchanged: change?.unchanged };

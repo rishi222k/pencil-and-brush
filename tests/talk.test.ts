@@ -300,18 +300,18 @@ test("a failed retelling keeps an agreeing answer in their language, never contr
   expect(await answered("/")).toBe(SIZE_LINES["hi-IN"].close);
   expect(asked).toHaveLength(3); // no rewording needed
 });
-test("a retry and both measurements use shared slots, preserving the last 15 for lessons", async () => {
-  expect(reservePhotos(31, "lesson")).toBeTruthy();
+test("a retry and both measurements use shared slots, preserving the last 8 for lessons", async () => {
+  expect(reservePhotos(38, "lesson")).toBeTruthy();
   busy = 1;
   expect(await answered()).toBe(seen);
   expect(asked).toHaveLength(4);
   expect(await answered()).toBe(LINES.lost);
   expect(asked).toHaveLength(4);
-  expect(reservePhotos(15, "lesson")).toBeTruthy();
+  expect(reservePhotos(8, "lesson")).toBeTruthy();
   expect(reservePhotos(1, "lesson")).toBeNull();
 });
 test("when two slots remain a visual question gets one look and no half measurement", async () => {
-  expect(reservePhotos(33, "lesson")).toBeTruthy();
+  expect(reservePhotos(40, "lesson")).toBeTruthy();
   expect(await answered()).toBe(seen);
   expect(await answered()).toBe(seen);
   expect(asked).toHaveLength(2);
