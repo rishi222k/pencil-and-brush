@@ -128,7 +128,7 @@ export class Beside {
       over: () => this.over(),
     }, drawing, books.loose, this.sees, from, coaching, from > 0);
     if (this.sees) this.watchHands();
-    const notes = (this.notes = new Notes(drawing.id, lang)), hidden = () => { if (document.visibilityState === "hidden") notes.now(); }; notes.at(from);
+    const notes = (this.notes = new Notes(drawing.id, lang)), hidden = () => { const away = document.visibilityState === "hidden"; if (away) notes.now(); this.session?.tell({ t: "shown", on: !away }); }; notes.at(from);
     document.addEventListener("visibilitychange", hidden); this.undo.push(() => { document.removeEventListener("visibilitychange", hidden); notes.now("left"); });
     this.session.wire(false); // The buttons and prepared sentences work while live speech connects.
     this.set({ status: this.eyes || this.sees ? "watching" : "idle" });

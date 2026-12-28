@@ -438,3 +438,27 @@ describe("looks that our own server turns away, because many people draw at once
     const r = play((t) => (t < 9000 ? { there: false } : "fails"), ask(10_000), 22_000); expect(r.looks.filter((l) => l.at >= 10_000).length).toBeGreaterThanOrEqual(2); expect(r.clips.at(-1)!.what).toBe("no-look"); expect(r.m.refused).toBe(0);
   });
 });
+
+describe("a lesson that nobody is at", () => {
+  /** How many looks from this moment up to, and not counting, that one. */
+  const between = (r: ReturnType<typeof play>, from: number, to: number) => r.looks.filter((l) => l.at >= from && l.at < to).length;
+  it("left open with nothing moving: the looks stop after three minutes, and the first move of a hand brings them back", () => {
+    const r = play(() => ({ there: false }), [[400_000, { t: "hand", moving: true }], [401_000, { t: "hand", moving: false }]], 460_000);
+    expect(between(r, 0, RULES.away)).toBeGreaterThanOrEqual(8); expect(between(r, RULES.away + RULES.idle, 400_000)).toBe(0); expect(between(r, 400_000, 410_000)).toBeGreaterThanOrEqual(1); expect(between(r, 410_000, 460_000)).toBeGreaterThanOrEqual(2);
+  });
+  it("a new mark or a word brings them back too", () => {
+    const mark = play(() => ({ there: false }), [[400_000, { t: "changed" }]], 420_000); expect(between(mark, 250_000, 400_000)).toBe(0); expect(between(mark, 400_000, 410_000)).toBeGreaterThanOrEqual(1);
+    const word = play(() => ({ there: false }), says(400_000, "nothing", "hmm"), 430_000); expect(between(word, 250_000, 399_000)).toBe(0); expect(between(word, 399_000, 430_000)).toBeGreaterThanOrEqual(1);
+  });
+  it("a hidden tab is not looked at, and it looks soon after it is in front again", () => {
+    const r = play(() => ({ there: false }), [[20_000, { t: "shown", on: false }], [100_000, { t: "shown", on: true }]], 130_000);
+    expect(between(r, 21_000, 100_000)).toBe(0); expect(between(r, 100_000, 106_000)).toBeGreaterThanOrEqual(1); expect(r.m.hidden).toBe(false);
+  });
+  it("a phone held in the hand moves all along, and that is not someone who has left", () => {
+    const r = play(() => ({ there: false }), [[1000, { t: "hand", moving: true }]], 400_000); expect(between(r, 250_000, 400_000)).toBeGreaterThanOrEqual(10);
+  });
+  it("a look they are still owed is not dropped when the tab is hidden", () => {
+    const r = play((t) => (t < 9000 ? { there: false } : t < 30_000 ? "refused" : { there: true, note: "Both sides are there." }), [...ask(10_000), [20_000, { t: "shown", on: false }]], 60_000);
+    expect(notes(r)).toContain("Both sides are there.");
+  });
+});
