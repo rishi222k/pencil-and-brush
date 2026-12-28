@@ -196,8 +196,8 @@ test("speak Hindi in the middle, and it answers in Hindi from then on", async ()
 });
 test("asking for a language is heard in either language, and a language only mentioned is not a request", () => {
   for (const s of ["Hindi mein boliye.", "हिंदी में बोलिए", "हिन्दी में बताइए", "Please speak in Hindi", "Can you talk in Hindi?", "Hindi please", "मुझे हिंदी में समझाओ", "Switch to Hindi", "क्या आप हिंदी बोल सकते हैं?", "Not in English, in Hindi"]) expect(asksFor(s), s).toBe("hi-IN");
-  for (const s of ["English mein boliye", "अंग्रेज़ी में बोलिए", "अंग्रेजी में बोलिए", "इंग्लिश में बताओ", "Speak English please", "Can you say that in English?"]) expect(asksFor(s), s).toBe("en-IN");
-  for (const s of ["I have a Hindi exam tomorrow", "मेरा हिंदी का paper है कल", "My English is not very good", "It was an English medium school", "हिंदी मेरी भाषा है", "ये line कहाँ से शुरू करूँ?", "Next"]) expect(asksFor(s), s).toBeUndefined();
+  for (const s of ["English mein boliye", "अंग्रेज़ी में बोलिए", "अंग्रेजी में बोलिए", "इंग्लिश में बताओ", "Speak English please", "Can you say that in English?", "Angrezi mein bolo.", "angreji me boliye"]) expect(asksFor(s), s).toBe("en-IN");
+  for (const s of ["I have a Hindi exam tomorrow", "मेरा हिंदी का paper है कल", "My English is not very good", "It was an English medium school", "हिंदी मेरी भाषा है", "ये line कहाँ से शुरू करूँ?", "Next", "Meri angrezi kamzor hai"]) expect(asksFor(s), s).toBeUndefined();
 });
 test("Hindi spoken to someone else in the room does not change the language, and asking for it does, whichever language they ask in", async () => {
   const c = await call("/en"), judge = async (id: string, more = {}) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1, ...more }); return c.until("judged"); };

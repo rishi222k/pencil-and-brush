@@ -42,7 +42,7 @@ export const QUESTIONS = {
 };
 /** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
 const TONGUES: Record<string, Lang> = { english: "en-IN", hindi: "hi-IN" };
-const NAMED: [Lang, string][] = [["hi-IN", "hindi|हिंदी|हिन्दी"], ["en-IN", "english|अंग्रेज\u093c?ी|इंग्लिश|इंगलिश"]];
+const NAMED: [Lang, string][] = [["hi-IN", "hindi|हिंदी|हिन्दी"], ["en-IN", "english|angre[zj](?:i|ee)|अंग्रेज\u093c?ी|इंग्लिश|इंगलिश"]];
 /** The language they ask us to talk in, such as "please speak in Hindi" or "English mein boliye". Prism takes that for a question, or for nothing at all, and only says which language it was asked in. */
 export function asksFor(said: string) {
   let at = -1, to: Lang | undefined;
