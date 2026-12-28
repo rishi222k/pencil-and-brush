@@ -353,11 +353,11 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     m = { ...m, effort, reusable: null, good: null, cut: m.cut?.clip === "tell" ? null : m.cut, changedAt: now, prepared: null, stirred: true, hint: once(m.hint), open: once(m.open), looking: m.prepared || sooner({ ...m, changedAt: now }) ? null : m.looking };
     // A changed page invalidates a queued visual answer, never a general question or instruction.
     // One they can already hear is finished. People draw while they listen, and half a sentence helps nobody.
-    if (m.saying && !m.saying.sounds && (m.saying.visualQuestion !== undefined || m.saying.clip === "tell" && (!m.kind || m.open || m.refining))) {
-      const { visualQuestion, refreshed } = m.saying;
+    // An answer about one part takes a newer photo once, and then it is said, or they would never hear it while they draw on.
+    if (m.saying && !m.saying.sounds && (m.saying.visualQuestion !== undefined ? !m.saying.refreshed : m.saying.clip === "tell" && (!m.kind || m.open || m.refining))) {
+      const { visualQuestion } = m.saying;
       const stopped = { ...m, saying: null, cut: null, spokeAt: now, looking: null };
-      if (visualQuestion !== undefined && !refreshed) return partAnswer(stopped, visualQuestion, [{ do: "hush" }], true);
-      return [{ ...stopped, ...(visualQuestion !== undefined && { owed: now }) }, [{ do: "hush" }]];
+      return visualQuestion !== undefined ? partAnswer(stopped, visualQuestion, [{ do: "hush" }], true) : [stopped, [{ do: "hush" }]];
     }
     if (m.asked) {
       // A learner may move the page into view as they ask. Refresh once,

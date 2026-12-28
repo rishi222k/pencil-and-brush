@@ -27,6 +27,11 @@ it("a new pencil mark never cuts off a sentence they can already hear", () => {
   go(6200, { t: "sounds", id: state().saying!.id }); expect(state().saying!.id).toBeGreaterThan(id);
   expect(go(6500, change)).toEqual([]); expect(state().saying).not.toBeNull();
 });
+it("a question about one part, asked while they go on drawing, looks again once and is then answered", () => {
+  const { go, state } = lesson(); go(5000, part); go(5400, change); const { id } = state().saying!;
+  for (const t of [5800, 6200, 6600]) expect(go(t, change)).toEqual([]);
+  expect(state().saying!.id).toBe(id);
+});
 it("asking while they go on drawing still gets an answer", () => {
   const { go, seen, state } = lesson(); go(5000, { t: "meant", wants: "check", words: "How am I doing?" });
   go(6500, change); go(8000, change); expect(state().asked).not.toBeNull(); expect(state().looking).not.toBeNull(); // the second photo is on its way, and it is recent enough

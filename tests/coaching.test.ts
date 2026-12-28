@@ -66,8 +66,8 @@ it("a learner's question supersedes the background and is refreshed only once af
   expect(state().looking).toBeNull();
   expect(go(4300, { t: "unseen", id: old })).toEqual([]);
   expect(go(4400, change)).toMatchObject([{ do: "hush" }, { do: "answer", words: question.words }]);
-  expect(go(5000, change)).toEqual([{ do: "hush" }]);
-  expect(state().owed).toBe(5000);
+  expect(go(5000, change)).toEqual([]); // the second photo is recent enough, and they get their answer
+  expect(state().saying?.visualQuestion).toBe(question.words);
 });
 
 it("keeps a general question alive when a new stroke appears", () => {
