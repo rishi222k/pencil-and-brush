@@ -116,7 +116,7 @@ export class Beside {
       look: (id, step, { asked, ...more }) => { if (asked) { this.looked = true; if (!this.session?.mind.prepared) this.set({ eye: "looking", waiting: false }); } void this.compare(id, step, run, more); },
       point: (focus, region) => this.point(focus, region),
       reused: (ready) => { if (this.trial) this.trial.live.reused++; if (ready) this.set({ view: "clear" }); },
-      cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (this.state.eye === "looking") this.set({ eye: "small" }); if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, echoed: () => this.notes?.add("heard itself"),
+      cancelLook: (timedOut) => { this.photo?.abort(); this.photo = null; if (this.state.eye === "looking") this.set({ eye: "small" }); if (timedOut) this.notes?.add("look too slow", RULES.late); this.trial?.cancelCheck(timedOut); }, aloud: () => this.spoken, left: () => this.sound?.left ?? 0, echoed: () => this.notes?.add("heard itself"),
       send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer" || m.t === "tell") { this.topic = m.t === "tell" || m.look || this.looked ? "page" : "answer"; this.looked = false; this.trial?.answering(m.id); }
         if (m.t === "answer" && m.look) this.set({ eye: "looking", waiting: false }); // it answers from their page, so their page is in front until it does
         if (m.t === "answer" && m.look && !this.shown) this.showPage();

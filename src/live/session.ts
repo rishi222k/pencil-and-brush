@@ -32,6 +32,8 @@ export type Body = {
   heard?: (text: string) => void;
   /** The words we were saying last, as they were spoken. */
   aloud?: () => string;
+  /** How many seconds of what we are saying are still to come. */
+  left?: () => number;
   /** The microphone heard only ourselves. */
   echoed?: () => void;
   /** We heard them, but could not find out what they meant. */
@@ -136,7 +138,7 @@ export class Session {
   /** Nobody is talking, nobody waits for an answer, and there has been time to find out what the last words meant. */
   get settled() { const m = this.mind, since = this.body.now() - m.heardAt; return !m.talking && !m.saying && !m.asked && since > 3000 && (!this.parts.length || since > 10_000); }
   /** Someone began or stopped speaking. The app stops talking first and finds out what they meant later. */
-  voice(on: boolean) { if (this.finished) return; this.speaking = on; if (on) { this.forget(); if (!this.parts.length) this.from = this.mind.step; } this.tell({ t: "voice", on }); this.body.send({ t: on ? "start" : "pause" });
+  voice(on: boolean) { if (this.finished) return; this.speaking = on; if (on) { this.forget(); if (!this.parts.length) this.from = this.mind.step; } this.tell({ t: "voice", on, ...(on && { left: this.body.left?.() ?? 0 }) }); this.body.send({ t: on ? "start" : "pause" });
     const held = this.held; if (!on && held) this.forget = this.body.later(NOISE, () => { if (!this.speaking && this.held === held) this.down(held); });
     else if (!on && !this.parts.length && this.mind.cut) this.cough(COUGH);
   }

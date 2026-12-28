@@ -119,6 +119,15 @@ describe("a vision model leads", () => {
     const what = (need: string, loose: number[] = [0]) => play((_, step) => (step ? {} : { done: 0.5, need, note: "Darker on the right." }), [], 90_000, loose);
     const shade = what("more 0"); expect(notes(shade)).toEqual(["Darker on the right."]); expect(shade.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]); expect(what("add 1").m.step).toBe(0);
   });
+  it("cut off before they heard what to draw: it answers, and then says it again, once", () => {
+    const empty = () => ({ view: "nothing_yet" as const, done: 0 }), asks = (on: number, left: number, wants: "question" | "wait" | "next" = "question"): [number, Fact][] => [[on, { t: "voice", on: true, left }], [on + 700, { t: "voice", on: false }], [on + 900, { t: "meant", wants, words: "which side?" }]];
+    const what = (facts: [number, Fact][]) => play(empty, facts, 15_000).clips; expect(what(asks(800, 6)).map((c) => c.what)).toEqual(["step", "step"]); expect(what(asks(800, 6))[1].at).toBe(800 + 900 + 2000);
+    expect(what(asks(800, 1)).map((c) => c.what)).toEqual(["step"]); // they had heard nearly all of it
+    expect(what(asks(3000, 0)).map((c) => c.what)).toEqual(["step"]); // it had finished
+    expect(what([...asks(800, 6), ...asks(2200, 3)]).map((c) => c.what)).toEqual(["step", "step"]); // they asked again during the answer
+    expect(what(asks(800, 6, "wait")).map((c) => c.what)).toEqual(["step", "wait"]); // they want quiet
+    expect(play(empty, asks(800, 6, "next"), 15_000).clips.map((c) => c.what)).toEqual(["step", "step"]); // the next step, once
+  });
   it("a half-drawn line that nobody has touched since is never called good, and once they add to it the lesson goes on", () => {
     const half = (_: number, step: number) => (step ? {} : { done: 0.5, need: "more 0", note: "Take the circle all the way round, so it closes." });
     for (const facts of [[], ask(12_000), [...ask(12_000), ...ask(40_000)]]) { const r = play(half, facts, 120_000); expect(notes(r).length).toBeGreaterThan(0); expect(r.clips.map((c) => c.what)).toEqual(["step"]); expect(r.m.step).toBe(0); }

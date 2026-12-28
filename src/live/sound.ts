@@ -20,6 +20,8 @@ export class Sound {
     l.gain.gain.setTargetAtTime(0, this.out.currentTime, 0.008); setTimeout(() => { l.parts.forEach((s) => { try { s.stop(); } catch { /* it had already ended */ } }); l.gain.disconnect(); }, 40);
   }
   get busy() { return this.out.currentTime < this.until; }
+  /** Seconds until it is quiet. */
+  get left() { return Math.max(0, this.until - this.out.currentTime); }
   loud() { this.meter.getFloatTimeDomainData(this.wave); let e = 0; for (const v of this.wave) e += v * v; return Math.sqrt(e / this.wave.length); }
   chime() {
     const c = this.out, t = c.currentTime;
