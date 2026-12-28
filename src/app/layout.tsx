@@ -19,10 +19,10 @@ const telugu = Noto_Serif_Telugu({ variable: "--serif-telu", subsets: ["telugu"]
 const fonts = [sans, title, hindi, bengali, gujarati, punjabi, kannada, malayalam, odia, tamil, telugu].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: "Pencil and Brush: anyone can begin",
+  title: "Pencil and Brush: learn to sketch, live",
   metadataBase: new URL("https://pencil-and-brush.vercel.app"),
   description: "A multimodal, full-duplex agent that sees your page, hears you and talks you through a drawing, in 11 languages. Built entirely on Sarvam.",
-  openGraph: { title: "Pencil and Brush: anyone can begin", description: "Draw on real paper. It sees your page, hears you and talks you through it.", url: "/", siteName: "Pencil and Brush", type: "website" },
+  openGraph: { title: "Pencil and Brush: learn to sketch, live", description: "It watches your page, listens and talks, all while you draw on real paper, in 11 languages.", url: "/", siteName: "Pencil and Brush", type: "website" },
   twitter: { card: "summary_large_image" },
   // From the home screen, the page runs under the notch, so the live window can grow out of it.
   appleWebApp: { capable: true, title: "Pencil and Brush", statusBarStyle: "black-translucent" },
