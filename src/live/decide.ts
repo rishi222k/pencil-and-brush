@@ -449,7 +449,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     }
     if (f.wants === "repeat") { const [n, a] = say(calm, "step"); return [n, [...stop, ...a]]; }
     // One thing on their page. A look at the whole step would tell them about something else, and an answer without looking would be a guess.
-    if (m.sees && (f.wants === "check" || f.wants === "question") && (f.part || f.follow && now - m.regarded < RULES.follow)) {
+    if (m.sees && (f.wants === "check" || f.wants === "question") && (f.part || f.follow && f.part === undefined && now - m.regarded < RULES.follow)) {
       return partAnswer(f.part ? { ...calm, regarded: now } : calm, f.words, stop);
     }
     if (f.wants === "check" && m.asked && !m.asked.seen && m.looking?.id === m.asked.id) return [{ ...m, cut: null }, []]; // already looking for them. Starting again each time they ask would never end

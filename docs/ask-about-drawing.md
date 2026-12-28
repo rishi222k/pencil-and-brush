@@ -6,8 +6,14 @@
 
 1. They stop talking. [Beside](../src/live/beside.ts) sends the words to be understood and, at the same moment, one photo of the page to our server. The lesson's picture goes along once for each step.
 2. Prism says what they want, as before, and now also whether it is about one part of their page (`part`) or a lasting fact about themselves (`about`). These are two more questions in the same call.
-3. If it is about their page, [the decider](../src/live/decide.ts) asks for an answer from the photo. A follow-up such as "How do I fix that?" within 45 seconds counts too. "How am I doing?" still gets the full check of the step, and a question about pencils goes to 105B.
+3. If it is about their page, [the decider](../src/live/decide.ts) asks for an answer from the photo. A follow-up such as "How do I fix that?" (`follow`) counts too, up to 45 seconds after they last named a part. Follow-ups don't extend that, and any other question is answered without the photo. "How am I doing?" still gets the full check of the step, and a question about pencils goes to 105B.
 4. [The talk server](../src/server/talk.ts) gives Gemma 4 the lesson's picture, the photo, the question and the talk so far. Gemma describes that part in both, says whether they differ, and writes one or two sentences. At the same time it measures that part ([size.ts](../src/live/size.ts)). Only the answer is spoken.
+
+First of all, Gemma says whether that part is in plain sight. If a hand, glare or the edge of the photo is in front of it, they hear the usual line about moving the hand, and nothing is measured or pointed at. Asked last, or not at all, it called a hidden circle fine or gave it a wrong size. Asked first, it noticed all 18 covered pages we tried and none of the 15 open ones, in English, Hindi and Tamil.
+
+When putting a measured answer into their language fails, they still hear something in their language: what the look said if it agrees, or a ready line ([lines.ts](../src/server/lines.ts)).
+
+Sarvam answers 50 questions about photos a minute for all of us together. [photos.ts](../src/server/photos.ts) counts these looks along with the lesson's own checks, and keeps the last 15 for the lesson. Each server counts for itself.
 
 If there is no usable photo, the coach answers without one and is told that it can't tell how the page looks.
 

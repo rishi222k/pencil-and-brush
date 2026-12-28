@@ -203,8 +203,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       : undefined;
     const result = await looked;
     if (!result) return local(LINES.lost);
-    const { say: s, differs, x, y } = result;
-    if (differs === "covered") return local(LINES.hand);
+    const { view, say: s, differs, x, y } = result;
+    if (view !== "whole" || differs === "covered") return local(LINES.hand);
     let what = s; if (differs !== "absent") {
       let late: ReturnType<typeof setTimeout>;
       const boxes = await Promise.race([size, new Promise<undefined>((ok) => { late = setTimeout(() => ok(undefined), MEASURE); })]);
@@ -249,8 +249,9 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       // "Please speak in Hindi" and no more: say the step again in Hindi.
       const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
       const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), fact = a.about?.noul > 0.7;
-      const follow = !fact && what.wants === "question" && a.follow?.noul > 0.7;
-      const part = !follow && !fact && a.part?.noul > 0.4;
+      // "Why does my bottom circle look weird?" sounds like a follow-up too, but it names the part, so it needs no earlier answer.
+      const part = !fact && a.part?.noul > 0.4;
+      const follow = !fact && !part && what.wants === "question" && a.follow?.noul > 0.5;
       // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.
       if (part && (what.wants === "check" || what.wants === "question")) what.sure = Math.max(what.sure, (p.check ?? 0) + (p.question ?? 0));
       if (what.wants !== "check" && what.wants !== "question") page = "";
