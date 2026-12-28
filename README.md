@@ -1,22 +1,62 @@
+<div align="center">
+
+<img src="docs/logo.svg" width="76" alt="">
+
 # Pencil and Brush
 
-**Anyone can begin.** A multimodal, full-duplex drawing companion, built entirely on Sarvam.
+### Learn to sketch on real paper, live
 
-![A hand draws a shell on paper. A phone on a stand lies flat above the page and shows the same drawing](docs/idea.png)
+A multimodal, full-duplex app that watches your page, listens and talks, all while you draw.<br>
+Cut in with a question anytime, in any of 11 languages. Built entirely on Sarvam.
 
-Pick up a pencil and draw on real paper. Pencil and Brush leans in, sees the page, hears you and talks you through it, step by step, in 11 languages.
+**[Try it](https://pencil-and-brush.vercel.app)** · **[Watch the film](https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing)** · [How it works](#how-the-live-lesson-works) · [Run it yourself](#run-it-yourself)
+
+<img src="docs/demo.webp" width="860" alt="Three phones, each going through a drawing step by step: an eye, a shell and a hand. What to draw now is in blue, what is there already is in grey">
+
+</div>
+
+Pick up a pencil and draw on real paper. Your phone stands above the page, sees what you draw, hears you and talks you through it, one small step at a time.
 
 - **It sees.** The camera follows your hand, and each time it rests, a vision model looks at the page.
 - **It listens.** The microphone stays open, also while the app is speaking. Talk over it and it stops.
 - **It speaks.** A few words at the right moment, in your language, and otherwise it leaves you to draw.
 
-All three run at once, and every model behind them runs on Sarvam. [What works today](#what-works-today) says how far we have tested it.
+## Watch it
 
-**Try it: https://pencil-and-brush.vercel.app** · [How it works](#how-the-live-lesson-works)
+<a href="https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing"><img src="docs/film.jpg" width="100%" alt="The film: Pencil and Brush in 11 languages, on phones and laptops. Opens the video"></a>
+
+<p align="center"><b><a href="https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing">The film</a></b>, two minutes, from the first line to a finished drawing you can share.</p>
+
+<table><tr>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/GH-EzlhJFWY"><img src="docs/shorts/eye.jpg" width="150" alt="Eye, a short video"></a><br><b>Eye</b><br><sub>Step by step</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/joyn9VbPppw"><img src="docs/shorts/shell.jpg" width="150" alt="Shell, a short video"></a><br><b>Shell</b><br><sub>It spots the gap</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/GtJKiNEHHyU"><img src="docs/shorts/hand.jpg" width="150" alt="Hand, a short video"></a><br><b>Hand</b><br><sub>Ask anything</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/JIQEJMFLq6g"><img src="docs/shorts/head.jpg" width="150" alt="Head, a short video"></a><br><b>Head</b><br><sub>It stops to answer</sub></td>
+<td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/We34ojiEtaY"><img src="docs/shorts/body.jpg" width="150" alt="Body, in Hindi, a short video"></a><br><b>Body</b><br><sub>In Hindi</sub></td>
+</tr></table>
+
+What the app says and does in these is from real runs. The page under the camera is drawn by code there, and the voices are made with AI.
+
+## Try it in two minutes
+
+1. Open **[pencil-and-brush.vercel.app](https://pencil-and-brush.vercel.app)** on your phone. There is nothing to install and no sign-in.
+2. Pick **Lines**, the easiest one, or any drawing you like. Allow the camera and the microphone.
+3. Stand the phone above your paper, on a stand or a few books, so the whole page is in view.
+4. Draw. When a step is done and your hand rests, it goes on by itself.
+
+Things to say while you draw:
+
+| Say | What happens |
+| --- | --- |
+| "How does this look?" | It looks at your page and tells you what it sees |
+| "Give me a minute" | It waits |
+| "Which finger is the longest?" | It answers, and the step stays where it is |
+| "Speak Hindi", or any of the 11 languages | It switches, on the same step |
+| Anything, while it is talking | It stops and listens |
 
 ![Three screens: the home page with every drawing by category, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. What to draw now is in blue, what is on the paper already is in grey, and a soft glow shows that the app is talking](docs/screens.png)
 
-Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
+There are thirteen drawings: six short warm-ups called **Shading 101**, **People** (heads, a hand, a dancing body) and **Figures** (a pear, a feather, a shell and an eye). At the end you see your drawing next to the picture you followed, with what works and what to try next. You can say a caption, then save or share it. [How a drawing goes, in full](docs/a-lesson.md).
 
 ## The idea
 
@@ -28,24 +68,9 @@ Pencil and Brush can. Put your phone on a stand above your paper, or lean your l
 
 The longer version is in [docs/intent.md](docs/intent.md).
 
-## How it goes
-
-The first visit opens with three short screens: what it does, a hello out loud in any of the 11 languages, and how it sees your page. Then you are on the page with every drawing, and you choose. On a phone the three screens are a sheet you can swipe away. **How it works**, under the catalog, opens them again.
-
-1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is six short warm-ups: lines, solid shapes and perspective, all with lines only, then shades, a box and a ball. **People** is heads from three angles, a hand and a dancing body. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
-2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.
-3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
-4. The drawing you follow is the main thing on the screen. What to draw now is in blue and draws itself again and again, so you can see how it goes. Your paper stays live in a small picture. When you ask how it looks, your paper comes to the front. If something could change, that part of the drawing comes closer. A soft glow shows who is talking: warm for you, blue for the app. [The drawing screen](docs/drawing-screen.md) explains what shows when.
-5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part of the drawing comes closer and draws itself again. It brings up at most two things a step by itself, and tells you when one got better.
-6. Say "next", "go back", "say that again", "is this right?", or ask anything. When a step is done and your hand has come to rest, it goes on by itself.
-
-Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
-
-When you finish, you see your drawing next to the picture you followed, with what works in yours, what to work on, and what could come next. If it can tell, it also gives a rough guess at how close the two are. That is one photo's opinion, not a mark. **Stop** keeps it quiet, and **Replay** says it again.
-
 ## What Sarvam does
 
-Everything the app sees, hears, understands and says goes through Sarvam. There is no other AI service in it, and one key runs it all. The live lessons use six Sarvam products.
+Everything the app sees, hears, understands and says goes through Sarvam. There is no other AI service in it, and one key runs it all. It uses seven Sarvam products.
 
 | Product | What it does |
 | --- | --- |
@@ -55,6 +80,7 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 | **Sarvam 105B** | Answers your questions about the drawing in one or two short sentences |
 | **Sarvam Translate** (Mayura) | Puts anything we have not written yet into your language, in its everyday spoken style. Live answers are generated in your language |
 | **Bulbul** | Speaks it |
+| **Dictate** | Writes down the caption you say for your finished drawing |
 
 **Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. All 11 languages have prerecorded instructions.
 
@@ -94,10 +120,11 @@ The server holds the API key. [HTTP routes](src/server/http.ts) and the [talk re
 
 ## What works today
 
-Evidence as of 27 December 2026. The results below come from different kinds of tests.
+Evidence as of 28 December 2026. The results below come from different kinds of tests.
 
 | Evidence | What it establishes |
 | --- | --- |
+| Three heads with a real pencil, on an iPhone | Sixteen minutes, all five steps, and a picture saved to Photos at the end. At times it kept talking when spoken over, gave the same reply again, and once went back a step by itself. All three are [changed since](https://github.com/rishi222k/pencil-and-brush/pull/70), and not drawn again yet. |
 | [One Pear with a real pencil](docs/path.md#what-the-camera-can-and-cant-see) | Twenty minutes on paper, with a phone as the camera. It heard everything, but moved on too early twice and left some questions unanswered. Both are changed since, and not drawn again yet. |
 | [Whole lessons in our tests](tests/lesson-run.test.ts) | All 62 steps of the thirteen drawings can be finished with stand-ins for the camera, the voice and Sarvam. Lost connections, refused permissions, repeated commands, changing between English and Hindi and starting again are covered too. |
 | [The real vision model on pretend pages](docs/path.md#what-the-camera-can-and-cant-see) | At two tilts of the page it accepted all 46 finished steps of the four figures, noticed 44 of 46 steps that weren't drawn yet, and 19 of 22 parts we left out. The two line-only warm-ups, Shapes and Perspective, got all 16, all 16 and all 18. Thin lines and the last layer of shading can fool it. |
@@ -107,7 +134,7 @@ Evidence as of 27 December 2026. The results below come from different kinds of 
 
 ## Run it yourself
 
-Use Node.js 24 as in CI. To try the live conversation, get a [Sarvam API key](https://dashboard.sarvam.ai). Live requests use credits.
+Use Node.js 24, as in CI.
 
 ```bash
 git clone https://github.com/rishi222k/pencil-and-brush.git
@@ -115,48 +142,22 @@ cd pencil-and-brush
 npm ci
 ```
 
-For live conversation, copy `.env.example` to `.env.local` and fill in `SARVAM_API_KEY` there. Keep that file private. On Vercel, the same server-side variable must be available to the deployment you test. For a branch preview, check the Preview environment and branch scope, then redeploy. Never put this key in client code.
+| To | Do this |
+| --- | --- |
+| Follow the pictures, no key needed | `npm run dev`. Recorded instructions play in all 11 languages, and the camera stays on the device |
+| Have the live conversation | Copy `.env.example` to `.env.local`, add your [Sarvam API key](https://dashboard.sarvam.ai), then `npm run live` and open [localhost:3000](http://localhost:3000). Live requests use credits |
+| Check the code | `npm run check` runs lint, TypeScript, tests and a production build, without a key |
 
-On the setup screen, and in the settings behind the language name, **Test voice** plays a sample. **Test mic** checks input locally and stops as soon as it detects sound or after five seconds of listening. To talk during a lesson, leave **Let it hear me while I draw** ticked, or tap the mic later. If access was blocked, allow the microphone in your browser's site settings and try again. **Replay** also resumes audio after a browser pause.
-
-- **Live conversation on this computer**: run `npm run live`, open [localhost:3000](http://localhost:3000) and allow the camera and microphone. The local talk relay uses the next port. A phone needs a live-enabled HTTPS deployment because the local relay listens on this computer only.
-- **Follow the pictures without a key**: run `npm run dev`. Recorded instructions play in all 11 languages. The camera stays on the device, and live conversation and page feedback are unavailable.
-- **Test a live lesson**: open [localhost:3000/?speed](http://localhost:3000/?speed) with the live server running. Finish, open **Live test results** and download the JSON. See [the phone test and report guide](docs/lesson-trials.md).
-- **Check the code**: `npm run check` runs lint, TypeScript, tests and a production build without provider credentials. `npm test -- tests/lesson-run.test.ts` runs just the thirteen whole lessons. An earlier drawing, a fish, stays in the tests only. `npm run lab` is a longer check: 144 pretend drawings, and 36 deliberate mistakes in our own code that the tests must notice.
-
-For a release, see [browser tests, cost estimates and the language checklist](docs/release-checks.md).
+Keep `.env.local` private, and never put the key in client code. [More on running it](docs/run-it.md) covers phones, previews on Vercel, live test reports and the longer checks.
 
 ## Find your way around
 
-| Path | What's there |
-| --- | --- |
-| `src/components/first-time.tsx` | The three screens of a first visit. Its hellos are in `src/lib/hello.ts`, recorded with Bulbul by `lab/hello.ts` |
-| `src/lib/letters.ts` | Writes any of the ten Indian languages in English letters, on the device. That is how the words appear at first, and one tap brings back the language's own script |
-| `src/lib/lesson.ts` | The step-by-step lesson, for when live talking isn't available |
-| `src/lib/moment.ts` | What the drawing screen shows, and when. The only place that decides it ([explained here](docs/drawing-screen.md)) |
-| `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, your paper, what to do, and what was said |
-| `src/components/guide.tsx` | The drawing you follow, with the lines that draw themselves |
-| `src/components/glow.tsx` | The glow that shows whose voice it is, and how loud |
-| `src/lib/lessons.ts` | Every drawing, and what is said at each step |
-| `src/live/after.ts` | What can be said about a finished drawing, and how our code picks from it |
-| `src/lib/pencils.ts` | The pencils someone can have, and which one a step's tip should name |
-| `src/live/says.ts` | Every sentence of help, written by hand in English and Hindi, the way friends talk |
-| `src/server/lines/` | The same sentences in nine more languages, written by Sarvam 105B in that tone (`lab/lines.ts`) and read again by a second model (`lab/lines-check.ts`) |
-| `src/lib/tips/` | The pencil tips in those nine languages, written and read the same way. A page loads only the file for its own language |
-| `src/live/wire.ts`, `src/live/ears.ts` | Live speech connection, reconnection and local voice detection |
-| `src/lib/path.ts` | What comes next, said at the end of a drawing |
-| `src/lib/progress.ts` | What you have drawn and when, what to offer next, and your pencils |
-| `src/server/sarvam.ts` | Page comparison, translation and speech requests over HTTP |
-| `src/live/decide.ts` | The one place that decides when to speak, stop or stay quiet |
-| `src/live/eyes.ts` | Following lines on paper, on the device, for drawings whose lines are traced. The ones in the app are watched through photos instead |
-| `src/server/talk.ts` | The live line to Sarvam |
-| `src/server/http.ts`, `pass.ts` | Prithvi's pass for each visitor, and limits on what a visitor, a network and the whole app may spend |
-| `public/voices/` | Prepared instructions in all 11 languages, fetched as audio files without a new synthesis call. English, Hindi and Tamil also have the lines about a finished drawing |
-| `public/lessons/` | The step pictures, drawn by the `scripts/draw_*.py` files |
-| `public/guides/` | How the lines of each step run, for the drawing that draws itself. Made by `scripts/guides.py` |
-| `docs/path.md` | The catalog, why the drawings come in this order, and how to add a drawing |
-
-Next.js, React, Tailwind and shadcn/ui, on Vercel.
+- [The code, file by file](docs/code-map.md). Next.js, React, Tailwind and shadcn/ui, on Vercel
+- [Why we made it](docs/intent.md) and [the drawings, and why they come in this order](docs/path.md)
+- [What the drawing screen shows, and when](docs/drawing-screen.md)
+- [How it helps while you draw](docs/while-you-draw.md) and [how the live help is timed](docs/continuous-coach.md)
+- [What is sent, and what is kept](docs/privacy.md)
+- [Browser tests, costs and the language checklist](docs/release-checks.md)
 
 ## Where the drawings come from
 
@@ -166,14 +167,12 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 ## Privacy
 
-During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. For up to a minute on the current step the browser can hold one photo behind a verified suggestion and send it alongside a newer one to check progress. When you say something of three words or more, the browser also sends one photo of the page to our own server, so an answer never has to wait for it. The server passes it to Sarvam only if you ask about something on your page. It keeps the photo in memory until an answer, the next photo or the end of the connection, and never saves it. The last few lines of the talk, and things you told the app about yourself, such as "I'm left-handed", go to Sarvam with a question. They are kept on your device for that lesson only. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
-
-While a lesson runs, the app counts what goes wrong, such as a look that took too long, a lamp shining on the page or a question that got no answer. It sends those counts to our own server's log so we can fix them. A note has the drawing, the step, the language, how long things took, and the kind of phone and browser, such as "iPhone, Safari". It never has photos, sound or anything anyone said, and nothing in it says who drew. The server only keeps names from [its own list](src/server/note.ts) and numbers, whatever a browser sends.
-
-The separate local development option `?record` saves media and session notes to `lab/out/trial`. Use it only with permission from everyone involved. Keep recordings out of Git.
+While you draw, selected photos of your page, and your voice when the mic is on, go to Sarvam through our server, so it can help. The app does not save them. The drawings you finished, their dates and your pencils stay in your browser. Our server's log counts what goes wrong, never photos, sound or anything anyone said. [The full list](docs/privacy.md).
 
 ## Team
 
 **2B**, like the pencil: [Rishi Raghu](https://github.com/rishi222k) and [Prithvi Raghu](https://github.com/Prithvi8706).
 
 Prithvi built the pass and the spending limits that keep our credits safe, and the limits on live talking extend that work. The voice that starts before the whole sentence is ready, the choice of phone camera, the straightened page photos, the live test report and the tests that draw whole lessons from start to finish are Prithvi's too, and so was our first version that watched and spoke up by itself. The corrections it now gives while you draw, in words about your own page and never more than two a step, are Prithvi's as well ([how they work](docs/while-you-draw.md)), with the technique tips, the mic controls and the [release checks](docs/release-checks.md).
+
+Built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the "Learn a New Skill" track.
