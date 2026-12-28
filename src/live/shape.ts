@@ -23,6 +23,8 @@ export const LIMIT = { pair: 19, both: 28, apart: 26, lean: 17, dip: 18 };
 const angle = ([x, y]: Corner, [u, v]: Corner) => (Math.atan2(v - y, u - x) * 180) / Math.PI, apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 /** The model places a corner to about a hundredth of the photo. On a small drawing that alone can tilt a side by ten degrees or more. */
 const MISS = 0.01;
+/** In a box narrower than this share of the photo, four such misses together can bend a good top past every limit. So nothing is said about its top. */
+const SMALL = 0.25;
 /** What does not hold together, the first thing to change first. Null if they are not the corners of anything. `wide`: the longer side of the photo. A lopsided top has to stand out from what a misplaced corner could do. */
 export function boxShape(c: Corners, wide = 0): (keyof typeof SHAPE)[] | null {
   const { top_left: l, top_back: b, top_right: r, top_front: f, bottom_left: dl, bottom_front: df, bottom_right: dr } = c;
@@ -31,7 +33,7 @@ export function boxShape(c: Corners, wide = 0): (keyof typeof SHAPE)[] | null {
   const one = apart(angle(l, b), angle(f, r)), two = apart(angle(b, r), angle(l, f)), level = angle(l, r), down = [angle(l, dl), angle(f, df), angle(r, dr)].map((a) => a - level - 90);
   const spread = Math.max(...down) - Math.min(...down), lean = Math.abs(down.reduce((s, a) => s + a, 0) / 3), dip = angle(dl, df) - angle(df, dr), found: (keyof typeof SHAPE)[] = [];
   const could = (side: number) => (Math.atan((MISS * wide) / side) * 180) / Math.PI, a = could(Math.min(long(l, b), long(f, r))), z = could(Math.min(long(b, r), long(l, f)));
-  if (one - a > LIMIT.pair || two - z > LIMIT.pair || one + two - Math.hypot(a, z) > LIMIT.both) found.push("top");
+  if (across >= wide * SMALL && (one - a > LIMIT.pair || two - z > LIMIT.pair || one + two - Math.hypot(a, z) > LIMIT.both)) found.push("top");
   if (dip < -LIMIT.dip / 2) found.push("short"); else if (dip < LIMIT.dip) found.push("flat");
   if (spread > LIMIT.apart && !found.includes("short")) found.push("apart"); else if (lean > LIMIT.lean) found.push("lean");
   return found;

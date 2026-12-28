@@ -7,7 +7,7 @@ const at = (all: Corner[], size: number, off: Corner[] = []) => Object.fromEntri
 test("corners that the model misplaced by a hundredth of the photo don't make our own box lopsided", () => {
   // Real runs called our own picture lopsided in 2 of 2 takes.
   const off: Corner[] = [[0, -9], [0, 9], [0, -9], [0, 9]]; for (const size of [360, 420]) { expect(boxShape(at(OURS, size, off))).toContain("top"); expect(boxShape(at(OURS, size, off), 960)).toEqual([]); }
-  expect(boxShape(at(OURS, 450), 960)).toEqual([]);
+  for (let size = 200; size <= 700; size += 20) for (const s of [1, -1]) expect(boxShape(at(OURS, size, off.map(([x, y]) => [x * s, y * s])), 960), `${size}`).not.toContain("top");
 });
 test("a top that really is lopsided still gets the tip", () => {
   for (const wrong of [LOPSIDED, PULLED]) for (const size of [450, 600]) expect(boxShape(at(wrong, size), 960)).toContain("top");
