@@ -215,7 +215,9 @@ function glanceAt(m: Mind, asked = false): [Mind, Act[]] {
   const canCoach = !m.kind && !m.light && m.nudges < limit(m) && (changed || m.glance?.view === "clear");
   /** We still owe them an answer. While the page can't be seen a plain look is enough, because the closer questions cost more and have nothing to say. */
   const owes = m.owed !== null && m.glance?.view !== "covered";
-  const canSuggest = m.now - m.nudgedAt >= gap(m) - noticeGap(m) && m.now - m.noticedAt >= noticeGap(m);
+  /** On shading only the closer look may bring up a part in another place. So once a quick one has seen it, the next is a closer one, or nobody would tell them for a long time. */
+  const elsewhere = m.loose.includes(m.step) && !!m.glance?.off && m.same === 1;
+  const canSuggest = m.now - m.nudgedAt >= gap(m) - noticeGap(m) && (elsewhere || m.now - m.noticedAt >= noticeGap(m));
   const notice = !slow(m) && (asked || owes || canCoach && (pending(m) || m.agree === 1 || canSuggest));
   const retry = notice && (struggling(m) || !!m.hint?.retry && pending(m));
   const sure = notice && (asked || owes || m.agree === 1 || !!m.hint);
@@ -363,10 +365,11 @@ function noticed(m: Mind, f: Extract<Fact, { t: "looked" }>, now: number, retry?
   if (f.view !== "clear" || f.light) return { hint: null, good: null };
   // A name is a stronger claim than a proportion. Require the same name on
   // consecutive clear photos and discard it immediately if the evidence changes.
-  const same = previous && previous.about === r?.about && previous.region === r.region && now - previous.at < RULES.recent &&
+  // A look can't always say where it is. That is no other place, so only two different places are two different remarks.
+  const same = previous && previous.about === r?.about && (previous.region ?? r.region) === (r.region ?? previous.region) && now - previous.at < RULES.recent &&
     (r.about !== "subject" || previous.other === r.other);
   return {
-    ...((r || previous?.about === "subject") && { hint: r?.tip ? { ...r, n: same ? previous.n + 1 : 1, since: same ? previous.since : now, at: now, quick: !same, retry } : null, good: r?.good && r.about !== "subject" ? { line: r.good, at: now } : null }),
+    ...((r || previous?.about === "subject") && { hint: r?.tip ? { ...r, region: r.region ?? (same ? previous.region : undefined), n: same ? previous.n + 1 : 1, since: same ? previous.since : now, at: now, quick: !same, retry } : null, good: r?.good && r.about !== "subject" ? { line: r.good, at: now } : null }),
     ...(m.open && f.fixed !== undefined && { open: { ...m.open, fixed: f.fixed ?? "", n: f.fixed ? m.open.n + 1 : 0, seen: now } }),
   };
 }
