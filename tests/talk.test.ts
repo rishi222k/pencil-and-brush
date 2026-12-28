@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
-import { asksFor, talk, TALK_PAYLOAD } from "@/server/talk";
+import { asksFor, talk, TALK_PAYLOAD, wanted } from "@/server/talk";
 import { VOICE } from "@/server/voice";
 import type { Down, Up } from "@/live/wire";
 import { reservePhotos } from "@/server/photos";
@@ -9,6 +9,7 @@ import { SIZE_LINES } from "@/server/lines";
 import { LINES, untagged } from "@/live/words";
 import { FACTS_HINDI, HINDI, SAYS } from "@/live/says";
 import { drawing, DRAWINGS } from "@/lib/lessons";
+import { ENGLISH_NAME, LANGUAGES, type Lang } from "@/lib/languages";
 import { PARTS, termsFor } from "@/live/terms";
 // The limits are checked with round prices of their own, so a new price list from Sarvam does not change what is tested.
 vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 }, PRICE: { letter: 0.003, translatedLetter: 0.005, clip: 0.25, secondHeard: 30 / 3600, meaning: 0.01, look: 0.15, answer: 0.02 } }));
@@ -16,7 +17,7 @@ vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 },
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
 let follow = 0, retellFails = false, part = 0, about = 0, boxes: object[] = [], busy = 0, differ = "clear", slowBoxes = 0; const seen = "The right ear is lower. Raise it.";
 let observation = seen, view = "whole";
-let setup: object = {}, mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
+let setup: object = {}, mouths = 0, open = 0, tongue = "", speak = "", speakSure = 0.92, wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
   const rooms = new WebSocketServer({ noServer: true });
@@ -24,7 +25,7 @@ beforeAll(async () => {
     let b = ""; q.on("data", (d) => (b += d)).on("end", async () => {
       asked.push({ path: q.url!, key: q.headers["api-subscription-key"], body: JSON.parse(b) });
       if (q.url === "/v2/systemone") await wait(think);
-      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, part: { noul: part }, follow: { noul: follow }, about: { noul: about }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
+      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(speak && { speak: { choice: speak, probabilities: { [speak]: speakSure, no: speak === "no" ? speakSure : 0.02 } } }), ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, part: { noul: part }, follow: { noul: follow }, about: { noul: about }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
       if (b.includes("tight boxes")) { const box = boxes[b.includes("apart from the one they ask about") ? 1 : 0]; await wait(slowBoxes); if (!box) r.statusCode = 500; return r.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(box ?? {}) } }] })); }
       if (retellFails && b.includes("This is what to tell them")) { r.statusCode = 500; return r.end("{}"); }
       if (b.includes("This is what to tell them")) return r.end(JSON.stringify({ choices: [{ message: { content: "इसे double बड़ा बनाओ।" } }] }));
@@ -204,6 +205,19 @@ test("asking for a language is heard in either language, and a language only men
   for (const s of ["Hindi mein boliye.", "हिंदी में बोलिए", "हिन्दी में बताइए", "Please speak in Hindi", "Can you talk in Hindi?", "Hindi please", "मुझे हिंदी में समझाओ", "Switch to Hindi", "क्या आप हिंदी बोल सकते हैं?", "Not in English, in Hindi"]) expect(asksFor(s), s).toBe("hi-IN");
   for (const s of ["English mein boliye", "अंग्रेज़ी में बोलिए", "अंग्रेजी में बोलिए", "इंग्लिश में बताओ", "Speak English please", "Can you say that in English?", "Angrezi mein bolo.", "angreji me boliye"]) expect(asksFor(s), s).toBe("en-IN");
   for (const s of ["I have a Hindi exam tomorrow", "मेरा हिंदी का paper है कल", "My English is not very good", "It was an English medium school", "हिंदी मेरी भाषा है", "ये line कहाँ से शुरू करूँ?", "Next", "Meri angrezi kamzor hai"]) expect(asksFor(s), s).toBeUndefined();
+});
+test("asked for any of its languages in the middle, it goes on in that one", async () => {
+  const c = await call("/en"), judge = async (id: string, to: string, sure = 0.92) => { speak = to; speakSure = sure; c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1, keep: false }); return c.until("judged"); };
+  expect(await judge("Can you speak in Tamil?", "ta")).toMatchObject({ lang: "ta-IN", asked: true, wants: "repeat", sure: 1 });
+  expect(await judge("मराठी में बोलो।", "mr")).toMatchObject({ lang: "mr-IN", asked: true, wants: "repeat" });
+  expect(await judge("Can you speak in English?", "en")).toMatchObject({ lang: "en-IN", asked: true, wants: "repeat" }); // and back
+  expect(await judge("My mother only speaks Malayalam.", "ml", 0.7)).not.toHaveProperty("lang"); // not sure enough
+  expect(await judge("Where do I put the circle?", "ta")).not.toHaveProperty("lang"); // nobody named a language
+  expect(await judge("How do you say circle in Hindi?", "no", 0.75)).not.toHaveProperty("lang");
+  speak = ""; c.w.close();
+});
+test("each language is known by its own name, in its own letters and in English", () => {
+  for (const [l, own] of Object.entries(LANGUAGES)) for (const name of [own, ENGLISH_NAME[l as Lang]]) expect(wanted(`${name}?`, { speak: { choice: l.slice(0, 2), probabilities: { [l.slice(0, 2)]: 0.9 } } }), name).toBe(l);
 });
 test("Hindi spoken to someone else in the room does not change the language, and asking for it does, whichever language they ask in", async () => {
   const c = await call("/en"), judge = async (id: string, more = {}) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1, ...more }); return c.until("judged"); };

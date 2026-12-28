@@ -21,7 +21,7 @@ import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
 import { CALL, PRICE } from "../lib/prices.ts";
 import { GRID } from "./notice.ts";
 import { VOICE } from "./voice.ts";
-import type { Lang } from "../lib/languages.ts";
+import { ENGLISH_NAME, nameOf, type Lang } from "../lib/languages.ts";
 
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
@@ -38,6 +38,7 @@ export const QUESTIONS = {
   part: { type: "noul", instructions: "Are they asking about a particular part or problem in their own drawing, so that someone would have to look at their page to answer? Such as \"why does my ear look weird\", \"is the left side okay\", \"how do I fix this line\" or \"मेरा circle टेढ़ा क्यों है\". Not when they ask how the whole drawing is going, how to draw something, or about pencils." },
   follow: { type: "noul", instructions: 'Does the question depend on the previous observation without naming a part, such as "how do I fix that?", "and the other one?" or "उसे कैसे ठीक करूँ?" Exclude general instructions, where to draw a new part, pencil questions and whole-page checks.' },
   about: { type: "noul", instructions: "Are they telling the helper a lasting fact about themselves, what they have or how they like to be helped, such as \"I'm left-handed\", \"I only have an HB pencil\", \"I'm drawing this for my mother\" or \"please talk less\"? Not a question, and not how the drawing is going." },
+  speak: { type: "choice", instructions: "Are they asking the helper to speak another language from now on, such as \"Can you speak in Tamil?\", \"Kannada, please\" or \"मराठी में बोलो\"? Which one? It has to be a request to the helper. A word's name in a language, someone's language, or how well they know it, a paper, a class or a film is no.", criteria: { no: "No", ...Object.fromEntries((Object.keys(ENGLISH_NAME) as Lang[]).map((l) => [l.slice(0, 2), nameOf(l)])) } },
   tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
 /** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
@@ -48,6 +49,28 @@ export function asksFor(said: string) {
   let at = -1, to: Lang | undefined;
   for (const [lang, n] of NAMED) for (const m of said.normalize("NFC").matchAll(new RegExp(`(?:\\b(?:in|to|use|speak|talk)\\s+(?:${n}))|(?:${n})\\s*(?:(?:mein|main|mei|me|please|bolo|boliye)\\b|में|बोल)`, "gi"))) if (m.index > at) { at = m.index; to = lang; }
   return to;
+}
+/** The names of the languages we speak, as people say them and as Saaras may write them. */
+const CALLED: Record<Lang, RegExp> = {
+  "en-IN": /engli?sh|angre[zj]|inglish|अंग्रे|इंग्[लर]|इंगलि|ইংরে|ইংলি|અંગ્રે|ઇંગ્લિ|ಇಂಗ್ಲಿ|ಆಂಗ್ಲ|ഇംഗ്ലീ|ଇଂରା|ଇଂଲି|ਅੰਗਰੇ|ਇੰਗਲਿ|ஆங்கில|இங்கிலீ|இங்கிலி|ఇంగ్లీ|ఇంగ్లి|ఆంగ్ల/iu,
+  "hi-IN": /hindi|हिंदी|हिन्दी|হিন্দি|હિન્દી|હિંદી|ಹಿಂದಿ|ഹിന്ദി|ହିନ୍ଦୀ|ହିନ୍ଦି|ਹਿੰਦੀ|ஹிந்தி|இந்தி|హిందీ|హింది/iu,
+  "bn-IN": /bengali|bangla|बंगाली|बांग्ला|बंगला|বাংলা|বাংলায়|બંગાળી|ಬೆಂಗಾಲಿ|ಬಂಗಾಳಿ|ബംഗാളി|ବଙ୍ଗଳା|ਬੰਗਾਲੀ|பெங்காலி|வங்காள|బెంగాలీ/iu,
+  "gu-IN": /gu?jarati|गुजराती|ગુજરાતી|গুজরাটি|ಗುಜರಾತಿ|ഗുജറാത്തി|ଗୁଜରାଟୀ|ਗੁਜਰਾਤੀ|குஜராத்தி|గుజరాతీ/iu,
+  "kn-IN": /kann?ada|कन्नड|ಕನ್ನಡ|কন্নড়|કન્નડ|കന്നഡ|କନ୍ନଡ|ਕੰਨੜ|கன்னட|కన్నడ/iu,
+  "ml-IN": /mala?yala[mt]|मलयालम|മലയാള|মালয়ালম|મલયાલમ|ಮಲಯಾಳಂ|ମାଲାୟାଲମ|ਮਲਿਆਲਮ|மலையாள|మలయాళ/iu,
+  "mr-IN": /mara(?:thi|ti)\b|मराठी|মারাঠি|મરાઠી|ಮರಾಠಿ|മറാഠി|ମରାଠୀ|ਮਰਾਠੀ|மராத்தி|మరాఠీ/iu,
+  "od-IN": /od[iy]a|oriya|उड़िया|ओड़िया|ओडिया|ଓଡ଼ିଆ|ওড়িয়া|ઓડિયા|ಒಡಿಯಾ|ഒഡിയ|ਉੜੀਆ|ஒடியா|ఒడియా/iu,
+  "pa-IN": /p[au]njabi|पंजाबी|ਪੰਜਾਬੀ|পাঞ্জাবি|પંજાબી|ಪಂಜಾಬಿ|പഞ്ചാബി|ପଞ୍ଜାବୀ|பஞ்சாபி|పంజాబీ/iu,
+  "ta-IN": /tam(?:il|izh)|तमिल|தமிழ்|தமிழி|தமிழ|তামিল|તમિલ|ತಮಿಳು|തമിഴ്|ତାମିଲ|ਤਾਮਿਲ|తమిళ/iu,
+  "te-IN": /telu?gu|तेलुगु|तेलुगू|తెలుగు|তেলুগু|તેલુગુ|ತೆಲುಗು|തെലുങ്ക്|ତେଲୁଗୁ|ਤੇਲਗੂ|தெலுங்கு/iu,
+};
+/** For "Which languages can you speak?" It used to say that it only knows the one it is speaking. */
+const SPEAKS = `You can speak ${(Object.keys(ENGLISH_NAME) as Lang[]).map(nameOf).join(", ")}, and no others. They only have to ask for one of these.`;
+type Told = { speak?: { choice: string; probabilities: Record<string, number> } };
+/** The language they want from now on. Prism works out whether they are asking, in any language, and the name has to be in their words, so a sentence it misunderstands never changes how we speak. */
+export function wanted(said: string, a: Told): Lang | undefined {
+  const text = said.normalize("NFC"), no = a.speak?.probabilities.no ?? 0, plain = asksFor(said); if (plain && no < 0.7) return plain;
+  const to = `${a.speak?.choice}-IN` as Lang; return a.speak && Object.hasOwn(CALLED, to) && a.speak.probabilities[a.speak.choice] > 0.8 && CALLED[to].test(text) ? to : undefined;
 }
 /** Model calls one person may cause in a minute. A lively conversation needs about ten. */
 const CALLS = 40;
@@ -243,10 +266,10 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const id = words(m.id, 400);
     if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
       if (over) return;
-      const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, asked = asksFor(id), spoken = TONGUES[a.tongue?.choice];
+      const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, asked = wanted(id, a), spoken = TONGUES[a.tongue?.choice];
       // Speaking the other language is enough to change, unless they asked for this one, or the words were for someone else in the room.
-      const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
-      // "Please speak in Hindi" and no more: say the step again in Hindi.
+      const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && (!!asked || Object.values(TONGUES).includes(lang as Lang)); if (other) change(to);
+      // "Please speak in Hindi" and no more: say the step again in Hindi. The same for all eleven.
       const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
       const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), fact = a.about?.noul > 0.7;
       // "Why does my bottom circle look weird?" sounds like a follow-up too, but it names the part, so it needs no earlier answer.
@@ -270,7 +293,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have), TIPS_IN[lang as Lang]), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${LIES[book.page ?? "upright"]} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), asked(ago, question));
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${LIES[book.page ?? "upright"]} ${ABOUT_PENCILS} ${SPEAKS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), asked(ago, question));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
