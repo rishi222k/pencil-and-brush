@@ -1,3 +1,4 @@
+import { toTheStepBefore, unfinished } from "./back.ts";
 import type { Coaching, Focus } from "./coaching.ts";
 import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
 import { differs, LINES, look, PAGE, way } from "./words.ts";
@@ -49,6 +50,8 @@ const DOUBT = 900;
 const NOISE = 1200;
 /** It stopped talking for a sound, and no words came with it. A cough or a chair is no reason to leave a sentence unsaid. */
 const COUGH = 2000;
+/** "I wasn't done", this soon after a step began, is about the one before it. Nobody expects this one to be done yet. */
+const JUST = 20_000;
 /** How sure Prism has to be. A look or "I can see your page" changes nothing, so those need less. */
 const NEEDS: Record<string, number> = { check: 0.5, wait: 0.5, there: 0.35 };
 /** Whether words that may be cut off are still worth acting on after that wait. "Next" alone often looks cut off, but nothing unfinished ever sounded this much like it. A look changes nothing, so asking for one needs less certainty. */
@@ -83,8 +86,9 @@ export function meaning(words: string, wants: string, p: Record<string, number>,
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
   if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
   if (FEEDBACK.test(plain) && (!OKAY.test(plain) || words.includes("?"))) return { wants: "check", sure: 1 };
-  const sure = certain(wants, p, whole), back = BACK.test(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
-  return back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5)) ? { wants: "back", sure: 0.95 } : { wants, sure };
+  const sure = certain(wants, p, whole), back = BACK.test(words) || toTheStepBefore(words) || ((OLDER.test(words) || (!last && LAST.test(words))) && !THROUGH.test(words));
+  if (back && (["next", "back", "wait"].includes(wants) || (wants !== "nothing" && sure < 0.5))) return { wants: "back", sure: 0.95 };
+  return (wants === "next" || wants === "wait") && unfinished(words) ? { wants: "wait", sure: 0.95 } : { wants, sure }; // whoever is not done does not want the next step
 }
 /** Still not sure, and they clearly said something whole to us. Saying nothing would leave them waiting. A look or an answer is always safe, and only being sure moves the lesson. "Okay" or "right" is said to nobody in particular, so then we look and keep quiet. */
 export function otherwise(words: string, wants: string, whole: number): Wants {
@@ -162,7 +166,8 @@ export class Session {
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); this.tell({ t: "words", lost: true }); }
     if (m.t === "judged") {
       if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
-      if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
+      const { mind } = this, early = m.wants === "wait" && mind.step > 0 && !mind.again && this.body.now() - mind.begunAt < JUST && unfinished(m.id);
+      if (m.whole > 0.7 && m.sure > 0.7) return go(early ? "back" : m.wants as Wants);
       this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }
   }
