@@ -268,7 +268,7 @@ export class Beside {
       sent: (m) => this.trial?.sent(m, this.state.lang),
       failed: () => { if (this.trial) this.trial.connectionFailures++; },
       down: (m) => {
-        if (m.t === "hearing") { if (this.state.hearing && !isEcho(m.text, this.spoken)) this.set({ you: `${this.before} ${m.text}`.trim() }); }
+        if (m.t === "hearing") { if (this.state.hearing && !isEcho(m.text, this.spoken)) this.set({ you: `${this.before} ${m.text}`.trim() }); this.session?.down(m); }
         else if (m.t === "words") { this.trial?.spoken(m.text.length); this.words(m.id, m.text); }
         else if (m.t === "point") {
           if (this.saying?.live && m.id === String(this.saying.id) && !this.session?.mind.moving) this.point(m.focus);
