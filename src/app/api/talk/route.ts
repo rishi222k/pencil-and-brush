@@ -14,7 +14,7 @@ const handleTalk = guarded(async (req) => {
   if (!key) throw new HttpError(503, "Sarvam is not connected"); if (pay(PRICE.meaning, who)) throw new HttpError(429, "That is all for this hour");
   return upgradeWebSocket((ws) => {
     const leave = seat(who); if (!leave) return ws.close(4029, "limit");
-    ws.on("close", leave); talk(ws, isLang(lang) ? lang : "en-IN", key, (rupees) => !pay(rupees, who), ask.get("lesson") ?? "", (rupees) => payBack(rupees, who));
+    ws.on("close", leave); talk(ws, isLang(lang) ? lang : "en-IN", key, (rupees) => !pay(rupees, who), ask.get("lesson") ?? "", (rupees) => payBack(rupees, who), who.visitor);
   }, { maxPayload: TALK_PAYLOAD });
 });
 

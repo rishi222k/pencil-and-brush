@@ -200,7 +200,7 @@ test("lesson checks share the photo minute with speech, keep priority and recove
   looked = JSON.stringify({ view: "covered", ...Object.fromEntries(LIVE.pear.parts[0].map((_, i) => [`part${i + 1}`, "there"])), enough: true, technique: "working" });
   expect((await send(check, lesson)).status).toBe(200);
   expect(seen).toHaveLength(1);
-  expect(reservePhotos(14, "lesson")).toBeTruthy();
+  expect(reservePhotos(14, "lesson", "someone else")).toBeTruthy();
   expect((await send(check, lesson)).status).toBe(429);
   expect(seen).toHaveLength(1);
   vi.setSystemTime(now += 60_000);
@@ -254,4 +254,10 @@ test("shell, step 5: the small rings are never asked about, because nobody is to
   expect((await send(check, { ...views, step: 4, live: true })).json).toMatchObject({ there: true, done: 1, need: null });
   const asked = seen.map((s) => s.body).find((b) => b.includes("part1"))!; expect(asked).toContain(LIVE.shell.parts[4][0]); expect(asked).not.toContain("smaller rings"); expect(asked).not.toContain("part2");
   looked = JSON.stringify({ view: "clear", part1: "started", enough: false, technique: "working" }); expect((await send(check, { ...views, step: 4, live: true })).json).toMatchObject({ there: false, need: "more 0" }); // the body still has to be shaded
+});
+test("one visitor can't use up the photo questions that everyone shares, and alone they may have them all", () => {
+  const until = (visitor: string, kind: "lesson" | "extra") => { let n = 0; while (n < 60 && reservePhotos(1, kind, visitor)) n++; return n; };
+  vi.setSystemTime(now += 61_000); expect(until("a", "lesson")).toBe(50);
+  vi.setSystemTime(now += 61_000); expect(reservePhotos(1, "lesson", "b")).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(6); expect(until("b", "lesson")).toBe(19); expect(until("c", "lesson")).toBe(10); // 50 in all
+  vi.setSystemTime(now += 61_000); expect(until("a", "extra")).toBe(35);
 });

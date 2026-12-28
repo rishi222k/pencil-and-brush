@@ -82,14 +82,14 @@ function charge(name: string, body: Body, who: Who) {
   if (name === "check") {
     const { calls, extra } = asking(body.lesson, body.step, body);
     if (extra) {
-      const all = RUPEES.check!(body), spare = inRupees(KEEP, who), refund = reservePhotos(calls, "extra");
+      const all = RUPEES.check!(body), spare = inRupees(KEEP, who), refund = reservePhotos(calls, "extra", who.visitor);
       if (refund && !take(inRupees(all + KEEP, who))) { give(spare); return (asked = false) => { if (!asked) refund(); payBack(all, who); }; }
       refund?.(); delete body.notice; delete body.sure; delete body.open;
     }
     photos = calls - extra;
   }
   if (name === "after") photos = lastLooks(body);
-  const refund = photos ? reservePhotos(photos, "lesson") : undefined;
+  const refund = photos ? reservePhotos(photos, "lesson", who.visitor) : undefined;
   if (refund === null) throw new HttpError(429, "Too many photo questions this minute");
   const cost = RUPEES[name]?.(body) ?? 0;
   const full = cost && pay(cost, who);

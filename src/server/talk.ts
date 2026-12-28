@@ -98,8 +98,8 @@ const jpeg = (v: unknown) => (typeof v === "string" && v.length <= PAGE_SIZE && 
 /** Remove empty promises before the voice queue. Never strip a real observation like "I can see the ear". */
 export const useful = (text: string) => text.trim().replace(/^(?:(?:(?:ok(?:ay)?[ ,]+)?(?:one (?:sec(?:ond)?|moment)|just a (?:sec(?:ond)?|moment)|(?:let me|i’ll|i'll|i will) (?:just )?(?:take a look|look|check)(?: (?:at )?(?:it|this|that|your (?:page|drawing)))?|ek second|एक (?:सेकंड|second)|देख लेती हूँ|देखने दो|dekhne do))(?=$|[.!?,।…])[\s.!?,।…]*)+/iu, "").trim();
 
-/** A spending limit ends the connection. The lesson continues with its recorded sentences. `lesson` only chooses which words Saaras expects. `back` gives rupees back that Sarvam never took. */
-export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true, lesson = "", back: (rupees: number) => void = () => {}) {
+/** A spending limit ends the connection. The lesson continues with its recorded sentences. `lesson` only chooses which words Saaras expects. `back` gives rupees back that Sarvam never took. `visitor`: whose share of the photo questions this uses. */
+export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true, lesson = "", back: (rupees: number) => void = () => {}, visitor = "") {
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
   const terms = termsFor(lesson, lang), ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(terms.length && { keyterms: JSON.stringify(terms) }) })}`, head);
@@ -216,15 +216,15 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   /** Gemma looks at the very part they ask about, and only what it says to them is spoken. Meanwhile it also measures that part, because it can't judge a size by eye. An answer never fails or waits long for that. */
   const regard = async (signal: AbortSignal, id: string, text: string, measure: string[], images: string[]) => {
     const to = lang as Lang, local = (line: string) => ours(line, to) ?? line;
-    if (!reservePhotos(1, "extra")) return local(LINES.lost);
+    if (!reservePhotos(1, "extra", visitor)) return local(LINES.lost);
     const look = () => see(signal, REGARDING, text, images);
     const looked = look().catch(async (e: Error) => {
       if (!e.message.startsWith("429")) throw e;
       await new Promise((ok) => setTimeout(ok, BUSY));
       signal.throwIfAborted();
-      return reservePhotos(1, "extra") ? look() : undefined;
+      return reservePhotos(1, "extra", visitor) ? look() : undefined;
     });
-    const size = reservePhotos(measure.length, "extra")
+    const size = reservePhotos(measure.length, "extra", visitor)
       ? Promise.all(measure.map((m) => see(signal, SIZING, m, images))).catch(() => undefined)
       : undefined;
     const result = await looked;
