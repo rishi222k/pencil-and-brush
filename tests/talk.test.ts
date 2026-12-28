@@ -92,6 +92,22 @@ test("a pause between streamed phrases cannot finish an answer halfway through",
   } finally { slow = 0; c.w.close(); }
 });
 
+test("speaks the observation immediately without a promise or a second filler", async () => {
+  const c = await call("/en");
+  says = ["Let me take a look. ", "One second. ", "The base is flat. ", "Round the left edge."];
+  c.send(answer);
+  expect(await c.until("words")).toMatchObject({ text: "The base is flat. Round the left edge." });
+  await c.until("spoken");
+  expect(voiced).toEqual(["The base is flat.", "Round the left edge."]);
+  c.w.close();
+});
+test("when the answer is only filler it asks the device for a real look instead", async () => {
+  const c = await call("/en");
+  says = ["Let me ", "take a look."];
+  c.send(answer); expect(await c.until("inspect")).toMatchObject({ id: "7" });
+  expect(voiced).toEqual([]); c.w.close();
+});
+
 test("asked what it means, it knows what it just said", async () => { const c = await call(); c.send({ ...answer, words: "What do you mean?", said: "The opening looks light." }); await c.until("words"); expect(asked[0].body.messages[0].content).toContain('You just said to them: "The opening looks light."'); c.w.close(); });
 test("in English a note is spoken as it is, and in another language it is translated, never worded by a model that could add to it", async () => {
   const note: Up = { t: "tell", id: "9", lesson: "shell", step: 1, note: "The small oval sits low on the right.", plain: true }, en = await call("/en"); en.send(note);

@@ -161,13 +161,13 @@ describe("a vision model leads", () => {
     expect(r.clips.map((c) => c.what)).toEqual(["step", "step"]); expect(r.looks.find((l) => l.at === 10_000)!.act).toMatchObject({ asked: true }); expect(r.looks.some((l) => l.at === 10_000)).toBe(true);
     expect(r.tells[0].act).toMatchObject({ note: "Those curves flow nicely." }); expect(r.tells[0].at).toBeLessThan(12_300); expect(r.m.step).toBe(1);
   });
-  it("a look they asked for that takes long: one second, once, however often they ask", () => {
+  it("keeps the checking indicator silent even on repeated slow requests", () => {
     let [m] = begin(3, 0, { sees: true }); const said: string[] = [], go = (f: Fact, t: number) => { const [n, a] = decide(m, f, t); m = n; for (const x of a) if (x.do === "play") { said.push(x.clip); [m] = decide(m, { t: "said", id: x.id }, t); } };
-    for (let t = 3000; t < 26_000; t += 50) { if (t % 7000 === 0) go({ t: "meant", wants: "check", words: "like this?", tapped: true }, t); go({ t: "tick" }, t); } expect(said.filter((c) => c === "looking")).toHaveLength(1);
+    for (let t = 3000; t < 26_000; t += 50) { if (t % 7000 === 0) go({ t: "meant", wants: "check", words: "like this?", tapped: true }, t); go({ t: "tick" }, t); } expect(said).not.toContain("looking");
   });
   it("asked while something covers the drawing, while the page is empty, and when the look fails or never comes back", () => {
     const second = (s: Sees) => play(() => s, ask(10_000), 22_000).clips.map((c) => c.what).slice(1);
-    expect(second({ view: "covered" })).toEqual(["hand"]); expect(second({ view: "nothing_yet", done: 0 })).toEqual(["nothing-yet"]); expect(second("fails")).toEqual(["no-look"]); expect(second("never")).toEqual(["looking", "no-look"]);
+    expect(second({ view: "covered" })).toEqual(["hand"]); expect(second({ view: "nothing_yet", done: 0 })).toEqual(["nothing-yet"]); expect(second("fails")).toEqual(["no-look"]); expect(second("never")).toEqual(["no-look"]);
   });
   it("asked, and one photo says a part is off: looks again before saying so", () => {
     let n = 0; const once = play((t) => (t < 9000 ? { there: false } : n++ === 0 ? { off: "the eye", note: "Move the eye." } : { there: true, note: "Those curves flow nicely." }), ask(10_000), 14_000);

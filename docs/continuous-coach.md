@@ -15,10 +15,25 @@ OpenAI describes [continuous audio and video input](https://openai.com/index/int
 ## Why these limits exist
 
 - Normal movement settles after 300 ms. A candidate page must persist for at least 180 ms. The 100 ms sampling interval adds scheduling delay. The ordinary periodic checks remain available if local detection misses a stroke.
-- A settled change can trigger a look even while the learner is talking. Space these reactions by 4.6 seconds and allow a second photo from 1.1 seconds after the first capture when a tip or fix needs confirmation. The existing quiet periods, two unsolicited corrections per step and 25-second spacing still apply.
+- A settled change can trigger a look even while the learner is talking. Reactions normally need 4.6 seconds between them, or 2.7 seconds near completion, during Intensive coaching or when the learner may need help. A confirmation can start 1.1 seconds after the previous capture. These are scheduling intervals. Network time, synthesis and playback come on top.
 - Only one camera check is active at a time. Start at most one speculative check per five seconds. Discard an unfinished one after 2.5 seconds. A successful, clear photo can survive a longer sentence for up to eight seconds if the page stays still. Movement, a different intent, a new utterance, changing steps or a dropped connection cancels reuse.
 - Reserve space for explicit checks by limiting automatic and speculative work to 14 requests per rolling minute across steps. The server still enforces its own rate and spend limits. Looking early can spend credits even if the learner changes their mind.
 - A verified correction can retain one supporting photo in browser memory for up to a minute, cleared on step change or exit. A subsequent check of that same signed observation can send the earlier and current photos together, in order, to Sarvam. A change of orientation or grid, expiry or a large payload falls back to the current photo alone. The budget includes the extra image. The opt-in timing report contains counts and durations only.
+
+## Choosing how much help to give
+
+In setup or settings, **Feedback while I draw** applies for this visit. Quiet keeps instructions, camera warnings, step transitions and requested checks. Balanced is the default with up to two extra tips per step, normally 25 seconds apart. Intensive allows four, normally 14 seconds apart. A real interruption during a tip lengthens the gap by 12 seconds for 45 seconds. Two unsuccessful adjustments can shorten the gap by four seconds. Direct questions bypass the gap.
+
+- A 16-second pause without progress, two small clusters of lifted marks within 30 seconds or two distinct edits where a recheck confirms the same problem can prompt a closer look. Lighting and erasing can look alike. The coach only speaks from the drawing. An uncertain comparison never counts as a failed attempt.
+- Gemma describes one part in the current step and the same part on the learner's sheet. Two looks at different parts cannot confirm each other. A single distinctive feature can justify reshaping advice. Naming a different subject still requires independent identification and agreement across photos.
+- A ring on the camera view marks a correction when the comparison and the photo-only check locate the same mark within 9% of the image in normalised coordinates. For a question about a part, the point must fall inside or very close to the independently located outline. The ring clears on movement, a step change or after 6.5 seconds. It can be off-screen in the cropped view. Tap the camera to see the entire sheet.
+- A spoken check can reuse a verified clear observation up to 2.5 seconds old on a still page. A tap requests a new photo. A part question takes priority over background work. If the page changes while that answer is pending, it gets one refresh. A further change defers to a new check. A general pencil question continues through a stroke.
+- A slow check uses the visual indicator. The relay removes common English and Hinglish promises before synthesis. A reply consisting only of a promise triggers an actual check. Verified sentences can go to the voice separately. Once interrupted, old requests are aborted and late replies are ignored.
+- At the end the model describes specific details in the final photo. The first strength and practice suggestion can use those words when they agree with the corresponding rubric verdict. Missing or unclear details keep the existing translated advice and measured box corrections take precedence. The score still comes from the rubric.
+
+### Testing on paper
+
+Try the first pear step with correctly overlapping circles and then a visible gap. Test both a steady stand and a handheld phone. Ask about one circle, change it while the answer is pending and interrupt with “ruko”. Check the mark on the small and enlarged camera views. Repeat in Quiet using the check button. At the end compare the feedback with the visible shading. Test in English and Hindi, and include one covered view so silence or a camera instruction can be the right result.
 
 ## Moving on, and standing by what it said
 

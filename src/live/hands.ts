@@ -54,6 +54,8 @@ export class Hands {
  */
 const SIDE = 96, /* how far it may slide, about 6% of the picture */ REACH = 6, /* and what a turn of two degrees still leaves */ NEAR = 2;
 export class PageChanges {
+  /** A small cluster getting lighter can be a lifted pencil mark. Never proof on its own. */
+  lightened = false;
   private page?: Uint8Array;
   private candidate?: Uint8Array;
   private since = 0;
@@ -82,7 +84,18 @@ export class PageChanges {
     }
     return false;
   }
+  private lifted(a: Uint8Array, b: Uint8Array) {
+    const gain = this.mean(b) / Math.max(1, this.mean(a)), [dx, dy] = slid(a, b, gain, SIDE, REACH);
+    let lighter = 0, darker = 0;
+    for (let y = REACH; y < SIDE - REACH; y++) for (let x = REACH; x < SIDE - REACH; x++) {
+      const was = a[y * SIDE + x] * gain, is = b[(y + dy) * SIDE + x + dx];
+      if (is - was > 25) lighter++;
+      if (was - is > 25) darker++;
+    }
+    return lighter >= 10 && lighter < 400 && lighter > 2 * darker;
+  }
   feed(frame: Uint8Array, moving: boolean, now: number) {
+    this.lightened = false;
     if (moving) { this.candidate = undefined; return false; }
     if (!this.page) { this.page = frame; return false; }
     if (!this.different(this.page, frame)) { this.candidate = undefined; return false; }
@@ -90,6 +103,7 @@ export class PageChanges {
       this.candidate = frame; this.since = now; return false;
     }
     if (now - this.since < 180) return false;
+    this.lightened = this.lifted(this.page, frame);
     this.page = frame; this.candidate = undefined; return true;
   }
 }

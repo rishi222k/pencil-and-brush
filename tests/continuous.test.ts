@@ -135,7 +135,7 @@ it("tells a phone that moved a little from a new mark", () => {
 });
 
 /** Seconds until a finished step moves on, or they hear how to go on, when something moves and the page seems to change every so often. */
-function finishing(every: number, vision = 900, there = (_look: number) => true) {
+function finishing(every: number, vision = 900, there: (look: number) => boolean = () => true) {
   let [mind] = begin(3, 0, { sees: true }), looks = 0; const later: [number, Fact][] = [[1000, { t: "said", id: mind.id }]];
   for (let t = 0; t <= 120_000; t += 50) {
     const facts: Fact[] = [{ t: "tick" }];

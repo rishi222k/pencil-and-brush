@@ -14,6 +14,7 @@ export type Services = { sarvam: boolean; talk?: string };
 /** One turn in the talk between them and the app. */
 export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean; /** They told us something about themselves, so it is remembered all lesson. */ keep?: true; /** Meant for someone else in the room. */ aside?: true };
 export type LessonState = {
+  focus?: { x: number; y: number; width: number; height: number } | null;
   drawing: Drawing;
   screen: "start" | "lesson" | "done";
   step: number;

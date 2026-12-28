@@ -9,6 +9,7 @@ import { instruction } from "@/lib/lesson-text";
 import { afterwards } from "@/lib/path";
 import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
 import { Lesson, type LessonState, type Services } from "@/lib/lesson";
+import type { Coaching } from "@/live/coaching";
 import { Room } from "@/lib/room";
 import { Voice } from "@/lib/voice";
 import { hasRecordings } from "@/live/voices";
@@ -155,13 +156,14 @@ export function DrawingApp({ services }: { services: Services }) {
   const setLang = (l: Lang) => { setPicked(l); if (progress) store.set({ ...progress, lang: l }); };
   const [own, setOwn] = useState(false);
   const [camera, setCamera] = useState<PhoneCamera>("environment");
+  const [coaching, setCoaching] = useState<Coaching>("balanced");
   const [useMic, setUseMic] = useState(true);
   /** The set-up screen is shown once per visit, or when asked for. */
   const [ready, setReady] = useState(false), [setup, setSetup] = useState<Drawing | "settings" | null>(null);
   /** The first-time screens, opened again from the catalog. */
   const [tour, setTour] = useState(false);
   const across = camera === "user";
-  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera, 0, useMic); };
+  const start = (d: Drawing) => { scrollTo(0, 0); void lesson.start(d, lang, camera, 0, useMic, coaching); };
   /** They have seen how it works, so it doesn't open by itself again. */
   const met = () => { store.set({ ...(progress ?? fresh()), lang }); setTour(false); };
   const begin = (d: Drawing) => { if (ready) start(d); else { scrollTo(0, 0); setSetup(d); } };
@@ -186,6 +188,13 @@ export function DrawingApp({ services }: { services: Services }) {
           {services.sarvam && <label className="flex min-h-11 items-center gap-3 text-lg"><input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} className="size-5 accent-foreground" />Let it hear me while I draw</label>}
           <SoundCheck key={lang} lang={lang} voices={services.sarvam || hasRecordings(lang)} usual={!services.sarvam ? "Live help isn't connected here. The steps are read out in English, Hindi and Tamil." : useMic ? "Your browser will ask for the camera and the microphone when you begin." : "It will still talk to you. Tap Enable mic during a step to talk back."} />
         </div>
+        {services.talk && <div className="space-y-2">
+          <Choice id="coaching" label="Feedback while I draw" value={coaching} options={{ quiet: "Quiet", balanced: "Balanced", intensive: "Intensive" }} onChange={setCoaching} />
+          <p className="text-sm leading-snug text-muted-foreground" aria-live="polite">{coaching === "quiet"
+            ? "Guide me through the steps. Give extra tips only when I ask."
+            : coaching === "balanced" ? "Give me space to draw. Point out one change at a time."
+            : "Check my work more often and offer tips when I pause."}</p>
+        </div>}
         <Pencils have={progress?.pencils ?? []} onChange={(pencils) => store.set({ ...(progress ?? fresh()), pencils })} />
         <div className="hidden pointer-coarse:block">
           <Choice id="camera" label="Camera for drawings" value={camera} options={{ environment: "Back camera", user: "Front camera" }} onChange={setCamera} />
@@ -202,7 +211,7 @@ export function DrawingApp({ services }: { services: Services }) {
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={met} onStart={() => { met(); setReady(true); start(pick(progress ?? fresh())); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, toggleEye: lesson.toggleEye, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }
