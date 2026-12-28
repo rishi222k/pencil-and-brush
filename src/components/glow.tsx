@@ -20,7 +20,7 @@ const LOOKS: Record<Turn, { warm: number; blue: number; grey?: number; voice?: "
   either: { warm: 0, blue: 0, come: 0.9 },
   off: { warm: 0, blue: 0, grey: 1, come: 0.9 },
 };
-/** While it thinks, one slow wave goes from side to side and back, once in this many seconds. No voice moves like that, and nothing that waits or has stopped moves at all. The line under their words has the same pace, in globals.css. */
+/** While it thinks, one slow wave goes from side to side and back, once in this many seconds. No voice moves like that, and nothing that waits or has stopped moves at all. The dots under their words keep the same pace, in globals.css. */
 const WAVE = 3;
 const SHADER = `#version 300 es
 precision highp float;
