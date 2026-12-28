@@ -15,8 +15,11 @@ export const MIC_OPTIONS = { echoCancellation: true, noiseSuppression: false, au
 /** An iPhone on silent mutes the voice unless the page asks for "playback", as a video would. That ends the microphone, so go back to "auto" before opening it. */
 export function audioMode(type: "playback" | "auto") {
   const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  if (session) session.type = type;
+  if (session) session.type = recording ? "auto" : type;
 }
+let recording = false;
+/** While a caption or a wish is being said, a lesson that is just closing must not switch the sound back, because that would end this microphone too. */
+export function recordingNow(on: boolean) { recording = on; audioMode(on ? "auto" : "playback"); }
 
 /** Keep a separate mic-only grant independent of the camera. A late grant must never
  * start a new recording after the learner has left the lesson. */
@@ -116,7 +119,9 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
 
 /** The longest side of a photo we send, in pixels. */
 export const PHOTO = 960;
-/** The same, for a step with a part too small to see from there. */
+/** The photo they keep of their finished page. It stays on the device, so it is as large as the camera gives. */
+export const KEPT = 4096;
+/** The same as `PHOTO`, for a step with a part too small to see from there. */
 export const CLOSE = 1280;
 /** And when the connection is slow. A smaller photo that arrives beats a sharp one that does not. */
 export const SMALL = 640;

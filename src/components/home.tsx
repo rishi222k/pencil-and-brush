@@ -1,9 +1,15 @@
 "use client";
+import { useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
-import { CATEGORIES, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
+import { post } from "@/lib/api";
+import { BUTTONS } from "@/lib/lesson-text";
+import { CATEGORIES, drawing, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
+import { pageText } from "@/lib/page-text";
 import { pick, type Progress } from "@/lib/progress";
+import { byWords, type Found } from "@/lib/wishes";
+import { Go, MicButton, useSaying } from "./saying";
 import { Desk } from "./sketch";
 import { Growing, Step } from "./step";
 
@@ -44,9 +50,62 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
   );
 }
 
-/** Everything at once: one suggestion, then the whole catalog by category. */
-export function Home({ progress, lang, own, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; onPick: (d: Drawing) => void; onSetup: () => void; onHow: () => void }) {
-  const next = pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
+const LIMITS = { most: 10_000, pause: 1100, patience: 6000 };
+/** An answer never takes longer than this. After that, the plain words are enough. */
+const PATIENCE = 4500;
+
+/** One line where they say or type what they want to draw, and the drawing that is offered: ours at first, and then the one that fits. */
+function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang; live: boolean; onPick: (d: Drawing) => void }) {
+  const t = pageText(lang), next = pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
+  const [wish, setWish] = useState(""), [asked, setAsked] = useState(""), [found, setFound] = useState<Found | null>(null), [says, setSays] = useState(""), [finding, setFinding] = useState(false);
+  const box = useRef<HTMLInputElement>(null), turn = useRef<AbortController | null>(null);
+  const show = (words: string, f: Found | null) => { setWish(words); setAsked(words); setFound(f ?? byWords(words)); };
+  const saying = useSaying({
+    limits: LIMITS, before: () => { turn.current?.abort(); setFinding(false); setWish(""); setSays(""); },
+    send: async (audio, signal) => { const r = await post<{ words?: string; found?: Found | null }>("wish", { audio, lang }, signal); if (signal.aborted) return; if (r.words) show(r.words, r.found ?? null); else setSays(t.notHeard); },
+    miss: (why) => { setSays(why === "mic" ? t.noMic : why === "nothing" ? t.notHeard : t.failed); if (why === "mic") box.current?.focus(); },
+  });
+  const find = async () => {
+    const words = wish.trim(); if (!words) { box.current?.focus(); return; } box.current?.blur(); turn.current?.abort(); if (!live) return show(words, null);
+    const mine = turn.current = new AbortController(), late = setTimeout(() => mine.abort("late"), PATIENCE); setFinding(true);
+    const r = await post<{ found?: Found | null }>("wish", { text: words, lang }, mine.signal).catch(() => null); clearTimeout(late);
+    if (turn.current !== mine || (mine.signal.aborted && mine.signal.reason !== "late")) return; // they have moved on
+    setFinding(false); show(words, r?.found ?? null);
+  };
+  const [first, ...others] = (found?.drawings ?? []).flatMap((id) => drawing(id) ?? []), d = first ?? next;
+  const above = found ? (found.fits ? t.fits : t.notYet) : progress.done[d.id] ? "Draw it again" : begun ? "Next for you" : "Start here", waiting = finding || saying.now === "sent";
+  const hint = saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (live ? t.wish : t.wishTyped);
+  return (
+    <div className="space-y-5">
+      <h1 className="font-heading text-4xl leading-tight font-medium tracking-tight text-balance md:text-5xl">What do you want to draw today?</h1>
+      <div className="space-y-3">
+        <form className="flex h-14 items-center gap-1 rounded-full bg-card pr-1.5 pl-5 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring" onSubmit={(e) => { e.preventDefault(); void find(); }}>
+          <input ref={box} type="text" value={wish} maxLength={200} aria-label={BUTTONS.sayWish} placeholder={hint} enterKeyHint="search" autoComplete="off" onChange={(e) => { saying.cancel(); turn.current?.abort(); setFinding(false); setSays(""); setWish(e.target.value); }} className="h-full min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted-foreground" />
+          {(!live || (wish.trim() && wish.trim() !== asked)) ? <Go label={BUTTONS.find} busy={finding} /> : <MicButton saying={saying} label={BUTTONS.sayWish} />}
+        </form>
+        <div className="rounded-3xl bg-card" aria-busy={waiting}>
+          <button type="button" onClick={() => onPick(d)} className="group flex w-full items-center gap-4 rounded-3xl p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            <Growing key={d.id} drawing={d} className="size-32 shrink-0 rounded-2xl md:size-40" />
+            <span className="min-w-0 flex-1 space-y-3">
+              <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block font-heading text-3xl font-medium tracking-tight">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
+              <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{BUTTONS.start}</span>
+            </span>
+          </button>
+          {/* It opens once, with the answer. Nothing moves while they wait for it. */}
+          <div className={`grid transition-[grid-template-rows] duration-300 ease-panel motion-reduce:transition-none ${others.length ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+            <div className="overflow-hidden">
+              {others.length > 0 && <div className="flex flex-wrap items-center gap-2 px-4 pb-3"><span className="mr-1 text-muted-foreground">{t.also}</span>{others.map((o) => <Button key={o.id} variant="secondary" className="h-11 px-5 text-base" onClick={() => onPick(o)}>{o.title}</Button>)}</div>}
+            </div>
+          </div>
+        </div>
+      </div>
+      <p role="status" className="sr-only">{saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (found ? `${above}: ${d.title}.${others.length ? ` ${t.also}: ${others.map((o) => o.title).join(", ")}.` : ""}` : "")}</p>
+    </div>
+  );
+}
+
+/** Everything at once: what they want to draw, with one suggestion, then the whole catalog by category. */
+export function Home({ progress, lang, own, live, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; onPick: (d: Drawing) => void; onSetup: () => void; onHow: () => void }) {
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
@@ -54,16 +113,7 @@ export function Home({ progress, lang, own, onPick, onSetup, onHow }: { progress
         <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
       </header>
 
-      <div className="space-y-5">
-        <h1 className="font-heading text-4xl leading-tight font-medium tracking-tight text-balance md:text-5xl">What do you want to draw today?</h1>
-        <button type="button" onClick={() => onPick(next)} className="group flex w-full items-center gap-4 rounded-3xl bg-card p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
-          <Growing key={next.id} drawing={next} className="size-32 shrink-0 rounded-2xl md:size-40" />
-          <span className="min-w-0 flex-1 space-y-3">
-            <span className="block leading-tight"><span className="block text-muted-foreground">{progress.done[next.id] ? "Draw it again" : begun ? "Next for you" : "Start here"}</span><span className="block font-heading text-3xl font-medium tracking-tight">{next.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{next.learn}</span></span>
-            <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">Start</span>
-          </span>
-        </button>
-      </div>
+      <Wish progress={progress} lang={lang} live={live} onPick={onPick} />
 
       {CATEGORIES.map((c) => <Category key={c.id} {...c} progress={progress} onPick={onPick} />)}
       <section className="grid items-center gap-6 rounded-3xl bg-forest/15 p-6 md:grid-cols-2 md:gap-10 md:p-10" aria-labelledby="how">

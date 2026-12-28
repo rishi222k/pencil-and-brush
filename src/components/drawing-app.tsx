@@ -20,6 +20,7 @@ import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
+import { AWAY, Share } from "./share";
 import { Tilting } from "./sketch";
 import { Step } from "./step";
 import { loadTips, useTips } from "./tips";
@@ -66,8 +67,8 @@ function LookingBack({ s }: { s: LessonState }) {
   );
 }
 
-function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
-  const next = afterwards(progress, s.lang, useTips(s.lang)), { t, read, code } = useLetters(s.lang);
+function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonState; live: boolean; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
+  const next = afterwards(progress, s.lang, useTips(s.lang)), { t, own, read, code } = useLetters(s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl">
       <div className="space-y-5">
@@ -80,6 +81,8 @@ function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonSta
           <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
           {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
+        {/* The photo itself is never mirrored, only shown so. A computer's own camera sees the page from the far side, so there it starts turned round. */}
+        {s.shot && <Share drawing={s.drawing} shot={s.shot} turned={s.facing ? 2 : 0} lang={s.lang} latin={s.lang !== "en-IN" && !own} live={live} onQuiet={onQuiet} />}
         <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
         <LookingBack s={s} />
         {next && <p className="text-lg text-muted-foreground" lang={code}>{read(next)}</p>}
@@ -183,10 +186,10 @@ export function DrawingApp({ services }: { services: Services }) {
   // Leaving the page must end the camera, the microphone and the open connection.
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
-  // Going back on the phone leaves the drawing or the set-up, not the app.
+  // Going back on the phone leaves the drawing or the set-up, not the app. A step back that is still inside, like the one that closes the share sheet, leaves nothing.
   const away = !!setup || s.screen !== "start", entry = useRef(false);
-  useEffect(() => { if (away === entry.current) return; entry.current = away; if (away) history.pushState(null, ""); else history.back(); }, [away]);
-  useEffect(() => { const back = () => { if (!entry.current) return; entry.current = false; setSetup(null); lesson.stop(); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, [lesson]);
+  useEffect(() => { if (away === entry.current) return; entry.current = away; if (away) history.pushState(AWAY, ""); else history.back(); }, [away]);
+  useEffect(() => { const back = (e: PopStateEvent) => { if (!entry.current || e.state?.away) return; entry.current = false; setSetup(null); lesson.stop(); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, [lesson]);
 
   if (s.screen === "start" && setup) return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
@@ -222,11 +225,11 @@ export function DrawingApp({ services }: { services: Services }) {
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : <>
-    <Home progress={progress ?? fresh()} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
+    <Home progress={progress ?? fresh()} lang={lang} own={own} live={services.sarvam} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} live={services.sarvam} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

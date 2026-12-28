@@ -1,5 +1,5 @@
 import { getPass, passNow, post } from "../lib/api.ts";
-import { ASKED, CLOSE, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
+import { ASKED, CLOSE, KEPT, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
 import { Notes } from "../lib/notes.ts";
 import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
@@ -401,7 +401,7 @@ export class Beside {
 
   private over() {
     this.forgetPage(); this.photo?.abort(); this.closing = []; this.hushed = false; this.turn++;
-    const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, this.lies).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
+    const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, this.lies, false, KEPT).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing)); this.notes?.now("finished"); this.mic.deafen();
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
