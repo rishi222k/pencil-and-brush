@@ -119,6 +119,12 @@ describe("a vision model leads", () => {
     const what = (need: string, loose: number[] = [0]) => play((_, step) => (step ? {} : { done: 0.5, need, note: "Darker on the right." }), [], 90_000, loose);
     const shade = what("more 0"); expect(notes(shade)).toEqual(["Darker on the right."]); expect(shade.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]); expect(what("add 1").m.step).toBe(0);
   });
+  it("a half-drawn line that nobody has touched since is never called good, and once they add to it the lesson goes on", () => {
+    const half = (_: number, step: number) => (step ? {} : { done: 0.5, need: "more 0", note: "Take the circle all the way round, so it closes." });
+    for (const facts of [[], ask(12_000), [...ask(12_000), ...ask(40_000)]]) { const r = play(half, facts, 120_000); expect(notes(r).length).toBeGreaterThan(0); expect(r.clips.map((c) => c.what)).toEqual(["step"]); expect(r.m.step).toBe(0); }
+    expect(notes(play(half, [...ask(12_000), ...ask(40_000)], 60_000))).toHaveLength(2); // they asked again, so they hear it again
+    const r = play(half, [...ask(12_000), [30_000, { t: "changed" }]], 90_000); expect(r.clips.find((c) => c.what === "fine")!.at).toBeGreaterThanOrEqual(30_000 + RULES.attempt); expect(r.m.step).toBe(1);
+  });
   it("two looks that both see a finished step but not the same thing in it still count as two, and it says only that it looks good", () => {
     let n = 0; const r = play((_, step) => (step ? {} : { there: true, technique: n % 2 ? "working" : "adjust", note: n++ % 2 ? "Soft fade." : "Hard edge." }), [], 30_000); expect(notes(r)).toEqual([]); expect(r.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]);
   });
