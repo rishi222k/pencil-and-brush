@@ -11,6 +11,7 @@ import { drawing } from "@/lib/lessons";
 vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 }, PRICE: { letter: 0.003, translatedLetter: 0.005, clip: 0.25, secondHeard: 30 / 3600, meaning: 0.01, look: 0.15, answer: 0.02 } }));
 
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
+let part = 0, about = 0, boxes: object[] = [], busy = 0, differ = "clear", slowBoxes = 0; const seen = "The right ear is lower. Raise it.";
 let setup: object = {}, mouths = 0, open = 0, tongue = "", wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 beforeAll(async () => {
@@ -19,7 +20,11 @@ beforeAll(async () => {
     let b = ""; q.on("data", (d) => (b += d)).on("end", async () => {
       asked.push({ path: q.url!, key: q.headers["api-subscription-key"], body: JSON.parse(b) });
       if (q.url === "/v2/systemone") await wait(think);
-      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
+      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, part: { noul: part }, about: { noul: about }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
+      if (b.includes("tight boxes")) { const box = boxes[b.includes("apart from the one they ask about") ? 1 : 0]; await wait(slowBoxes); if (!box) r.statusCode = 500; return r.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(box ?? {}) } }] })); }
+      if (b.includes("This is what to tell them")) return r.end(JSON.stringify({ choices: [{ message: { content: "इसे double बड़ा बनाओ।" } }] }));
+      if (JSON.parse(b).model === "gemma4" && busy-- > 0) { r.statusCode = 429; return r.end("{}"); }
+      if (JSON.parse(b).model === "gemma4") return r.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ part: "ear", one: "a", two: "b", two_more: "private reasoning", differs: differ, say: seen }) } }] }));
       if (q.url === "/translate") return r.end(JSON.stringify({ translated_text: "आपकी lines बहुत light हैं।" }));
       if (fail-- > 0) { await wait(60); r.statusCode = 500; return r.end("{}"); }
       for (const w of says) { r.write(`data: ${JSON.stringify({ choices: [{ delta: { content: w } }] })}\n\n`); await wait(slow); } r.end("data: [DONE]\n\n");
@@ -32,7 +37,7 @@ beforeAll(async () => {
   ours = new WebSocketServer({ port: 0, host: "127.0.0.1" }); ours.on("connection", (w, q) => talk(w, q.url === "/en" ? "en-IN" : "hi-IN", "secret-key", (r) => { if (r > left) return false; left -= r; bill.push(r); return true; })); await new Promise((ok) => ours.once("listening", ok));
 });
 afterAll(() => { ours.clients.forEach((c) => c.terminate()); ours.close(); sarvam.closeAllConnections(); sarvam.close(); });
-beforeEach(() => { asked = []; voiced = []; asks = []; says = ["On the right, ", "just under ", "the nose."]; heard = []; slow = 0; fail = 0; left = Infinity; bill = []; });
+beforeEach(() => { part = about = slowBoxes = busy = 0; boxes = []; differ = "clear"; asked = []; voiced = []; asks = []; says = ["On the right, ", "just under ", "the nose."]; heard = []; slow = 0; fail = 0; left = Infinity; bill = []; });
 async function call(way = "/") {
   const w = new WebSocket(`ws://127.0.0.1:${port(ours)}${way}`), got: Down[] = [], sound: number[] = [], raw: string[] = [], order: string[] = []; w.on("message", (d, bin) => { order.push(bin ? "sound" : JSON.parse(String(d)).t); if (bin) sound.push((d as Buffer).length); else { raw.push(String(d)); got.push(JSON.parse(String(d))); } });
   const until = async (t: Down["t"]) => { for (let i = 0; i < 200; i++) { const m = got.find((x) => x.t === t); if (m) return m; await wait(5); } throw new Error(`no ${t}: ${raw.join(" ")}`); };
@@ -43,6 +48,15 @@ const answer: Up = { t: "answer", id: "7", lesson: "shell", step: 1, words: "Whe
 test("the live voice speaks the same calm way as the recorded sentences", async () => {
   const { model, ...how } = VOICE["hi-IN"]; expect(model).toBe("bulbul:v4-flash"); expect(how).toEqual({ speaker: "sanchita_enhi_companion", temperature: 0.2, pace: 0.92 });
   const c = await call(); expect(setup).toMatchObject({ language_code: "hi-IN", ...how }); c.w.close();
+});
+test("a tentative visual question starts one silent check, and unfinished words only go to the screen", async () => {
+  const c = await call();
+  for (const text of ["how", "how does this", "how does this look"]) ears!.send(JSON.stringify({ event: "transcript.partial", text }));
+  ears!.send(JSON.stringify({ event: "transcript.final", text: "How does this look?" }));
+  await c.until("heard");
+  expect(c.got.slice(1).filter((m) => m.t !== "hearing")).toEqual([{ t: "prepare" }, { t: "heard", text: "How does this look?" }]);
+  expect(asked).toEqual([]);
+  c.w.close();
 });
 test("sound goes up, words come back, and what they want comes back with them", async () => {
   const c = await call(); c.send({ t: "start" }); c.w.send(Buffer.alloc(640)); c.send({ t: "pause" }); expect(await c.until("heard")).toEqual({ t: "heard", text: "Where is the mouth?" }); expect(heard).toEqual(["speech_start", 640, "speech_end"]);
@@ -76,6 +90,22 @@ test("a pause between streamed phrases cannot finish an answer halfway through",
     expect(c.got.filter((m) => m.t === "spoken")).toEqual([{ t: "spoken", id: "7" }]);
     expect(voiced.join("")).toBe("On the right, just under the nose.");
   } finally { slow = 0; c.w.close(); }
+});
+
+test("speaks the observation immediately without a promise or a second filler", async () => {
+  const c = await call("/en");
+  says = ["Let me take a look. ", "One second. ", "The base is flat. ", "Round the left edge."];
+  c.send(answer);
+  expect(await c.until("words")).toMatchObject({ text: "The base is flat. Round the left edge." });
+  await c.until("spoken");
+  expect(voiced).toEqual(["The base is flat.", "Round the left edge."]);
+  c.w.close();
+});
+test("when the answer is only filler it asks the device for a real look instead", async () => {
+  const c = await call("/en");
+  says = ["Let me ", "take a look."];
+  c.send(answer); expect(await c.until("inspect")).toMatchObject({ id: "7" });
+  expect(voiced).toEqual([]); c.w.close();
 });
 
 test("asked what it means, it knows what it just said", async () => { const c = await call(); c.send({ ...answer, words: "What do you mean?", said: "The opening looks light." }); await c.until("words"); expect(asked[0].body.messages[0].content).toContain('You just said to them: "The opening looks light."'); c.w.close(); });
@@ -158,4 +188,57 @@ test("Hindi spoken to someone else in the room does not change the language, and
 });
 test("hanging up while the language changes leaves no voice connection open", async () => {
   await wait(50); const before = open, c = await call("/en"); tongue = "hindi"; think = 60; c.send({ t: "judge", id: "ये कहाँ बनाऊँ?", lesson: "shell", step: 1 }); await wait(20); c.w.close(); await wait(150); expect(open).toBe(before); tongue = ""; think = 0;
+});
+
+const paper = "data:image/jpeg;base64,AAAA", picture = "data:image/jpeg;base64,BBBB", page = { t: "page", lesson: "shell", step: 1, paper, seen: picture }, look = { ...answer, look: true };
+const pictures = (i: number) => (asked[i].body.messages[0].content as unknown as { image_url?: { url: string } }[]).flatMap((x) => x.image_url?.url ?? []);
+test("a question about their own drawing is answered from their page beside the lesson's picture, and only the answer is spoken", async () => {
+  const c = await call("/en"); c.send(page); c.send({ ...look, words: "Why does my ear look weird?" });
+  expect(await c.until("words")).toMatchObject({ id: "7", text: seen }); await c.until("spoken");
+  expect(asked).toHaveLength(3); for (const i of [0, 1, 2]) { expect(asked[i].body).toMatchObject({ model: "gemma4" }); expect(pictures(i)).toEqual([picture, paper]); } // one look, and two to measure
+  expect(JSON.stringify(asked[0].body)).toContain("Why does my ear look weird?"); expect(voiced.join(" ")).toBe(seen); expect(JSON.stringify(c.got)).not.toContain("private reasoning");
+  expect(bill).toContain(0.15); c.w.close();
+});
+test("a photo goes nowhere unless they ask about the page, is used once, and has to be a photo of this step", async () => {
+  const c = await call("/en"), ask = async (m: object) => { asked = []; c.got.length = 0; c.send(m); await c.until("spoken"); return asked.map((x) => JSON.stringify(x.body)).join(" "); };
+  c.send(page); expect(await ask(answer)).not.toContain("base64"); // an ordinary question
+  expect(await ask(look)).not.toContain("base64"); // that one forgot the photo
+  c.send(page); expect(await ask(look)).toContain("AAAA"); c.send({ ...page, seen: undefined }); expect(await ask(look)).toContain("BBBB"); // the lesson's picture is kept
+  expect(await ask(look)).not.toContain("base64");
+  c.send({ ...page, seen: undefined }); expect(await ask({ ...look, step: 2 })).not.toContain("base64"); // the picture is of another step
+  for (const bad of ["https://example.com/a.jpg", "data:image/svg+xml;base64,AAAA", `data:image/jpeg;base64,${"A".repeat(400_000)}`, 7]) { c.send({ ...page, paper: bad }); const sent = await ask(look); expect(sent).not.toContain("base64"); expect(sent).not.toContain("example.com"); }
+  c.w.close();
+});
+test("a photo sent with words that weren't a question is dropped", async () => {
+  const c = await call("/en"); c.send(page); wants = "nothing"; c.send({ t: "judge", id: "Pass me the tea", lesson: "shell", step: 1 }); await c.until("judged"); wants = "question";
+  asked = []; c.send(look); await c.until("spoken"); expect(JSON.stringify(asked)).not.toContain("base64"); c.w.close();
+});
+test("we notice that they ask about one part, or tell us something about themselves", async () => {
+  const c = await call("/en"), judge = async (id: string) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1 }); return c.until("judged"); };
+  part = 0.9; expect(await judge("Is my left ear okay?")).toMatchObject({ part: true }); part = 0;
+  about = 0.9; expect(await judge("I only have an HB pencil")).toMatchObject({ part: false, about: true }); about = 0;
+  expect(await judge("Where is the mouth?")).not.toHaveProperty("part"); c.w.close();
+});
+test("the talk so far goes to the model right before the question, cut to size", async () => {
+  const c = await call("/en"); c.send({ ...answer, words: "Which pencil?", past: { turns: [{ you: true, text: "x".repeat(900) }, { text: 5 }, null], facts: ["I only have an HB pencil"], earlier: "no list" } }); await c.until("spoken");
+  const text = asked[0].body.messages.at(-1)!.content; expect(text).toContain("I only have an HB pencil"); expect(text).toContain('Now they say: "Which pencil?"'); expect(text).not.toContain("x".repeat(161)); c.w.close();
+});
+const measured = (high: number, wide = high) => [{ name: "small circle", one: [100, 100, 300, 300], two: [100, 100, 100 + 200 * high, 100 + 200 * wide] }, { name: "the big circle", one: [400, 100, 800, 500], two: [400, 100, 800, 500] }];
+const answered = async (way = "/en") => { const c = await call(way); c.send(page); c.send(look); const m = await c.until("words"); await c.until("spoken"); c.w.close(); return m.t === "words" ? m.text : ""; };
+test("a part of the wrong size is measured, not judged by eye, and said in their language", async () => {
+  boxes = measured(0.5); differ = "same"; expect(await answered()).toBe("The size is off. Compared with the big circle, your small circle should be about twice as big."); expect(asked).toHaveLength(3);
+  asked = []; expect(await answered("/")).toBe("इसे double बड़ा बनाओ।"); expect(JSON.stringify(asked.at(-1)!.body)).toContain("should be about twice as big");
+});
+test("a size that measures right is never called wrong, and other faults still are", async () => {
+  boxes = measured(1); differ = "size"; expect(await answered()).toBe("It looks close to the picture to me.");
+  differ = "clear"; expect(await answered()).toBe(seen);
+  boxes = measured(0.5); differ = "absent"; expect(await answered()).toBe(seen); // what isn't there has no size
+});
+test("an answer comes without the sizes when measuring fails or takes too long", async () => {
+  expect(await answered()).toBe(seen);
+  boxes = measured(0.5); slowBoxes = 1500; const t = Date.now(); expect(await answered()).toBe(seen); expect(Date.now() - t).toBeLessThan(1300);
+});
+test("when Sarvam is busy the look is tried once more, and then we say that we lost it", async () => {
+  busy = 1; expect(await answered()).toBe(seen);
+  busy = 2; const c = await call("/en"); c.send(page); c.send(look); expect(await c.until("trouble")).toEqual({ t: "trouble", at: "speak" }); c.w.close();
 });

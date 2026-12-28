@@ -120,6 +120,8 @@ export const PHOTO = 960;
 export const CLOSE = 1280;
 /** And when the connection is slow. A smaller photo that arrives beats a sharp one that does not. */
 export const SMALL = 640;
+/** For a question about one part of the page. It goes up while we find out what they meant, so it has to be light. */
+export const ASKED = 768;
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
 export function capture(video: HTMLVideoElement, lies = 0, most = PHOTO) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");

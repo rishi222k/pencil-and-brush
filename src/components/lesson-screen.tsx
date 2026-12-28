@@ -76,7 +76,10 @@ function Camera({ s, at, front, looking, onTap, onShape, act }: { s: LessonState
   return (
     <Card at={at} front={front} live name={t.live} label={front ? "Make your page smaller" : "See your page bigger"} onTap={onTap} className="camera">
       <video ref={video} muted playsInline onLoadedMetadata={shape} onResize={shape} className={`absolute inset-0 size-full object-cover ${s.half ? "rotate-180" : s.facing ? "-scale-x-100" : ""}`} />
-      <span aria-hidden className="corners" data-eye={looking ? "looking" : s.view === "covered" ? "lost" : ""}><i /><i /><i /><i /></span>
+      <span aria-hidden className="corners" data-on={!s.focus} data-eye={looking ? "looking" : s.view === "covered" ? "lost" : ""}><i /><i /><i /><i /></span>
+      {s.focus && s.view !== "covered" && <svg aria-hidden className={`point ${s.half ? "rotate-180" : s.facing ? "-scale-x-100" : ""}`} viewBox={`0 0 ${s.focus.width} ${s.focus.height}`} preserveAspectRatio="xMidYMid slice">
+        <g key={`${s.focus.x} ${s.focus.y}`} transform={`translate(${s.focus.x * s.focus.width} ${s.focus.y * s.focus.height}) scale(${Math.min(s.focus.width, s.focus.height) * 0.12})`}>{[0, 90, 180, 270].map((turn) => <path key={turn} transform={`rotate(${turn})`} d="M-1-.45V-.7Q-1-1-.7-1H-.45" vectorEffect="non-scaling-stroke" />)}</g>
+      </svg>}
       {looking && <span aria-hidden className="sweep" />}
     </Card>
   );

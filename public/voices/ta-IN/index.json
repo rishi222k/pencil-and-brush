@@ -59,6 +59,14 @@
   "said": "நான் இங்கதான் இருக்கேன், உங்க page தெரியுது.",
   "file": "5ff109bf6739.mp3"
  },
+ "That's enough for this step. Say next when you're ready.": {
+  "said": "இந்த step-க்கு இது போதும். ready ஆனதும் next சொல்லுங்க.",
+  "file": "3b27d96b0e61.mp3"
+ },
+ "That was the last step. Say next when you want to finish.": {
+  "said": "அதுதான் last step. முடிச்சிடணும்னா next சொல்லுங்க.",
+  "file": "ff97cb93b403.mp3"
+ },
  "Draw the same light lines on your paper. Then match one square at a time.": {
   "said": "Paper-ல அதே light line-ங்க போடுங்க. அப்புறம் ஒன்னு ஒன்னா square match பண்ணுங்க.",
   "file": "d249ae831a9d.mp3"

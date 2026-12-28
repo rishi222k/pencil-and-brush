@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { isLang } from "@/lib/languages";
 import { admit, guarded, HttpError, pay, seat } from "@/server/http";
 import { PRICE } from "@/lib/prices";
-import { talk } from "@/server/talk";
+import { PAGE_SIZE, talk } from "@/server/talk";
 
 /** Vercel closes the connection when this runs out. The browser opens the next one before that, in a quiet moment. */
 export const maxDuration = 300;
@@ -15,7 +15,7 @@ const handleTalk = guarded(async (req) => {
   return upgradeWebSocket((ws) => {
     const leave = seat(who); if (!leave) return ws.close(4029, "limit");
     ws.on("close", leave); talk(ws, isLang(lang) ? lang : "en-IN", key, (rupees) => !pay(rupees, who));
-  }, { maxPayload: 16_384 });
+  }, { maxPayload: 2 * PAGE_SIZE + 1000 });
 });
 
 export async function GET(req: Request) {

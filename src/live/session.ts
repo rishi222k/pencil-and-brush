@@ -1,3 +1,4 @@
+import type { Coaching, Focus } from "./coaching.ts";
 import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
 import { differs, LINES, look, PAGE, way } from "./words.ts";
 import type { Down, Up } from "./wire.ts";
@@ -5,6 +6,7 @@ import type { Down, Up } from "./wire.ts";
 /** Whether what the microphone heard was only the app itself. */
 export function isEcho(heard: string, line: string) {
   const words = (t: string) => t.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean), said = new Set(words(line)), got = words(heard);
+  if (got.some(w => /^(?:stop|wait|ruko|ruk|रुको|बस|रुक|ठहरो)$/u.test(w) && !said.has(w))) return false;
   return got.length >= 3 && got.filter((w) => said.has(w)).length / got.length >= 0.7;
 }
 
@@ -23,8 +25,10 @@ export type Body = {
   hush: () => void;
   send: (m: Up) => void;
   /** Take a photo and compare it. Then call `looked`. Only needed when a vision model leads. */
-  look?: (id: number, step: number, more: { asked?: true; notice?: true; sure?: true; open?: string }) => void;
+  look?: (id: number, step: number, more: { asked?: true; notice?: true; sure?: true; retry?: true; open?: string }) => void;
   cancelLook?: (timedOut: boolean) => void;
+  reused?: (ready: boolean) => void;
+  point?: (focus: Focus, region?: number) => void;
   heard?: (text: string) => void;
   /** The words we were saying last, as they were spoken. */
   aloud?: () => string;
@@ -35,6 +39,8 @@ export type Body = {
   over: (ended: Ended) => void;
 };
 export type Drawing = { id: string; stages: { say: string }[]; done: string; page?: keyof typeof PAGE };
+/** Which pencil, and how to hold it, is never a question about their page, even right after one. */
+const PENCIL = /\b(?:pencil|eraser|rubber|[2-9]?[hb]b?)\b|पेंसिल|पेन्सिल|பென்சில்|పెన్సిల్|পেন্সিল|પેન્સિલ|ಪೆನ್ಸಿಲ್|പെൻസിൽ|ਪੈਨਸਿਲ|ପେନ୍ସିଲ/i;
 /** Longer than this without being sure what someone wants, and we take the safest guess. */
 const DOUBT = 900;
 /** After a sound with no words in it, how long to wait for words before going on with what was said before it. */
@@ -57,10 +63,17 @@ const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?
 /** Thanking us is not asking to go on, though Prism often takes it for that. */
 const THANKS = /^(?:(?:ok|okay|oh|great|nice|cool|अच्छा|ओके|achh?a) )?(?:thanks|thank you|थैंक यू|थैंक्स|शुक्रिया|धन्यवाद|shukriya|dhanyavaa?d)(?: so much| a lot| very much)?$/i;
 /** A direct request for feedback needs a fresh photo, even if classified as a general question. */
-const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|kaisa ban raha hai|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
+const FEEDBACK = /^(?:how (?:well )?am i doing(?: so far)?|how does (?:this|it|my drawing|my shading) look(?: now)?|(?:can you )?give me feedback|(?:ab )?kais[ai] (?:ban rah[ai]|lag rah[ai]|hai)(?: hai)?|(?:ab |ye |yeh )?(?:theek|thik|sahi) (?:hai|lag raha hai)(?: kya)?|(?:ek baar )?(?:dekh lo|check karo)|कैसा बन रहा है|अब कैसा लग रहा है)$/i;
+/** A provisional cue can start vision, never a reply or navigation. Other
+ * languages and phrasings still go through Prism on the complete transcript. */
+export function aboutPage(words: string) {
+  const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  return FEEDBACK.test(plain) || /\b(?:how does (?:this|it|my)|how am i doing|is (?:this|it|mine) (?:right|okay|correct|better)|look at (?:this|mine|my)|check (?:it|this|my)|kaisa (?:ban|lag))\b|कैसा (?:बन|लग)|सही (?:है|लग)|देखो (?:ये|मेरा)/i.test(plain);
+}
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
   const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  if (/^(?:(?:hey|please|arre|arey) )?(?:wait|stop|hold on|hang on|pause|one sec(?:ond)?|ruko|ruk jao|ek second|bas ruko|रुको|रुक जाओ|एक सेकंड)(?: please| zara| ना)?$/i.test(plain)) return { wants: "wait", sure: 1 };
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
   if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
   if (FEEDBACK.test(plain)) return { wants: "check", sure: 1 };
@@ -78,14 +91,16 @@ export class Session {
   /** What they meant, worked out while there was another sound. If that was only a noise, this still counts. */
   private held: Extract<Down, { t: "judged" }> | null = null;
   private body: Body; private lesson: Drawing;
-  constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0) {
-    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from }); this.mind = m; this.act(acts, m);
+  constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0, coaching: Coaching = "balanced") {
+    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from, coaching }); this.mind = m; this.act(acts, m);
   }
   tell(f: Fact) {
     if (this.finished) return;
     const was = this.mind, [m, acts] = decide(was, f, this.body.now());
+    if (f.t === "meant" && f.wants === "check" && was.prepared && !m.prepared &&
+        (m.asked?.id === was.prepared.id || m.glance?.id === was.prepared.id)) this.body.reused?.(!!was.prepared.result);
     if (was.looking && m.looking?.id !== was.looking.id && f.t !== "looked" && f.t !== "unseen") {
-      this.body.cancelLook?.(f.t === "tick" || f.t === "page");
+      this.body.cancelLook?.(!was.prepared && (f.t === "tick" || f.t === "page"));
     }
     this.mind = m; this.act(acts, was);
   }
@@ -93,12 +108,16 @@ export class Session {
   private act(acts: Act[], was: Mind) {
     const { body, lesson } = this, about = { lesson: lesson.id };
     for (const a of acts) {
-      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.asked && { asked: a.asked }), ...(a.notice && { notice: a.notice }), ...(a.sure && { sure: a.sure }), ...(a.open && { open: a.open }) });
+      if (a.do === "look") body.look?.(a.id, a.step, { ...(a.asked && { asked: a.asked }), ...(a.notice && { notice: a.notice }), ...(a.sure && { sure: a.sure }), ...(a.retry && { retry: a.retry }), ...(a.open && { open: a.open }) });
+      const hint = this.mind.hint;
+      if (hint?.focus && !this.mind.moving && (a.do === "tell" ? a.note : a.do === "play" ? a.line : "")?.endsWith(hint.tip)) {
+        body.point?.(hint.focus, hint.region);
+      }
       if (a.do === "hush") { body.hush(); if (this.live !== null) body.send({ t: "hush" }); this.live = null; }
       if (a.do === "show") body.show(a.step, a.step > was.step ? this.ended(was) : null);
       if (a.do === "play") { if (a.clip === "end") { this.finished = true; body.over(this.ended(was)); } body.play(a.id, a.clip, a.line ? [a.line] : this.sentences(a.clip, a.step, a.slip), a.slip); }
       if (a.do === "answer" || a.do === "tell") { this.live = a.id; body.live(a.id); }
-      if (a.do === "answer") body.send({ t: "answer", id: String(a.id), ...about, step: a.step, words: a.words, done: a.done, sure: a.sure, ...(a.slip && { off: { at: a.slip.cell ?? 4, way: way(a.slip) } }), ...(a.noticed && { noticed: a.noticed }), ...(a.view && { view: a.view }) });
+      if (a.do === "answer") body.send({ t: "answer", id: String(a.id), ...about, step: a.step, words: a.words, done: a.done, sure: a.sure, ...(a.slip && { off: { at: a.slip.cell ?? 4, way: way(a.slip) } }), ...(a.noticed && { noticed: a.noticed }), ...(a.view && { view: a.view }), ...(a.look && { look: a.look }) });
       if (a.do === "tell") body.send({ t: "tell", id: String(a.id), ...about, step: a.step, note: a.note, plain: a.plain });
     }
   }
@@ -120,18 +139,20 @@ export class Session {
   sounds(id: number) { this.tell({ t: "sounds", id }); }
   /** The live voice failed before it was done. */
   failed(id: number) { if (this.live === id) this.live = null; this.tell({ t: "failed", id }); }
-  /** An answer said that we would look. */
-  promised() { this.tell({ t: "promised" }); }
   /** The last sound of a line has left the speaker. */
   said(id: number) { if (this.live === id) this.live = null; this.tell({ t: "said", id }); }
   wire(up: boolean) { if (!up) { this.parts = []; this.forget(); this.live = null; this.held = null; } this.tell({ t: "wire", up }); }
   down(m: Down) {
+    if (m.t === "inspect" && this.mind.saying?.clip === "answer" && String(this.mind.saying.id) === m.id) {
+      return this.tell({ t: "meant", wants: "check", words: "" });
+    }
+    if (m.t === "prepare" && this.from === this.mind.step) return this.tell({ t: "prepare" });
     if (m.t === "heard") {
       this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); }
     if (m.t === "judged") {
-      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id }); }; // they pressed the button as well, so they have what they asked for
+      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       if (m.whole > 0.7 && m.sure > 0.7) return go(m.wants as Wants);
       this.forget = this.body.later(DOUBT, () => { if (!this.speaking) go(enough(m.wants, m.sure, m.whole) ? (m.wants as Wants) : otherwise(m.id, m.wants, m.whole)); });
     }

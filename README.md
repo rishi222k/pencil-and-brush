@@ -37,7 +37,7 @@ The first visit opens with three short screens: what it does, a hello out loud i
 3. Use the back camera above your paper, or choose **Front camera** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow is the main thing on the screen. What to draw now is in blue and draws itself again and again, so you can see how it goes. Your paper stays live in a small picture. When you ask how it looks, your paper comes to the front. If something could change, that part of the drawing comes closer. A soft glow shows who is talking: warm for you, blue for the app. [The drawing screen](docs/drawing-screen.md) explains what shows when.
 5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part of the drawing comes closer and draws itself again. It brings up at most two things a step by itself, and tells you when one got better.
-6. Say "next", "go back", "say that again", "is this right?", or ask anything. The lesson only moves when you say so.
+6. Say "next", "go back", "say that again", "is this right?", or ask anything. When a step is done and your hand has come to rest, it goes on by itself.
 
 Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
 
@@ -62,11 +62,13 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 
 ```mermaid
 flowchart TD
-    P["Paper and pencil"] --> C["Camera and motion detection in the browser"]
+    P["Paper and pencil"] --> C["Motion and settled page changes in the browser"]
+    C -->|New marks or erasures| D
     C -->|Selected still and step picture| V["Server /api/check · Gemma on Token Factory"]
     V -->|Which parts are there| D["Lesson decisions in the browser"]
     M["Microphone and local speech detection"] -->|Interrupt immediately| D
     M -->|Speech over WebSocket| T["Live talk server · Saaras and Prism"]
+    T -->|Possible visual question| C
     T -->|Words and intent| D
     D -->|Question and context| A["Sarvam 105B and Bulbul"]
     A -->|Streamed speech via talk server| S["Speaker and captions"]
@@ -75,7 +77,9 @@ flowchart TD
     D -->|Finish| L["Completion dates on this device"]
 ```
 
-[Room](src/lib/room.ts) selects the live lesson when a talk server is available. [Beside](src/live/beside.ts) connects the camera, sound and network to [Session](src/live/session.ts). [The decision rules](src/live/decide.ts) choose when to wait and when to help. Only the person moves the lesson on. A camera reply can affect only the active request on the current step. If the voice connection drops, the app retries and keeps the step and buttons available.
+[Room](src/lib/room.ts) selects the live lesson when a talk server is available. [Beside](src/live/beside.ts) connects the camera, sound and network to [Session](src/live/session.ts). [The decision rules](src/live/decide.ts) choose when to wait and when to help. The lesson can advance after a confirmed step and a pause. A tentative speech cue alone can never move it on. A camera reply can affect only the active request on the current step. If the voice connection drops, the app retries and keeps the step and buttons available.
+
+The [continuous coach guide](docs/continuous-coach.md) explains how the phone tracks strokes, how a partial transcript can start a silent comparison and how to replay the timing experiment. The microphone can interrupt speech while a camera request is running.
 
 The server holds the API key. [HTTP routes](src/server/http.ts) and the [talk relay](src/server/talk.ts) apply limits. The in-memory limits on a deployed instance do not provide a shared budget across instances.
 
@@ -162,7 +166,7 @@ The first version of the app used drawings from E. G. Lutz, [*What to Draw and H
 
 ## Privacy
 
-During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
+During a live lesson the server sends selected images and speech to Sarvam, and one picture of the finished page. For up to a minute on the current step the browser can hold one photo behind a verified suggestion and send it alongside a newer one to check progress. When you say something of three words or more, the browser also sends one photo of the page to our own server, so an answer never has to wait for it. The server passes it to Sarvam only if you ask about something on your page. It keeps the photo in memory until an answer, the next photo or the end of the connection, and never saves it. The last few lines of the talk, and things you told the coach about yourself, such as "I'm left-handed", go to Sarvam with a question. They are kept on your device for that lesson only. The app shows the final photo in memory. It saves completed drawing IDs and dates, and your pencils in this browser. The optional `?speed` download contains measurements and lesson settings only. It excludes images, audio, transcripts, device labels and credentials.
 
 While a lesson runs, the app counts what goes wrong, such as a look that took too long, a lamp shining on the page or a question that got no answer. It sends those counts to our own server's log so we can fix them. A note has the drawing, the step, the language, how long things took, and the kind of phone and browser, such as "iPhone, Safari". It never has photos, sound or anything anyone said, and nothing in it says who drew. The server only keeps names from [its own list](src/server/note.ts) and numbers, whatever a browser sends.
 
