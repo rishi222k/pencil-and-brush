@@ -20,6 +20,8 @@ export class Sound {
     l.gain.gain.setTargetAtTime(0, this.out.currentTime, 0.008); setTimeout(() => { l.parts.forEach((s) => { try { s.stop(); } catch { /* it had already ended */ } }); l.gain.disconnect(); }, 40);
   }
   get busy() { return this.out.currentTime < this.until; }
+  /** Seconds until it is quiet. */
+  get left() { return Math.max(0, this.until - this.out.currentTime); }
   loud() { this.meter.getFloatTimeDomainData(this.wave); let e = 0; for (const v of this.wave) e += v * v; return Math.sqrt(e / this.wave.length); }
   chime() {
     const c = this.out, t = c.currentTime;
@@ -33,7 +35,8 @@ export async function microphone(stream: MediaStream, on: (x: Float32Array) => v
   const c = new AudioContext({ sampleRate: 16000 });
   const code = URL.createObjectURL(new Blob([`registerProcessor("twenty",class extends AudioWorkletProcessor{b=new Float32Array(320);n=0;process([[x]]){if(x)for(const v of x){this.b[this.n++]=v;if(this.n===320){this.port.postMessage(this.b.slice());this.n=0}}return true}})`], { type: "text/javascript" }));
   try { await c.audioWorklet.addModule(code); } finally { URL.revokeObjectURL(code); }
-  const tap = new AudioWorkletNode(c, "twenty"); tap.port.onmessage = ({ data }) => on(data); c.createMediaStreamSource(stream).connect(tap); void c.resume();
-  return () => { tap.port.onmessage = null; void c.close().catch(() => {}); };
+  const tap = new AudioWorkletNode(c, "twenty"); tap.port.onmessage = ({ data }) => on(data); c.createMediaStreamSource(stream).connect(tap);
+  const wake = () => { if (document.visibilityState === "visible") void c.resume().catch(() => {}); }; wake(); document.addEventListener("visibilitychange", wake); // a phone call stops it
+  return () => { document.removeEventListener("visibilitychange", wake); tap.port.onmessage = null; void c.close().catch(() => {}); };
 }
 export const toRaw = (x: Float32Array) => Int16Array.from(x, (v) => Math.max(-32768, Math.min(32767, v * 32767))).buffer as ArrayBuffer;

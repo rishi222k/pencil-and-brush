@@ -153,6 +153,13 @@ test("a request we turn away ourselves uses up nobody's money", async () => {
   const one = visitor("1.0.1.9"); for (let i = 0; i < 40; i++) { expect((await one(say, { text: "a".repeat(9000), lang: "hi-IN" })).status).toBe(400); wait(MINUTE); } // 120 rupees, if they counted
   expect(paid).toBe(0); expect(await spend(one, 1)).toBe(1);
 });
+test("when Sarvam has no credits left, or says too many, a look is turned away and their page is not blamed", async () => {
+  const look = { lesson: "eye", step: 0, seen: "data:image/jpeg;base64,AAAA", paper: "data:image/jpeg;base64,AAAA", live: true }, one = visitor("1.0.3.1");
+  for (const [status, ours] of [[402, 429], [429, 429], [500, 502]] as const) {
+    vi.stubGlobal("fetch", async () => Response.json({ error: { message: "No credits available.", code: "insufficient_quota_error" } }, { status }));
+    const r = await one(check, look); expect(r.status).toBe(ours); expect((await r.json()).error).toBe(`Sarvam returned ${status}`); wait(MINUTE);
+  }
+});
 test("one visitor holds three live connections at most, and letting go makes room again", () => {
   const who = { visitor: "a", network: "n" }, mine = [seat(who), seat(who), seat(who)]; expect(mine.every(Boolean)).toBe(true); expect(seat(who)).toBeNull();
   mine[0]!(); mine[0]!(); expect(seat(who)).not.toBeNull(); expect(seat(who)).toBeNull(); // letting go twice counts once

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { begin, decide, RULES, type Fact } from "@/live/decide";
+import { begin, decide, RULES, waits, type Fact } from "@/live/decide";
 import { Hands, PageChanges } from "@/live/hands";
 import { aboutPage } from "@/live/session";
 
@@ -222,4 +222,15 @@ it("looks at the page to answer about one part of it, and for what they ask righ
 it("still checks the whole step when they ask how it is going, and can't look without a camera", () => {
   const l = lesson(); expect(l.at(5000, check).some((a) => a.do === "look")).toBe(true);
   const [blind] = begin(3, 0); expect(decide(blind, mine("Is my left ear okay?", true), 5000)[1].some((a) => a.do === "answer" && a.look)).toBe(false);
+});
+
+it("only promises to move on by itself when it will", () => {
+  // No photo gets through: after three it says how to go on, and one that does brings the promise back.
+  const { at, state } = lesson(); let now = 1100; const miss = () => { for (let k = 0; k < 400; k++) { now += 100; const look = at(now).find((a) => a.do === "look"); if (look) return at((now += 50), { t: "unseen", id: (look as { id: number }).id }); } throw new Error("never looked"); };
+  expect(waits(state())).toBe(false); miss(); miss(); expect(waits(state())).toBe(false); miss(); expect(waits(state())).toBe(true);
+  for (let k = 0; k < 400 && state().misses; k++) { now += 100; const look = at(now).find((a) => a.do === "look"); if (look) at((now += 50), result((look as { id: number }).id)); }
+  expect(waits(state())).toBe(false);
+  // They came back to a finished step: it waits for them to change something.
+  const [back] = begin(3, 0, { sees: true, from: 1, again: true }); expect(waits(back)).toBe(true);
+  const [one] = decide(back, { t: "hand", moving: true }, 5000), [two] = decide(one, { t: "hand", moving: false }, 9000); expect(waits(two)).toBe(false);
 });

@@ -7,7 +7,7 @@ import { post } from "@/lib/api";
 import { BUTTONS } from "@/lib/lesson-text";
 import { CATEGORIES, drawing, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
 import { pageText } from "@/lib/page-text";
-import { pick, type Progress } from "@/lib/progress";
+import { goingOn, pick, type Progress } from "@/lib/progress";
 import { byWords, type Found } from "@/lib/wishes";
 import { Go, MicButton, useSaying } from "./saying";
 import { Desk } from "./sketch";
@@ -55,8 +55,8 @@ const LIMITS = { most: 10_000, pause: 1100, patience: 6000 };
 const PATIENCE = 4500;
 
 /** One line where they say or type what they want to draw, and the drawing that is offered: ours at first, and then the one that fits. */
-function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang; live: boolean; onPick: (d: Drawing) => void }) {
-  const t = pageText(lang), next = pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
+function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang; live: boolean; onPick: (d: Drawing, step?: number) => void }) {
+  const t = pageText(lang), open = goingOn(progress), next = open?.drawing ?? pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
   const [wish, setWish] = useState(""), [asked, setAsked] = useState(""), [found, setFound] = useState<Found | null>(null), [says, setSays] = useState(""), [finding, setFinding] = useState(false);
   const box = useRef<HTMLInputElement>(null), turn = useRef<AbortController | null>(null);
   const show = (words: string, f: Found | null) => { setWish(words); setAsked(words); setFound(f ?? byWords(words)); };
@@ -72,8 +72,8 @@ function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang
     if (turn.current !== mine || (mine.signal.aborted && mine.signal.reason !== "late")) return; // they have moved on
     setFinding(false); show(words, r?.found ?? null);
   };
-  const [first, ...others] = (found?.drawings ?? []).flatMap((id) => drawing(id) ?? []), d = first ?? next;
-  const above = found ? (found.fits ? t.fits : t.notYet) : progress.done[d.id] ? "Draw it again" : begun ? "Next for you" : "Start here", waiting = finding || saying.now === "sent";
+  const [first, ...others] = (found?.drawings ?? []).flatMap((id) => drawing(id) ?? []), d = first ?? next, going = first ? null : open; // a lesson they were in the middle of is offered first, until they ask for something else
+  const above = found ? (found.fits ? t.fits : t.notYet) : going ? `Step ${going.step + 1} of ${d.stages.length}` : progress.done[d.id] ? "Draw it again" : begun ? "Next for you" : "Start here", waiting = finding || saying.now === "sent";
   const hint = saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (live ? t.wish : t.wishTyped);
   return (
     <div className="space-y-5">
@@ -84,11 +84,11 @@ function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang
           {(!live || (wish.trim() && wish.trim() !== asked)) ? <Go label={BUTTONS.find} busy={finding} /> : <MicButton saying={saying} label={BUTTONS.sayWish} />}
         </form>
         <div className="rounded-3xl bg-card" aria-busy={waiting}>
-          <button type="button" onClick={() => onPick(d)} className="group flex w-full items-center gap-4 rounded-3xl p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <button type="button" onClick={() => onPick(d, going?.step)} className="group flex w-full items-center gap-4 rounded-3xl p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Growing key={d.id} drawing={d} className="size-32 shrink-0 rounded-2xl md:size-40" />
             <span className="min-w-0 flex-1 space-y-3">
               <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block font-heading text-3xl font-medium tracking-tight">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
-              <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{BUTTONS.start}</span>
+              <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{going ? "Carry on" : BUTTONS.start}</span>
             </span>
           </button>
           {/* It opens once, with the answer. Nothing moves while they wait for it. */}
@@ -105,7 +105,7 @@ function Wish({ progress, lang, live, onPick }: { progress: Progress; lang: Lang
 }
 
 /** Everything at once: what they want to draw, with one suggestion, then the whole catalog by category. */
-export function Home({ progress, lang, own, live, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; onPick: (d: Drawing) => void; onSetup: () => void; onHow: () => void }) {
+export function Home({ progress, lang, own, live, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; onPick: (d: Drawing, step?: number) => void; onSetup: () => void; onHow: () => void }) {
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">

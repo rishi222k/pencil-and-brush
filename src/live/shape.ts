@@ -21,14 +21,17 @@ export const SHAPE_LINES: string[] = [...Object.values(SHAPE).flatMap((p) => [p.
 export const LIMIT = { pair: 19, both: 28, apart: 26, lean: 17, dip: 18 };
 /** The angle of a line, and how far two of them are apart. */
 const angle = ([x, y]: Corner, [u, v]: Corner) => (Math.atan2(v - y, u - x) * 180) / Math.PI, apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
-/** What does not hold together, the first thing to change first. Null if they are not the corners of anything. */
-export function boxShape(c: Corners): (keyof typeof SHAPE)[] | null {
+/** The model places a corner to about a hundredth of the photo. On a small drawing that alone can tilt a side by ten degrees or more. */
+const MISS = 0.01;
+/** What does not hold together, the first thing to change first. Null if they are not the corners of anything. `wide`: the longer side of the photo. A lopsided top has to stand out from what a misplaced corner could do. */
+export function boxShape(c: Corners, wide = 0): (keyof typeof SHAPE)[] | null {
   const { top_left: l, top_back: b, top_right: r, top_front: f, bottom_left: dl, bottom_front: df, bottom_right: dr } = c;
-  const long = (p: Corner, q: Corner) => Math.hypot(p[0] - q[0], p[1] - q[1]), wide = long(l, r);
-  if (![l, b, r, f, dl, df, dr].flat().every(Number.isFinite) || wide < 40 || [long(l, b), long(b, r), long(r, f), long(f, l), long(l, dl), long(r, dr)].some((s) => s < wide * 0.12)) return null;
+  const long = (p: Corner, q: Corner) => Math.hypot(p[0] - q[0], p[1] - q[1]), across = long(l, r);
+  if (![l, b, r, f, dl, df, dr].flat().every(Number.isFinite) || across < 40 || [long(l, b), long(b, r), long(r, f), long(f, l), long(l, dl), long(r, dr)].some((s) => s < across * 0.12)) return null;
   const one = apart(angle(l, b), angle(f, r)), two = apart(angle(b, r), angle(l, f)), level = angle(l, r), down = [angle(l, dl), angle(f, df), angle(r, dr)].map((a) => a - level - 90);
   const spread = Math.max(...down) - Math.min(...down), lean = Math.abs(down.reduce((s, a) => s + a, 0) / 3), dip = angle(dl, df) - angle(df, dr), found: (keyof typeof SHAPE)[] = [];
-  if (Math.max(one, two) > LIMIT.pair || one + two > LIMIT.both) found.push("top");
+  const could = (side: number) => (Math.atan((MISS * wide) / side) * 180) / Math.PI, a = could(Math.min(long(l, b), long(f, r))), z = could(Math.min(long(b, r), long(l, f)));
+  if (one - a > LIMIT.pair || two - z > LIMIT.pair || one + two - Math.hypot(a, z) > LIMIT.both) found.push("top");
   if (dip < -LIMIT.dip / 2) found.push("short"); else if (dip < LIMIT.dip) found.push("flat");
   if (spread > LIMIT.apart && !found.includes("short")) found.push("apart"); else if (lean > LIMIT.lean) found.push("lean");
   return found;

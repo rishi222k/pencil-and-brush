@@ -105,7 +105,7 @@ test("a recording that is turned away costs nothing", async () => {
   for (let i = 0; i < 3; i++) await send(caption, { audio: "A".repeat(100_000), lesson: "pear" }, { "x-forwarded-for": who.network }); expect(pay(0.04, who)).toBeNull();
 });
 
-test.each([[402, 502], [429, 429], [500, 502]])("when Sarvam answers %i, both say so and none of their words are in the log", async (status, ours) => {
+test.each([[402, 429], [429, 429], [500, 502]])("when Sarvam answers %i, both say so and none of their words are in the log", async (status, ours) => {
   fail = status; answer = { error: { message: "No credits. You sent: secret words for Amma" } };
   expect((await send(caption, { audio: recorded(1), lesson: "pear" })).status).toBe(ours); expect((await send(wish, { audio: recorded(1) })).status).toBe(ours);
   expect(await send(wish, { text: "secret words" })).toEqual({ status: 200, json: { words: "secret words", found: null } });

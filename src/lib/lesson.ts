@@ -46,6 +46,8 @@ export type LessonState = {
   talk: Said[];
   /** This step is there, and we said how to go on. */
   ready: boolean;
+  /** For now the next step won't begin by itself, so the screen says how to go on instead. */
+  stays?: boolean;
   /** Which strokes the drawing shows: one part of the step, or all of it. They play again when `n` changes. */
   show: { part: number | null; n: number };
   /** A quiet message from the app. */
@@ -69,6 +71,8 @@ export type LessonState = {
   micLimit?: boolean;
   /** What the paper is compared with: the picture of this step. */
   seen: string | null;
+  /** Our server is turning looks away for now, because many people draw at once or a limit is full. It cannot move on by itself, so the screen asks them to say next. */
+  turnedAway?: boolean;
   /** The finished paper. */
   shot: string | null;
   /** What works in the finished drawing, and one thing to try. "looking" until the answer is here, and null when there is none. */

@@ -89,10 +89,21 @@ export class LessonMic {
   }
 }
 
+export const NO_CAMERA = "I can't see without the camera, so tap Next after each part.";
+const facing = (camera: PhoneCamera, phone: boolean) => ({ facingMode: phone ? camera : "user", width: { ideal: 1280 }, height: { ideal: 720 } });
+/** The camera can be taken away in the middle: another app wants it, or its cable comes out. Says so, and opens it again as soon as the page is in front. The microphone is left alone. */
+export function keepCamera(stream: MediaStream | null, camera: PhoneCamera, gone: () => boolean, on: { lost: () => void; back: (s: MediaStream) => void }) {
+  stream?.getVideoTracks()[0]?.addEventListener?.("ended", async () => {
+    if (gone()) return; on.lost();
+    if (document.visibilityState !== "visible") await new Promise<void>((ok) => { const seen = () => { if (document.visibilityState !== "visible") return; document.removeEventListener("visibilitychange", seen); ok(); }; document.addEventListener("visibilitychange", seen); });
+    if (gone()) return; const s = await navigator.mediaDevices.getUserMedia({ video: facing(camera, matchMedia("(pointer: coarse)").matches), audio: false }).catch(() => null); if (!s) return;
+    if (gone()) return s.getTracks().forEach((t) => t.stop()); on.back(s); keepCamera(s, camera, gone, on);
+  }, { once: true });
+}
+
 /** Both lessons use the same stand position. A missing microphone should still leave a working camera. */
 export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstraints | false, gone: () => boolean) {
-  const phone = matchMedia("(pointer: coarse)").matches, facingMode = phone ? camera : "user";
-  const video = { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } };
+  const phone = matchMedia("(pointer: coarse)").matches, video = facing(camera, phone), { facingMode } = video;
   let stream: MediaStream | null = null;
   audioMode(audio ? "auto" : "playback");
   try {
@@ -109,7 +120,7 @@ export async function openCamera(camera: PhoneCamera, audio: MediaTrackConstrain
   const torch = (track?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch ? false : null;
   const mic = stream?.getAudioTracks().length ? true : null;
   const notes: string[] = [];
-  if (!stream) notes.push("I can't see without the camera, so tap Next after each part.");
+  if (!stream) notes.push(NO_CAMERA);
   else {
     if (phone && actual && actual !== facingMode) notes.push(`I'm using the ${front ? "front" : "back"} camera. Check your paper is in view.`);
     if (audio && !mic) notes.push(NO_MIC);

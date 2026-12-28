@@ -11,7 +11,7 @@ import { LIVE, type Near } from "@/live/books";
 import { boxShape, CORNERS, SHAPE, type Corners } from "../live/shape";
 import { GRID, ABOUT, NOTICE_KEYS, noticing, identifying, IDENTIFY_KEYS, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
-import { friendly, ours, toTranslate } from "./lines";
+import { endsInOurs, friendly, ours, toTranslate } from "./lines";
 import { LINES } from "@/live/words";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
@@ -34,7 +34,8 @@ async function request(path: string, body: FormData | object, signal: AbortSigna
   }
   if (!r.ok) {
     console.error("sarvam", path, r.status, quiet ? "" : (await r.text()).slice(0, 400));
-    throw new HttpError(r.status === 429 ? 429 : 502, `Sarvam returned ${r.status}`);
+    // 429 is "too many just now" and 402 is "no credits left". Both are a no that their page is not to blame for, and asking again at once would not help. The lesson hears both as a look that was turned away.
+    throw new HttpError(r.status === 429 || r.status === 402 ? 429 : 502, `Sarvam returned ${r.status}`);
   }
   return r;
 }
@@ -49,7 +50,8 @@ const discreet = async <T>(path: string, body: FormData | object, ms: number) =>
 /** Everything the app says is already written in each language. Anything else goes through Sarvam's Mayura, in its everyday spoken style. */
 export async function translate(text: string, lang: Lang) {
   if (lang === "en-IN") return text; const own = ours(text, lang); if (own) return own;
-  return friendly((await call<{ translated_text: string }>("/translate", toTranslate(text, lang))).translated_text, lang);
+  const half = endsInOurs(text, lang), said = friendly((await call<{ translated_text: string }>("/translate", toTranslate(half?.made ?? text, lang))).translated_text, lang);
+  return half ? `${said} ${half.own}` : said;
 }
 
 /** Bulbul: the app's voice. Returns base64 WAV, once all of it has been made. */
@@ -120,6 +122,10 @@ const INTENTS = {
 };
 export type Intent = keyof typeof INTENTS;
 type Choice<T extends string> = { choice: T; probabilities: Record<string, number> };
+
+/** Clef: Sarvam's model for choosing between answers we wrote. It looks at pictures too, takes a third of a second and never makes up a word. */
+export const compared = async (state: Record<string, string>, images: string[], questions: Record<string, object>, ms: number) =>
+  (await call<{ answers: Record<string, Choice<string> | undefined> }>("/v2/systemone", { model: "clef", state, images, questions }, ms)).answers;
 
 /** Prism: what did they mean? It also lets the app ignore other people in the room. */
 export async function intent(heard: string, instruction: string) {
@@ -201,12 +207,14 @@ Say "yes" only if it is plainly so${picture ? ", about as clear as in image 1" :
 }
 
 
-/** Where the corners of their box really are, and what does not hold together. Null when they can't be made out. */
-export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | null> {
+/** Where the corners of their box really are, and the longer side of the photo. */
+export async function corners(paper: string) {
   const size = { type: "number" }, { default: sharp } = await import("sharp"), { width = 0, height = 0 } = await sharp(Buffer.from(paper.slice(paper.indexOf(",") + 1), "base64"), { limitInputPixels: 4_000_000 }).metadata();
   const o = await glance<Record<string, number>>(`This is a photo of a beginner's pencil drawing of a box, seen from a corner and a little from above. The top is a four-sided shape with a left, a back, a right and a front corner. Three lines go down from the left, front and right corners. Give the spot of each corner as it is really drawn, not where it should be. Bottom corners are where the three lines going down end. x and y from 0 to 1000, left to right and top to bottom.`, paper, Object.fromEntries(CORNERS.flatMap((c) => [[`${c}_x`, size], [`${c}_y`, size]])), 4000);
-  return boxShape(Object.fromEntries(CORNERS.map((c) => [c, [(o[`${c}_x`] * width) / 1000, (o[`${c}_y`] * height) / 1000]])) as Corners);
+  return { at: Object.fromEntries(CORNERS.map((c) => [c, [(o[`${c}_x`] * width) / 1000, (o[`${c}_y`] * height) / 1000]])) as Corners, wide: Math.max(width, height) };
 }
+/** What does not hold together in their box. Null when its corners can't be made out. */
+export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | null> { const { at, wide } = await corners(paper); return boxShape(at, wide); }
 /** The Box is measured in the step that draws its lines. */
 const boxed = (d: Drawing, step: number) => d.id === "box" && step === 0;
 
