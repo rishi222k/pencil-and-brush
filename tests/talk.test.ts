@@ -62,6 +62,12 @@ test("the live voice speaks the same calm way as the recorded sentences", async 
   const { model, ...how } = VOICE["hi-IN"]; expect(model).toBe("bulbul:v4-flash"); expect(how).toEqual({ speaker: "sanchita_enhi_companion", temperature: 0.2, pace: 0.92 });
   const c = await call(); expect(setup).toMatchObject({ language_code: "hi-IN", ...how }); c.w.close();
 });
+test("\"which side do you mean?\" gets the way their paper lies, and the sentence they cut off", async () => {
+  for (const [lesson, edge] of [["ball", "a long edge is nearest to them"], ["pear", "a short edge is nearest to them"]]) {
+    asked.length = 0; const c = await call(), said = `Turn your paper (${lesson}).`; c.send({ t: "answer", id: "7", lesson, step: 0, words: "Which side do you mean?", done: null, sure: false, said }); await c.until("spoken");
+    const sent = JSON.stringify(asked); expect(sent).toContain(edge); expect(sent).toContain(said); c.w.close();
+  }
+});
 test("a tentative visual question starts one silent check, and unfinished words only go to the screen", async () => {
   const c = await call();
   for (const text of ["how", "how does this", "how does this look"]) ears!.send(JSON.stringify({ event: "transcript.partial", text }));

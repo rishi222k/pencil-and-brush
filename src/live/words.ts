@@ -22,6 +22,8 @@ export const LINES: Record<Exclude<Clip, "step" | "help" | "end">, string> = {
 };
 /** Said once, before the first step: which way the paper goes. The picture fits best like that, and there is room for its shadow. */
 export const PAGE = { upright: "Keep your paper upright for this one, and use most of the page.", sideways: "Turn your paper sideways for this one, and use most of the page." };
+/** What "sideways" and "upright" mean, for when they ask which way or which side. */
+export const LIES = { upright: "Their paper stands upright: a short edge is nearest to them.", sideways: "Their paper lies sideways: a long edge is nearest to them, so it is wider than it is tall." };
 const WAY: Record<string, string> = { up: "sits a little higher", down: "sits a little lower", left: "sits a little further left", right: "sits a little further right", other: "runs a little differently" };
 const PLACES = ["near the top left", "at the top", "near the top right", "on the left", "in the middle", "on the right", "near the bottom left", "at the bottom", "near the bottom right"];
 /** Somewhere they can find on the paper with their eyes: which part of their own drawing. */

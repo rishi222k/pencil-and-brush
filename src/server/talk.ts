@@ -9,7 +9,7 @@ import { LIVE } from "../live/books.ts";
 import { termsFor } from "../live/terms.ts";
 import type { Past } from "../live/memory.ts";
 import { misfit, partFocus, SIZING, sizing } from "../live/size.ts";
-import { answering, asked, CANNOT_TELL, differs, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
+import { LIES, answering, asked, CANNOT_TELL, differs, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { endsInOurs, friendly, ours, SIZE_LINES, toTranslate } from "./lines.ts";
 import { reservePhotos } from "./photos.ts";
@@ -270,7 +270,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have), TIPS_IN[lang as Lang]), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), asked(ago, question));
+      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${LIES[book.page ?? "upright"]} ${ABOUT_PENCILS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), asked(ago, question));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
