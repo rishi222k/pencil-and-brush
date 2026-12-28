@@ -50,7 +50,7 @@ function More({ s, canLook, have, act }: { s: LessonState; canLook: boolean; hav
             <Button variant="secondary" className={item} onClick={then(act.toggleGrid)} aria-pressed={s.grid}><Grid3x3 />{t.grid}<State on={s.grid} /></Button>
             {s.torch !== null && <Button variant="secondary" className={item} onClick={then(act.toggleTorch)} aria-pressed={s.torch}><Flashlight />{t.light}<State on={s.torch} /></Button>}
           </div>
-          <Dialog.Close render={<Button variant="ghost" className="h-11 w-full text-base text-muted-foreground" />}>{read("Close")}</Dialog.Close>
+          <div className="sticky -bottom-5 -mx-5 -mb-5 bg-card px-5 pb-5"><Dialog.Close render={<Button variant="ghost" className="h-11 w-full text-base text-muted-foreground" />}>{read("Close")}</Dialog.Close></div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
@@ -123,7 +123,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
   const [chosen, setChosen] = useState<{ what: Place | "finished"; over: string } | null>(null), over = `${auto} ${s.step}`, pick = chosen?.over === over ? chosen.what : auto, front = pick === "camera" && !camera ? "drawing" : pick, choose = (what: Place | "finished") => () => setChosen({ what, over });
   const steps = s.drawing.stages.length, opening = moment === "opening", connecting = s.status === "connecting", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
   const words = scene.words === "line up" ? (camera ? t.lineUp : t.wait) : scene.words === "look" ? t.look : read((scene.words === "line" && aloudOf(s)) || nowOf(s)) || t.wait;
-  const state = opening ? "" : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? t.sayNext : talks ? t.micOn : "");
+  const state = opening ? "" : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen ? t.movesOn : t.sayNext) : talks ? t.micOn : "");
   return (
     <main ref={main} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson">
       <Glow turn={glow} loud={act.loud} />

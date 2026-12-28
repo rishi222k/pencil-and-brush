@@ -40,9 +40,9 @@ Try the first pear step with correctly overlapping circles and then a visible ga
 From [what a first-time tester ran into](https://github.com/rishi222k/pencil-and-brush/issues/50) on 27 December:
 
 - **A shaking phone isn't a hand.** The lesson waits for the hand to rest, but a phone held in the hand moves the whole picture, so the hand never seemed to. [Hands](../src/live/hands.ts) now lines up each frame with the one before and counts only what moved apart from the phone. It also compares with the page about a second ago, because a slow, careful line changes too little between two frames.
-- **It goes on when the hand has rested for 2.5 seconds.** In a film of someone drawing, the longest pause in the middle of a step was 2 seconds. If they draw on, the step stays, and after 20 seconds it tells them once how to go on. They hear that too when the hand rests on the drawing and hides it.
+- **It goes on by itself, and never asks for "next".** After the kind word it waits until the hand has been still for about two and a half seconds. A hand on the page doesn't hold it back. If the hand never rests, the next step still comes after 8 seconds, or 12 on a shaded step, and at most twice that while new marks appear.
 - **Done stays done.** Once it has said that a step is there, a later photo can't take that back, and it doesn't ask for the same thing again. What could still be better comes up in the look back at the end. A question about one part still gets an honest answer from the page, and so does a step they went back to.
-- **The last step says so**, and how to finish. Then there are 8 seconds to go on drawing, and the hand has to rest for 4 before the lesson ends.
+- **The last step closes the drawing by itself**, after a rest of about three and a half seconds. It stays open for as long as new marks appear, and one tap on the last page goes back to it.
 
 | Seen as moving | Before | Now |
 | --- | ---: | ---: |

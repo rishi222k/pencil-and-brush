@@ -30,7 +30,7 @@ The longer version is in [docs/intent.md](docs/intent.md).
 
 ## How it goes
 
-The first visit opens with three short screens: what it does, a hello out loud in any of the 11 languages, and how it sees your page. **Start drawing** then goes straight to the first warm-up. **How it works**, under the catalog, opens them again.
+The first visit opens with three short screens: what it does, a hello out loud in any of the 11 languages, and how it sees your page. Then you are on the page with every drawing, and you choose. On a phone the three screens are a sheet you can swipe away. **How it works**, under the catalog, opens them again.
 
 1. Pick any drawing. They are all on one page, by category, and each says if it is easy, medium or hard. **Shading 101** is six short warm-ups: lines, solid shapes and perspective, all with lines only, then shades, a box and a ball. **People** is heads from three angles, a hand and a dancing body. **Figures** are a pear, a feather, a shell and an eye. You can start anywhere. [Why this order](docs/path.md).
 2. Pick your language and camera, and tick the pencils you have, so the tips are about those. One HB is enough. Other languages show in English letters at first, like "halke haath se", and one tap brings back their own script.

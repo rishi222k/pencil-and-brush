@@ -60,13 +60,13 @@ There is one moment at a time.
 | --- | --- | --- | --- |
 | The camera starts | Your page | Line up your page | |
 | It says what to draw | The drawing | The step | |
-| You draw | The drawing, drawing itself again and again | The step | Listening. Say next when you're done |
+| You draw | The drawing, drawing itself again and again | The step | Listening. I'll move on when it's done |
 | You talk | Stays as it was | The step, faded | Your words |
 | It thinks | Stays as it was | The step, faded | Your words, and Thinking under them |
 | You asked, and it looks | Your page, with blue corners | Let me take a look | |
 | It talks about your page. Whatever it says after a look is about your page | Your page | What it says | |
 | It says what to change | Your page for 1.8 seconds, then the drawing, close up on that part | What to change | |
-| You change it | The drawing, close up on that part | What to change | Listening. Say next when you're done |
+| You change it | The drawing, close up on that part | What to change | Listening. I'll move on when it's done |
 | It answers anything else | The drawing | The answer, and then back to what you were doing | |
 
 When two things happen at once, the first of these wins: the camera starts, you talk, it looks, it talks, it thinks, something to change, you draw.

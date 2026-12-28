@@ -196,6 +196,9 @@ export class Lesson {
   back = () => { this.voice?.chime(); this.set({ note: "" }); this.go(Math.max(0, this.state.step - 1)); };
   /** The learner moves on by themselves. */
   next = () => { this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1); };
+  /** On the last page: no more talking, or the last sentence again. */
+  quiet = () => { this.saying++; this.voice?.stop(); this.set({ talking: false }); };
+  replay = () => { this.voice?.unlock(); this.announce(this.state.drawing.done); };
   repeat = () => { this.voice?.unlock(); this.strokes(); this.announce(this.state.drawing.stages[this.state.step].say, "task"); };
   /** Plays the strokes on the drawing once more. */
   private strokes() { this.set({ show: { part: null, n: this.state.show.n + 1 } }); }

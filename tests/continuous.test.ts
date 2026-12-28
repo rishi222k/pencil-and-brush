@@ -149,7 +149,7 @@ it("tells a phone that moved a little from a new mark", () => {
   }
 });
 
-/** Seconds until a finished step moves on, or they hear how to go on, when something moves and the page seems to change every so often. */
+/** Seconds until a finished step moves on, when something moves and the page seems to change every so often. */
 function finishing(every: number, vision = 900, there: (look: number) => boolean = () => true) {
   let [mind] = begin(3, 0, { sees: true }), looks = 0; const later: [number, Fact][] = [[1000, { t: "said", id: mind.id }]];
   for (let t = 0; t <= 120_000; t += 50) {
@@ -162,7 +162,6 @@ function finishing(every: number, vision = 900, there: (look: number) => boolean
       const [next, acts] = decide(mind, f, t); mind = next;
       for (const a of acts) {
         if (a.do === "play" || a.do === "tell") later.push([t + 1500, { t: "said", id: a.id }]);
-        if (a.do === "play" && a.clip === "enough") return t / 1000;
         if (a.do === "look") { const yes = there(looks++); later.push([t + vision, { t: "looked", id: a.id, view: "clear", there: yes, done: yes ? 1 : 0.5, off: null, note: "It is all there." }]); }
       }
     }

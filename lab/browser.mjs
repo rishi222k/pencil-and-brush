@@ -247,6 +247,34 @@ test("a tip survives losing the voice, and the look at the finished drawing show
   assert.equal(await page.getByText("What to work on").count(), 0);
 });
 
+/** Whole, on the screen, and what a tap there would reach. */
+const inReach = (page, name) => button(page, name).evaluate(b => { const r = b.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 && b.contains(at); });
+for (const view of [{ width: 360, height: 640 }, phone, laptop]) {
+  test(`the first visit ends on every drawing, and the main buttons stay in reach at ${view.width}×${view.height}`, async t => {
+    const { page, network } = await visit(t, view), keep = name => process.env.QA_SHOTS ? page.screenshot({ path: `${process.env.QA_SHOTS}/${view.width}x${view.height}-${name}.png` }) : null;
+    await button(page, "How it works").click(); await page.waitForTimeout(700); await keep("intro-1");
+    await button(page, "Get started").click(); await page.waitForTimeout(500); await keep("intro-2");
+    await button(page, "Sounds good").click(); await page.waitForTimeout(700); await keep("intro-3");
+    assert.ok(await inReach(page, "Choose what to draw"));
+    await button(page, "Choose what to draw").click(); await page.getByRole("dialog").waitFor({ state: "detached" });
+    await page.getByRole("heading", { name: "What do you want to draw today?" }).waitFor(); assert.equal(await page.locator("main.lesson").count(), 0); await keep("home");
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await page.waitForTimeout(400); await keep("setup");
+    assert.ok(await inReach(page, "Begin"));
+    await button(page, "Begin").click(); await atStep(page, 1);
+    const review = { good: ["The shape is there. Narrow at the top, wide at the bottom.", "The lines are light and sure."], next: ["Try a middle layer.", "The shading runs over the edges."], match: 60 };
+    network.review = { back: review, said: review };
+    await finish(page, 5); await page.getByText(review.next[1]).waitFor();
+    // While it talks there is one tap for quiet, and nothing more is said after it.
+    await button(page, "Stop").waitFor(); await keep("done"); await button(page, "Stop").click(); await button(page, "Replay").waitFor();
+    const clips = await page.evaluate(() => window.clipCount); await page.waitForTimeout(2500); assert.equal(await page.evaluate(() => window.clipCount), clips);
+    await button(page, "Replay").click(); await button(page, "Stop").waitFor();
+    for (const name of ["All drawings", "Back to the last step"]) assert.ok(await inReach(page, name), name);
+    await page.evaluate(() => scrollTo(0, 1e6)); await keep("done-end");
+    for (const name of ["All drawings", "Back to the last step"]) assert.ok(await inReach(page, name), name);
+    await button(page, "All drawings").click(); await page.getByRole("heading", { name: "What do you want to draw today?" }).waitFor();
+  });
+}
+
 test("a failed check is tried again, and moving on drops the photo still on its way", async t => {
   const { page, network } = await visit(t, phone);
   await open(page, "Pear", true);

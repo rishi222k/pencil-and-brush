@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, Mic, Pencil as PencilIcon, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, Mic, Pencil as PencilIcon, Square, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPass } from "@/lib/api";
@@ -14,7 +14,8 @@ import { Room } from "@/lib/room";
 import { Voice } from "@/lib/voice";
 import { hasRecordings } from "@/live/voices";
 import type { Drawing } from "@/lib/lessons";
-import { fresh, pick, store, type Progress } from "@/lib/progress";
+import { fresh, store, type Progress } from "@/lib/progress";
+import { Bar } from "./bar";
 import { FirstTime } from "./first-time";
 import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
@@ -63,11 +64,16 @@ function LookingBack({ s }: { s: LessonState }) {
   );
 }
 
-function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void }) {
+function Done({ s, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonState; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
   const next = afterwards(progress, s.lang), { t, read, code } = useLetters(s.lang);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-8 md:max-w-2xl">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl">
       <div className="space-y-5">
+        <div className="flex h-11 items-center justify-between gap-3">
+          <h1 className="text-lg font-medium">{s.drawing.title}</h1>
+          {/* It always sits in the same place, so it can be found while something is being said. */}
+          <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={s.talking ? onQuiet : onReplay}>{s.talking ? <Square className="fill-current" /> : <Volume2 />}{s.talking ? t.quiet : t.again}</Button>
+        </div>
         <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
           <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
           {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
@@ -97,10 +103,12 @@ function Done({ s, progress, onHome, onBack }: { s: LessonState; progress: Progr
           <a className="underline" download={`${s.trial.lesson}-${s.trial.lang}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(s.trial, null, 2))}`}>Save timings without recordings</a>
         </details>}
       </div>
-      <div className="space-y-2">
-        <Button className="h-14 w-full text-lg" onClick={onHome}>{t.home}</Button>
-        <Button variant="secondary" className="h-14 w-full text-lg" onClick={onBack}>{t.reopen}</Button>
-      </div>
+      <Bar>
+        <div className="flex gap-2">
+          <Button variant="secondary" className="h-14 flex-auto px-4 text-base" onClick={onBack}>{t.reopen}</Button>
+          <Button className="h-14 flex-auto px-4 text-base" onClick={onHome}>{t.home}</Button>
+        </div>
+      </Bar>
     </main>
   );
 }
@@ -174,7 +182,7 @@ export function DrawingApp({ services }: { services: Services }) {
   useEffect(() => { addEventListener("pagehide", lesson.stop); return () => { removeEventListener("pagehide", lesson.stop); lesson.stop(); }; }, [lesson]);
 
   if (s.screen === "start" && setup) return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between gap-8 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-8">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
         <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
@@ -200,18 +208,18 @@ export function DrawingApp({ services }: { services: Services }) {
           <Choice id="camera" label="Camera for drawings" value={camera} options={{ environment: "Back camera", user: "Front camera" }} onChange={setCamera} />
         </div>
       </div>
-      <div className="space-y-4">
+      <Bar>
         <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
-        <p className="text-sm text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam so it can see and hear you. This app does not save them." : "Your camera and the mic test stay on this device."}</p>
-      </div>
+        <p className="text-sm leading-snug text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam. This app does not save them." : "Your camera and the mic test stay on this device."}</p>
+      </Bar>
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : <>
     <Home progress={progress ?? fresh()} lang={lang} own={own} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
-    <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={met} onStart={() => { met(); setReady(true); start(pick(progress ?? fresh())); }} />
+    <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

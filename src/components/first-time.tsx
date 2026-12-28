@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Dialog } from "@base-ui/react/dialog";
+import { Drawer } from "@base-ui/react/drawer";
 import { ArrowLeft, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HELLO } from "@/lib/hello";
@@ -78,55 +78,60 @@ function Languages({ lang, onPick }: { lang: Lang; onPick: (l: Lang) => void }) 
 }
 
 /**
- * The first visit, in three short moments: what this is, hear it talk, and let it see the page. Then straight into the first drawing.
- * It fills a phone, and sits in the middle of the catalog on a wide screen. It can be skipped at any point and opened again from the catalog.
+ * The first visit, in three short moments: what this is, hear it talk, and let it see the page. Then the catalog, where they choose what to draw.
+ * On a phone it is a sheet that comes up from below and can be swiped away. On a wide screen it sits in the middle of the catalog. It can be skipped at any point and opened again from there.
  */
-export function FirstTime({ open, lang, live, onLang, onClose, onStart }: { open: boolean; lang: Lang; live: boolean; onLang: (l: Lang) => void; onClose: () => void; onStart: () => void }) {
+export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean; lang: Lang; live: boolean; onLang: (l: Lang) => void; onClose: () => void }) {
   const [at, setAt] = useState(0), hello = useHello(), title = useRef<HTMLHeadingElement>(null);
   const go = (n: number) => { setAt(n); if (n === 1) hello.say(lang); else hello.hush(); };
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, [at]); // each moment is read out from its heading
   const leave = (then: () => void) => { hello.hush(); then(); };
   const heading = "font-heading text-4xl leading-none font-medium tracking-tight text-balance outline-none short:text-3xl md:text-5xl", words = "text-lg leading-snug text-muted-foreground text-pretty";
   return (
-    <Dialog.Root open={open} disablePointerDismissal onOpenChange={(o) => { if (!o) leave(onClose); }} onOpenChangeComplete={(o) => { if (!o) setAt(0); }}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/45 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 max-md:hidden" />
-        <Dialog.Popup initialFocus={title} className="fixed inset-0 z-50 flex flex-col gap-5 overflow-y-auto bg-background p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-0 md:pb-3 outline-none md:inset-auto md:top-1/2 md:left-1/2 md:grid md:h-[min(40rem,100dvh-3rem)] md:w-[min(62rem,100vw-3rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:grid-cols-2 md:gap-0 md:rounded-[2rem] md:bg-card md:p-3 md:transition-[opacity,scale] md:duration-300 md:ease-panel md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
+    <Drawer.Root open={open} disablePointerDismissal onOpenChange={(o) => { if (!o) leave(onClose); }} onOpenChangeComplete={(o) => { if (!o) setAt(0); }}>
+      <Drawer.Portal>
+        <Drawer.Backdrop className="fixed inset-0 z-40 bg-foreground/45 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-300 data-swiping:duration-0 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
+        <Drawer.Popup initialFocus={title} className="h-[min(48rem,100dvh-env(safe-area-inset-top)-1.75rem)] w-full touch-auto overflow-y-auto overscroll-contain rounded-t-[2rem] bg-background outline-none transition-[transform,opacity,scale] duration-400 ease-panel data-swiping:select-none data-swiping:duration-0 max-md:[transform:translateY(var(--drawer-swipe-movement-y))] max-md:data-ending-style:[transform:translateY(100%)] max-md:data-starting-style:[transform:translateY(100%)] md:h-[min(40rem,100dvh-3rem)] md:w-[min(62rem,100vw-3rem)] md:rounded-[2rem] md:bg-card md:duration-300 md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
+          <div aria-hidden className="sticky top-0 z-10 flex h-6 items-center justify-center bg-background md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
+          <Drawer.Content className="flex min-h-[calc(100%-1.5rem)] flex-col gap-5 px-3 md:grid md:h-full md:min-h-0 md:grid-cols-2 md:gap-0 md:p-3">
           <div className={`relative flex min-h-64 flex-1 items-center justify-center overflow-hidden rounded-3xl py-14 transition-colors duration-500 short:min-h-44 short:py-3 md:min-h-0 md:py-6 ${TINTS[at]}`}>
             {at > 0 && <Button variant="secondary" size="icon" className="absolute top-3 left-3 size-11 bg-card" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
-            <Dialog.Close render={<Button variant="ghost" className="absolute top-3 right-3 h-11 px-4 text-base md:hidden" />}>Skip</Dialog.Close>
+            <Drawer.Close render={<Button variant="ghost" className="absolute top-3 right-3 h-11 px-4 text-base md:hidden" />}>Skip</Drawer.Close>
             {at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}
           </div>
 
           <div className="flex flex-col justify-between gap-6 px-3 md:min-h-0 md:py-4 md:pr-5 md:pl-10">
-            <div className="hidden justify-end md:flex"><Dialog.Close render={<Button variant="ghost" className="-mr-1 h-11 px-4 text-base text-muted-foreground" />}>Skip</Dialog.Close></div>
+            <div className="hidden justify-end md:flex"><Drawer.Close render={<Button variant="ghost" className="-mr-1 h-11 px-4 text-base text-muted-foreground" />}>Skip</Drawer.Close></div>
             <div key={at} className="animate-in space-y-4 duration-300 fade-in slide-in-from-right-3 motion-reduce:animate-none">
               {at === 0 && <>
-                <Dialog.Title ref={title} tabIndex={-1} className={heading}>Anyone can begin</Dialog.Title>
-                <Dialog.Description className={words}>Pick up a pencil and draw on real paper. It sees the page, hears you, and talks you through it while you draw.</Dialog.Description>
+                <Drawer.Title ref={title} tabIndex={-1} className={heading}>Anyone can begin</Drawer.Title>
+                <Drawer.Description className={words}>Pick up a pencil and draw on real paper. It sees the page, hears you, and talks you through it while you draw.</Drawer.Description>
               </>}
               {at === 1 && <>
-                <Dialog.Title ref={title} tabIndex={-1} className={heading}>It speaks your language</Dialog.Title>
-                <Dialog.Description className={words}>Eleven of them, out loud. Tap one to hear it.</Dialog.Description>
+                <Drawer.Title ref={title} tabIndex={-1} className={heading}>It speaks your language</Drawer.Title>
+                <Drawer.Description className={words}>Eleven of them, out loud. Tap one to hear it.</Drawer.Description>
                 <Languages lang={lang} onPick={(l) => { onLang(l); hello.say(l); }} />
               </>}
               {at === 2 && <>
-                <Dialog.Title ref={title} tabIndex={-1} className={heading}>It sees what you draw</Dialog.Title>
-                <Dialog.Description className={words}><span className="pointer-fine:hidden">Rest your phone above your paper, on a few books or a stand. Then just draw, and it helps you as you go.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span></Dialog.Description>
+                <Drawer.Title ref={title} tabIndex={-1} className={heading}>It sees what you draw</Drawer.Title>
+                <Drawer.Description className={words}><span className="pointer-fine:hidden">Rest your phone above your paper, on a few books or a stand. Then just draw, and it helps you as you go.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span></Drawer.Description>
                 <div className="hidden items-center gap-4 rounded-2xl bg-background p-3 pointer-fine:flex"><Code className="size-22 shrink-0 rounded-lg bg-paper p-1" /><p className="leading-snug text-pretty"><span className="font-medium">Even better on your phone.</span> <span className="text-muted-foreground">Scan to carry on there.</span></p></div>
               </>}
             </div>
-            <div className="sticky bottom-0 -mx-3 space-y-4 bg-background px-3 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:p-0">
+            <div className="sticky bottom-0 -mx-3 space-y-4 bg-background px-3 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-linear-to-t before:from-background before:to-transparent md:before:hidden pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:p-0">
               <div className="flex justify-center gap-1.5 md:justify-start" role="img" aria-label={`${at + 1} of 3`}>{TINTS.map((t, i) => <span key={t} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-panel motion-reduce:transition-none ${i === at ? "w-6 bg-foreground" : "w-1.5 bg-foreground/20"}`} />)}</div>
               {at < 2 ? <Button className="h-14 w-full text-lg" onClick={() => go(at + 1)}>{at === 0 ? "Get started" : "Sounds good"}</Button> : <>
-                <div className="flex gap-2 max-md:flex-col"><Button className="h-14 flex-1 text-lg max-md:flex-none" onClick={() => leave(onStart)}>Start drawing</Button><Button variant="secondary" className="h-14 flex-1 text-lg max-md:flex-none" onClick={() => leave(onClose)}>Look around first</Button></div>
+                <Button className="h-14 w-full text-lg" onClick={() => leave(onClose)}>Choose what to draw</Button>
                 <p className="text-sm text-muted-foreground">{live ? "While you draw, your camera and voice go to Sarvam so it can see and hear you. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</p>
               </>}
             </div>
           </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+          </Drawer.Content>
+        </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }
 

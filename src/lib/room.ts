@@ -19,6 +19,6 @@ export class Room {
     return to.start(d, lang, camera, from, useMic, coaching);
   }
   attach = (v: HTMLVideoElement | null) => { this.video = v; this.now.attach(v); };
-  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; back = () => { this.now.back(); }; repeat = () => { this.now.repeat(); };
+  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; back = () => { this.now.back(); }; repeat = () => { this.now.repeat(); }; quiet = () => this.now.quiet(); replay = () => this.now.replay();
   loud = () => this.now.loud(); toggleMic = () => this.now.toggleMic(); toggleTorch = () => this.now.toggleTorch(); toggleGrid = () => this.now.toggleGrid();
 }

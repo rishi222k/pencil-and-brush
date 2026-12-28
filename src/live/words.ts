@@ -18,8 +18,6 @@ export const LINES: Record<Exclude<Clip, "step" | "help" | "end">, string> = {
   back: "Sure, let's go back.",
   wait: "Take your time.",
   here: "I'm here, and I can see your page.",
-  enough: "That's enough for this step. Say next when you're ready.",
-  last: "That was the last step. Say next when you want to finish.",
   grid: "Draw the same light lines on your paper. Then match one square at a time.",
 };
 /** Said once, before the first step: which way the paper goes. The picture fits best like that, and there is room for its shadow. */

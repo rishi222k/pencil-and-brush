@@ -330,8 +330,6 @@ export const HINDI: Record<string, string> = {
   "Sorry, I lost that. Ask me again.": "Sorry, वो छूट गया। फिर से पूछो।",
   "Keep your paper upright for this one, and use most of the page.": "इस वाले में paper सीधा ही रखो, और लगभग पूरा page use करो।",
   "Turn your paper sideways for this one, and use most of the page.": "इस वाले में paper को घुमाकर आड़ा रखो, और लगभग पूरा page use करो।",
-  "That's enough for this step. Say next when you're ready.": "इस step में इतना काफ़ी है। Ready हो तो next बोलो।",
-  "That was the last step. Say next when you want to finish.": "ये last step था। हो गया तो next बोलो।",
   "Draw the same light lines on your paper. Then match one square at a time.": "Paper पर भी ऐसी ही हल्की lines बना लो। फिर एक-एक box देखकर बनाओ।",
   "Sure, let's go back.": "ठीक है, पीछे चलते हैं।",
   "Take your time.": "आराम से करो।",

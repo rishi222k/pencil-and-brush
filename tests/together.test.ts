@@ -48,19 +48,19 @@ it("a question about the lesson right after one about their page is not answered
   expect(ask(5000, { part: true })).toBe(true); expect(ask(15000, { part: false })).toBe(false);
   expect(ask(20000, {})).toBe(false); expect(ask(25000, { follow: true })).toBe(true); expect(ask(45000, { follow: true })).toBe(true); expect(ask(5000 + RULES.follow + 1000, { follow: true })).toBe(false); // going on about it doesn't start the time again
 });
-it("once a step is done, it stays done, and they always hear how to go on", () => {
+it("once a step is done, it stays done, and the next one comes by itself", () => {
   const there = { there: true, done: 1, note: "Both circles are in place." };
   /** The kind word was just said, and their hand is on the page. */
   const done = () => { const l = lesson(); let at = 0; for (let t = 600; !at && t < 40000; t += 100) { l.go(t); if (t % 1000 === 0) l.go(t, { t: "hand", moving: t % 2000 === 0 }); if (l.state().looking) l.seen(t, there); if (l.state().kind) at = t; } l.go(at, { t: "said", id: l.state().saying!.id }); l.go(at, { t: "hand", moving: true }); return { ...l, at }; };
   const rests = done(); expect(rests.at).toBeGreaterThan(0);
-  const said = rests.pass(rests.at + 100, rests.at + 60000, { view: "covered", there: false, done: 0, note: "" }, (t) => (t === rests.at + 14000 ? { t: "hand", moving: false } : null)); expect(said).toContain("enough"); // the hand lies on the page, so no photo can show it
+  const said = rests.pass(rests.at + 100, rests.at + 60000, { view: "covered", there: false, done: 0, note: "" }, (t) => (t === rests.at + 5000 ? { t: "hand", moving: false } : null)); expect(said).toContain("step"); expect(rests.state().step).toBe(1); // the hand lies on the page, so no photo can show it
   const asks = done(); asks.go(asks.at + 200, { t: "meant", wants: "check", words: "How is it?" }); expect(asks.pass(asks.at + 300, asks.at + 4000, { view: "nothing_yet", there: false, done: 0, note: "" })).not.toContain("nothing-yet");
 });
-it("the last step waits for a real rest before it closes the drawing", () => {
-  const { go, pass, state } = lesson("balanced", 1), there = { there: true, done: 1, note: "The shadow is in place." }; let last = 0;
-  pass(600, 60000, there, (t) => { if (state().parted && !last) last = t; return t % 3500 === 0 ? { t: "hand", moving: true } : t % 3500 === 500 ? { t: "hand", moving: false } : null; });
-  expect(last).toBeGreaterThan(0); expect(state().last).not.toBe("end"); // they go on drawing, with rests of 3 seconds
-  go(60100, { t: "hand", moving: false }); expect(pass(60200, 80000, there)).toContain("end");
+it("the last step stays open while new marks appear, and closes once they stop", () => {
+  const { pass, state } = lesson("balanced", 1), there = { there: true, done: 1, note: "The shadow is in place." };
+  const draws = (t: number): Fact | null => t % 2500 === 0 ? { t: "hand", moving: true } : t % 2500 === 1000 ? { t: "hand", moving: false } : t % 2500 === 1500 ? change : null;
+  pass(600, 60000, there, draws); expect(state().kind).toBe(true); expect(state().last).not.toBe("end"); // rests of a second and a half
+  expect(pass(60100, 66000, there, (t) => t === 60100 ? { t: "hand", moving: false } : null)).toContain("end");
 });
 it("okay is not a question, and a covered page is not a fault", () => {
   expect(meaning("theek hai", "nothing", { nothing: 0.9 }, 1).wants).toBe("nothing"); for (const w of ["theek hai?", "theek hai kya", "ye sahi hai?"]) expect(meaning(w, "question", { question: 1 }, 1).wants).toBe("check");

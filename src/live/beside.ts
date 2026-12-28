@@ -26,9 +26,9 @@ import { Wire } from "./wire.ts";
 import { always } from "./words.ts";
 
 const WHERE = "I can't see your whole page yet. Keep all four corners in view, with something darker around it.";
-const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", grid: "say", back: "small", wait: "say", here: "say", enough: "right", last: "right" };
+const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", grid: "say", back: "small", wait: "say", here: "say" };
 /** What each prepared sentence is about. Everything about their page is said with their page in front. */
-const ABOUT: Partial<Record<Clip, LessonState["about"]>> = { step: "step", back: "answer", help: "fix", offline: "answer", lost: "answer", wait: "answer", end: "answer", grid: "answer", enough: "answer", last: "answer" };
+const ABOUT: Partial<Record<Clip, LessonState["about"]>> = { step: "step", back: "answer", help: "fix", offline: "answer", lost: "answer", wait: "answer", end: "answer", grid: "answer" };
 const MISSED = "I couldn't answer just then. Ask me again.";
 /** People stop for a moment in the middle of a sentence. Only after this long is it over for the screen. */
 const BREATH = 650;
@@ -400,29 +400,41 @@ export class Beside {
   private fold(ms: number) { clearTimeout(this.folding); this.folding = setTimeout(() => { if (this.state.eye === "say" || this.state.eye === "right") this.set({ eye: "small" }); }, ms); }
 
   private over() {
-    this.forgetPage(); this.photo?.abort();
-    const { drawing, step } = this.state; this.sound?.chime(); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, this.lies).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
+    this.forgetPage(); this.photo?.abort(); this.closing = []; this.hushed = false; this.turn++;
+    const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, this.lies).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing)); this.notes?.now("finished"); this.mic.deafen();
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
     this.state.stream?.getVideoTracks().forEach((t) => t.stop());
     const trial = this.trial?.finish(drawing.id, this.state.lang, camera);
     this.set({ screen: "done", trial, step: step + 1, status: "idle", shot, after: paper ? "looking" : null, line: this.state.lang === "en-IN" ? drawing.done : "" });
-    const run = this.run, end = setTimeout(() => { if (run === this.run) this.release(); }, paper ? 40_000 : 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentences
+    const run = this.run; let end: ReturnType<typeof setTimeout>; const leave = () => { if (run !== this.run) return; if (this.state.talking) end = setTimeout(leave, 3000); else this.release(); };
+    end = setTimeout(leave, paper ? 40_000 : 12_000); this.undo.push(() => clearTimeout(end)); // time for the last sentences
     void (paper ? this.lookedBack(paper, run) : Promise.resolve()).then(() => this.spokeLast(run));
   }
   /** Waits until nothing is being said any more. */
   private async silence(gone: () => boolean) { while (!gone() && (this.saying || this.sound?.busy)) await new Promise((ok) => setTimeout(ok, 100)); }
   /** Only now the microphone closes. It has heard nothing since the drawing was finished. */
   private async spokeLast(run: number) { const gone = () => run !== this.run; await this.silence(gone); if (!gone()) this.mic.close(); }
+  /** On the last page: what was said there, so it can be heard again, and whether they have asked for quiet. */
+  private closing: AudioBuffer[] = []; private hushed = false;
+  /** Their page is done and they want to look at it in peace. Nothing more is said unless they ask for it. */
+  quiet = () => { this.hushed = true; this.saying = null; this.sound?.hush(); this.set({ talking: false }); };
+  replay = () => { if (!this.closing.length) return; this.sound ??= new Sound(); this.sound.unlock(); this.saying = null; void this.close(this.closing, this.run); };
+  private async close(parts: AudioBuffer[], run: number) {
+    const sound = this.sound, turn = ++this.turn; if (!sound) return; sound.begin(); parts.forEach((p) => sound.add(p)); this.set({ talking: true });
+    while (run === this.run && turn === this.turn && this.sound === sound && sound.busy) await new Promise((ok) => setTimeout(ok, 100));
+    if (run === this.run && turn === this.turn) this.set({ talking: false });
+  }
+  private turn = 0;
   /** After the last sentence: one thing that works in their drawing, and the first thing to work on. The screen shows all of it. */
   private async lookedBack(paper: string, run: number) {
     const { drawing, lang } = this.state, voices = this.voices, gone = () => run !== this.run || this.state.screen !== "done", after = await lookBack(drawing, lang, paper, this.state.grid, this.pages.at(-1)?.image); if (gone()) return;
     this.film?.note("after", after?.back ?? {}); this.set({ after }); if (!after || !voices) return;
     try {
       const all = await Promise.all([after.back.good[0], after.back.next[0]].map((s) => voices.get(s)));
-      await this.silence(gone); if (gone()) return;
-      this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound));
+      this.closing.push(...all.map((a) => a.sound)); await this.silence(gone); if (gone() || this.hushed) return;
+      await this.close(all.map((a) => a.sound), run);
     } catch { /* the words are on the screen */ }
   }
 
