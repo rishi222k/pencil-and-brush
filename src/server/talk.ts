@@ -8,9 +8,10 @@ import type { Down, Up } from "../live/wire.ts";
 import { LIVE } from "../live/books.ts";
 import type { Past } from "../live/memory.ts";
 import { misfit, partFocus, SIZING, sizing } from "../live/size.ts";
-import { answering, asked, CANNOT_TELL, CLOSE_TO, differs, LANGUAGE, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
+import { answering, asked, CANNOT_TELL, differs, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
-import { friendly, ours, toTranslate } from "./lines.ts";
+import { friendly, ours, SIZE_LINES, toTranslate } from "./lines.ts";
+import { reservePhotos } from "./photos.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { TIPS_IN } from "./tips.ts";
 import { aboutPage, meaning } from "../live/session.ts";
@@ -34,6 +35,7 @@ export const QUESTIONS = {
     nothing: 'Nothing: talking to someone else, or only thinking aloud, such as "oh, I see"',
   } },
   part: { type: "noul", instructions: "Are they asking about a particular part or problem in their own drawing, so that someone would have to look at their page to answer? Such as \"why does my ear look weird\", \"is the left side okay\", \"how do I fix this line\" or \"मेरा circle टेढ़ा क्यों है\". Not when they ask how the whole drawing is going, how to draw something, or about pencils." },
+  follow: { type: "noul", instructions: 'Does the question depend on the previous observation without naming a part, such as "how do I fix that?", "and the other one?" or "उसे कैसे ठीक करूँ?" Exclude general instructions, where to draw a new part, pencil questions and whole-page checks.' },
   about: { type: "noul", instructions: "Are they telling the helper a lasting fact about themselves, what they have or how they like to be helped, such as \"I'm left-handed\", \"I only have an HB pencil\", \"I'm drawing this for my mother\" or \"please talk less\"? Not a question, and not how the drawing is going." },
   tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
@@ -67,6 +69,8 @@ const remembered = (v: unknown): Past => {
 };
 /** The largest photo of a page we take, in letters. */
 export const PAGE_SIZE = 400_000;
+/** The page and reference may travel in one WebSocket message. */
+export const TALK_PAYLOAD = 2 * PAGE_SIZE + 1000;
 const jpeg = (v: unknown) => (typeof v === "string" && v.length <= PAGE_SIZE && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : "");
 
 /** Remove empty promises before the voice queue. Never strip a real observation like "I can see the ear". */
@@ -185,17 +189,42 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     [...images.map((url) => ({ type: "image_url", image_url: { url } })), { type: "text", text }], CALL.notice)) as Record<string, unknown>;
   /** Gemma looks at the very part they ask about, and only what it says to them is spoken. Meanwhile it also measures that part, because it can't judge a size by eye. An answer never fails or waits long for that. */
   const regard = async (signal: AbortSignal, id: string, text: string, measure: string[], images: string[]) => {
-    const look = () => see(signal, REGARDING, text, images), looked = look().catch(async (e: Error) => { if (!e.message.startsWith("429")) throw e; await new Promise((ok) => setTimeout(ok, BUSY)); return look(); });
-    const size = Promise.all(measure.map((m) => see(signal, SIZING, m, images))).catch(() => undefined), { say: s, differs, x, y } = await looked;
+    const to = lang as Lang, local = (line: string) => ours(line, to) ?? line;
+    if (!reservePhotos(1, "extra")) return local(LINES.lost);
+    const look = () => see(signal, REGARDING, text, images);
+    const looked = look().catch(async (e: Error) => {
+      if (!e.message.startsWith("429")) throw e;
+      await new Promise((ok) => setTimeout(ok, BUSY));
+      signal.throwIfAborted();
+      return reservePhotos(1, "extra") ? look() : undefined;
+    });
+    const size = reservePhotos(measure.length, "extra")
+      ? Promise.all(measure.map((m) => see(signal, SIZING, m, images))).catch(() => undefined)
+      : undefined;
+    const result = await looked;
+    if (!result) return local(LINES.lost);
+    const { say: s, differs, x, y } = result;
+    if (differs === "covered") return local(LINES.hand);
     let what = s; if (differs !== "absent") {
       let late: ReturnType<typeof setTimeout>;
       const boxes = await Promise.race([size, new Promise<undefined>((ok) => { late = setTimeout(() => ok(undefined), MEASURE); })]);
       clearTimeout(late!);
       signal.throwIfAborted();
-      const off = boxes && misfit(boxes), measured = off || (off === "" && differs === "size" && CLOSE_TO);
+      const off = boxes && misfit(boxes);
+      if (off === "" && differs === "size") return SIZE_LINES[to].close;
       const focus = partFocus(x, y, boxes?.[0]?.two);
-      if (focus && (off || differs === "clear" && !measured)) say({ t: "point", id, focus });
-      if (measured) what = lang === "en-IN" ? measured : await gemma(signal, {}, retell(measured, LANGUAGE[lang], lang), PRICE.answer);
+      if (focus && (off || differs === "clear")) say({ t: "point", id, focus });
+      if (off) {
+        what = off;
+        if (to !== "en-IN") {
+          // Keep time for speech before the client gives up on this answer.
+          const short = AbortSignal.any([signal, AbortSignal.timeout(1200)]);
+          const translated = await gemma(short, {}, retell(off, LANGUAGE[to], to), PRICE.answer).catch(() => "");
+          signal.throwIfAborted();
+          const fallback = differs === "size" && typeof s === "string" && s.trim() ? s : SIZE_LINES[to].compare;
+          what = typeof translated === "string" && translated.trim() ? translated : fallback;
+        }
+      }
     }
     if (typeof what !== "string" || !what.trim()) throw new Error("nothing to say");
     return lang === "en-IN" ? untagged(what.trim().slice(0, 300)) : what.trim().slice(0, 300);
@@ -219,11 +248,13 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && Object.values(TONGUES).includes(lang as Lang); if (other) change(to);
       // "Please speak in Hindi" and no more: say the step again in Hindi.
       const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
-      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), part = a.part?.noul > 0.4, fact = a.about?.noul > 0.7;
+      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), fact = a.about?.noul > 0.7;
+      const follow = !fact && what.wants === "question" && a.follow?.noul > 0.7;
+      const part = !follow && !fact && a.part?.noul > 0.4;
       // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.
       if (part && (what.wants === "check" || what.wants === "question")) what.sure = Math.max(what.sure, (p.check ?? 0) + (p.question ?? 0));
       if (what.wants !== "check" && what.wants !== "question") page = "";
-      say({ t: "judged", id, whole: a.done.noul, ...what, ...(part ? { part } : fact && { part: false, about: true }), ...(other && { lang: to }), ...(asked && { asked: true }) });
+      say({ t: "judged", id, whole: a.done.noul, ...what, ...(follow ? { follow: true } : { part, ...(fact && { about: true }) }), ...(other && { lang: to }), ...(asked && { asked: true }) });
     }).catch((e) => trouble("judge", e));
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
