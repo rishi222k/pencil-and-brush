@@ -113,7 +113,8 @@ export function after(lesson: string, found: string[], lines?: (keyof typeof SHA
   const of = (...which: string[]) => a.points.filter((_, i) => which.includes(found[i])), measured = lines ?? [], off = measured.length ? a.points[0] : null; // lines that measure wrong are never praised, whatever the model makes of them. Lines that measure fine prove little, since a tilted camera hides some slips
   const good = of("yes").filter((p) => p !== off).map((p) => p.good), next = [...measured.map((k) => SHAPE[k].tip), ...(found.includes("absent") ? [ABSENT] : []), ...[...of("no"), ...of("partly")].filter((p) => p !== off).map((p) => p.next)];
   const worth = found.map((f, i) => (off && !i ? { of: 2, got: Math.max(0, 2 - measured.length) } : { of: 1, got: WORTH[f] ?? 0 })), match = Math.round((worth.reduce((s, w) => s + w.got, 0) / worth.reduce((s, w) => s + w.of, 0)) * 10) * 10;
-  return { good: good.length ? good : [BEGUN], next: next.length ? next : [a.more], match: match >= SAID ? Math.min(match, MOST) : null };
+  // With nothing of it on the page yet, such as after tapping through to see the end, a list of faults helps nobody. One thing to begin with does.
+  return { good: good.length ? good : [BEGUN], next: !next.length ? [a.more] : good.length ? next : next.slice(0, 1), match: match >= SAID ? Math.min(match, MOST) : null };
 }
 /** Everything it can say, so that each line can be checked, translated and spoken. */
 export const AFTER_LINES = [...new Set([...Object.values(AFTER).flatMap((a) => [...a.points.flatMap((p) => [p.good, p.next]), a.more]), BEGUN, ABSENT, ...SHAPE_LINES])];
