@@ -61,7 +61,7 @@ class Picture {
     this.pages = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = c.height = SIZE; c.className = "page"; return c; }); this.lines = document.createElement("canvas"); this.lines.className = "lines"; this.lines.dataset.guide = "";
     box.prepend(...this.pages, this.lines); this.marks = new Marks(this.lines); this.blue = ink(box, "--light"); this.grey = ink(box, "--paper-ink"); this.tick = this.tick.bind(this); this.frame = requestAnimationFrame(this.tick);
   }
-  /** What was new turns into pencil, and the next part begins to draw itself. The same part again only starts over. */
+  /** What was new melts into the pencil line under it, which is lighter than full ink, so nothing flashes dark. Then the next part begins to draw itself. The same part again only starts over. */
   show(r: Ready) {
     this.lines.dataset.guide = r.key; const t = performance.now(); if (this.now?.key === r.key) { this.began = t; this.last = ""; return; }
     const first = !this.now; this.next = r; this.turned = first ? -1e9 : t; const page = this.pages[(this.on = 1 - this.on)], x = page.getContext("2d")!; x.clearRect(0, 0, SIZE, SIZE); x.drawImage(r.base, 0, 0);
@@ -72,7 +72,7 @@ class Picture {
   private take(t: number) { const r = this.next!; this.next = null; this.now = r; this.marks.load(r.marks, r.way); r.base.width = r.marks.width = r.way.width = 0; this.began = t + 350; this.last = ""; }
   private tick(t: number) {
     this.frame = requestAnimationFrame(this.tick); if (!this.now) return;
-    if (this.next) { const k = (t - this.turned) / TURN; if (k < 1.6) { const g = smooth(k), gone = 1 - smooth((k - 0.9) / 0.7); return this.marks.draw(1, gone, this.blue.map((v, i) => v + (this.grey[i] - v) * g), 0); } this.take(t); }
+    if (this.next) { const k = (t - this.turned) / TURN; if (k < 1.3) { const g = smooth(k), gone = 1 - smooth(k / 1.3); return this.marks.draw(1, gone, this.blue.map((v, i) => v + (this.grey[i] - v) * g), 0); } this.take(t); }
     const { ms } = this.now!, u = this.still || this.small ? ms : t < this.began ? 0 : (t - this.began) % (ms + STAY + GO), first = t < this.began + ms, done = ms ? Math.min(1, u / ms) : 1, show = 1 - smooth((u - ms - STAY) / GO), ghost = GHOST * (first && !this.small ? smooth((t - this.began) / 500) : 1), key = `${done} ${show} ${ghost}`;
     if (key !== this.last) { this.last = key; this.marks.draw(done, show, this.blue, ghost); } // while it stays, there is nothing to draw
   }
