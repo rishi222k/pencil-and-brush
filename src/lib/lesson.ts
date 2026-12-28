@@ -29,6 +29,8 @@ export type LessonState = {
   about?: "step" | "page" | "fix" | "answer";
   /** The words it is saying now, once we have them. */
   aloud?: string;
+  /** False until it has said the first thing. */
+  begun?: boolean;
   /** What to change now, in its own words. Empty when there is nothing, or once it is changed. */
   fix?: string;
   /** They are talking now, and these are their words so far. */

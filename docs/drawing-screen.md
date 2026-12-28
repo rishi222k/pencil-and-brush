@@ -45,7 +45,7 @@ There is one moment at a time.
 | You talk | Stays as it was | The step, faded | Your words |
 | It thinks | Stays as it was | The step, faded | Your words |
 | You asked, and it looks | Your page, with blue corners | Let me take a look | |
-| It talks about your page | Your page | What it says | |
+| It talks about your page. Whatever it says after a look is about your page | Your page | What it says | |
 | It says what to change | Your page for 1.8 seconds, then the drawing, close up on that part | What to change | |
 | You change it | The drawing, close up on that part | What to change | Listening. Say next when you're done |
 | It answers anything else | The drawing | The answer, and then back to what you were doing | |
@@ -59,6 +59,7 @@ When two things happen at once, the first of these wins: the camera starts, you 
 - The app also looks quietly while you draw. That never changes the screen. The screen changes only if it has something to say.
 - Small pictures hold still, so only one thing on the screen draws itself.
 - Tap a small picture to bring it to the front. It stays until the lesson needs something else there.
+- What it says appears together with its voice, never before.
 - Nothing changes size or jumps because of how long a sentence is.
 - With reduced motion turned on, the drawing is shown complete, the glow holds still, and nothing slides.
 

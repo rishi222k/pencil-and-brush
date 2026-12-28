@@ -117,7 +117,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
   const moment = momentOf(s), scene = SCENES[moment], auto = useFront(moment, s.step), camera = !!s.stream, glow = glowOf(s);
   /** What they tapped. It holds until the lesson itself wants something else in front. */
   const [chosen, setChosen] = useState<{ what: Place | "finished"; over: string } | null>(null), over = `${auto} ${s.step}`, pick = chosen?.over === over ? chosen.what : auto, front = pick === "camera" && !camera ? "drawing" : pick, choose = (what: Place | "finished") => () => setChosen({ what, over });
-  const steps = s.drawing.stages.length, opening = moment === "opening", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
+  const steps = s.drawing.stages.length, opening = moment === "opening", connecting = s.status === "connecting", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
   const words = scene.words === "line up" ? (camera ? t.lineUp : t.wait) : scene.words === "look" ? t.look : read((scene.words === "line" && aloudOf(s)) || nowOf(s)) || t.wait;
   const state = opening ? "" : s.mic ? t.listening : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? t.sayNext : talks ? t.micOn : "");
   return (
@@ -131,9 +131,9 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
       <section ref={stage} className="stage" aria-label="The drawing"><div className="band"><div ref={left} className="spot" /><div ref={right} className="spot" /></div></section>
       {places && <>
         <Card at={front === "drawing" ? places.drawing : front === "camera" ? places.right : places.left} front={front === "drawing"} name={s.show.part !== null && moment !== "step" ? t.thisPart : t.thisStep} label="Back to this step" onTap={front === "drawing" ? undefined : choose("drawing")} className="drawing">
-          {!opening && <div className="inside" data-close={s.show.part !== null && !s.grid}><Guide drawing={s.drawing} step={s.step} show={s.show} small={front !== "drawing"} wide={s.grid}>{s.grid && <GridLines />}</Guide></div>}
+          {!connecting && <div className="inside" data-close={s.show.part !== null && !s.grid}><Guide drawing={s.drawing} step={s.step} show={s.show} small={front !== "drawing"} wide={s.grid}>{s.grid && <GridLines />}</Guide></div>}
         </Card>
-        {!opening && <Card at={front === "finished" ? places.drawing : places.left} front={front === "finished"} name={t.finished} label={front === "finished" ? "Make the finished drawing smaller" : "See the finished drawing"} onTap={choose(front === "finished" ? "drawing" : "finished")} className="finished"><div className="inside"><Whole drawing={s.drawing} /></div></Card>}
+        {!connecting && <Card at={front === "finished" ? places.drawing : places.left} front={front === "finished"} name={t.finished} label={front === "finished" ? "Make the finished drawing smaller" : "See the finished drawing"} onTap={choose(front === "finished" ? "drawing" : "finished")} className="finished"><div className="inside"><Whole drawing={s.drawing} /></div></Card>}
         {camera && <Camera s={s} at={front === "camera" ? places.camera : places.right} front={front === "camera"} looking={moment === "looking"} onTap={choose(front === "camera" ? "drawing" : "camera")} onShape={setRatio} act={act} />}
       </>}
       <Words text={words} spoken={s.talking && !scene.back && moment !== "looking"} back={!!scene.back} english={english} />
@@ -142,9 +142,9 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
         <Yours text={read(s.you ?? "")} on={scene.under === "yours"} />
       </section>
       <footer className="foot">
-        <Button variant="ghost" size="icon" className="size-13 justify-self-start text-muted-foreground [&_svg]:size-6" disabled={opening || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
+        <Button variant="ghost" size="icon" className="size-13 justify-self-start text-muted-foreground [&_svg]:size-6" disabled={connecting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
         {talks ? <button type="button" className="mic" onClick={act.toggleMic} disabled={s.micPending} aria-pressed={s.mic ?? false} aria-label={s.micPending ? "Connecting" : s.mic === null ? "Enable mic" : s.mic ? "Mic on" : "Mic off"}><Mic /><span><MicOff /></span></button> : <span />}
-        <Button variant="ghost" className="next" data-ready={s.ready} disabled={opening} onClick={act.next}>{s.step === steps - 1 ? t.finish : t.next}</Button>
+        <Button variant="ghost" className="next" data-ready={s.ready} disabled={connecting} onClick={act.next}>{s.step === steps - 1 ? t.finish : t.next}</Button>
       </footer>
     </main>
   );

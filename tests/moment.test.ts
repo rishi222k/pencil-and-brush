@@ -21,6 +21,7 @@ test("when two things happen at once, the order decides", () => {
 });
 test("what it talks about decides what is in front", () => {
   const front = (about: LessonState["about"]) => SCENES[momentOf(when({ talking: true, about }))].front;
+  expect(momentOf(when({ begun: false }))).toBe("opening");
   expect([front("page"), front("fix"), front("step"), front("answer")]).toEqual(["camera", "camera", "drawing", "drawing"]);
   expect([SCENES.you.front, SCENES.thinking.front]).toEqual(["same", "same"]);
 });

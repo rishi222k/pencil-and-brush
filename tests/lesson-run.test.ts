@@ -233,6 +233,8 @@ test("a refinement points at the relevant strokes without keeping the learner on
   if (reply?.t !== "tell") throw Error("No second look");
   expect(reply.note).toBe(improved);
   socket().receive({ t: "words", id: reply.id, text: improved });
+  expect(room.get().line).not.toBe(improved); // the words wait for the voice
+  socket().receive({ t: "voice", id: reply.id }); socket().receive(new ArrayBuffer(64));
   expect(room.get()).toMatchObject({ eye: "right", show: { part: null }, line: improved, step: 0 });
   room.next();
   expect(room.get()).toMatchObject({ step: 1, show: { part: null } });
@@ -374,8 +376,9 @@ test("going back by voice and by button, and asking how, shows the lines again w
   const { n } = room.get().show;
   say("How do I draw the circle?", "question"); await wait();
   const { id } = socket().sent.at(-1) as { id: string };
-  socket().receive({ t: "words", id, text: "Go round twice." });
-  expect(room.get()).toMatchObject({ step: 0, show: { part: null, n: n + 1 } });
+  socket().receive({ t: "words", id, text: "Go round twice." }); expect(room.get().show.n).toBe(n);
+  socket().receive({ t: "voice", id }); socket().receive(new ArrayBuffer(64));
+  expect(room.get()).toMatchObject({ step: 0, about: "answer", talking: true, show: { part: null, n: n + 1 } });
   expect(room.get().talk.slice(-2).map((x) => x.who)).toEqual(["you", "app"]);
 });
 

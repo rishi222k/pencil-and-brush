@@ -15,7 +15,7 @@ export function glowOf(s: LessonState): Glow {
 }
 
 export type Moment =
-  | "opening" /* the camera is starting */
+  | "opening" /* the camera is starting, and nothing has been said yet */
   | "you" /* they are talking */
   | "looking" /* they asked, and it looks */
   | "page" /* it talks about their page */
@@ -28,7 +28,7 @@ export type Moment =
 
 /** One moment at a time. The first that fits wins, so the order is the rule for when two things happen at once. */
 export function momentOf(s: LessonState): Moment {
-  if (s.status === "connecting") return "opening";
+  if (s.status === "connecting" || s.begun === false) return "opening";
   if (s.hearing) return "you";
   if (s.eye === "looking") return "looking";
   if (s.talking) return s.about ?? ({ fix: "fix", right: "page", say: "answer" } as const)[s.eye as "fix"] ?? "step";
