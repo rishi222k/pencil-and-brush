@@ -18,6 +18,8 @@ const NETWORK = 3;
 
 /** Questions about the photo of the finished drawing. The lines of the Box are measured in a second one. */
 const lastLooks = (b: Body) => (b.lesson === "box" ? 2 : 1);
+/** How long a recording from our own page is, from its size alone. */
+const secondsIn = (v: unknown) => (typeof v === "string" ? Math.min(30, (v.length * 3) / 4 / 32_000) : 0);
 /** Roughly what one call costs in rupees. */
 const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   say: (b) => Math.min(600, typeof b.text === "string" ? b.text.length : 0) * (b.lang && b.lang !== "en-IN" ? PRICE.translatedLetter : PRICE.letter),
@@ -25,6 +27,8 @@ const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   check: (b) => (b.live === true ? asking(b.lesson, b.step, b).rupees : PRICE.look),
   ask: () => PRICE.answer,
   after: (b) => PRICE.look * lastLooks(b),
+  caption: (b) => PRICE.dictated * secondsIn(b.audio),
+  wish: (b) => PRICE.wish + (b.audio === undefined ? 0 : PRICE.clip),
 };
 /** The most rupees an hour. A long, very talkative lesson counts as about 45. */
 const SPEND: Most = { visitor: 100, network: 200, all: 300 };
@@ -33,7 +37,9 @@ export const RUPEES_A_DAY = 500;
 
 type Count = { key: string; amount: number; most: number; ms: number };
 /** Each count is kept in twelve slices that drop off one by one. With a single total that starts again on the hour, someone could spend two hours' worth in two minutes. */
-const used = new Map<string, { ms: number; parts: { at: number; sum: number }[] }>();
+type Used = Map<string, { ms: number; parts: { at: number; sum: number }[] }>;
+/** Kept with the server and not with this file. The routes and the live talk can be bundled apart, and each would count its own rupees. */
+const server = globalThis as typeof globalThis & { rupeesUsed?: Used; peopleTalking?: Map<string, number> }, used: Used = (server.rupeesUsed ??= new Map());
 
 /** Adds to all of these counts, or to none if one would go over. Returns the one that is full. Each copy of the server counts for itself. */
 function take(counts: Count[], now = Date.now()) {
@@ -62,7 +68,9 @@ export function pay(rupees: number, who: Who) {
   if (full?.endsWith(":all")) console.warn(`The whole app has reached its limit: ${full}`);
   return full;
 }
-const here = new Map<string, number>(), SEATS = { visitor: 3, network: 24 };
+/** Gives rupees back when Sarvam refused, so they were never spent. */
+export const payBack = (rupees: number, who: Who) => give(inRupees(rupees, who));
+const here: Map<string, number> = (server.peopleTalking ??= new Map()), SEATS = { visitor: 3, network: 24 };
 /** Live talking holds a connection open, so only a few at once. Returns how to let go of it, or nothing when there is no room. */
 export function seat({ visitor, network }: Who) {
   const mine: [string, number][] = [[`v:${visitor}`, SEATS.visitor], [`n:${network}`, SEATS.network]], count = (k: string) => here.get(k) ?? 0;
@@ -72,25 +80,25 @@ export function seat({ visitor, network }: Who) {
 }
 /** Below this many rupees left, noticing more than the step asks stops. The lesson itself needs what is left. */
 const KEEP = 50;
-/** Counts what this call will cost before it is made. Returns a way to take that back. */
+/** Counts what this call will cost before it is made. Returns a way to take that back. `asked`: Sarvam was asked and said no. That still used up a photo question of this minute, but no money. */
 function charge(name: string, body: Body, who: Who) {
   let photos = 0;
   if (name === "check") {
     const { calls, extra } = asking(body.lesson, body.step, body);
     if (extra) {
-      const all = RUPEES.check!(body), spare = inRupees(KEEP, who), refund = reservePhotos(calls, "extra");
-      if (refund && !take(inRupees(all + KEEP, who))) { give(spare); return () => { refund(); give(inRupees(all, who)); }; }
+      const all = RUPEES.check!(body), spare = inRupees(KEEP, who), refund = reservePhotos(calls, "extra", who.visitor);
+      if (refund && !take(inRupees(all + KEEP, who))) { give(spare); return (asked = false) => { if (!asked) refund(); payBack(all, who); }; }
       refund?.(); delete body.notice; delete body.sure; delete body.open;
     }
     photos = calls - extra;
   }
   if (name === "after") photos = lastLooks(body);
-  const refund = photos ? reservePhotos(photos, "lesson") : undefined;
+  const refund = photos ? reservePhotos(photos, "lesson", who.visitor) : undefined;
   if (refund === null) throw new HttpError(429, "Too many photo questions this minute");
   const cost = RUPEES[name]?.(body) ?? 0;
   const full = cost && pay(cost, who);
   if (full) { refund?.(); throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); }
-  return () => { refund?.(); if (cost) give(inRupees(cost, who)); };
+  return (asked = false) => { if (!asked) refund?.(); if (cost) payBack(cost, who); };
 }
 
 const networkOf = (req: Request) => {
@@ -114,6 +122,14 @@ export function image(v: unknown, name: string) {
   const s = text(v, 1_800_000, name);
   if (!/^data:image\/(png|jpeg);base64,/.test(s)) throw new HttpError(400, `Check "${name}"`);
   return s;
+}
+
+/** Sound the way our own recorder writes it: one channel, 16,000 samples a second, 16 bits each. Nothing else gets through, so its size says how long it is and what it costs. */
+export function sound(v: unknown, seconds: number, name: string) {
+  const wav = Buffer.from(text(v, Math.ceil(((44 + seconds * 32_000) * 4) / 3) + 4, name), "base64");
+  const ours = wav.length > 44 && wav.toString("latin1", 0, 4) === "RIFF" && wav.toString("latin1", 8, 16) === "WAVEfmt " && wav.readUInt16LE(20) === 1 && wav.readUInt16LE(22) === 1 && wav.readUInt32LE(24) === 16_000 && wav.readUInt16LE(34) === 16;
+  if (!ours) throw new HttpError(400, `Check "${name}"`);
+  return wav;
 }
 
 /** Turns away other sites, and turns what goes wrong into something the browser can show. */
@@ -145,15 +161,17 @@ export function open(name: string, perMinute: number, fn: () => Promise<object>)
   return guarded(async (req) => { minutely([{ key: `${name}:n:${networkOf(req)}`, most: perMinute }]); return fn(); });
 }
 
-/** A route that spends credits. It asks for a pass, then counts what each visitor, each network and the whole app have used. */
-export function route(name: string, perMinute: number, fn: (body: Body) => Promise<object>) {
+/** Sarvam said that it has no credits left, or that there are too many calls just now. Inside a route nothing else answers 429. */
+export const refused = (e: unknown) => e instanceof HttpError && e.status === 429;
+/** A route that spends credits. It asks for a pass, then counts what each visitor, each network and the whole app have used. `back` gives the money back, for a refusal that comes after the answer has begun. */
+export function route(name: string, perMinute: number, fn: (body: Body, back: () => void) => Promise<object>) {
   return guarded(async (req) => {
     const who = admit(req, name, perMinute), raw = await req.text();
     if (raw.length > 4_000_000) throw new HttpError(413, "Too large");
     let body: Body;
     try { body = JSON.parse(raw); } catch { throw new HttpError(400, "Not valid JSON"); }
     if (!body || typeof body !== "object") throw new HttpError(400, "Not valid JSON");
-    const undo = charge(name, body, who);
-    try { return await fn(body); } catch (e) { if (e instanceof HttpError && e.status === 400) undo(); throw e; } // 400 is our own answer, given before Sarvam is asked
+    const undo = charge(name, body, who); let given = false; const back = (asked = true) => { if (!given) undo(asked); given = true; };
+    try { return await fn(body, back); } catch (e) { if (refused(e)) back(); else if (e instanceof HttpError && e.status === 400) back(false); throw e; } // 400 is our own answer, given before Sarvam is asked
   });
 }

@@ -11,12 +11,13 @@ import { LIVE, type Near } from "@/live/books";
 import { boxShape, CORNERS, SHAPE, type Corners } from "../live/shape";
 import { GRID, ABOUT, NOTICE_KEYS, noticing, identifying, IDENTIFY_KEYS, doubting, doubtKeys, matters, MEND_KEYS, mending, seal, unseal, type Remark, type Seen } from "./notice";
 import { choices, compareTechnique, TECHNIQUE, UNCLEAR } from "./technique";
-import { friendly, ours, toTranslate } from "./lines";
+import { endsInOurs, friendly, ours, toTranslate } from "./lines";
 import { LINES } from "@/live/words";
 
 const base = () => process.env.SARVAM_BASE_URL || "https://api.sarvam.ai";
 
-async function request(path: string, body: FormData | object, signal: AbortSignal) {
+/** `quiet` keeps what Sarvam answered out of the log, for calls whose answer could repeat what someone said. */
+async function request(path: string, body: FormData | object, signal: AbortSignal, quiet = false) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new HttpError(503, "Sarvam is not connected");
   const form = body instanceof FormData;
@@ -32,17 +33,25 @@ async function request(path: string, body: FormData | object, signal: AbortSigna
     throw new HttpError(504, e instanceof Error && e.name === "TimeoutError" ? "Sarvam took too long" : "Could not reach Sarvam");
   }
   if (!r.ok) {
-    console.error("sarvam", path, r.status, (await r.text()).slice(0, 400));
-    throw new HttpError(r.status === 429 ? 429 : 502, `Sarvam returned ${r.status}`);
+    console.error("sarvam", path, r.status, quiet ? "" : (await r.text()).slice(0, 400));
+    // 429 is "too many just now" and 402 is "no credits left". Both are a no that their page is not to blame for, and asking again at once would not help. The lesson hears both as a look that was turned away.
+    throw new HttpError(r.status === 429 || r.status === 402 ? 429 : 502, `Sarvam returned ${r.status}`);
   }
   return r;
 }
 const call = async <T>(path: string, body: FormData | object, ms = 15000) => (await request(path, body, AbortSignal.timeout(ms))).json() as Promise<T>;
 
+/** For what people say or type themselves. Whatever goes wrong, none of their words end up in the log. */
+const discreet = async <T>(path: string, body: FormData | object, ms: number) => {
+  try { return (await (await request(path, body, AbortSignal.timeout(ms), true)).json()) as T; }
+  catch (e) { throw e instanceof HttpError ? e : new HttpError(502, "The answer could not be read"); }
+};
+
 /** Everything the app says is already written in each language. Anything else goes through Sarvam's Mayura, in its everyday spoken style. */
 export async function translate(text: string, lang: Lang) {
   if (lang === "en-IN") return text; const own = ours(text, lang); if (own) return own;
-  return friendly((await call<{ translated_text: string }>("/translate", toTranslate(text, lang))).translated_text, lang);
+  const half = endsInOurs(text, lang), said = friendly((await call<{ translated_text: string }>("/translate", toTranslate(half?.made ?? text, lang))).translated_text, lang);
+  return half ? `${said} ${half.own}` : said;
 }
 
 /** Bulbul: the app's voice. Returns base64 WAV, once all of it has been made. */
@@ -79,7 +88,28 @@ export async function hear(wav: Buffer, lang: Lang) {
   form.set("model", "saaras:v4");
   form.set("mode", "transcribe");
   form.set("language_code", lang);
-  return (await call<{ transcript: string }>("/speech-to-text", form)).transcript.trim();
+  return (await discreet<{ transcript: string }>("/speech-to-text", form, 15000)).transcript.trim();
+}
+
+/** What the shorter text should be. Which of the two is used is decided in caption.ts. */
+const CAPTION = "A caption for a drawing. Keep who it is for and when, in the words the person used, at most 12 words. Add nothing. No quotation marks.";
+/** Dictate: a caption the way they meant it, without the "um" and the false starts. `text` is all they said, tidied. `output` is the shorter one. */
+export async function dictate(wav: Buffer, lang: Lang, word: string, /** Hindi and the others in English letters, for people who chose to read them that way. */ latin: boolean) {
+  const form = new FormData();
+  form.set("file", new Blob([new Uint8Array(wav)], { type: "audio/wav" }), "caption.wav");
+  form.set("model", "dictate-v1");
+  form.set("language_code", lang);
+  if (lang !== "en-IN") form.set("mode", latin ? "translit" : "codemix");
+  form.set("vocabulary", JSON.stringify([{ word }]));
+  form.set("output_rules", CAPTION);
+  return discreet<{ text?: unknown; transcript?: unknown; output?: { text?: unknown } | null }>("/v2/dictate", form, 6000);
+}
+
+/** EmbeddingGemma 2: turns a wish into numbers that can be compared with those of our drawings. The words before it are what the model expects. */
+export async function embed(wish: string) {
+  const r = await discreet<{ data?: { embedding?: unknown }[] }>("/v2/embeddings", { model: "embeddinggemma-2", input: [`task: search result | query: ${wish}`] }, 4000), v = r.data?.[0]?.embedding;
+  if (!Array.isArray(v) || !v.length || !v.every((n) => typeof n === "number" && Number.isFinite(n))) throw new HttpError(502, "The answer could not be read");
+  return v as number[];
 }
 
 const INTENTS = {
@@ -92,6 +122,10 @@ const INTENTS = {
 };
 export type Intent = keyof typeof INTENTS;
 type Choice<T extends string> = { choice: T; probabilities: Record<string, number> };
+
+/** Clef: Sarvam's model for choosing between answers we wrote. It looks at pictures too, takes a third of a second and never makes up a word. */
+export const compared = async (state: Record<string, string>, images: string[], questions: Record<string, object>, ms: number) =>
+  (await call<{ answers: Record<string, Choice<string> | undefined> }>("/v2/systemone", { model: "clef", state, images, questions }, ms)).answers;
 
 /** Prism: what did they mean? It also lets the app ignore other people in the room. */
 export async function intent(heard: string, instruction: string) {
@@ -173,12 +207,14 @@ Say "yes" only if it is plainly so${picture ? ", about as clear as in image 1" :
 }
 
 
-/** Where the corners of their box really are, and what does not hold together. Null when they can't be made out. */
-export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | null> {
+/** Where the corners of their box really are, and the longer side of the photo. */
+export async function corners(paper: string) {
   const size = { type: "number" }, { default: sharp } = await import("sharp"), { width = 0, height = 0 } = await sharp(Buffer.from(paper.slice(paper.indexOf(",") + 1), "base64"), { limitInputPixels: 4_000_000 }).metadata();
   const o = await glance<Record<string, number>>(`This is a photo of a beginner's pencil drawing of a box, seen from a corner and a little from above. The top is a four-sided shape with a left, a back, a right and a front corner. Three lines go down from the left, front and right corners. Give the spot of each corner as it is really drawn, not where it should be. Bottom corners are where the three lines going down end. x and y from 0 to 1000, left to right and top to bottom.`, paper, Object.fromEntries(CORNERS.flatMap((c) => [[`${c}_x`, size], [`${c}_y`, size]])), 4000);
-  return boxShape(Object.fromEntries(CORNERS.map((c) => [c, [(o[`${c}_x`] * width) / 1000, (o[`${c}_y`] * height) / 1000]])) as Corners);
+  return { at: Object.fromEntries(CORNERS.map((c) => [c, [(o[`${c}_x`] * width) / 1000, (o[`${c}_y`] * height) / 1000]])) as Corners, wide: Math.max(width, height) };
 }
+/** What does not hold together in their box. Null when its corners can't be made out. */
+export async function measured(paper: string): Promise<(keyof typeof SHAPE)[] | null> { const { at, wide } = await corners(paper); return boxShape(at, wide); }
 /** The Box is measured in the step that draws its lines. */
 const boxed = (d: Drawing, step: number) => d.id === "box" && step === 0;
 

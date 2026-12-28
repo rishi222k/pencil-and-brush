@@ -4,10 +4,14 @@ import { pencilTip, type Pencil, type Tips } from "./pencils";
 import { HINDI } from "../live/says";
 
 /** Buttons say the same few English words in every language. People here know them from every other app, and a translated button sounds like a form. Sentences are in the language they chose. */
-const BUTTONS = {
+export const BUTTONS = {
   check: "Take a look", recheck: "Look again", next: "Next", finish: "Finish", again: "Replay", quiet: "Stop", back: "Back", stop: "Stop drawing", home: "All drawings", reopen: "Back to the last step",
   /** Under the small picture in the corner. */
   /* the three pictures: how it will look at the end, what to draw now, and their page */ finished: "Final look", guide: "Guide", live: "Live", grid: "Grid", light: "Light the paper", more: "More", howToHold: "How to hold the pencil",
+  /** On the last page, and on the picture they share. */
+  shareThis: "Share this drawing", share: "Share", save: "Save picture", saved: "Saved", turn: "Turn the photo", close: "Close", sayCaption: "Say a caption",
+  /** On the first page. */
+  sayWish: "Say what you want to draw", find: "Find it", start: "Start",
   /** Beside the four greys, on a step that is shaded. */
   howDark: "How dark",
   /** Above the few lines about a finished drawing. */
