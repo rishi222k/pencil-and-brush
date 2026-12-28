@@ -204,7 +204,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const result = await looked;
     if (!result) return local(LINES.lost);
     const { view, say: s, differs, x, y } = result;
-    if (view !== "whole" || differs === "covered") return local(LINES.hand);
+    if (view === "partly hidden" || view === "hidden" || differs === "covered") return local(LINES.hand);
     let what = s; if (differs !== "absent") {
       let late: ReturnType<typeof setTimeout>;
       const boxes = await Promise.race([size, new Promise<undefined>((ok) => { late = setTimeout(() => ok(undefined), MEASURE); })]);

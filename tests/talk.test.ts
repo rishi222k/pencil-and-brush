@@ -257,6 +257,8 @@ test("a covered part cannot get a made-up correction or pointer, even if the box
   c.w.close();
   // It says that a hand is in front, and still calls the circle fine.
   differ = "slight"; view = "partly hidden"; expect(await answered()).toBe(LINES.hand);
+  // A part that isn't there yet is no reason to move a hand.
+  differ = "absent"; view = "not drawn"; observation = "It isn't there yet."; expect(await answered()).toBe(observation);
 });
 test("a failed retelling keeps an agreeing answer in their language, never contradictory praise", async () => {
   retellFails = true; boxes = measured(0.5); differ = "size"; observation = "छोटा गोला थोड़ा बड़ा बनाओ।";
