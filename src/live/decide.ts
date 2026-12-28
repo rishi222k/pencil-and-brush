@@ -29,7 +29,7 @@ export type Fact =
   /** What the page shows now. `sure` means it was judged and nothing stood out. `done` is how much of this step is there, `hidden` how much of it the hand covers. */
   | { t: "page"; done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean }
   /** A vision model compared a photo of the paper with the picture. `there`: every part of this step is drawn. `done`: how many of them, from 0 to 1. `off`: a part that is drawn, but in another place or shape. `need`: what the note asks for, such as "add 1", when a part is not finished. */
-  | { t: "looked"; id: number; view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need?: string | null; note: string; technique?: "working" | "adjust"; /** Nothing when this look did not ask for it, or it did not work out. */ remark?: Remark | null; /** What is better now, if what we last mentioned has changed. */ fixed?: string | null; unchanged?: boolean; /** What the device made of the light in that photo, when it was poor. */ light?: Light }
+  | { t: "looked"; id: number; view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need?: string | null; note: string; technique?: "working" | "adjust"; /** Nothing when this look did not ask for it, or it did not work out. */ remark?: Remark | null; /** What is better now, if what we last mentioned has changed. */ fixed?: string | null; unchanged?: boolean; /** What the device made of the light in that photo, when it was poor. */ light?: Light; /** The closer questions were left out, because this minute's are used up. There is room for them after this many milliseconds. */ later?: number; /** Someone else is drawing too, so the closer questions have to last for both. */ shared?: boolean }
   /** That look did not work out. `refused`: our own server turned it away, because too many people draw at once or a limit is full. Their page is not to blame. */
   | { t: "unseen"; id: number; refused?: true }
   /** Something in the camera picture started or stopped moving. */
@@ -94,6 +94,8 @@ export type Mind = {
   misses: number; /** How long the last look took. */ took: number; blocked: number;
   /** How many looks in a row our own server turned away, and when the next one that nobody asked for may go. A look they ask for is always tried. */
   refused: number; spareUntil: number;
+  /** Until then our server has no room for the closer questions, so only plain looks go. `shared`: someone else is drawing too. */
+  closerAt: number; shared: boolean;
   /** The tab is hidden. Nobody can see the picture then, and the camera is no longer watched for a moving hand. */
   hidden: boolean;
   /** Poor light in the last photo. What looks missing then may only be hidden, so nothing is corrected from such a photo. `lit`: they were told about it in this step. `lamp`: they were told without asking, once in a lesson. */
@@ -113,7 +115,7 @@ export type Mind = {
   /** We suggested a refinement on an otherwise complete step. Notice if it changes. */
   refining?: boolean;
   /** The last thing a look would bring up, how many looks in a row agreed on it, and whether it is worth a quick second look. */
-  hint: Remark & { n: number; since: number; at: number; quick: boolean; retry?: boolean } | null;
+  hint: Remark & { n: number; since: number; at: number; quick: boolean; retry?: boolean; /** When its photo was taken. */ from: number } | null;
   /** Something that works on this page. */
   good: { line: string; at: number } | null;
   /** What we mentioned, until it has changed or they have left it. `n` is how many looks in a row saw the change. */
@@ -140,7 +142,7 @@ export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, res
   /* going on by itself: this long after the kind word, or after an answer; how long the hand rests first, on top of the 0.9 seconds before it counts as still; how long at most when it never does, on any step, on one that is shaded, and before the drawing is closed; and after that, how long without a new mark */ onto: 400, answered: 2500, ease: 1500, finishRest: 2500, on: 8000, shaded: 12000, close: 12000, /* and when they are busy with it */ finish: 25000, unmarked: 4000,
   /* and how long they have for something we suggested, or at most, when their hand is busy with it, or when something has moved all along */ think: 2000, attempt: 8000, enough: 15000, plenty: 10000, /* seconds: with no more than this left of an instruction, they have heard it */ unsaid: 2, /* and one that was cut off is worth repeating only this soon after. Later they have long read it, and it sounded as if we had gone back */ unheard: 20_000 };
 const FRESH = { reusable: null, prepared: null, preparedAt: -1e9, changedAt: null, reactedAt: -1e9, looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, lately: [], doubt: 0, stirred: true, kind: false, readyAt: 0, again: false, okay: false, hold: 0, refining: false, hint: null, good: null, open: null, advisedAt: -1, unheard: false, unheardAt: -1e9, nudges: 0, noticedAt: -1e9, regarded: -1e9 };
-export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, ...(lesson.again && { kind: true, again: true }), lessUntil: now, coaching: lesson.coaching ?? "balanced", effort: freshEffort(now), background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, refused: 0, spareUntil: 0, hidden: false, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, words: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
+export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, ...(lesson.again && { kind: true, again: true }), lessUntil: now, coaching: lesson.coaching ?? "balanced", effort: freshEffort(now), background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, refused: 0, spareUntil: 0, closerAt: 0, shared: false, hidden: false, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, words: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
 
 function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip, line?: string): [Mind, Act[]] {
   const id = m.id + 1; return [{ ...m, id, saying: { id, clip, slip, line, since: m.now, nudge: !!line && m.nudgedAt === m.now }, cut: null, unheard: m.unheard && clip !== "step" && clip !== "back" && clip !== "wait", last: slip ? `help: ${slip.line}` : clip, told: slip ? [...m.told, slip.line] : m.told }, [...first, { do: "play", id, clip, step: m.step, ...(slip && { slip }), ...(line && { line }) }]];
@@ -215,19 +217,25 @@ function glanceAt(m: Mind, asked = false): [Mind, Act[]] {
   const canCoach = !m.kind && !m.light && m.nudges < limit(m) && (changed || m.glance?.view === "clear");
   /** We still owe them an answer. While the page can't be seen a plain look is enough, because the closer questions cost more and have nothing to say. */
   const owes = m.owed !== null && m.glance?.view !== "covered";
-  const canSuggest = m.now - m.nudgedAt >= gap(m) - noticeGap(m) && m.now - m.noticedAt >= noticeGap(m);
-  const notice = !slow(m) && (asked || owes || canCoach && (pending(m) || m.agree === 1 || canSuggest));
+  /** On shading only the closer look may bring up a part in another place. So once a quick one has seen it, the next is a closer one, or nobody would tell them for a long time. */
+  const elsewhere = m.loose.includes(m.step) && !!m.glance?.off && m.same === 1;
+  const canSuggest = m.now - m.nudgedAt >= gap(m) - noticeGap(m) && (elsewhere || m.now - m.noticedAt >= noticeGap(m));
+  /** With someone else drawing too, a closer look that nothing calls for yet waits for the hand to rest. Making sure never waits, and neither does a page on which none of this step can be found. */
+  const early = m.shared && m.moving && !m.glance?.off && !!m.glance?.done;
+  const notice = !slow(m) && (asked || roomy(m) && (owes || canCoach && (pending(m) || m.agree === 1 || canSuggest && !early)));
   const retry = notice && (struggling(m) || !!m.hint?.retry && pending(m));
   const sure = notice && (asked || owes || m.agree === 1 || !!m.hint);
-  const open = m.open && m.now - m.open.at < RULES.open && (asked || mending(m) || m.now - m.open.seen >= (changed ? RULES.change : RULES.notice)) ? m.open.claim : null;
+  const open = m.open && (asked || roomy(m)) && m.now - m.open.at < RULES.open && (asked || mending(m) || m.now - m.open.seen >= (changed ? RULES.change : RULES.notice)) ? m.open.claim : null;
   return [{ ...m, id, prepared: null, looking: { id, at: m.now, verified: sure, retryTip: retry }, background: asked ? m.background : [...background(m), m.now], lookedAt: m.now, stirred: m.moving, ...(changed && { reactedAt: m.now }), ...(retry && { effort: { ...m.effort, offered: true } }), ...(notice && { noticedAt: m.now }) }, [{ do: "look", id, step: m.step, ...(asked && { asked }), ...(notice && { notice }), ...(sure && { sure }), ...(retry && { retry }), ...(open && { open }) }]];
 }
 /** One look saw something new to bring up. The next will tell whether it was right. */
 const newAdvice = (m: Mind) => !!m.hint && (!m.told.includes(`tip ${m.hint.about}`) ||
   m.hint.retry && m.effort.attempts >= 2 && m.hint.about !== "subject" && !m.told.includes(m.hint.tip) && !m.told.includes("retried"));
-const pending = (m: Mind) => m.hint?.n === 1 && m.hint.quick && m.now - m.hint.at < RULES.late && newAdvice(m);
+/** Our server has room for the closer questions, as far as we know. */
+const roomy = (m: Mind) => m.now >= m.closerAt;
+const pending = (m: Mind) => roomy(m) && m.hint?.n === 1 && m.hint.quick && m.now - m.hint.at < RULES.late && newAdvice(m);
 /** One look saw that they changed what we mentioned. */
-const mending = (m: Mind) => m.open?.n === 1 && m.now - m.open.seen < RULES.late;
+const mending = (m: Mind) => roomy(m) && m.open?.n === 1 && m.now - m.open.seen < RULES.late;
 /** A part in another place or shape is seen by both kinds of look. Whichever says it first, the other keeps quiet. */
 const SPOTS = ["tip place", "tip shape"];
 /** What we mentioned is still so. Praising the page now would sound as if nobody had looked. */
@@ -255,8 +263,10 @@ function due(m: Mind): boolean {
   if (m.owed !== null && m.now - m.owed >= RULES.owe) m = { ...m, owed: null };
   if (m.owed === null && gone(m)) return false; // nobody is at the page. The next stroke, mark or word starts it again
   if (m.owed === null && background(m).length >= RULES.background) return false;
-  if (struggling(m) && m.nudges < limit(m) && spaced(m) && since >= RULES.again && m.now - m.noticedAt >= noticeGap(m)) return true;
+  if (roomy(m) && struggling(m) && m.nudges < limit(m) && spaced(m) && since >= RULES.again && m.now - m.noticedAt >= noticeGap(m)) return true;
   if (m.kind && !m.again && !m.refining && !m.open && !m.asked && m.owed === null && !m.stirred) return since >= RULES.after; // the step is done and they know it
+  // Only a closer look can tell more about a page that hasn't changed. Until there is room for one, plain looks would use up the room it waits for.
+  if (!roomy(m) && m.owed === null && m.agree !== 1 && m.same !== 1 && !m.lately.at(-2) && !m.moving && (m.changedAt === null || m.changedAt <= m.lookedAt)) return since >= (m.stirred ? RULES.busy : RULES.idle);
   if (!slow(m) && !m.moving && m.changedAt !== null) {
     if (m.changedAt > m.reactedAt) return m.now - m.reactedAt >= reactionGap(m) && since >= RULES.confirm;
     if (m.now - m.changedAt < RULES.fresh && (pending(m) || mending(m))) return since >= RULES.confirm;
@@ -358,15 +368,17 @@ function alone(m: Mind): [Mind, Act[]] {
   return m.talking && (m.changedAt === null || m.now - m.changedAt >= RULES.fresh) || !due(m) ? [m, []] : glanceAt(m);
 }
 /** Keeps what a closer look saw. Looks agree when they are about the same thing, because the words are new each time. */
-function noticed(m: Mind, f: Extract<Fact, { t: "looked" }>, now: number, retry?: boolean): Partial<Mind> {
+function noticed(m: Mind, f: Extract<Fact, { t: "looked" }>, now: number, from: number, retry?: boolean): Partial<Mind> {
   const r = f.remark, previous = m.hint;
   if (f.view !== "clear" || f.light) return { hint: null, good: null };
   // A name is a stronger claim than a proportion. Require the same name on
   // consecutive clear photos and discard it immediately if the evidence changes.
-  const same = previous && previous.about === r?.about && previous.region === r.region && now - previous.at < RULES.recent &&
+  // A closer look can't always say where it is. When a plain one saw the grey in another place as well, only two different places are two different remarks.
+  const placed = previous?.region === r?.region || !!f.off && m.loose.includes(m.step) && (previous?.region === undefined || r?.region === undefined);
+  const same = previous && previous.about === r?.about && placed && now - previous.at < RULES.recent &&
     (r.about !== "subject" || previous.other === r.other);
   return {
-    ...((r || previous?.about === "subject") && { hint: r?.tip ? { ...r, n: same ? previous.n + 1 : 1, since: same ? previous.since : now, at: now, quick: !same, retry } : null, good: r?.good && r.about !== "subject" ? { line: r.good, at: now } : null }),
+    ...((r || previous?.about === "subject") && { hint: r?.tip ? { ...r, region: r.region ?? (same ? previous.region : undefined), n: same ? previous.n + 1 : 1, since: same ? previous.since : now, at: now, quick: !same, retry, from } : null, good: r?.good && r.about !== "subject" ? { line: r.good, at: now } : null }),
     ...(m.open && f.fixed !== undefined && { open: { ...m.open, fixed: f.fixed ?? "", n: f.fixed ? m.open.n + 1 : 0, seen: now } }),
   };
 }
@@ -384,7 +396,11 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   let m: Mind = { ...was, now };
   // Our server turned this look away. Asking again at once would be turned away too, and would use up turns that others need.
   if (f.t === "unseen" && f.refused && m.looking?.id === f.id) m = { ...m, refused: m.refused + 1, spareUntil: now + Math.min(RULES.crowdedMost, RULES.crowded * 2 ** m.refused) };
-  if (f.t === "looked" && m.looking?.id === f.id && m.refused) m = { ...m, refused: 0, spareUntil: 0 };
+  if (f.t === "looked" && m.looking?.id === f.id) {
+    m = { ...m, refused: 0, spareUntil: 0, shared: !!f.shared };
+    // The closer questions were left out, so this didn't count as a closer look. What the last one saw is still worth making sure of, as long as the page stays as it is.
+    if (f.later) { const closerAt = now + Math.min(f.later, RULES.crowdedMost), same = m.hint?.n === 1 && (m.changedAt === null || m.changedAt <= m.hint.from); m = { ...m, closerAt, noticedAt: Math.min(m.noticedAt, now - RULES.notice), ...(same && { hint: { ...m.hint!, at: closerAt } }) }; }
+  }
   if (f.t === "changed") {
     if (!m.sees) return [m, []];
     // A phone in the hand can look like a changed page again and again. So what earlier photos agreed on stays until the next ones
@@ -392,7 +408,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     const effort = { ...m.effort, changed: now, offered: false,
       erased: [...m.effort.erased.filter(t => now - t < 30000), ...(f.lightened ? [now] : [])].slice(-2) };
     if (m.step && m.changedAt === null && !m.kind) m = { ...m, agree: 0, lately: [] }; // those photos were of the page as it was before this step
-    m = { ...m, effort, reusable: null, good: null, cut: m.cut?.clip === "tell" ? null : m.cut, changedAt: now, prepared: null, stirred: true, hint: once(m.hint), open: once(m.open), looking: m.prepared || sooner({ ...m, changedAt: now }) ? null : m.looking };
+    m = { ...m, effort, reusable: null, good: null, cut: m.cut?.clip === "tell" ? null : m.cut, changedAt: now, prepared: null, stirred: true, hint: once(m.hint && { ...m.hint, at: Math.min(m.hint.at, now) }), open: once(m.open), looking: m.prepared || sooner({ ...m, changedAt: now }) ? null : m.looking };
     // A changed page invalidates a queued visual answer, never a general question or instruction.
     // One they can already hear is finished. People draw while they listen, and half a sentence helps nobody.
     // An answer about one part takes a newer photo once, and then it is said, or they would never hear it while they draw on.
@@ -465,7 +481,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
       // Two looks in a row, or three of the last five. A model that is unsure of every other photo would otherwise hold back a finished step for ever.
       const lately = f.view === "clear" ? [...m.lately, f.there].slice(-5) : m.lately, most = lately.filter(Boolean).length >= 3;
       const agree = f.view === "covered" ? m.agree : f.view === "clear" && f.there ? (changed ? 1 : Math.max(m.agree + 1, most ? 2 : 0)) : 0, doubt = f.view === "covered" ? m.doubt : f.view === "clear" && f.there ? 0 : m.doubt + 1;
-      m = { ...m, light: f.light ?? null, ...(f.view !== "covered" && { blocked: 0 }), ...(m.owed !== null && capture >= (m.changedAt ?? 0) && f.view !== "covered" && (!f.light || f.there) && !m.asked && { owed: null, ...(now - m.owed < RULES.owe && { asked: { id: f.id, at: now } }) }), glance: { id: f.id, at: now, view: f.view, there: f.there, done: f.done, off: f.off, need: f.need ?? null, note: torn ? "" : f.note, technique: torn ? undefined : f.technique }, ...noticed(m, f, now, was.looking?.retryTip), agree, lately, doubt, readyAt: agree >= 2 && m.agree < 2 && !m.kind ? now : m.readyAt, same: f.view !== "clear" || !need ? 0 : last === need ? m.same + 1 : 1, ...(m.again && f.view === "clear" && !f.there && { again: false, kind: false }) };
+      m = { ...m, light: f.light ?? null, ...(f.view !== "covered" && { blocked: 0 }), ...(m.owed !== null && capture >= (m.changedAt ?? 0) && f.view !== "covered" && (!f.light || f.there) && !m.asked && { owed: null, ...(now - m.owed < RULES.owe && { asked: { id: f.id, at: now } }) }), glance: { id: f.id, at: now, view: f.view, there: f.there, done: f.done, off: f.off, need: f.need ?? null, note: torn ? "" : f.note, technique: torn ? undefined : f.technique }, ...noticed(m, f, now, capture, was.looking?.retryTip), agree, lately, doubt, readyAt: agree >= 2 && m.agree < 2 && !m.kind ? now : m.readyAt, same: f.view !== "clear" || !need ? 0 : last === need ? m.same + 1 : 1, ...(m.again && f.view === "clear" && !f.there && { again: false, kind: false }) };
       if (m.changedAt !== null && was.looking!.at < m.changedAt) m = { ...m, hint: once(m.hint), open: once(m.open), good: null, same: 0 }; // taken before the page changed
     }
   }
