@@ -205,8 +205,8 @@ test("feedback preferences and a confirmed mark on the phone camera", async t =>
   await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click();
   const mode = page.getByRole("combobox", { name: "Feedback while I draw" });
   await mode.click();
-  await page.getByRole("option", { name: "Quiet", exact: true }).click();
-  await page.getByText("Guide me through the steps.", { exact: false }).waitFor();
+  await page.getByRole("option", { name: "Quiet, only when I ask", exact: true }).click();
+  await mode.getByText("Quiet, only when I ask").waitFor();
   await button(page, "Begin").click();
   await page.locator("main.lesson").waitFor();
   await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
