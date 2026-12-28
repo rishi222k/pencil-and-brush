@@ -91,11 +91,12 @@ function Words({ text, spoken, back, english }: { text: string; spoken: boolean;
   useLayoutEffect(() => { const h = box.current!, fit = () => fitWords(h), seen = new ResizeObserver(fit); fit(); seen.observe(h); void document.fonts.ready.then(fit); return () => seen.disconnect(); }, [text, english]);
   return <h1 ref={box} aria-live="polite" data-spoken={spoken} data-back={back} className={`words ${english ? "font-heading tracking-[-0.02em]" : "font-sans"}`}>{words.map((w, i) => <span key={`${text} ${i}`} style={{ animationDelay: `${(words.slice(0, i).join(" ").length / 14).toFixed(2)}s` }}>{w} </span>)}</h1>;
 }
-/** What they say, as they say it. Older lines move up and fade, so the newest is always in the same place. */
-function Yours({ text, on }: { text: string; on: boolean }) {
-  const box = useRef<HTMLParagraphElement>(null), [up, setUp] = useState(0);
-  useEffect(() => { const p = box.current!, line = parseFloat(getComputedStyle(p).lineHeight); setUp(Math.max(0, p.offsetHeight - line * 2)); }, [text]);
-  return <div data-on={on && !!text} className="yours"><p ref={box} style={{ transform: `translateY(${-up}px)` }}>{text.split(" ").map((w, i) => <span key={i}>{w} </span>)}</p></div>;
+/** What they say, as they say it. Older lines move up and fade, so the newest is always in the same place. While it works out what they meant, it says so right under their words. */
+function Yours({ text, on, thinks, thinking }: { text: string; on: boolean; thinks: boolean; thinking: string }) {
+  const box = useRef<HTMLParagraphElement>(null), [up, setUp] = useState(0), [lines, setLines] = useState(0);
+  useEffect(() => { const p = box.current!, line = parseFloat(getComputedStyle(p).lineHeight); setUp(Math.max(0, p.offsetHeight - line * 2)); setLines(text ? Math.min(2, Math.floor(p.offsetHeight / line)) : 0); }, [text]);
+  return <><div data-on={on && !!text} className="yours"><p ref={box} style={{ transform: `translateY(${-up}px)` }}>{text.split(" ").map((w, i) => <span key={i}>{w} </span>)}</p></div>
+    <p className="thinking" data-on={thinks} data-lines={lines} aria-hidden={!thinks} role="status">{thinking}</p></>;
 }
 
 export type LessonActions = {
@@ -142,7 +143,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
       <Words text={words} spoken={s.talking && !scene.back && moment !== "looking"} back={!!scene.back} english={english} />
       <section className="talk" aria-label="What was said">
         <div className="state" data-on={scene.under === "state"} role="status"><p>{state}</p><p data-lost={!note && s.view === "covered"}>{more}</p></div>
-        <Yours text={read(s.you ?? "")} on={scene.under === "yours"} />
+        <Yours text={read(s.you ?? "")} on={scene.under === "yours"} thinks={moment === "thinking"} thinking={t.thinking} />
       </section>
       <footer className="foot">
         <Button variant="ghost" size="icon" className="size-13 justify-self-start text-muted-foreground [&_svg]:size-6" disabled={connecting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
