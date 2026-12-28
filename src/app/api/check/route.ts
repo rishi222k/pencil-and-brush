@@ -2,6 +2,7 @@ import { image, route } from "@/server/http";
 import { stepOf } from "@/server/lesson";
 import { LIVE } from "@/live/books";
 import { beside, look, lookAtParts } from "@/server/sarvam";
+import { secondLook } from "@/server/second";
 
 export const POST = route("check", 20, async (b) => {
   const about = { ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper"), grid: b.grid === true }, step = about.drawing.stages.indexOf(about.stage), live = b.live === true ? LIVE[about.drawing.id] : undefined;
@@ -12,5 +13,7 @@ export const POST = route("check", 20, async (b) => {
   const { part, ...said } = remark ?? {}, drawn = part === undefined ? r.done > 0 : r.there || (r.done > 0 && !r.need?.endsWith(` ${part}`) && (part === 0 || !r.need));
   // Something else altogether is on the page. Once a second question has made sure of that, the parts we thought we saw don't count.
   if (r.view === "clear" && remark?.about === "subject") return b.sure === true || !r.there ? { view: r.view, there: false, done: 0, off: null, need: null, part: null, note: "", remark: said } : { ...r, remark: said };
+  // About to be called finished. If nothing has been found to say, someone else has a look first, because praise for a slip is worse than none.
+  if (r.view === "clear" && r.there && !remark?.tip) { const slip = await secondLook({ ...about, step }); if (slip) return { ...r, ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }), remark: slip }; }
   return r.view === "clear" ? { ...r, ...(remark !== undefined && { remark: remark && drawn ? said : null }), ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }) } : r;
 });

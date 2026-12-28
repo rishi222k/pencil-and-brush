@@ -94,6 +94,10 @@ const INTENTS = {
 export type Intent = keyof typeof INTENTS;
 type Choice<T extends string> = { choice: T; probabilities: Record<string, number> };
 
+/** Clef: Sarvam's model for choosing between answers we wrote. It looks at pictures too, takes a third of a second and never makes up a word. */
+export const compared = async (state: Record<string, string>, images: string[], questions: Record<string, object>, ms: number) =>
+  (await call<{ answers: Record<string, Choice<string> | undefined> }>("/v2/systemone", { model: "clef", state, images, questions }, ms)).answers;
+
 /** Prism: what did they mean? It also lets the app ignore other people in the room. */
 export async function intent(heard: string, instruction: string) {
   const r = await call<{ answers: { intent: Choice<Intent> } }>("/v2/systemone", {
