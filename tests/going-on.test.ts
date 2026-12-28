@@ -58,4 +58,12 @@ describe("going on by itself", () => {
     const late: [number, (s: Session) => void][] = [...cough, [2500, (s) => s.down({ t: "hearing", text: "How big" })], [5000, (s) => s.down({ t: "heard", text: "How big should it be" })]];
     expect(run({ page: () => ({}), facts: late, ms: 9000 }).heard.filter((h) => h === "step" || h === "answer")).toEqual(["step", "answer"]);
   });
+  it("does not keep asking the dearest questions about a page it cannot see", () => {
+    const r = run({ page: () => ({ view: "covered" }), facts: [[4000, (_, ask) => ask("is this right")]], ms: 600_000 }), late = r.looks.filter((l) => l.at > 300_000);
+    expect(late.filter((l) => l.notice || l.sure)).toHaveLength(0); expect(late.length / 5).toBeLessThanOrEqual(4);
+  });
+  it("stops looking at a page that has been left alone, and starts again with the next stroke", () => {
+    const half: Seen = { done: 0.5, need: "add 1", note: "Add the smaller circle." }, r = run({ page: () => half, facts: [...drawing(5000, 20_000), ...drawing(500_000, 512_000)], ms: 560_000 });
+    expect(r.looks.filter((l) => l.at > 240_000 && l.at < 500_000)).toHaveLength(0); expect(r.looks.filter((l) => l.at > 500_000).length).toBeGreaterThan(1);
+  });
 });
