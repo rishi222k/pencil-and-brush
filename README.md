@@ -56,7 +56,7 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 | **Sarvam Translate** (Mayura) | Puts anything we have not written yet into your language, in its everyday spoken style. Live answers are generated in your language |
 | **Bulbul** | Speaks it |
 
-**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. English, Hindi and Tamil have prerecorded instructions.
+**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. All 11 languages have prerecorded instructions.
 
 ## How the live lesson works
 
