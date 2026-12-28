@@ -9,7 +9,7 @@ import { LIVE } from "../live/books.ts";
 import { termsFor } from "../live/terms.ts";
 import type { Past } from "../live/memory.ts";
 import { misfit, partFocus, SIZING, sizing } from "../live/size.ts";
-import { LIES, answering, asked, CANNOT_TELL, differs, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
+import { LIES, answering, asked, CANNOT_TELL, differs, kindOnce, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { endsInOurs, friendly, ours, SIZE_LINES, toTranslate } from "./lines.ts";
 import { reservePhotos } from "./photos.ts";
@@ -27,7 +27,7 @@ export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
   wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: {
     check: 'Asking for feedback on their work so far, including "How am I doing?", "How is my shading?", "What can I improve?", "कैसा बन रहा है?", "like this?" or "how about now?" The words may be misheard, such as "Gmail like this"',
-    question: 'Asking how, where or what to draw, such as "how do I draw this?", or saying that something went wrong, such as "I pressed too hard"',
+    question: 'Asking how, where or what to draw, such as "how do I draw this?", or saying that something went wrong or is hard for them, such as "I pressed too hard", "this is so complex" or "I can\'t get this right"',
     next: "Asking to move on, saying next or next step, or saying they are finished or have already done it",
     back: 'Asking to return to the step before, or saying the helper moved on too early, such as "go back", "I wasn\'t done yet" or "पीछे चलिए"',
     repeat: "Asking to hear it again",
@@ -108,6 +108,8 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   /** Their page when they last said something, and the picture of the step it belongs to. */
   let response: AbortController | undefined;
   let page = "", picture = { of: "", image: "" };
+  /** The kind words they have heard already. */
+  const kind = new Set<string>();
   // Bulbul acknowledges every flush. The first pause can arrive before 105B finishes the answer.
   let pending = 0, complete = false;
   const settle = () => {
@@ -184,9 +186,10 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     const r = await post("/v2/chat/completions", { model: "sarvam-105b-conversations", temperature: 0.2, max_tokens: 120, stream: true, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, PRICE.answer, signal);
     let buf = "", held = "", received = false;
     const spoken: string[] = [], dec = new TextDecoder(), english = lang === "en-IN", tidy = (s: string) => (english ? untagged(s) : s);
+    let only = "";
     const flush = (sentence: string) => {
-      const line = useful(tidy(sentence));
-      if (!line) return;
+      const whole = useful(tidy(sentence)), line = kindOnce(whole, kind);
+      if (!line) { only ||= whole; return; }
       send(line);
       spoken.push(line);
     };
@@ -206,6 +209,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (mine !== turn) return;
     if (!received) throw new Error("nothing to say");
     if (spoken.length < 2) flush(held);
+    if (!spoken.length && only) { send(only); spoken.push(only); } // it was all there was to say
     if (!spoken.length) return inspect();
     say({ t: "words", id, text: spoken.join(" ") }); complete = true; settle();
   };

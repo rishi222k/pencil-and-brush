@@ -9,7 +9,7 @@ import type { Lang } from "@/lib/languages";
 import { BUTTONS } from "@/lib/lesson-text";
 import type { Drawing } from "@/lib/lessons";
 import { pageText } from "@/lib/page-text";
-import { canShare, fileOf, lookOf, pageOf, paint, POSTER } from "@/lib/poster";
+import { addressOf, canShare, fileOf, isApple, lookOf, pageOf, paint, POSTER } from "@/lib/poster";
 import { MicButton, useSaying } from "./saying";
 
 type Props = { drawing: Drawing; /** The photo of their page, as the camera took it. */ shot: string; /** Quarter turns until it is the right way up. */ turned: number; lang: Lang; /** They read this language in English letters. */ latin: boolean; live: boolean; onQuiet: () => void };
@@ -46,7 +46,7 @@ export function Share(p: Props) {
 
 function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption, turns, setTurns }: Props & { caption: string; setCaption: (c: string) => void; turns: number; setTurns: (n: number) => void }) {
   const t = pageText(lang), title = useRef<HTMLHeadingElement>(null), poster = useRef<HTMLCanvasElement>(null), field = useRef<HTMLTextAreaElement>(null), status = useRef<HTMLParagraphElement>(null);
-  const [page, setPage] = useState<HTMLCanvasElement | null>(null), [wrong, setWrong] = useState(""), [saved, setSaved] = useState(false), [sharing] = useState(canShare);
+  const [page, setPage] = useState<HTMLCanvasElement | null>(null), [wrong, setWrong] = useState(""), [saved, setSaved] = useState(false), [sharing] = useState(canShare), [apple] = useState(() => isApple()), [picture, setPicture] = useState("");
   const small = `${drawing.title}, ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`, name = `pencil-and-brush-${drawing.id}.jpg`;
 
   useEffect(() => { let gone = false; pageOf(shot, turns).then((c) => { if (!gone) setPage(c); }, () => { if (!gone) setWrong(t.noPicture); }); return () => { gone = true; }; }, [shot, turns, t.noPicture]);
@@ -56,8 +56,9 @@ function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption,
     if (!page) return; let gone = false; const c = poster.current!;
     const painted = paint(c, page, caption, small, lookOf(title.current!), () => gone);
     const ready = file.current = painted.then(async (done) => { if (!done) throw new Error("Changed"); await new Promise((ok) => setTimeout(ok, 200)); if (gone) throw new Error("Changed"); return fileOf(c, name); });
-    ready.catch(() => {}); return () => { gone = true; };
-  }, [page, caption, small, name]);
+    ready.catch(() => {}); if (apple) ready.then(addressOf).then((a) => { if (!gone) setPicture(a); }).catch(() => {});
+    return () => { gone = true; setPicture(""); };
+  }, [page, caption, small, name, apple]);
   /** The newest one, also when they tap while it is still being made. */
   const newest = async () => { for (;;) { const f = file.current; if (!f) throw new Error("No picture"); try { return await f; } catch (e) { if (f === file.current) throw e; } } };
 
@@ -88,6 +89,9 @@ function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption,
         {/* As wide as everything below it on a phone. */}
         <div className="relative mx-auto w-full md:col-start-1 md:row-span-3 md:row-start-1 md:max-w-[calc((100dvh-8rem)*0.8)]">
           <canvas ref={poster} width={POSTER.width} height={POSTER.height} role="img" aria-label={`${t.poster}: ${small}${caption ? `. ${caption}` : ""}`} className="aspect-4/5 w-full rounded-2xl bg-card shadow-sm" />
+          {/* The same picture again, as a real one, so holding a finger on it offers to save it. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- made on the device a moment ago */}
+          {picture && <img src={picture} alt="" data-base-ui-swipe-ignore className="absolute inset-0 size-full rounded-2xl select-auto [-webkit-touch-callout:default]" />}
           <Button variant="secondary" size="icon" className="absolute top-2 right-2 size-11 bg-background/85" aria-label={BUTTONS.turn} onClick={() => setTurns((turns + 1) % 4)}><RotateCw className="size-5" /></Button>
         </div>
         <div className="space-y-2 md:col-start-2 md:self-start">
@@ -101,8 +105,9 @@ function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption,
           <p ref={status} role="status" className={wrong ? "scroll-mb-28 px-4 text-sm leading-snug text-muted-foreground" : "sr-only"}>{busy || wrong || (saved ? BUTTONS.saved : "")}</p>
         </div>
         <div className="sticky bottom-0 -mx-6 flex gap-2 bg-background px-6 pt-1 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:col-start-2 md:mx-0 md:self-end md:p-0">
-          <Button variant={sharing ? "secondary" : "default"} className="h-14 flex-1 text-base" disabled={!page} onClick={() => void save()}>{saved ? <Check /> : <Download />}{saved ? BUTTONS.saved : BUTTONS.save}</Button>
-          {sharing && <Button className="h-14 flex-1 text-base" disabled={!page} onClick={() => void share()}><ShareIcon />{BUTTONS.share}</Button>}
+          {/* On an iPhone both are the same sheet, with "Save Image" in it. */}
+          {!(apple && sharing) && <Button variant={sharing ? "secondary" : "default"} className="h-14 flex-1 text-base" disabled={!page} onClick={() => void save()}>{saved ? <Check /> : <Download />}{saved ? BUTTONS.saved : BUTTONS.save}</Button>}
+          {sharing && <Button className="h-14 flex-1 text-base" disabled={!page} onClick={() => void share()}><ShareIcon />{apple ? BUTTONS.saveOrShare : BUTTONS.share}</Button>}
         </div>
       </Drawer.Content>
     </Drawer.Popup>

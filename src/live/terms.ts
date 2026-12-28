@@ -1,8 +1,9 @@
 /** The words Saaras should expect while someone draws. It takes up to 50, each up to 64 letters, so every drawing sends its own.
  * They go up with the connection, so they are there before the first word, and again after every reconnect. */
 const PENCILS = ["HB", "2B", "4B", "mechanical pencil", "eraser", "shading", "press harder"];
-/** What people say in English while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?". */
-const PHRASES = ["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "take a look", "what do you mean", "where does it go", "next step", "go back", "I'm done", "I've done that"];
+/** What people say in English while they draw. With these, Saaras no longer writes "Gmail like this" for "Do you mean like this?".
+ * Nothing in here may move the lesson. Someone murmured while drawing, and it was written down as "Go back". */
+const PHRASES = ["you mean like this", "do you mean like this", "like this", "is this right", "how is this", "take a look", "what do you mean", "where does it go"];
 /** The parts of each drawing, by the names people use for them. */
 export const PARTS: Record<string, string[]> = {
   lines: ["slanted lines", "S curve", "circles", "ovals", "row", "stroke", "slant", "wobbly"],

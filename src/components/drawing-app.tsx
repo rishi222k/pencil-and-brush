@@ -121,42 +121,43 @@ function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay }: { s: Les
 
 /**
  * Before they begin: does it sound right, and can it hear them? The microphone test stays on the device and ends by itself.
- * What happens is said in one place that keeps its size, so nothing jumps.
+ * The button that was tapped says what to do and how it went. Only a problem needs more words than fit there.
  */
-function SoundCheck({ lang, usual }: { lang: Lang; usual: string }) {
-  const now = useRef<{ kind: "voice" | "mic"; end: () => void } | null>(null), [busy, setBusy] = useState<"voice" | "mic" | null>(null), [says, setSays] = useState("");
+function SoundCheck({ lang }: { lang: Lang }) {
+  const now = useRef<{ kind: "voice" | "mic"; end: () => void } | null>(null), [busy, setBusy] = useState<"voice" | "mic" | null>(null), [says, setSays] = useState(""), [wrong, setWrong] = useState("");
+  useEffect(() => { if (!says || busy) return; const later = setTimeout(() => setSays(""), 3000); return () => clearTimeout(later); }, [says, busy]);
   useEffect(() => { const end = () => { now.current?.end(); now.current = null; }; addEventListener("pagehide", end); return () => { removeEventListener("pagehide", end); end(); }; }, []);
   /** Starts one test, and gives back how it ends. Starting another, or tapping the same one again, ends the one before. */
   const begin = (kind: "voice" | "mic", close: () => void) => {
-    const mine = { kind, end: close }; now.current = mine; setBusy(kind); setSays("");
-    return { gone: () => now.current !== mine, over: (text = "") => { if (now.current !== mine) return; now.current = null; close(); setBusy(null); setSays(text); } };
+    const mine = { kind, end: close }; now.current = mine; setBusy(kind); setSays(""); setWrong("");
+    return { gone: () => now.current !== mine, over: (text = "", problem = "") => { if (now.current !== mine) return; now.current = null; close(); setBusy(null); setSays(text); setWrong(problem); } };
   };
   const stopped = (kind: "voice" | "mic") => { const was = now.current; was?.end(); now.current = null; setBusy(null); setSays(""); return was?.kind === kind; };
   const voice = async () => {
     if (stopped("voice")) return; audioMode("playback");
     const v = new Voice(lang), t = begin("voice", () => v.close());
-    try { await v.say("Take your time.", lang, () => {}); t.over(); } catch { t.over("Couldn't play the voice. Check your sound and try again."); }
+    try { await v.say("Take your time.", lang, () => {}); t.over(); } catch { t.over("", "Couldn't play the voice. Check your sound and try again."); }
   };
   const mic = async () => {
     if (stopped("mic")) return; audioMode("auto");
     const ctx = new AudioContext(); let stream: MediaStream | undefined, timer: ReturnType<typeof setInterval> | undefined;
     const t = begin("mic", () => { clearInterval(timer); stream?.getTracks().forEach((x) => x.stop()); void ctx.close().catch(() => {}); audioMode("playback"); });
-    setSays("Allow the microphone. This test stays on your device.");
+    setSays("Allow the mic");
     try {
       void ctx.resume().catch(() => {}); stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_OPTIONS, video: false });
       if (t.gone()) { stream.getTracks().forEach((x) => x.stop()); return; }
       const meter = ctx.createAnalyser(), samples = new Float32Array(1024); meter.fftSize = samples.length; ctx.createMediaStreamSource(stream).connect(meter);
-      setSays("Say a few words."); const end = performance.now() + 5000;
-      timer = setInterval(() => { meter.getFloatTimeDomainData(samples); if (samples.some((x) => Math.abs(x) > 0.02)) t.over("I can hear you."); else if (performance.now() >= end) t.over("I didn't hear anything. Check your microphone and try again."); }, 80);
-    } catch { t.over("I couldn't use the microphone. Check it in this site's browser settings."); }
+      setSays("Say something"); const end = performance.now() + 5000;
+      timer = setInterval(() => { meter.getFloatTimeDomainData(samples); if (samples.some((x) => Math.abs(x) > 0.02)) t.over("I can hear you"); else if (performance.now() >= end) t.over("", "I didn't hear anything. Check your microphone and try again."); }, 80);
+    } catch { t.over("", "I couldn't use the microphone. Check it in this site's browser settings."); }
   };
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" className="h-12 text-base" onClick={() => void voice()}><Volume2 />{busy === "voice" ? "Stop" : "Test voice"}</Button>
-        <Button variant="secondary" className="h-12 text-base" onClick={() => void mic()}><Mic />{busy === "mic" ? "Stop" : "Test mic"}</Button>
+        <Button variant="secondary" className="h-12 text-base" onClick={() => void voice()}>{busy === "voice" ? <Square /> : <Volume2 />}{busy === "voice" ? "Stop" : "Test voice"}</Button>
+        <Button variant="secondary" className="h-12 text-base" onClick={() => void mic()}>{says && !busy ? <Check /> : <Mic />}{says || "Test mic"}</Button>
       </div>
-      <p role="status" className="min-h-[2lh] text-sm text-muted-foreground">{says || usual}</p>
+      <p role="status" className={wrong ? "text-muted-foreground" : "sr-only"}>{wrong || says}</p>
     </div>
   );
 }
@@ -199,32 +200,27 @@ export function DrawingApp({ services }: { services: Services }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
+        {setup === "settings" ? <h1 {...arrive} className="font-heading text-4xl leading-none font-medium tracking-tight outline-none">Language and settings</h1> : <>
         <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
           <h1 {...arrive} className="font-heading text-4xl leading-none font-medium tracking-tight outline-none">Show me your page</h1>
-          <p className="text-lg text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Put your phone on a stand above your paper, back camera down. A few books work too. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup !== "settings" && setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
-        </div>
+          <p className="text-lg text-pretty text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Put your phone on a stand above your paper, back camera down. A few books work too. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
+        </div></>}
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
         {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
         <div className="space-y-3">
           {services.sarvam && <label className="flex min-h-11 items-center gap-3 text-lg"><input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} className="size-5 accent-foreground" />Let it hear me while I draw</label>}
-          <SoundCheck key={lang} lang={lang} usual={!services.sarvam ? "Live help isn't connected here. The steps are still read out loud." : useMic ? "Your browser will ask for the camera and the microphone when you begin." : "It will still talk to you. Tap the mic during a step to talk back."} />
+          <SoundCheck key={lang} lang={lang} />
         </div>
-        {services.talk && <div className="space-y-2">
-          <Choice id="coaching" label="Feedback while I draw" value={coaching} options={{ quiet: "Quiet", balanced: "Balanced", intensive: "Intensive" }} onChange={setCoaching} />
-          <p className="text-sm leading-snug text-muted-foreground" aria-live="polite">{coaching === "quiet"
-            ? "Guide me through the steps. Give extra tips only when I ask."
-            : coaching === "balanced" ? "Give me space to draw. Point out one change at a time."
-            : "Look at my page more often, and offer tips when I pause."}</p>
-        </div>}
+        {services.talk && <Choice id="coaching" label="Feedback while I draw" value={coaching} options={{ quiet: "Quiet, only when I ask", balanced: "Balanced, one thing at a time", intensive: "Intensive, whenever I pause" }} onChange={setCoaching} />}
         <Pencils have={progress?.pencils ?? []} onChange={(pencils) => store.set({ ...(progress ?? fresh()), pencils })} />
         <div className="hidden pointer-coarse:block">
           <Choice id="camera" label="Camera for drawings" value={camera} options={{ environment: "Back camera", user: "Front camera" }} onChange={setCamera} />
         </div>
+        <p className="text-lg text-pretty text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam. This app does not save them." : "Live help isn't connected here. The steps are still read out loud, and your camera stays on this device."}</p>
       </div>
       <Bar>
         <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d, from); }}>{setup === "settings" ? "Done" : "Begin"}</Button>
-        <p className="text-sm leading-snug text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam. This app does not save them." : "Your camera and the mic test stay on this device."}</p>
       </Bar>
     </main>
   );

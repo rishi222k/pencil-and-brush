@@ -333,6 +333,8 @@ export const HINDI: Record<string, string> = {
   "Draw the same light lines on your paper. Then match one square at a time.": "Paper पर भी ऐसी ही हल्की lines बना लो। फिर एक-एक box देखकर बनाओ।",
   "Sure, let's go back.": "ठीक है, पीछे चलते हैं।",
   "Take your time.": "आराम से करो।",
+  "Sure, no rush.": "हाँ, कोई जल्दी नहीं।",
+  "Okay, I'll wait.": "ठीक है, मैं रुकती हूँ।",
   "I'm here, and I can see your page.": "हाँ, यहीं हूँ। Page दिख रहा है।",
   [MORE]: "सब आ गया है। बस एक बार और चलाओ, थोड़ा dark.",
   // The Shell, when part of it is drawn

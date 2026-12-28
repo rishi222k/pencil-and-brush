@@ -92,5 +92,9 @@ export async function paint(to: HTMLCanvasElement, page: HTMLCanvasElement, capt
 }
 
 export const fileOf = (from: HTMLCanvasElement, name: string) => new Promise<File>((ok, no) => from.toBlob((b) => (b ? ok(new File([b], name, { type: "image/jpeg" })) : no(new Error("No picture"))), "image/jpeg", 0.92));
+/** An iPhone or iPad, also one that says it is a Mac. There, a picture only gets into Photos through the share sheet, or by holding a finger on it. A download goes nowhere in Chrome. */
+export const isApple = (n: { userAgent: string; maxTouchPoints: number } = navigator) => /iPhone|iPad|iPod/.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1);
+/** The finished picture, for the screen. */
+export const addressOf = (f: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(f); });
 /** Whether this browser can hand a picture to other apps. */
 export const canShare = () => { try { return !!navigator.canShare?.({ files: [new File(["x"], "drawing.jpg", { type: "image/jpeg" })] }); } catch { return false; } };
