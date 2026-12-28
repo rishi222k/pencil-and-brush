@@ -78,7 +78,7 @@ function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption,
   return (
     <Drawer.Popup initialFocus={title} className="max-h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full touch-auto overflow-y-auto overscroll-contain rounded-t-[2rem] bg-background outline-none transition-[transform,opacity,scale] duration-400 ease-panel data-swiping:select-none data-swiping:duration-0 max-md:[transform:translateY(var(--drawer-swipe-movement-y))] max-md:data-ending-style:[transform:translateY(100%)] max-md:data-starting-style:[transform:translateY(100%)] md:w-[min(54rem,100vw-3rem)] md:rounded-[2rem] md:duration-300 md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
       <div aria-hidden className="flex h-5 items-center justify-center md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
-      <Drawer.Content className="grid gap-4 px-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:grid-cols-[1fr_1fr] md:gap-x-10 md:p-8">
+      <Drawer.Content className="grid gap-4 px-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:grid-cols-2 md:grid-rows-[auto_auto_1fr] md:gap-x-10 md:p-8">
         <div className="flex items-center justify-between gap-3 md:col-start-2">
           <Drawer.Title ref={title} tabIndex={-1} className="font-heading text-2xl leading-tight font-medium tracking-tight outline-none md:text-4xl">{t.shareTitle}</Drawer.Title>
           <Drawer.Close render={<Button variant="secondary" size="icon" className="-mr-2 size-11" aria-label={BUTTONS.close} />}><X className="size-5" /></Drawer.Close>
