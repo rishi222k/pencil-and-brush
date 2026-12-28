@@ -302,6 +302,8 @@ function through(m: Mind) {
   const long = last ? RULES.close : m.loose.includes(m.step) ? RULES.shaded : RULES.on;
   return since >= long && (!marks || since >= long * 2);
 }
+/** The next step won't begin by itself for now, so the screen must not promise it: they came back to a finished step and have changed nothing yet, or no photo has got through for a while. */
+export const waits = (m: Mind) => m.again && m.stillAt <= m.begunAt + RULES.think || m.misses > 2;
 /** What it does on its own when a vision model leads. */
 function led(m: Mind): [Mind, Act[]] {
   const [n, acts] = alone(m); if (n.saying === m.saying || n.saying?.clip !== "tell") return [n, acts];

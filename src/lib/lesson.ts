@@ -46,6 +46,8 @@ export type LessonState = {
   talk: Said[];
   /** This step is there, and we said how to go on. */
   ready: boolean;
+  /** For now the next step won't begin by itself, so the screen says how to go on instead. */
+  stays?: boolean;
   /** Which strokes the drawing shows: one part of the step, or all of it. They play again when `n` changes. */
   show: { part: number | null; n: number };
   /** A quiet message from the app. */

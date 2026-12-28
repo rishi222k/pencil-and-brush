@@ -9,7 +9,7 @@ import { lookBack } from "../lib/look-back.ts";
 import { finish, fresh, store } from "../lib/progress.ts";
 import { begin, finished, spoke } from "../lib/speed.ts";
 import { asking, LIVE, looks, type Lines } from "./books.ts";
-import { RULES, slow, type Clip, type Remark, type Slip } from "./decide.ts";
+import { RULES, slow, waits, type Clip, type Remark, type Slip } from "./decide.ts";
 import { cameraPoint, type Coaching, type Focus } from "./coaching.ts";
 import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
@@ -134,7 +134,7 @@ export class Beside {
     this.set({ status: this.eyes || this.sees ? "watching" : "idle" });
     const tick = setInterval(() => {
       const s = this.saying; if (s && !s.more && !this.sound?.busy) { this.saying = null; this.session?.said(s.id); this.set({ ...this.reveal(), talking: false }); this.fold(2200); }
-      this.notes?.tick(); const m = this.session?.mind, ready = !!m?.kind && !m.again; if (ready !== this.state.ready) this.set({ ready });
+      this.notes?.tick(); const m = this.session?.mind, ready = !!m?.kind && !m.again, stays = !!m && waits(m); if (ready !== this.state.ready || stays !== this.state.stays) this.set({ ready, stays });
       if (m?.asked && this.state.status === "watching") { this.looked = true; this.set({ status: "checking", eye: "looking", waiting: false }); }
       if (this.state.status === "checking" && !m?.asked) this.set({ status: "watching" });
       if (this.state.eye === "looking" && !m?.asked && !this.saying) this.set({ eye: "small" }); // until then it has something to say about it, and their page stays in front
