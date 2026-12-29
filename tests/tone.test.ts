@@ -10,3 +10,8 @@ it("every language has its own examples of how a friend answers, so none of them
   }
   expect(seen.size).toBe(langs.length);
 });
+it("after a change of language, the answer is asked for in the language they speak now", () => {
+  const look = regarding({ subject: "a ball", asks: "?", language: LANGUAGE["en-IN"], lang: "en-IN" });
+  expect(ask("ta-IN").endsWith("They speak Tamil now. Whatever language was used before, answer in Tamil.")).toBe(true);
+  expect(look.endsWith('They speak English now. Whatever language was used before, write "say" in English.')).toBe(true);
+});
