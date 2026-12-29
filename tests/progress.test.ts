@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, DIFFICULTIES, drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
-import { finish, fresh, goingOn, pick, read, streak } from "@/lib/progress";
+import { finish, fresh, goingOn, pick, read, stepIn, streak } from "@/lib/progress";
 import { stripOf } from "@/lib/picture";
 import { LIVE } from "@/live/books";
 import { stepOf } from "@/server/lesson";
@@ -82,4 +82,10 @@ it("offers to carry on with a drawing they were in the middle of, for two days, 
   expect(goingOn({ ...p, open: { ...p.open, at: now - 3 * 86_400_000 } }, now)).toBeNull();
   expect(goingOn({ ...p, open: { ...p.open, id: "gone" } }, now)).toBeNull();
   expect(goingOn(finish(p, pear), now)).toBeNull();
+});
+it("picking the drawing they are in the middle of goes on from its step, and any other begins at its first", () => {
+  const now = Date.now(), pear = drawing("pear")!, p = { ...fresh(), open: { id: "pear", step: 2, at: now - 1000 } };
+  expect(stepIn(p, pear, now)).toBe(2); expect(stepIn(p, shell, now)).toBe(0); expect(stepIn(fresh(), pear, now)).toBe(0);
+  expect(stepIn({ ...p, open: { ...p.open, at: now - 3 * 86_400_000 } }, pear, now)).toBe(0); // a week later that page is gone
+  expect(stepIn(finish(p, pear), pear, now)).toBe(0); // finished, so it starts from the beginning
 });
