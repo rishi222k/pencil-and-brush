@@ -20,9 +20,13 @@ import { drawing } from "../lib/lessons.ts";
 import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
 import { CALL, PRICE } from "../lib/prices.ts";
 import { GRID } from "./notice.ts";
+import { switches } from "./switches.ts";
 import { VOICE } from "./voice.ts";
-import { ENGLISH_NAME, nameOf, type Lang } from "../lib/languages.ts";
+import { ENGLISH_NAME, isLang, nameOf, type Lang } from "../lib/languages.ts";
 
+/** The ears write every language down by its sound, in the letters of the one they listen for. So this names the language from the words and never from the letters. */
+const LIKE: Record<Lang, string> = { "en-IN": "how is this, what's next, is my circle too big, which side does it go, they are in the same direction, can you answer in English", "hi-IN": "kya yeh theek hai, ab kya karoon, ho gaya, यह कैसा है", "bn-IN": "eta ki thik achhe, ebar ki korbo, hoye gechhe", "gu-IN": "aa barabar chhe, have shu karu, thai gayu", "kn-IN": "idu sariyagideya, eega enu madali, aayitu", "ml-IN": "ithu shariyano, ini entha cheyyuka, kazhinju", "mr-IN": "he barobar aahe ka, aata kay karu, zala", "od-IN": "eha thik achhi ki, ebe kana karibi, heigala", "pa-IN": "ki eh theek hai, hun ki karaan, ho gaya ji", "ta-IN": "idhu sariya, ippo enna pannanum, mudinjidhu", "te-IN": "idi sarigga unda, ippudu em cheyali, ayipoyindi" };
+export const TONGUE = { type: "choice", instructions: "Which language are they speaking? Go by the words and never by the alphabet: the words are often written by their sound, in the alphabet of another language.", criteria: { ...Object.fromEntries((Object.keys(ENGLISH_NAME) as Lang[]).map((l) => [nameOf(l).toLowerCase(), l === "en-IN" ? `English: whole English sentences, such as ${LIKE[l]}` : `${nameOf(l)}, such as ${LIKE[l]}. Also when it is mixed with English words such as circle, line or step`])), unclear: "Only a name, a sound, a number, or a word people use in many languages, such as okay, done, next, haan or circle" } };
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
   wants: { type: "choice", instructions: "What do they want from the drawing helper?", criteria: {
@@ -41,8 +45,20 @@ export const QUESTIONS = {
   speak: { type: "choice", instructions: "Are they asking the helper to speak another language from now on, such as \"Can you speak in Tamil?\", \"Kannada, please\" or \"मराठी में बोलो\"? Which one? It has to be a request to the helper. A word's name in a language, someone's language, or how well they know it, a paper, a class or a film is no.", criteria: { no: "No", ...Object.fromEntries((Object.keys(ENGLISH_NAME) as Lang[]).map((l) => [l.slice(0, 2), nameOf(l)])) } },
   tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
-/** Speak the other one of these in the middle of a lesson, and the app goes on in it. Only these two have been tried. */
+/** What the first question can name, for when the English ears are not there. */
 const TONGUES: Record<string, Lang> = { english: "en-IN", hindi: "hi-IN" };
+const NAMED_LANG = Object.fromEntries((Object.keys(ENGLISH_NAME) as Lang[]).map((l) => [nameOf(l).toLowerCase(), l])) as Record<string, Lang>;
+/** Languages that sound alike, so one sentence is not enough to tell them apart. */
+const ALIKE = [["hi-IN", "mr-IN", "gu-IN", "pa-IN", "bn-IN", "od-IN"], ["ta-IN", "te-IN", "kn-IN", "ml-IN"]];
+/** What people say in English in the middle of any language: "okay, next step", "wait a second". */
+const BORROWED = new Set(["next", "back", "wait", "repeat", "maybe"]);
+/** The language they speak now, or nothing when it is still the same or not clear enough. `last` is what the sentence before this one sounded like. */
+export function spokenIn(now: Lang, said: string, wants: string, told: { choice: string; probabilities: Record<string, number> } | undefined, last?: Lang): { to?: Lang; sounds?: Lang } {
+  const sounds = told && told.probabilities[told.choice] > 0.8 ? NAMED_LANG[told.choice] : undefined, n = said.split(/\s+/).filter(Boolean).length;
+  if (!sounds || sounds === now || wants === "nothing" || n < 2) return { sounds };
+  if (sounds === "en-IN" && (n < 3 || (BORROWED.has(wants) && n < 5))) return {};
+  return last !== sounds && ALIKE.some((g) => g.includes(now) && g.includes(sounds)) ? { sounds } : { to: sounds, sounds };
+}
 const NAMED: [Lang, string][] = [["hi-IN", "hindi|हिंदी|हिन्दी"], ["en-IN", "english|angre[zj](?:i|ee)|अंग्रेज\u093c?ी|इंग्लिश|इंगलिश"]];
 /** The language they ask us to talk in, such as "please speak in Hindi" or "English mein boliye". Prism takes that for a question, or for nothing at all, and only says which language it was asked in. */
 export function asksFor(said: string) {
@@ -102,7 +118,22 @@ export const useful = (text: string) => text.trim().replace(/^(?:(?:(?:ok(?:ay)?
 export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: number) => boolean = () => true, lesson = "", back: (rupees: number) => void = () => {}, visitor = "") {
   const rest = process.env.SARVAM_BASE_URL || "https://api.sarvam.ai", wire = rest.replace(/^http/, "ws"), head = { headers: { "Api-Subscription-Key": key }, handshakeTimeout: 8000 };
   const say = (m: Down) => { if (me.readyState === 1) me.send(JSON.stringify(m)); }, trouble = (at: string, e: unknown) => { console.error("talk", at, e instanceof Error ? e.message : e); say({ t: "trouble", at }); };
-  const terms = termsFor(lesson, lang), ears = new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: lang === "od-IN" ? "or-IN" : lang, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(terms.length && { keyterms: JSON.stringify(terms) }) })}`, head);
+  const hearing = (code: Lang) => { const terms = termsFor(lesson, code); return new WebSocket(`${wire}/speech-to-text-realtime/ws?${new URLSearchParams({ language_code: code === "od-IN" ? "or-IN" : code, model: "saaras:v4", stream_type: "fast", endpointing: "manual", sample_rate: "16000", ...(terms.length && { keyterms: JSON.stringify(terms) }) })}`, head); };
+  const ears = hearing(lang as Lang), native = lang === "en-IN";
+  /** Ears for any language but English bend other languages into their own words. English ears write everything down by its sound, so these listen along, only to notice when someone changes language. Without them the lesson goes on as before. */
+  let second: WebSocket | null = null, late: (() => void) | null = null;
+  /** Each thing they said, as both pairs of ears wrote it down. */
+  let pairs: { own: string; sound: string }[] = [];
+  if (!native && switches.tongues()) {
+    const e = (second = hearing("en-IN")), gone = () => { if (second === e) second = null; late?.(); }; e.on("error", gone); e.on("close", gone);
+    e.on("message", (d) => { const m = read(d), at = pairs.at(-1); if (m?.event !== "transcript.final" || !at) return; at.sound = words(m.text, 400); late?.(); });
+  }
+  /** The same words by their sound, or nothing when part of them is missing. They come together with the other ears' words, and nobody waits long for them. */
+  const bySound = async (said: string) => {
+    if (second && !pairs.at(-1)?.sound) await Promise.race([new Promise<void>((ok) => { late = ok; }), new Promise((ok) => setTimeout(ok, 250))]); late = null;
+    let left = said, out = ""; for (const p of pairs.toReversed()) { if (!p.own || !p.sound || !left.endsWith(p.own)) break; out = `${p.sound} ${out}`; left = left.slice(0, -p.own.length).trim(); } return left ? "" : out.trim();
+  };
+  let sounded: Lang | undefined, really = { id: "", said: "" };
   let voice = VOICE[lang as Lang] ?? VOICE["en-IN"];
   let mouth: WebSocket, warm: Promise<void>, speaking = "", told = "", turn = 0, calls: number[] = [], cuts: number[] = [], over = false, sound = 0;
   /** Their page when they last said something, and the picture of the step it belongs to. */
@@ -118,7 +149,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }
   };
   const spend = (rupees: number) => { if (pay(rupees)) return; if (!over) { say({ t: "trouble", at: "limit" }); me.close(4029, "limit"); } throw new Error("a spending limit is reached"); };
-  const SECOND = 32_000, listened = () => { const s = sound / SECOND; sound = 0; if (s) spend(s * PRICE.secondHeard); };
+  const SECOND = 32_000, listened = () => { const s = sound / SECOND; sound = 0; if (s) spend(s * PRICE.secondHeard * (second ? 2 : 1)); };
   /** Opening this was counted before Sarvam was asked. Without credits it turns us away before we are ready, and the browser tries again every two seconds. So that one is given back. */
   let opened = false; const unopened = () => { if (!opened && !over) back(PRICE.meaning); opened = true; };
   /** A fresh voice connection is opened early, so there is never a handshake between a thought and its sound. */
@@ -131,7 +162,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   open();
   /** Goes on in another language. What was being said stops, and the next voice opens. */
   const change = (to: Lang) => { response?.abort(); turn++; pending = 0; complete = false; speaking = told = ""; lang = to; voice = VOICE[to]; const old = mouth; open(); old.close(); };
-  const alive = setInterval(() => { if (mouth.readyState === 1) mouth.send(JSON.stringify({ type: "ping" })); if (ears.readyState === 1) ears.send(JSON.stringify({ event: "ping" })); }, 20_000);
+  const alive = setInterval(() => { if (mouth.readyState === 1) mouth.send(JSON.stringify({ type: "ping" })); for (const e of [ears, second]) if (e?.readyState === 1) e.send(JSON.stringify({ event: "ping" })); }, 20_000);
   let prepared = false;
   ears.on("message", (d) => {
     const e = read(d); if (!e) return;
@@ -142,6 +173,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (e.event === "transcript.partial" && text) say({ t: "hearing", text });
     if (e.event === "transcript.final") {
       prepared = false;
+      if (second && pairs.length) pairs.at(-1)!.own = words(text, 400);
       if (text) say({ t: "heard", text });
     }
   });
@@ -261,23 +293,33 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
   };
 
   const hear = (d: unknown, bin: boolean) => {
-    if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) { ears.send(b); sound += b.length; if (sound >= 5 * SECOND) try { listened(); } catch { /* the connection is already closing */ } } return; }
+    if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) { ears.send(b); if (second?.readyState === 1) second.send(b); sound += b.length; if (sound >= 5 * SECOND) try { listened(); } catch { /* the connection is already closing */ } } return; }
     const m: Up | null = read(d); if (!m) return;
-    if (m.t === "start" || m.t === "pause") { if (ears.readyState === 1) ears.send(JSON.stringify({ event: m.t === "start" ? "speech_start" : "speech_end" })); return; }
+    if (m.t === "start" || m.t === "pause") { for (const e of [ears, second]) if (e?.readyState === 1) e.send(JSON.stringify({ event: m.t === "start" ? "speech_start" : "speech_end" })); if (second && m.t === "pause") pairs = [...pairs.slice(-5), { own: "", sound: "" }]; return; }
+    /** Another voice connection opens now. Too many in a minute, and we hang up. */
+    const often = () => { const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) me.close(4029, "limit"); return cuts.length > CUTS; };
+    if (m.t === "speak") { if (isLang(m.lang) && m.lang !== lang && !often()) change(m.lang); return; }
     if (m.t === "hush") {
       response?.abort();
       if (!speaking) return; // nothing to cut off
-      const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
+      if (often()) return; turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
     if (m.t === "page") { page = jpeg(m.paper); if (m.seen !== undefined) picture = { of: `${m.lesson} ${m.step}`, image: jpeg(m.seen) }; return; } // kept here until the next one, and sent nowhere unless they ask about it
     const book = drawing(m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) { if (m.t === "judge" || m.t === "tell" || m.t === "answer") trouble(m.t === "judge" ? "judge" : "speak", "not a step we know"); return; } // the page may be older or newer than this server, and it must not wait for ever
     const id = words(m.id, 400);
-    if (m.t === "judge") return void post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: id }, questions: QUESTIONS }, PRICE.meaning).then((r) => r.json()).then(({ answers: a }) => {
+    if (m.t === "judge") {
+      const any = switches.tongues(), prism = (said: string, questions: object) => post("/v2/systemone", { model: "sarvam-prism", state: { current_step: step.say, they_said_so_far: said }, questions }, PRICE.meaning).then((r) => r.json()).then((r) => r.answers), every = { ...QUESTIONS, tongue: TONGUE };
+      const other = native || !any ? undefined : bySound(m.id).then(async (said) => (said ? { said, a: await prism(said, every) } : undefined)).catch(() => undefined);
+      return void Promise.all([prism(id, native && any ? every : QUESTIONS), other]).then(([own, heard]) => {
       if (over) return;
-      const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, asked = wanted(id, a), spoken = TONGUES[a.tongue?.choice];
-      // Speaking the other language is enough to change, unless they asked for this one, or the words were for someone else in the room.
-      const to = asked ?? (m.keep !== true && wants !== "nothing" && n > 1 && a.tongue?.probabilities[a.tongue.choice] > 0.8 ? spoken : undefined), other = to && to !== lang && (!!asked || Object.values(TONGUES).includes(lang as Lang)); if (other) change(to);
+      let a = own, asked = wanted(id, a), to = asked; const other = () => !!to && to !== lang;
+      // Speaking another language is enough to change, unless the words were for someone else in the room.
+      if (!to && any && (native || heard)) { const by = heard?.a ?? a, now = spokenIn(lang as Lang, heard?.said ?? id, by.wants.choice, by.tongue, sounded); to = now.to; sounded = now.sounds; }
+      else if (!to && a.wants.choice !== "nothing" && id.includes(" ") && a.tongue?.probabilities[a.tongue.choice] > 0.8 && Object.values(TONGUES).includes(lang as Lang)) to = TONGUES[a.tongue.choice];
+      if (!to && heard) to = asked = wanted(heard.said, heard.a);
+      const said = heard && other() && wanted(id, own) !== to ? heard.said : undefined; if (said) { a = heard!.a; really = { id, said }; } // the ears of the language before wrote down something else
+      const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, moved = other(); if (moved) change(to!);
       // "Please speak in Hindi" and no more: say the step again in Hindi. The same for all eleven.
-      const again = other && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
+      const again = moved && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
       const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), fact = a.about?.noul > 0.7;
       // "Why does my bottom circle look weird?" sounds like a follow-up too, but it names the part, so it needs no earlier answer.
       const part = !fact && a.part?.noul > 0.4;
@@ -285,8 +327,9 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.
       if (part && (what.wants === "check" || what.wants === "question")) what.sure = Math.max(what.sure, (p.check ?? 0) + (p.question ?? 0));
       if (what.wants !== "check" && what.wants !== "question") page = "";
-      say({ t: "judged", id, whole: a.done.noul, ...what, ...(follow ? { follow: true } : { part, ...(fact && { about: true }) }), ...(other && { lang: to }), ...(asked && { asked: true }) });
-    }).catch((e) => trouble("judge", e));
+      say({ t: "judged", id, whole: a.done.noul, ...what, ...(follow ? { follow: true } : { part, ...(fact && { about: true }) }), ...(moved && { lang: to }), ...(said && { said }), ...(asked && { asked: true }) });
+      }).catch((e) => trouble("judge", e));
+    }
     const about = { subject: book.subject, step: step.say, language: LANGUAGE[lang], lang };
     if (m.t === "tell") {
       const note = words(m.note, 330), to = lang as Lang, own = to === "en-IN" ? untagged(note) : ours(note, to); if (!note) return trouble("speak", "nothing to say"); // our own sentences are already written in every language
@@ -294,7 +337,7 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       return void speak(id, "", "", own || (async (signal) => { const said = friendly((await (await post("/translate", toTranslate(made, to), made.length * (PRICE.translatedLetter - PRICE.letter), signal)).json() as { translated_text: string }).translated_text, to); return half ? `${said} ${half.own}` : said; }));
     }
     if (m.t === "answer") {
-      const paper = m.look === true && picture.of === `${m.lesson} ${m.step}` && picture.image ? page : "", ago = remembered(m.past), question = words(m.words, 400); page = "";
+      const paper = m.look === true && picture.of === `${m.lesson} ${m.step}` && picture.image ? page : "", ago = remembered(m.past), question = really.id === words(m.words, 400) ? really.said || words(m.words, 400) : words(m.words, 400); page = "";
       if (paper) { const asks = asked(ago, question), grid = m.grid === true ? GRID : ""; return void speak(id, "", "", (signal) => regard(signal, id, regarding({ subject: book.subject, asks, language: LANGUAGE[lang], lang }) + grid, sizing(book.subject, step.say, asks).map((x) => x + grid), [picture.image, paper])); }
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have), TIPS_IN[lang as Lang]), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
@@ -304,6 +347,6 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
-  me.on("close", () => { over = true; response?.abort(); turn++; pay((sound / SECOND) * PRICE.secondHeard); clearInterval(alive); ears.close(); mouth.close(); });
+  me.on("close", () => { over = true; response?.abort(); turn++; pay((sound / SECOND) * PRICE.secondHeard * (second ? 2 : 1)); clearInterval(alive); ears.close(); second?.close(); mouth.close(); });
   me.on("error", () => me.close());
 }

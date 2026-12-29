@@ -110,6 +110,13 @@ test("with no key, a lesson speaks from the recordings of its language", async (
   await room.start(DRAWINGS[0], "od-IN", "environment"); room.stop();
   expect(asked.mock.calls.map(([url]) => url)).toEqual(["/voices/od-IN/index.json"]);
 });
+test("with no key, another language can be picked in the middle, and the same step goes on in its recordings", async () => {
+  vi.stubGlobal("AudioContext", class { resume() { return Promise.resolve(); } close() { return Promise.resolve(); } });
+  const asked = vi.fn<(url: string) => Promise<Response>>(async () => new Response("{}")); vi.stubGlobal("fetch", asked);
+  const room = new Room({ sarvam: false }); getUserMedia.mockResolvedValueOnce(stream("environment", false));
+  await room.start(DRAWINGS[0], "en-IN", "environment", 1); room.speakIn("bn-IN"); expect(room.get()).toMatchObject({ lang: "bn-IN", step: 1, screen: "lesson" }); await Promise.resolve(); room.stop();
+  expect(asked.mock.calls.map(([url]) => url)).toContain("/voices/bn-IN/index.json");
+});
 test("faint pencil stands out more in the photo we compare, in a bright room and a dim one", () => {
   for (const paper of [240, 200, 130]) { const line = paper - 24, px = new Uint8ClampedArray(4 * 7000); for (let i = 0; i < px.length; i += 4) px.set(i % 200 ? [paper, paper, paper, 255] : [line, line, line, 255], i);
     clearer(px); const at = px[4], drawn = px[0]; expect(at, `paper ${paper}`).toBeGreaterThan(245); expect(at - drawn, `paper ${paper}`).toBeGreaterThan(28); expect(drawn).toBeGreaterThan(150); expect(px[3]).toBe(255); }

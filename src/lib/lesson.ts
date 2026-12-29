@@ -9,7 +9,7 @@ import { finish, fresh, store } from "./progress";
 import { isEcho, Voice } from "./voice";
 
 /** What is connected. `talk` is where the open connection for live talking is, when there is one. */
-export type Services = { sarvam: boolean; talk?: string; /** They can say what they want to draw. */ wish?: boolean };
+export type Services = { sarvam: boolean; talk?: string; /** They can say what they want to draw. */ wish?: boolean; /** Photos are turned upright before anyone looks at them. */ turn?: boolean };
 /** One turn in the talk between them and the app. */
 export type Said = { who: "you" | "app"; text: string; step: number; cue?: boolean; /** They told us something about themselves, so it is remembered all lesson. */ keep?: true; /** Meant for someone else in the room. */ aside?: true };
 export type LessonState = {
@@ -207,6 +207,12 @@ export class Lesson {
   quiet = () => { this.saying++; this.voice?.stop(); this.set({ talking: false }); };
   replay = () => { this.voice?.unlock(); this.announce(this.state.drawing.done); };
   repeat = () => { this.voice?.unlock(); this.strokes(); this.announce(this.state.drawing.stages[this.state.step].say, "task"); };
+  /** They picked another language, so the step begins again in it. */
+  speakIn = (lang: Lang) => {
+    if (this.state.screen !== "lesson" || lang === this.state.lang) return;
+    this.set({ lang }); if (this.voice && !this.services.sarvam) { this.voice.close(); this.voice = new Voice(lang); } // without Sarvam, a voice only has the recordings of one language
+    this.voice?.unlock(); this.go(this.state.step);
+  };
   /** Plays the strokes on the drawing once more. */
   private strokes() { this.set({ show: { part: null, n: this.state.show.n + 1 } }); }
 

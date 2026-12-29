@@ -51,7 +51,7 @@ Things to say while you draw:
 | "How does this look?" | It looks at your page and tells you what it sees |
 | "Give me a minute" | It waits |
 | "Which finger is the longest?" | It answers, and the step stays where it is |
-| "Speak Hindi", or any of the 11 languages | It switches, on the same step |
+| "Speak Hindi", or any of the 11 languages | It switches, on the same step. The language button at the top does the same |
 | Anything, while it is talking | It stops and listens |
 
 ![Three screens: the home page with every drawing by category, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. What to draw now is in blue, what is on the paper already is in grey, and a soft glow shows that the app is talking](docs/screens.png)
@@ -82,7 +82,7 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 | **Bulbul** | Speaks it |
 | **Dictate** | Writes down the caption you say for your finished drawing |
 
-**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. While you draw, say “Speak Hindi”, or name any other of the 11, to switch without restarting the step. All 11 languages have prerecorded instructions.
+**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu from the language button on the first page. While you draw, tap the same button or say “Speak Hindi”, or name any other of the 11, to switch without restarting the lesson. All 11 languages have prerecorded instructions.
 
 ## How the live lesson works
 

@@ -87,5 +87,8 @@ describe("a photo finds a step that nobody has drawn", () => {
     for (const say of [(s: Session) => s.tell({ t: "next" }), (s: Session) => s.tell({ t: "meant", wants: "check", words: "is this right" }), (s: Session) => s.tell({ t: "meant", wants: "maybe", words: "okay" })]) { const said = at([[12_000, say]]); expect(said.moves[0]).toBeGreaterThanOrEqual(12_000); expect(said.moves[0]).toBeLessThan(22_000); }
   });
   it("a fine line that the camera missed holds nobody up for long", () => { const r = at(hover(8000)); expect(r.moves[0]).toBeGreaterThan(25_000); expect(r.moves[0]).toBeLessThan(35_000); });
+  it("on a page on the slant, two photos of which the second shows more are enough to know that something was drawn", () => {
+    const r = at([], 40_000, (time) => time < 9000 ? { there: false, done: 0 } : { ...there, grew: true }); expect(r.moves[0]).toBeGreaterThan(9000); expect(r.moves[0]).toBeLessThan(24_000); // and not after 45, as when nothing shows that they drew
+  });
   it("the first step begins with an empty page, so nothing changes there", () => { const r = run({ page: (_, n) => n ? {} : there, ms: 30_000 }); expect(r.moves[0]).toBeLessThan(20_000); });
 });

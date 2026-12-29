@@ -7,7 +7,8 @@ The first visit opens with three short screens: what it does, a hello out loud i
 3. Use the back camera above your paper, or set **Camera** to **Front** and stand the phone across the table facing you. Any angle and any table will do, as long as the whole drawing is in view.
 4. The drawing you follow is the main thing on the screen. What to draw now is in blue and draws itself again and again, so you can see how it goes. Your paper stays live in a small picture. When you ask how it looks, your paper comes to the front. If something could change, that part of the drawing comes closer. A soft light made of dots shows who is talking: warm for you, blue for the app. [The drawing screen](drawing-screen.md) explains what shows when.
 5. When your hand rests, it takes a look. If two looks agree that something is missing or off, it says one thing about it, and that part of the drawing comes closer and draws itself again. It brings up at most two things a step by itself, and tells you when one got better.
-6. Say "next", "go back", "say that again", "is this right?", or ask anything. When a step is done and your hand has come to rest, it goes on by itself.
+6. Change the language whenever you like, with the button at the top or by saying "Speak Hindi". You stay on the same step, and it is said again in the new language. The next drawing starts in it too.
+7. Say "next", "go back", "say that again", "is this right?", or ask anything. When a step is done and your hand has come to rest, it goes on by itself.
 
 Ask "How am I doing?" for a fresh look at any time. Even when every part is there, it can point out what works, or suggest one change, such as softening a hard edge in the shading.
 
