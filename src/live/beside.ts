@@ -24,7 +24,7 @@ import { microphone, Sound, toRaw } from "./sound.ts";
 import { Voices } from "./voices.ts";
 import { Trial } from "./trial";
 import { Wire } from "./wire.ts";
-import { always } from "./words.ts";
+import { always, opening } from "./words.ts";
 
 const WHERE = "I can't see your whole page yet. Keep all four corners in view, with something darker around it.";
 const EYE: Record<Clip, LessonState["eye"]> = { looking: "looking", "no-look": "say", step: "small", help: "fix", fine: "right", hand: "say", "nothing-yet": "say", "not-sure": "say", marks: "say", tilt: "say", glare: "say", dark: "say", lost: "say", offline: "say", end: "say", grid: "say", back: "small", wait: "say", here: "say" };
@@ -86,7 +86,7 @@ export class Beside {
     this.spot = this.telling = null; this.told = this.voice = ""; this.unsaid = null; this.looked = false;
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
     this.set({ ...Lesson.initial(), trial: undefined, focus: null, drawing, step: from, screen: "lesson", mode: "sarvam", lang, status: "connecting", begun: false, linked: false, note: useMic ? "Allow the camera and microphone to draw and talk." : "Allow the camera so I can see" });
-    const voices = (this.voices = new Voices(lang, sound, this.trial?.prepared)), say = [...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)];
+    const voices = (this.voices = new Voices(lang, sound, this.trial?.prepared)), say = [...drawing.stages.map((s) => s.say), opening(drawing.done), ...always(LIVE[drawing.id].lines)];
     // The picture they draw from comes first. On a slow line all these clips would hold it up for ten seconds, and the first sentence is asked for on its own.
     void Promise.race([largeOf(drawing, from).catch(() => {}), new Promise((ok) => setTimeout(ok, 5000))]).then(() => voices.ready(say, () => !gone() && this.voices === voices && this.state.screen === "lesson"));
     const loading = Promise.all([
@@ -264,7 +264,7 @@ export class Beside {
   private goOnIn(lang: Lang) {
     const { drawing, step } = this.state, run = this.run; if (!this.sound) return; const voices = (this.voices = new Voices(lang, this.sound, this.trial?.prepared)), now = drawing.stages[step].say, here = () => run === this.run && this.voices === voices && this.state.screen === "lesson";
     this.film?.note("language", { lang }); this.notes?.in(lang); this.set({ lang, task: lang === "en-IN" ? now : "" }); this.wire?.renew();
-    void voices.ready([...drawing.stages.map((s) => s.say), drawing.done, ...always(LIVE[drawing.id].lines)], here); void voices.get(now).then((l) => { if (here() && this.state.step === step) this.set({ task: l.said }); }, () => {});
+    void voices.ready([...drawing.stages.map((s) => s.say), opening(drawing.done), ...always(LIVE[drawing.id].lines)], here); void voices.get(now).then((l) => { if (here() && this.state.step === step) this.set({ task: l.said }); }, () => {});
   }
   /** Hears without ever waiting for its own voice to finish. */
   private async listen(stream: MediaStream, run: number) {
@@ -381,14 +381,15 @@ export class Beside {
       if (spot) this.strokes(spot.part); else if (clip === "wait" && HOW.test(this.asked)) this.strokes(null);
     };
     if (clip === "step" || clip === "back") this.arrived = false; if (clip !== "looking") { this.told = two ? sentences[0] : sentences.at(-1)!; this.notes?.answered(); } clearTimeout(this.folding); this.film?.note("say", { clip, sentences, slip });
+    const full = clip === "end" ? this.state.drawing.done : ""; // shown whole, though only its first sentence is said
     // Words come with their voice. On a slow line the step doesn't wait for it, or there would be nothing to draw from.
     if (clip === "step") setTimeout(() => {
       if (gone() || !me.more) return; if (!this.state.begun) this.set({ begun: true });
       if (!this.state.task) void voices.said(sentences.at(-1)!).then((task) => { if (task && !gone() && !this.state.task) this.set({ task }); });
     }, this.state.begun ? PATIENCE : Math.max(0, this.due - performance.now()));
-    try { const all = await Promise.all(sentences.map((s) => voices.get(s))); if (gone()) return; this.looked = false; if (two) put(all[1].said, all[0].said); else put(all.map((a) => a.said).join(" ")); this.spoken = all.map((a) => a.said).join(" "); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true, waiting: false, begun: true });
+    try { const [whole, ...all] = await Promise.all([full ? voices.said(full) : "", ...sentences.map((s) => voices.get(s))]); if (gone()) return; this.looked = false; if (two) put(all[1].said, all[0].said); else put(whole || all.map((a) => a.said).join(" ")); this.spoken = all.map((a) => a.said).join(" "); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true, waiting: false, begun: true });
       if (two) setTimeout(() => { if (!gone()) this.told = sentences.at(-1)!; if (!gone()) this.set({ about: "step", aloud: "", ...(this.state.eye === "say" && { eye: "small" as const }) }); }, (all[0].sound?.duration || 0) * 1000); } // the first sentence is about the paper, and the second about the drawing
-    catch { if (gone()) return; const all = sentences.map((s) => voices.words(s)); if (two) put(all[1], all[0]); else put(all.join(" ")); this.set({ begun: true, note: "I lost my voice for a moment. The words are still here." }); }
+    catch { if (gone()) return; const all = (full ? [full] : sentences).map((s) => voices.words(s)); if (two) put(all[1], all[0]); else put(all.join(" ")); this.set({ begun: true, note: "I lost my voice for a moment. The words are still here." }); }
     me.more = false;
   }
   /** The same, in the words and the language it was spoken in, to know our own voice when the microphone hears it. */
@@ -417,7 +418,7 @@ export class Beside {
   private fold(ms: number) { clearTimeout(this.folding); this.folding = setTimeout(() => { if (this.state.eye === "say" || this.state.eye === "right") this.set({ eye: "small" }); }, ms); }
 
   private over() {
-    this.forgetPage(); this.photo?.abort(); this.closing = []; this.hushed = false; this.turn++;
+    this.forgetPage(); this.photo?.abort(); this.closing = []; this.turn++;
     const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, this.lies, false, KEPT).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing)); this.notes?.now("finished"); this.mic.deafen();
     this.wire?.close(); this.wire = null;
@@ -433,10 +434,10 @@ export class Beside {
   private async silence(gone: () => boolean) { while (!gone() && (this.saying || this.sound?.busy)) await new Promise((ok) => setTimeout(ok, 100)); }
   /** Only now the microphone closes. It has heard nothing since the drawing was finished. */
   private async spokeLast(run: number) { const gone = () => run !== this.run; await this.silence(gone); if (!gone()) this.mic.close(); }
-  /** On the last page: what was said there, so it can be heard again, and whether they have asked for quiet. */
-  private closing: AudioBuffer[] = []; private hushed = false;
-  /** Their page is done and they want to look at it in peace. Nothing more is said unless they ask for it. */
-  quiet = () => { this.hushed = true; this.saying = null; this.sound?.hush(); this.set({ talking: false }); };
+  /** On the last page: all of its words, for whoever would rather hear them. By itself it says one short sentence, and the rest is there to read. */
+  private closing: AudioBuffer[] = [];
+  /** Their page is done and they want to look at it in peace. */
+  quiet = () => { this.saying = null; this.sound?.hush(); this.set({ talking: false }); };
   replay = () => { if (!this.closing.length) return; this.sound ??= new Sound(); this.sound.unlock(); this.saying = null; void this.close(this.closing, this.run); };
   private async close(parts: AudioBuffer[], run: number) {
     const sound = this.sound, turn = ++this.turn; if (!sound) return; sound.begin(); parts.forEach((p) => sound.add(p)); this.set({ talking: true });
@@ -444,14 +445,13 @@ export class Beside {
     if (run === this.run && turn === this.turn) this.set({ talking: false });
   }
   private turn = 0;
-  /** After the last sentence: one thing that works in their drawing, and the first thing to work on. The screen shows all of it. */
+  /** What works in their drawing, and what to work on. It is shown, and only read out when they ask for it: the first of each. */
   private async lookedBack(paper: string, run: number) {
     const { drawing, lang } = this.state, voices = this.voices, gone = () => run !== this.run || this.state.screen !== "done", after = await lookBack(drawing, lang, paper, this.state.grid, this.pages.at(-1)?.image); if (gone()) return;
     this.film?.note("after", after?.back ?? {}); this.set({ after }); if (!after || !voices) return;
     try {
       const all = await Promise.all([after.back.good[0], after.back.next[0]].map((s) => voices.get(s)));
-      this.closing.push(...all.map((a) => a.sound)); await this.silence(gone); if (gone() || this.hushed) return;
-      await this.close(all.map((a) => a.sound), run);
+      if (!gone()) this.closing.push(...all.map((a) => a.sound));
     } catch { /* the words are on the screen */ }
   }
 

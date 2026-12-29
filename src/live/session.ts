@@ -1,7 +1,7 @@
 import { toTheStepBefore, unfinished } from "./back.ts";
 import type { Coaching, Focus } from "./coaching.ts";
 import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
-import { differs, LINES, look, PAGE, WAITS, way } from "./words.ts";
+import { differs, LINES, look, opening, PAGE, WAITS, way } from "./words.ts";
 import type { Down, Up } from "./wire.ts";
 
 /** Whether what the microphone heard was only the app itself. */
@@ -151,7 +151,7 @@ export class Session {
     if (m.told.length) return m.page.slip ? "moved" : "fixed"; return m.page.done >= (m.loose.includes(m.step) ? 0.05 : RULES.done) ? "first" : "moved";
   }
   private sentences(clip: Clip, step: number, slip?: Slip) {
-    if (clip === "step") { const first = step === 0 && !this.begun && this.lesson.page; this.begun = true; return [...(first ? [PAGE[first]] : []), this.lesson.stages[step].say]; } if (clip === "back") return [LINES.back, this.lesson.stages[step].say]; if (clip === "end") return [this.lesson.done]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; if (clip === "wait") return [WAITS[this.waits++ % WAITS.length]]; return [LINES[clip]];
+    if (clip === "step") { const first = step === 0 && !this.begun && this.lesson.page; this.begun = true; return [...(first ? [PAGE[first]] : []), this.lesson.stages[step].say]; } if (clip === "back") return [LINES.back, this.lesson.stages[step].say]; if (clip === "end") return [opening(this.lesson.done)]; if (clip === "help") return [look(slip!.cell ?? 4), differs(way(slip!))]; if (clip === "wait") return [WAITS[this.waits++ % WAITS.length]]; return [LINES[clip]];
   }
 
   /** Nobody is talking, nobody waits for an answer, and there has been time to find out what the last words meant. */

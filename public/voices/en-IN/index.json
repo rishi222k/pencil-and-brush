@@ -99,6 +99,10 @@
   "said": "That's your hand warmed up. Every sketch you make is built from these four.",
   "file": "a550296d6b8c.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "That's your hand warmed up.",
+  "file": "59949ef28769.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.",
   "file": "b5eed6ba7ad6.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.",
   "file": "36c282923863.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "Four solid shapes, and only lines.",
+  "file": "4a845d36da23.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.",
@@ -139,6 +147,10 @@
   "said": "One dot, and three flat squares turned into boxes. That's how perspective works.",
   "file": "209da533c339.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "One dot, and three flat squares turned into boxes.",
+  "file": "c1e8ce384d88.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Draw a long box across the page. Split it into four parts.",
   "file": "0a1183a1c43c.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "Those are all the shades you need. Shading is only putting them in the right places.",
   "file": "df2d307977cf.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "Those are all the shades you need.",
+  "file": "8c3ffd8a67b2.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.",
@@ -179,6 +195,10 @@
   "said": "That's your box done. Hold it up and look at it from a little further away.",
   "file": "92d0b27b519f.mp3"
  },
+ "That's your box done.": {
+  "said": "That's your box done.",
+  "file": "4b283c486f38.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.",
   "file": "f18f87d0af35.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "And that's your ball. Hold it up and look at it from a little further away.",
   "file": "3d42db23bb6e.mp3"
+ },
+ "And that's your ball.": {
+  "said": "And that's your ball.",
+  "file": "3c4e22299d12.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "Start with three light circles. Two at the top, one below. Each one becomes a head.",
@@ -223,6 +247,10 @@
   "said": "One head, from three angles. Now you can turn a face any way you like.",
   "file": "3692bb362017.mp3"
  },
+ "One head, from three angles.": {
+  "said": "One head, from three angles.",
+  "file": "2fa24792b359.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.",
   "file": "2688a20ec83e.mp3"
@@ -246,6 +274,10 @@
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
   "said": "And that's a hand, the thing everyone finds hard. Next time, draw your own.",
   "file": "001869a003b0.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "And that's a hand, the thing everyone finds hard.",
+  "file": "a8b2d1ac1fee.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.",
@@ -271,6 +303,10 @@
   "said": "A whole body, and it moves. Hold it up and look at it from a little further away.",
   "file": "83e6f9fab349.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "A whole body, and it moves.",
+  "file": "face11943635.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.",
   "file": "058f998f1d23.mp3"
@@ -295,6 +331,10 @@
   "said": "And that's your pear. Hold it up and look at it from a little further away.",
   "file": "5d9cae64b4c6.mp3"
  },
+ "And that's your pear.": {
+  "said": "And that's your pear.",
+  "file": "f5a70030dca3.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.",
   "file": "e6d29f94c80b.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "And that's your feather. Hold it up and look at it from a little further away.",
   "file": "3e5ef69ac894.mp3"
+ },
+ "And that's your feather.": {
+  "said": "And that's your feather.",
+  "file": "0e3810a1996f.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "And that's your shell. Hold it up and look at it from a little further away.",
   "file": "c98fcdf59762.mp3"
+ },
+ "And that's your shell.": {
+  "said": "And that's your shell.",
+  "file": "adb493a4f350.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.",
@@ -378,6 +426,10 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "And the eye is done. Hold it up and look at it from a little further away.",
   "file": "855c49d6ea75.mp3"
+ },
+ "And the eye is done.": {
+  "said": "And the eye is done.",
+  "file": "4809aa34ff96.mp3"
  },
  "Your slanted lines all lean the same way.": {
   "said": "Your slanted lines all lean the same way.",
