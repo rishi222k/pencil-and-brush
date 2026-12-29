@@ -51,17 +51,17 @@ function latency(average: number | null, slowest: number | null) {
 /** What works in their drawing, what to work on, and roughly how close it is. The words are never about them, only about what is on the page. */
 function LookingBack({ s }: { s: LessonState }) {
   const { t, read, code } = useLetters(s.lang), { after } = s; if (!after) return null;
-  if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none">{t.lookingBack}</p>;
+  if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none" lang={code}>{t.lookingBack}</p>;
   const row = "flex gap-3 text-lg leading-snug text-pretty";
   return (
     <section className="space-y-5 rounded-3xl bg-card p-5" aria-live="polite">
-      {after.back.match !== null && <div><p className="font-heading text-2xl font-medium">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="text-muted-foreground">{t.guess}</p></div>}
+      {after.back.match !== null && <div lang={code}><p className="font-heading text-2xl font-medium">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="text-muted-foreground">{t.guess}</p></div>}
       <div className="space-y-2.5">
-        <h2 className="text-muted-foreground">{t.working}</h2>
+        <h2 className="text-muted-foreground" lang={code}>{t.working}</h2>
         <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
       </div>
       <div className="space-y-2.5">
-        <h2 className="text-muted-foreground">{t.nextTime}</h2>
+        <h2 className="text-muted-foreground" lang={code}>{t.nextTime}</h2>
         <ul className="space-y-2.5" lang={code}>{after.said.next.map((n) => <li key={n} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-peach text-peach-foreground"><PencilIcon className="size-3.5" /></span>{read(n)}</li>)}</ul>
       </div>
     </section>
