@@ -53,23 +53,28 @@ void main() {
   o = vec4(c + (grain(gl_FragCoord.xy) - .5) / 170., 1.);
 }`;
 
+/** Every light on the page, the newest last. Only the newest one moves: when a sheet with a light of its own lies over the page, the one behind it rests. */
+const lights: (() => void)[] = [];
+
 /**
  * Its colour is whose turn it is, and its height is how loud the voice is. Theirs starts at the mic and flows out to the sides, and the app's comes in from the sides.
+ * It draws nothing while it is scrolled off the screen or behind another one.
  */
 export function Glow({ turn, loud }: { turn: Turn; loud: () => { you: number; app: number } }) {
   const box = useRef<HTMLDivElement>(null), now = useRef({ turn, loud });
   useEffect(() => { now.current = { turn, loud }; }, [turn, loud]);
   useEffect(() => {
     const c = document.createElement("canvas"), g = c.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true }), el = box.current!; if (!g) return; // the plain tint behind it stays
-    c.className = "size-full"; el.append(c); const make = (kind: number, src: string) => { const s = g.createShader(kind)!; g.shaderSource(s, src); g.compileShader(s); return s; }, p = g.createProgram()!;
-    g.attachShader(p, make(g.VERTEX_SHADER, "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}")); g.attachShader(p, make(g.FRAGMENT_SHADER, SHADER)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) { c.remove(); return; } g.useProgram(p);
+    c.className = "size-full"; const make = (kind: number, src: string) => { const s = g.createShader(kind)!; g.shaderSource(s, src); g.compileShader(s); return s; }, p = g.createProgram()!;
+    g.attachShader(p, make(g.VERTEX_SHADER, "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}")); g.attachShader(p, make(g.FRAGMENT_SHADER, SHADER)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return; g.useProgram(p);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const at = g.getAttribLocation(p, "p"); g.enableVertexAttribArray(at); g.vertexAttribPointer(at, 2, g.FLOAT, false, 0, 0);
     const u = Object.fromEntries(["size", "ratio", "time", "on", "app", "you", "grey", "wide", "H", "think", "wave", "talks", "paper"].map((n) => [n, g.getUniformLocation(p, n)]));
     const dot = document.createElement("canvas").getContext("2d")!; dot.fillStyle = getComputedStyle(el).getPropertyValue("--sheet"); dot.fillRect(0, 0, 1, 1); g.uniform3fv(u.paper, [...dot.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches, past = new Float32Array(32), top = { you: 0.05, app: 0.05 }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
-    let frame = 0, before = 0, think = 0, wave = 0, carry = 0, level = 0, you = 0, app = 0, talks = 0, grey = now.current.turn === "off" ? 1 : 0, on = 0, clock = 0, odd = false;
+    let frame = 0, before = 0, think = 0, wave = 0, carry = 0, level = 0, you = 0, app = 0, talks = 0, grey = now.current.turn === "off" ? 1 : 0, on = 0, clock = 0, odd = false, seen = true;
+    const wake = () => { frame ||= requestAnimationFrame(tick); };
     const tick = (ms: number) => {
-      frame = requestAnimationFrame(tick); const { turn, loud: l } = now.current, look = LOOKS[turn], { voice } = look, quiet = !voice && turn !== "thinking" && think < 0.01 && level < 0.01 && Math.abs(you - look.warm) + Math.abs(app - look.blue) + Math.abs(grey - (look.grey ?? 0)) + 1 - on < 0.01; if (quiet && (odd = !odd)) return; // half as often while nothing happens
+      frame = 0; if (!seen || lights.at(-1) !== wake) return; wake(); const { turn, loud: l } = now.current, look = LOOKS[turn], { voice } = look, quiet = !voice && turn !== "thinking" && think < 0.01 && level < 0.01 && Math.abs(you - look.warm) + Math.abs(app - look.blue) + Math.abs(grey - (look.grey ?? 0)) + 1 - on < 0.01; if (quiet && (odd = !odd)) return; // half as often while nothing happens
       const dt = Math.min(0.1, (ms - before) / 1000); before = ms; const near = (x: number, to: number, s: number) => mix(x, to, 1 - Math.exp(-dt * 4 / s));
       you = near(you, look.warm, look.fade ?? look.come); app = near(app, look.blue, look.come); talks = near(talks, voice ? 1 : 0, voice ? look.come : 0.9); grey = near(grey, look.grey ?? 0, look.come); on = near(on, 1, 0.9); if (!still) clock += dt * (1 - grey);
       const r = voice ? l()[voice] : 0; if (voice) top[voice] = Math.max(0.05, top[voice] * (1 - dt * 0.02), r); if (turn === "thinking" && think < 0.02) wave = 0; think = near(think, turn === "thinking" && !still ? 1 : 0, 0.9); wave += dt * 2 * Math.PI / WAVE; // it starts at the mic, where their voice was
@@ -77,9 +82,10 @@ export function Glow({ turn, loud }: { turn: Turn; loud: () => { you: number; ap
       for (carry = Math.min(6, carry + dt * 60); carry >= 1; carry--) { level += (want - level) * (want > level ? 0.32 : 0.075); past.copyWithin(1, 0); past[0] = level; }
       const k = Math.min(devicePixelRatio, 2), w = Math.round(el.clientWidth * k), h = Math.round(el.clientHeight * k); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } g.viewport(0, 0, w, h);
       g.uniform2f(u.size, el.clientWidth, el.clientHeight); g.uniform1f(u.ratio, k); g.uniform1f(u.time, clock); g.uniform1f(u.on, on); g.uniform1f(u.think, think); g.uniform1f(u.wave, wave); g.uniform1f(u.talks, talks); g.uniform1f(u.you, you); g.uniform1f(u.app, app); g.uniform1f(u.grey, grey); g.uniform1f(u.wide, el.clientWidth > 700 ? 1.6 : 1); g.uniform1fv(u.H, past);
-      g.drawArrays(g.TRIANGLES, 0, 3);
+      g.drawArrays(g.TRIANGLES, 0, 3); if (!c.isConnected) el.append(c); // only once there is something on it, or it would be black
     };
-    frame = requestAnimationFrame(tick); return () => { cancelAnimationFrame(frame); g.getExtension("WEBGL_lose_context")?.loseContext(); c.remove(); };
+    const watch = new IntersectionObserver((all) => { seen = all.at(-1)!.isIntersecting; if (seen) wake(); }); watch.observe(el); lights.push(wake); wake();
+    return () => { watch.disconnect(); cancelAnimationFrame(frame); lights.splice(lights.indexOf(wake), 1); lights.at(-1)?.(); g.getExtension("WEBGL_lose_context")?.loseContext(); c.remove(); };
   }, []);
   return <div ref={box} aria-hidden data-turn={turn} className="glow" />;
 }
