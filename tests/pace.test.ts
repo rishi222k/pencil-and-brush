@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { begin, decide, type Act, type Fact } from "@/live/decide";
 import { agreed, after, AFTER, SLIPS } from "@/live/after";
 import { DRAWINGS } from "@/lib/lessons";
+import { LIVE } from "@/live/books";
 
 type Seen = Partial<Extract<Fact, { t: "looked" }>>;
-/** Step 2 of a lesson in which the device never notices a new mark, as with a small drawing in light pencil. `page` is what each photo shows, and a look takes half a second. */
-function small(page: (t: number, n: number) => Seen, facts: [number, Fact][] = [], ms = 40_000, requireChange?: number[]) {
-  let [m] = begin(4, 0, { sees: true, requireChange }); const said: { at: number; what: string }[] = [], looks: number[] = []; const ask: { id: number; at: number }[] = [];
+/** A later step in a lesson in which the device never notices a new mark, as with a small drawing in light pencil. `page` is what each photo shows, and a look takes half a second. */
+function small(page: (t: number, n: number) => Seen, facts: [number, Fact][] = [], ms = 40_000, requireChange?: number[], step = 1) {
+  let [m] = begin(Math.max(4, step + 2), 0, { sees: true, requireChange, from: step - 1 }); const said: { at: number; what: string }[] = [], looks: number[] = []; const ask: { id: number; at: number }[] = [];
   const act = (acts: Act[], t: number) => { for (const a of acts) { if (a.do === "look") { looks.push(t); ask.splice(0, 1, { id: a.id, at: t }); } if (a.do === "tell" || a.do === "play") said.push({ at: t, what: a.do }); } };
   const go = (f: Fact, t: number) => { const [n, acts] = decide(m, f, t); m = n; act(acts, t); }; go({ t: "said", id: m.id }, 10); go({ t: "next" }, 20); const from = m.step;
   const todo = [...facts]; let moved = 0;
@@ -22,10 +23,12 @@ const hand = (a: number, z: number): [number, Fact][] => [[a, { t: "hand", movin
 const half: Seen = { done: 0.5, need: "add 1" }, whole: Seen = { done: 1, there: true, need: null };
 
 describe("a small drawing, where the phone itself notices no new mark", () => {
-  it("on a step the previous picture can pass, elapsed time and a guess cannot replace a change", () => {
+  it.each([["hand", 4], ["feather", 4], ["shell", 5], ["shell", 6]] as const)("%s %i requires progress even if both models approve the previous picture", (id, number) => {
     const page = () => ({ ...whole, sure: true });
-    expect(small(page, hand(5000, 9000), 70_000, [1]).moved).toBe(0);
-    const r = small(page, [[9000, { t: "changed" }]], 20_000, [1]);
+    const replay = (facts: [number, Fact][], ms: number) => small(page, facts, ms, LIVE[id].requireChange, number - 1);
+    expect(replay(hand(5000, 9000), 70_000).moved).toBe(0);
+    expect(replay([[6000, { t: "meant", wants: "check", words: "Is this right?" }]], 15_000).mind.kind).toBe(false);
+    const r = replay([[9000, { t: "changed" }]], 20_000);
     expect(r.moved).toBeGreaterThan(9000);
     expect(r.looks.filter(t => t >= 9000 && t < r.moved).length).toBeGreaterThanOrEqual(2);
   });
