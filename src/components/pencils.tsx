@@ -1,6 +1,7 @@
 "use client";
 import type { Tone } from "@/lib/lessons";
 import { PENCIL, PENCILS, type Pencil } from "@/lib/pencils";
+import { ROW, Rows, Tick } from "./rows";
 
 /** One square out of a row of them in a single picture. */
 const cell = (file: string, i: number, n: number) => ({ backgroundImage: `url(${file})`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(i / (n - 1)) * 100}% 0` });
@@ -8,19 +9,16 @@ const cell = (file: string, i: number, n: number) => ({ backgroundImage: `url(${
 /** Which pencils they have, each beside the grey it makes. Nothing has to be ticked. */
 export function Pencils({ have, onChange }: { have: Pencil[]; onChange: (have: Pencil[]) => void }) {
   return (
-    <fieldset className="space-y-2">
-      <legend className="font-medium">Which pencils do you have?</legend>
-      <p className="text-muted-foreground">It&apos;s printed on the side. The tips will be for the ones you pick, and any one is enough to start.</p>
-      <div className="grid grid-cols-2 gap-2 pt-1">
+    <Rows label="Which pencils do you have?" about="It's printed on the side. The tips will be for the ones you pick, and any one is enough to start.">
         {PENCILS.map((p, i) => { const on = have.includes(p); return (
           <button key={p} type="button" aria-pressed={on} onClick={() => onChange(on ? have.filter((x) => x !== p) : PENCILS.filter((x) => x === p || have.includes(x)))}
-            className={`flex min-h-16 items-center gap-3 rounded-2xl bg-card p-2.5 text-left leading-tight outline-none transition-shadow duration-150 focus-visible:ring-3 focus-visible:ring-ring ${on ? "ring-2 ring-foreground" : ""}`}>
+            className={ROW}>
             <span aria-hidden className="size-11 shrink-0 rounded-xl bg-paper ring-1 ring-foreground/10" style={cell("/pencils.webp", i, PENCILS.length)} />
-            <span className="min-w-0"><span className="block font-medium">{PENCIL[p].name}</span><span className="block text-sm text-muted-foreground">{PENCIL[p].about}</span></span>
+            <span className="min-w-0 flex-1"><span className="block">{PENCIL[p].name}</span><span className="block text-sm text-muted-foreground">{PENCIL[p].about}</span></span>
+            <Tick on={on} />
           </button>
         ); })}
-      </div>
-    </fieldset>
+    </Rows>
   );
 }
 

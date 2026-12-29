@@ -8,7 +8,9 @@
 | `src/lib/moment.ts` | What the drawing screen shows, and when. The only place that decides it ([explained here](drawing-screen.md)) |
 | `src/components/lesson-screen.tsx` | The screen you draw with: the drawing, your paper, what to do, and what was said |
 | `src/components/guide.tsx` | The drawing you follow, with the lines that draw themselves |
-| `src/components/glow.tsx` | The glow that shows whose voice it is, and how loud |
+| `src/components/glow.tsx` | The soft light, drawn in dots, that shows whose voice it is, and how loud |
+| `src/components/logo.tsx` | The logo: two voices, yours and the app's, one facing the other. The app icons and the picture you share use the same shape |
+| `src/components/rows.tsx` | The parts every screen is built from: the bar at the top, rows in a white card, and the small pills |
 | `src/lib/lessons.ts` | Every drawing, and what is said at each step |
 | `src/live/after.ts` | What can be said about a finished drawing, and how our code picks from it |
 | `src/lib/pencils.ts` | The pencils someone can have, and which one a step's tip should name |

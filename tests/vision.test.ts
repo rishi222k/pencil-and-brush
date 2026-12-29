@@ -470,6 +470,14 @@ describe("nothing can be heard and no look gets through, as when the credits hav
     const r = play((t) => (t < 20_000 ? "refused" : { there: false }), [[1000, { t: "wire", up: false }], ...speaks(12_000), ...speaks(70_000)], 80_000);
     expect(r.clips.filter((c) => c.what === "offline").map((c) => c.at)).toEqual([69_800]);
   });
+  it("with everything down, it says that it lost their words, once, and never that it can see their page", () => {
+    for (const sees of ["fails", "never"] as const) {
+      const r = play((t) => (t < 9000 ? { there: false } : sees), [[10_000, { t: "wire", up: false }], ...speaks(24_000), ...speaks(40_000)], 50_000);
+      expect(r.clips.map((c) => c.what), sees).toEqual(["step", "lost"]);
+    }
+    // They speak right after it went, and no look has come back since. It can't know, so it doesn't say so.
+    expect(play(() => ({ there: false }), [[11_700, { t: "wire", up: false }], ...speaks(12_000)], 14_000).clips.map((c) => c.what)).toEqual(["step", "lost"]);
+  });
   it("with looks that work, it says so the first time they speak, as before", () => {
     const r = play(() => ({ there: false }), [[1000, { t: "wire", up: false }], ...speaks(12_000), ...speaks(30_000)], 40_000);
     expect(r.clips.filter((c) => c.what === "offline").map((c) => c.at)).toEqual([11_800]);

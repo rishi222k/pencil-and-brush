@@ -36,6 +36,8 @@ export function goingOn(p: Progress, now = Date.now()): { drawing: Drawing; step
   const o = p.open, d = o && DRAWINGS.find((x) => x.id === o.id);
   return o && d && o.step > 0 && o.step < d.stages.length && now - o.at < WARM ? { drawing: d, step: o.step } : null;
 }
+/** Where a drawing begins when they pick it: at the step they had got to, or else at its first. */
+export const stepIn = (p: Progress, d: Drawing, now = Date.now()) => { const open = goingOn(p, now); return open?.drawing === d ? open.step : 0; };
 /** What to offer next: the one after what they drew last, then the rest of that category, then anything not drawn yet. When everything is drawn, the one from longest ago comes back. */
 export function pick(p: Progress): Drawing {
   const at = (d: Drawing) => p.done[d.id]?.at ?? 0, last = DRAWINGS.reduce<Drawing | null>((a, d) => (at(d) > (a ? at(a) : 0) ? d : a), null);

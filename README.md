@@ -56,7 +56,7 @@ Things to say while you draw:
 
 ![Three screens: the home page with every drawing by category, a step of the pear on a phone in Hindi, shown in English letters, and the shell on a wide screen. What to draw now is in blue, what is on the paper already is in grey, and a soft glow shows that the app is talking](docs/screens.png)
 
-There are thirteen drawings: six short warm-ups called **Shading 101**, **People** (heads, a hand, a dancing body) and **Figures** (a pear, a feather, a shell and an eye). At the end you see your drawing next to the picture you followed, with what works and what to try next. You can say a caption, then save or share it. [How a drawing goes, in full](docs/a-lesson.md).
+There are thirteen drawings: six short warm-ups called **Shading 101**, **People** (heads, a hand, a dancing body) and **Figures** (a pear, a feather, a shell and an eye). At the end you see your drawing, with what works and what to try next. You can say a caption, then save or share it. [How a drawing goes, in full](docs/a-lesson.md).
 
 ## The idea
 
@@ -82,7 +82,7 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 | **Bulbul** | Speaks it |
 | **Dictate** | Writes down the caption you say for your finished drawing |
 
-**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. All 11 languages have prerecorded instructions.
+**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. While you draw, say “Speak Hindi”, or name any other of the 11, to switch without restarting the step. All 11 languages have prerecorded instructions.
 
 ## How the live lesson works
 

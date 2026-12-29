@@ -1,17 +1,18 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { ArrowLeft, Ellipsis, Eye, Flashlight, Grid3x3, Mic, MicOff, Volume2, X } from "lucide-react";
+import { ArrowLeft, Camera as CameraIcon, Ellipsis, Eye, Flashlight, Grid3x3, Mic, MicOff, Volume2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, permissionNote } from "@/lib/lesson-text";
-import { aloudOf, glowOf, momentOf, nowOf, SCENES, SEEN, type Moment, type Place } from "@/lib/moment";
+import { aloudOf, glowOf, MISSED, missingOf, momentOf, nowOf, SCENES, SEEN, type Moment, type Place } from "@/lib/moment";
 import type { Pencil } from "@/lib/pencils";
 import { Glow } from "./glow";
 import { LettersSwitch, useLetters } from "./letters";
 import { Guide, Whole } from "./guide";
 import { HowDark } from "./pencils";
 import { fitWords, usePlaces, type Rect } from "./places";
+import { ROW, Rows, Set } from "./rows";
 import { useTips } from "./tips";
 
 /** A box with two lines across and two down, like the grid in a phone's camera. It helps to see how big things are and where they go. */
@@ -33,7 +34,7 @@ function How({ s, have }: { s: LessonState; have: Pencil[] }) {
 
 /** Everything that isn't needed all the time, one tap away. */
 function More({ s, canLook, have, act }: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions }) {
-  const { t, read } = useLetters(s.lang), [open, setOpen] = useState(false), item = "h-14 w-full justify-start gap-3 px-5 text-base", then = (f: () => void) => () => { setOpen(false); f(); };
+  const { t, read } = useLetters(s.lang), [open, setOpen] = useState(false), then = (f: () => void) => () => { setOpen(false); f(); };
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger render={<Button variant="ghost" size="icon" className="size-11 [&_svg]:size-6" aria-label={t.more} />}><Ellipsis /></Dialog.Trigger>
@@ -43,19 +44,20 @@ function More({ s, canLook, have, act }: { s: LessonState; canLook: boolean; hav
           <div className="flex items-center justify-between gap-3"><Dialog.Title className="font-medium">{t.step} {s.step + 1} {s.lang === "en-IN" ? "of" : "/"} {s.drawing.stages.length}</Dialog.Title><LettersSwitch lang={s.lang} /></div>
           <Dialog.Description className="leading-snug text-muted-foreground text-pretty">{t.hint}</Dialog.Description>
           <How s={s} have={have} />
-          <div className="grid gap-2">
-            {canLook && !!s.seen && !!s.stream && <Button className={item} disabled={s.status !== "watching"} onClick={then(act.check)}><Eye />{momentOf(s) === "fixing" ? t.recheck : t.check}</Button>}
-            <Button variant="secondary" className={item} onClick={then(act.repeat)}><Volume2 />{t.again}</Button>
-            <Button variant="secondary" className={item} onClick={then(act.toggleGrid)} aria-pressed={s.grid}><Grid3x3 />{t.grid}<State on={s.grid} /></Button>
-            {s.torch !== null && <Button variant="secondary" className={item} onClick={then(act.toggleTorch)} aria-pressed={s.torch}><Flashlight />{t.light}<State on={s.torch} /></Button>}
-          </div>
+          <Rows className="bg-muted shadow-none">
+            {canLook && !!s.seen && !!s.stream && <button type="button" className={ROW} disabled={s.status !== "watching"} onClick={then(act.check)}><Eye />{momentOf(s) === "fixing" ? t.recheck : t.check}</button>}
+            {!s.stream && s.status !== "connecting" && <button type="button" className={ROW} onClick={then(act.turnOnCamera)}><CameraIcon />{t.camera}</button>}
+            <button type="button" className={ROW} onClick={then(act.repeat)}><Volume2 />{t.again}</button>
+            <button type="button" className={ROW} onClick={then(act.toggleGrid)} aria-pressed={s.grid}><Grid3x3 />{t.grid}<State on={s.grid} /></button>
+            {s.torch !== null && <button type="button" className={ROW} onClick={then(act.toggleTorch)} aria-pressed={s.torch}><Flashlight />{t.light}<State on={s.torch} /></button>}
+          </Rows>
           <div className="sticky -bottom-5 -mx-5 -mb-5 bg-card px-5 pb-5"><Dialog.Close render={<Button variant="ghost" className="h-11 w-full text-base text-muted-foreground" />}>{read("Close")}</Dialog.Close></div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
-const State = ({ on }: { on: boolean }) => <span aria-hidden className="ml-auto text-muted-foreground">{on ? "On" : "Off"}</span>;
+const State = ({ on }: { on: boolean }) => <Set><span aria-hidden>{on ? "On" : "Off"}</span></Set>;
 
 /** A picture that can be big, or small in one of the two places at the top. It is one element throughout, so it never blinks. */
 function Card({ at, front, name, live, label, onTap, className = "", children }: { at: Rect; front: boolean; name: string; live?: boolean; label: string; onTap?: () => void; className?: string; children: React.ReactNode }) {
@@ -84,22 +86,22 @@ function Camera({ s, at, front, looking, onTap, onShape, act }: { s: LessonState
   );
 }
 
-/** The one thing that matters now. While the app says it, the words light up as they are spoken. */
+/** The one thing that matters now. While the app says it, the words light up as they are spoken. Their size never changes slowly, or `fitWords` would measure the old one. */
 function Words({ text, spoken, back, english }: { text: string; spoken: boolean; back: boolean; english: boolean }) {
   const words = text.split(" "), box = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => { const h = box.current!, fit = () => fitWords(h), seen = new ResizeObserver(fit); fit(); seen.observe(h); void document.fonts.ready.then(fit); return () => seen.disconnect(); }, [text, english]);
-  return <h1 ref={box} aria-live="polite" data-spoken={spoken} data-back={back} className={`words font-heading ${english ? "tracking-[-0.02em]" : ""}`}>{words.map((w, i) => <span key={`${text} ${i}`} style={{ animationDelay: `${(words.slice(0, i).join(" ").length / 14).toFixed(2)}s` }}>{w} </span>)}</h1>;
+  return <h1 ref={box} aria-live="polite" data-spoken={spoken} data-back={back} className={`words font-heading ${english ? "tracking-[-0.03em]" : ""}`}>{words.map((w, i) => <span key={`${text} ${i}`} className="transition-none" style={{ animationDelay: `${(words.slice(0, i).join(" ").length / 14).toFixed(2)}s` }}>{w} </span>)}</h1>;
 }
 /** What they say, as they say it. Older lines move up and fade, so the newest is always in the same place. While it works out what they meant, it says so right under their words. */
 function Yours({ text, on, thinks, thinking }: { text: string; on: boolean; thinks: boolean; thinking: string }) {
-  const box = useRef<HTMLParagraphElement>(null), [up, setUp] = useState(0), [lines, setLines] = useState(0);
-  useEffect(() => { const p = box.current!, line = parseFloat(getComputedStyle(p).lineHeight); setUp(Math.max(0, p.offsetHeight - line * 2)); setLines(text ? Math.min(2, Math.floor(p.offsetHeight / line)) : 0); }, [text]);
-  return <><div data-on={on && !!text} className="yours"><p ref={box} style={{ transform: `translateY(${-up}px)` }}>{text.split(" ").map((w, i) => <span key={i}>{w} </span>)}</p></div>
+  const box = useRef<HTMLParagraphElement>(null), [up, setUp] = useState(0), [lines, setLines] = useState(0), [older, setOlder] = useState(false);
+  useEffect(() => { const p = box.current!, line = parseFloat(getComputedStyle(p).lineHeight); setUp(Math.max(0, p.offsetHeight - line * 2)); setLines(text ? Math.min(2, Math.floor(p.offsetHeight / line)) : 0); setOlder(p.offsetHeight > line * 2.6); }, [text]);
+  return <><div data-on={on && !!text} data-older={older} className="yours"><p ref={box} style={{ transform: `translateY(${-up}px)` }}>{text.split(" ").map((w, i) => <span key={i}>{w} </span>)}</p></div>
     <p className="thinking" data-on={thinks} data-lines={lines} aria-hidden={!thinks} role="status">{thinking}<span aria-hidden><i>.</i><i>.</i><i>.</i></span></p></>;
 }
 
 export type LessonActions = {
-  attach: (v: HTMLVideoElement | null) => void; toggleMic: () => void; stop: () => void; toggleTorch: () => void; loud: () => { you: number; app: number };
+  attach: (v: HTMLVideoElement | null) => void; toggleMic: () => void; turnOnCamera: () => void; stop: () => void; toggleTorch: () => void; loud: () => { you: number; app: number };
   check: () => void; next: () => void; back: () => void; repeat: () => void; toggleGrid: () => void;
 };
 
@@ -114,17 +116,24 @@ function useFront(moment: Moment, step: number): Place {
   return moment === "opening" ? "camera" : front;
 }
 
+/** Why it can't hear them, once that has lasted a while. */
+function useMissing(s: LessonState) {
+  const now = missingOf(s), [lasts, setLasts] = useState<typeof now>("");
+  useEffect(() => { const later = setTimeout(() => setLasts(now), MISSED[now]); return () => clearTimeout(later); }, [now]);
+  return lasts === now ? now : "";
+}
+
 /** The drawing they follow is the main thing. What is on the screen, and when, is decided in src/lib/moment.ts. */
 export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions }) {
   const { t, read, code, english } = useLetters(s.lang), [ratio, setRatio] = useState(4 / 3), { main, stage, left, right, places } = usePlaces(ratio);
-  const moment = momentOf(s), scene = SCENES[moment], auto = useFront(moment, s.step), camera = !!s.stream, glow = glowOf(s);
+  const moment = momentOf(s), scene = SCENES[moment], auto = useFront(moment, s.step), camera = !!s.stream, glow = glowOf(s), missing = useMissing(s);
   /** What they tapped. It holds until the lesson itself wants something else in front. */
   const [chosen, setChosen] = useState<{ what: Place | "finished"; over: string } | null>(null), over = `${auto} ${s.step}`, pick = chosen?.over === over ? chosen.what : auto, front = pick === "camera" && !camera ? "drawing" : pick, choose = (what: Place | "finished") => () => setChosen({ what, over });
   if (chosen && chosen.over !== over) setChosen(null); // or an old tap would come back when the lesson does
   useEffect(() => { if (document.activeElement === document.body) main.current?.focus({ preventScroll: true }); }, [main, front]); // the button they pressed may be gone, and the keyboard still needs a place to go on from
   const steps = s.drawing.stages.length, opening = moment === "opening", connecting = s.status === "connecting", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
   const words = scene.words === "line up" ? (camera ? t.lineUp : t.wait) : scene.words === "look" ? t.look : read((scene.words === "line" && aloudOf(s)) || nowOf(s)) || t.wait;
-  const state = opening ? "" : s.micPending ? t.wait : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen && !s.stays && !s.turnedAway ? t.movesOn : t.sayNext) : talks && !s.micPending ? t.micOn : "");
+  const state = opening ? "" : missing ? (missing === "lost" ? t.lost : t.connecting) : s.micPending ? t.wait : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : missing === "lost" ? t.trying : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen && !s.stays && !s.turnedAway ? t.movesOn : missing ? "" : t.sayNext) : talks && !s.micPending ? t.micOn : "");
   return (
     <main ref={main} tabIndex={-1} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson outline-none">
       <Glow turn={glow} loud={act.loud} />

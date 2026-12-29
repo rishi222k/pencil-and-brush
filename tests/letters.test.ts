@@ -38,6 +38,13 @@ describe("words in English letters", () => {
       for (const t of all) { const out = inEnglish(t, lang); expect(out).not.toMatch(OWN); expect(out).not.toMatch(/undefined|[A-Z]{3,}|(.)\1\1/); expect(out.split(/\s+/).length).toBe(t.normalize("NFC").split(/\s+/).length); }
     }
   });
+  test("the few lines about a finished drawing have their headings in that language, and the guess keeps its number", () => {
+    const english = lessonText("en-IN"), about = ["working", "nextTime", "lookingBack", "match", "guess"] as const;
+    for (const lang of Object.keys(LANGUAGES) as Lang[]) {
+      const t = lessonText(lang); if (lang !== "en-IN") for (const k of about) expect(t[k], `${lang} ${k}`).not.toBe(english[k]);
+      for (const m of [t.match, inEnglish(t.match, lang)]) expect(m.split("%%"), lang).toHaveLength(2);
+    }
+  });
   test("odd input never breaks it", () => {
     for (const t of ["ा", "्", "़", "क्", "ँ", "ੱ", "\u200d", "১২৩", "क़ लम", "ക്", "।।"]) expect(inEnglish(t, "hi-IN")).not.toMatch(/undefined|NaN/);
     expect(inEnglish("২ B", "bn-IN")).toBe("2 B");

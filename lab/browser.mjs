@@ -203,7 +203,7 @@ for (const view of [phone, laptop]) {
 test("feedback preferences and a confirmed mark on the phone camera", async t => {
   const { page, network } = await visit(t, phone, "paper");
   await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click();
-  const mode = page.getByRole("combobox", { name: "Feedback while I draw" });
+  const mode = page.getByRole("combobox", { name: "Feedback", exact: true });
   await mode.click();
   await page.getByRole("option", { name: "Quiet, only when I ask", exact: true }).click();
   await mode.getByText("Quiet, only when I ask").waitFor();
@@ -269,8 +269,8 @@ const inReach = (page, name) => button(page, name).evaluate(b => { const r = b.g
 for (const view of [{ width: 360, height: 640 }, phone, laptop]) {
   test(`the first visit ends on every drawing, and the main buttons stay in reach at ${view.width}×${view.height}`, async t => {
     const { page, network } = await visit(t, view), keep = name => process.env.QA_SHOTS ? page.screenshot({ path: `${process.env.QA_SHOTS}/${view.width}x${view.height}-${name}.png` }) : null;
-    await button(page, "How it works").click(); await page.waitForTimeout(700); await keep("intro-1");
-    await button(page, "Get started").click(); await page.waitForTimeout(500); await keep("intro-2");
+    await button(page, "How it works").click(); await page.waitForTimeout(700); await keep("intro-1"); assert.ok(await inReach(page, "Get started"));
+    await button(page, "Get started").click(); await page.waitForTimeout(500); await keep("intro-2"); assert.ok(await inReach(page, "Sounds good"));
     await button(page, "Sounds good").click(); await page.waitForTimeout(700); await keep("intro-3");
     assert.ok(await inReach(page, "Choose what to draw"));
     await button(page, "Choose what to draw").click(); await page.getByRole("dialog").waitFor({ state: "detached" });
@@ -291,6 +291,17 @@ for (const view of [{ width: 360, height: 640 }, phone, laptop]) {
     await button(page, "All drawings").click(); await page.getByRole("heading", { name: "What do you want to draw today?" }).waitFor();
   });
 }
+
+test("the first visit fits a phone turned sideways", async t => {
+  const { page } = await visit(t, { width: 874, height: 402 });
+  await button(page, "How it works").click(); await page.waitForTimeout(700);
+  for (const [name, title] of [["Get started", "Learn to sketch, live"], ["Sounds good", "It speaks your language"], ["Choose what to draw", "It sees what you draw"]]) {
+    const heading = await page.getByRole("heading", { name: title }).boundingBox(), action = await button(page, name).boundingBox();
+    assert.ok(await inReach(page, name), name); assert.ok(heading.y >= 0 && heading.y + heading.height <= action.y, title);
+    await button(page, name).click(); await page.waitForTimeout(600);
+  }
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+});
 
 test("a failed check is tried again, and moving on drops the photo still on its way", async t => {
   const { page, network } = await visit(t, phone);

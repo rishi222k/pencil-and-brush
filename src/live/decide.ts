@@ -92,6 +92,8 @@ export type Mind = {
   owed: number | null;
   /** Looks in a row that never came back, and times in a row that something was in the way when they asked. */
   misses: number; /** How long the last look took. */ took: number; blocked: number;
+  /** When we last saw their page, and when the connection went. */
+  seenAt: number; downAt: number;
   /** How many looks in a row our own server turned away, and when the next one that nobody asked for may go. A look they ask for is always tried. */
   refused: number; spareUntil: number;
   /** Until then our server has no room for the closer questions, so only plain looks go. `shared`: someone else is drawing too. */
@@ -142,7 +144,7 @@ export const RULES = { sure: 300, breath: 4000, afterThem: 1500, wait: 2500, res
   /* going on by itself: this long after the kind word, or after an answer; how long the hand rests first, on top of the 0.9 seconds before it counts as still; how long at most when it never does, on any step, on one that is shaded, and before the drawing is closed; and after that, how long without a new mark */ onto: 400, answered: 2500, ease: 1500, finishRest: 2500, on: 8000, shaded: 12000, close: 12000, /* and when they are busy with it */ finish: 25000, unmarked: 4000,
   /* and how long they have for something we suggested, or at most, when their hand is busy with it, or when something has moved all along */ think: 2000, attempt: 8000, enough: 15000, plenty: 10000, /* seconds: with no more than this left of an instruction, they have heard it */ unsaid: 2, /* and one that was cut off is worth repeating only this soon after. Later they have long read it, and it sounded as if we had gone back */ unheard: 20_000 };
 const FRESH = { reusable: null, prepared: null, preparedAt: -1e9, changedAt: null, reactedAt: -1e9, looking: null, glance: null, asked: null, owed: null, blocked: 0, lit: false, agree: 0, same: 0, lately: [], doubt: 0, stirred: true, kind: false, readyAt: 0, again: false, okay: false, hold: 0, refining: false, hint: null, good: null, open: null, advisedAt: -1, unheard: false, unheardAt: -1e9, nudges: 0, noticedAt: -1e9, regarded: -1e9 };
-export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, ...(lesson.again && { kind: true, again: true }), lessUntil: now, coaching: lesson.coaching ?? "balanced", effort: freshEffort(now), background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, refused: 0, spareUntil: 0, closerAt: 0, shared: false, hidden: false, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, words: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
+export const begin = (steps: number, now = 0, lesson: Lesson = {}): [Mind, Act[]] => say({ ...FRESH, ...(lesson.again && { kind: true, again: true }), lessUntil: now, coaching: lesson.coaching ?? "balanced", effort: freshEffort(now), background: [], sees: !!lesson.sees, lookedAt: now, moving: false, stillAt: now, movedAt: now, begunAt: now, misses: 0, took: 0, seenAt: -1e9, downAt: now, refused: 0, spareUntil: 0, closerAt: 0, shared: false, hidden: false, light: null, lamp: false, hoarse: false, loose: lesson.loose ?? [], steps, step: lesson.from ?? 0, now, id: 0, up: true, talking: false, saying: null, cut: null, words: null, heardAt: -1e9, spokeAt: now, restAt: null, page: { done: 0, slip: null, sure: false, hidden: 0, drawing: false }, slipAt: null, told: [], warned: false, last: "", nudgedAt: -1e9 }, "step", [{ do: "show", step: lesson.from ?? 0 }]);
 
 function say(m: Mind, clip: Clip, first: Act[] = [], slip?: Slip, line?: string): [Mind, Act[]] {
   const id = m.id + 1; return [{ ...m, id, saying: { id, clip, slip, line, since: m.now, nudge: !!line && m.nudgedAt === m.now }, cut: null, unheard: m.unheard && clip !== "step" && clip !== "back" && clip !== "wait", last: slip ? `help: ${slip.line}` : clip, told: slip ? [...m.told, slip.line] : m.told }, [...first, { do: "play", id, clip, step: m.step, ...(slip && { slip }), ...(line && { line }) }]];
@@ -397,7 +399,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   // Our server turned this look away. Asking again at once would be turned away too, and would use up turns that others need.
   if (f.t === "unseen" && f.refused && m.looking?.id === f.id) m = { ...m, refused: m.refused + 1, spareUntil: now + Math.min(RULES.crowdedMost, RULES.crowded * 2 ** m.refused) };
   if (f.t === "looked" && m.looking?.id === f.id) {
-    m = { ...m, refused: 0, spareUntil: 0, shared: !!f.shared };
+    m = { ...m, seenAt: now, refused: 0, spareUntil: 0, shared: !!f.shared };
     // The closer questions were left out, so this didn't count as a closer look. What the last one saw is still worth making sure of, as long as the page stays as it is.
     if (f.later) { const closerAt = now + Math.min(f.later, RULES.crowdedMost), same = m.hint?.n === 1 && (m.changedAt === null || m.changedAt <= m.hint.from); m = { ...m, closerAt, noticedAt: Math.min(m.noticedAt, now - RULES.notice), ...(same && { hint: { ...m.hint!, at: closerAt } }) }; }
   }
@@ -452,12 +454,12 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
   if (f.t === "words") return f.lost ? (m.talking || m.saying ? [{ ...m, words: null }, []] : say({ ...m, words: null }, "lost")) : [{ ...m, words: now }, []];
   if (f.t === "voice") {
     if (f.on) return m.saying ? [{ ...m, talking: true, cut: m.saying, saying: null, spokeAt: now, unheard: m.unheard || (m.saying.clip === "step" || m.saying.clip === "back") && (f.left ?? 0) > RULES.unsaid, unheardAt: !m.unheard || m.saying.clip === "step" || m.saying.clip === "back" ? now : m.unheardAt }, [{ do: "hush" }]] : [{ ...m, talking: true }, []]; // stop first, understand later
-    m = { ...m, talking: false, heardAt: now }; return m.up || m.warned || m.saying || m.refused ? [m, []] : say({ ...m, warned: true }, "offline"); // the line says "I can still see your page", so it waits while looks are being turned away too
+    m = { ...m, talking: false, heardAt: now }; return m.up || m.warned || m.saying || m.refused ? [m, []] : say({ ...m, warned: true }, !m.misses && m.seenAt > m.downAt ? "offline" : "lost"); // "offline" says "I can still see your page", so only if we have seen it since. It waits while looks are being turned away too
   }
   if (f.t === "grid") return m.talking || m.asked ? [m, []] : say(m, "grid", m.saying ? [{ do: "hush" }] : []);
-  if (f.t === "wire" && !f.up && m.saying && live(m.saying)) return unsaid({ ...m, up: false }, m.saying);
+  if (f.t === "wire" && !f.up && m.saying && live(m.saying)) return unsaid({ ...m, up: false, downAt: now }, m.saying);
   if (f.t === "failed") return m.saying?.id === f.id ? unsaid(m, m.saying) : [m, []];
-  if (f.t === "wire") return [{ ...m, up: f.up, warned: f.up ? false : m.warned, hoarse: false }, []];
+  if (f.t === "wire") return [{ ...m, up: f.up, ...(!f.up && m.up && { downAt: now }), warned: f.up ? false : m.warned, hoarse: false }, []];
   if (f.t === "shown") return [{ ...m, hidden: !f.on, ...(f.on && { stirred: true }) }, []]; // back in front: the page may have changed meanwhile, so look soon
   if (f.t === "hand") return [{ ...m, ...(f.moving && { reusable: null }), moving: f.moving, stirred: m.stirred || f.moving, stillAt: f.moving ? m.stillAt : now, movedAt: f.moving && !m.moving ? now : m.movedAt }, []];
   const before = m.glance?.there;
@@ -528,7 +530,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     const id = m.id + 1; return [{ ...calm, id, saying: { id, clip: "answer", since: now }, cut: null, last: "answer" }, [...stop, { do: "answer", id, words: f.words, step: m.step, done: m.page.done, slip: m.page.slip, sure: m.page.sure, before: m.cut?.clip ?? m.last, noticed: null }]];
   }
   if (f.t === "page") {
-    const same = f.slip && m.page.slip?.line === f.slip.line; m = { ...m, page: { done: f.done, slip: f.slip, sure: f.sure, hidden: f.hidden, drawing: f.drawing }, slipAt: f.slip ? (same ? m.slipAt : now) : null, restAt: f.drawing ? null : (m.restAt ?? now) };
+    const same = f.slip && m.page.slip?.line === f.slip.line; m = { ...m, seenAt: now, page: { done: f.done, slip: f.slip, sure: f.sure, hidden: f.hidden, drawing: f.drawing }, slipAt: f.slip ? (same ? m.slipAt : now) : null, restAt: f.drawing ? null : (m.restAt ?? now) };
   }
   if (m.saying && now - m.saying.since > RULES.longest) m = { ...m, saying: null, spokeAt: now }; // one that never ended must not block us
   if (m.saying && live(m.saying) && !m.saying.sounds && now - m.saying.since > (m.saying.note ? RULES.mute : RULES.giveUp)) return unsaid(m, m.saying); // and one that never came must not leave them waiting

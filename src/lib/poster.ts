@@ -1,5 +1,6 @@
 import { straighten } from "./paper";
 import { tidy } from "./caption";
+import { VOICES } from "@/components/logo";
 
 /** The picture they share, in pixels: upright, four by five, the shape every feed shows whole. */
 export const POSTER = { width: 1080, height: 1350 };
@@ -7,10 +8,10 @@ const EDGE = 72, WIDE = POSTER.width - EDGE * 2;
 type Size = { width: number; height: number };
 const canvas = (width: number, height: number) => Object.assign(document.createElement("canvas"), { width, height });
 /** What the page is painted with: the app's own fonts and colours, read from the screen. */
-export type Look = { serif: string; sans: string; back: string; ink: string; soft: string };
+export type Look = { title: string; sans: string; back: string; ink: string; soft: string };
 export function lookOf(title: Element): Look {
   const root = getComputedStyle(document.documentElement), colour = (name: string) => root.getPropertyValue(name).trim();
-  return { serif: getComputedStyle(title).fontFamily, sans: getComputedStyle(document.body).fontFamily, back: colour("--card"), ink: colour("--foreground"), soft: colour("--muted-foreground") };
+  return { title: getComputedStyle(title).fontFamily, sans: getComputedStyle(document.body).fontFamily, back: colour("--card"), ink: colour("--foreground"), soft: colour("--muted-foreground") };
 }
 
 /** The photo, turned the right way up, and cut to the paper when its four edges are plain to see. Otherwise all of it. */
@@ -35,6 +36,21 @@ export function sample(from: Size & { data: Uint8ClampedArray }, to: Size & { da
     for (let c = 0; c < 3; c++) to.data[j + c] = (s[i + c] * (1 - r) + s[i + 4 + c] * r) * (1 - t) + (s[n + c] * (1 - r) + s[n + 4 + c] * r) * t;
     to.data[j + 3] = 255;
   }
+}
+
+/**
+ * The light from the app, painted once: soft colour along the lower edge, and white dots on a slanted grid that grow where it is stronger. `high` is how far up it reaches.
+ * The same colours as in glow.tsx, coral on the left and blue on the right.
+ */
+export function light(to: CanvasRenderingContext2D, width: number, height: number, high: number, back: string) {
+  const small = canvas(135, Math.ceil(high / 8)), x = small.getContext("2d")!, px = x.createImageData(small.width, small.height), stops = [[255, 120, 79], [255, 107, 148], [214, 128, 246], [128, 117, 255], [64, 190, 252]];
+  const strong = (u: number, up: number) => { const h = (0.62 + 0.1 * Math.sin(u * 5 + 0.6) + 0.06 * Math.sin(u * 9 + 2)) * high, v = up / h; return Math.exp(-v * v * 2.6); };
+  const tone = (u: number, c: number) => { const at = Math.min(3.999, Math.max(0, u * 4)), i = at | 0, f = at - i, a = stops[i][c], b = stops[i + 1][c]; return Math.sqrt(a * a * (1 - f) + b * b * f); };
+  for (let j = 0, k = 0; j < small.height; j++) for (let i = 0; i < small.width; i++, k += 4) { const u = (i + 0.5) / small.width, up = (small.height - j - 0.5) * 8; for (let c = 0; c < 3; c++) px.data[k + c] = tone(u, c); px.data[k + 3] = 255 * 0.5 * strong(u, up) * Math.min(1, (high - up) / 60); }
+  x.putImageData(px, 0, 0); to.save(); to.imageSmoothingEnabled = true; to.imageSmoothingQuality = "high"; to.drawImage(small, 0, height - small.height * 8, width, small.height * 8);
+  const gap = 13.4; to.fillStyle = back;
+  for (let r = 0; r * gap < high; r++) for (let i = r % 2; i * gap < width + gap; i += 2) { const px = i * gap, up = r * gap + 3, s = strong(px / width, up), size = 6.2 * Math.sqrt(Math.max(0, (s - 0.12) / 0.88)); if (size < 0.6) continue; to.globalAlpha = 0.72; to.beginPath(); to.arc(px, height - up, size, 0, 7); to.fill(); }
+  to.restore();
 }
 
 type Measure = (text: string) => number;
@@ -68,7 +84,7 @@ export function setCaption(text: string, measure: (text: string, size: number) =
 /** Fetches the letters the text needs. If they don't come in time, the phone's own are used. */
 async function letterReady(look: Look, caption: string, small: string) {
   const late = new Promise((ok) => setTimeout(ok, 2500));
-  await Promise.race([late, Promise.all([document.fonts.load(`500 60px ${look.serif}`, `${caption} Pencil and Brush`), document.fonts.load(`400 30px ${look.sans}`, `${small} pencil-and-brush.vercel.app`)]).catch(() => {})]);
+  await Promise.race([late, Promise.all([document.fonts.load(`500 60px ${look.title}`, `${caption} Pencil and Brush`), document.fonts.load(`400 30px ${look.sans}`, `${small} pencil-and-brush.vercel.app`)]).catch(() => {})]);
 }
 const ADDRESS = "pencil-and-brush.vercel.app";
 
@@ -77,16 +93,16 @@ export async function paint(to: HTMLCanvasElement, page: HTMLCanvasElement, capt
   const words = tidy(caption); await letterReady(look, words, small); if (gone()) return false;
   const all = canvas(POSTER.width, POSTER.height), x = all.getContext("2d")!, middle = POSTER.width / 2;
   const colour = (own: string, usual: string) => { x.fillStyle = usual; x.fillStyle = own; }; // a browser that can't read ours keeps the usual one
-  colour(look.back, "#ffffff"); x.fillRect(0, 0, all.width, all.height); x.textAlign = "center"; x.textBaseline = "alphabetic";
-  const text = words ? setCaption(words, (s, size) => { x.font = `500 ${size}px ${look.serif}`; return x.measureText(s).width; }) : null;
+  colour(look.back, "#ffffff"); x.fillRect(0, 0, all.width, all.height); light(x, all.width, all.height, 380, look.back); x.textAlign = "center"; x.textBaseline = "alphabetic";
+  const text = words ? setCaption(words, (s, size) => { x.font = `500 ${size}px ${look.title}`; return x.measureText(s).width; }) : null;
   const foot = POSTER.height - EDGE, below = (text ? 40 + text.lines.length * text.step + 18 : 26) + 36, room = foot - 36 - 56 - EDGE - below;
   const k = Math.min(WIDE / page.width, room / page.height), w = Math.round(page.width * k), h = Math.round(page.height * k), top = EDGE + Math.max(0, Math.round((room - h) / 2));
   x.save(); x.beginPath(); if (x.roundRect) x.roundRect(middle - w / 2, top, w, h, 28); else x.rect(middle - w / 2, top, w, h); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(page, middle - w / 2, top, w, h); x.restore();
   let y = top + h;
-  if (text) { colour(look.ink, "#0a0a0a"); x.font = `500 ${text.size}px ${look.serif}`; y += 40; for (const line of text.lines) { x.fillText(line, middle, y + text.step * 0.76, WIDE); y += text.step; } y += 18; } else y += 26;
+  if (text) { colour(look.ink, "#0a0a0a"); x.font = `500 ${text.size}px ${look.title}`; y += 40; for (const line of text.lines) { x.fillText(line, middle, y + text.step * 0.76, WIDE); y += text.step; } y += 18; } else y += 26;
   colour(look.soft, "#636363"); x.font = `400 34px ${look.sans}`; x.fillText(small, middle, y + 32, WIDE);
-  x.textAlign = "left"; colour(look.ink, "#0a0a0a"); x.font = `500 36px ${look.serif}`; x.fillText("Pencil and Brush", EDGE, foot);
-  x.textAlign = "right"; colour(look.soft, "#636363"); x.font = `400 28px ${look.sans}`; x.fillText(ADDRESS, POSTER.width - EDGE, foot);
+  x.textAlign = "left"; colour(look.ink, "#0a0a0a"); x.font = `500 36px ${look.title}`; x.save(); x.translate(EDGE, foot - 30); x.scale(36 / 64, 36 / 64); for (const d of VOICES) x.fill(new Path2D(d)); x.restore(); x.fillText("Pencil and Brush", EDGE + 50, foot);
+  x.textAlign = "right"; colour(look.ink, "#0a0a0a"); x.font = `400 28px ${look.sans}`; x.fillText(ADDRESS, POSTER.width - EDGE, foot);
   if (to.width !== all.width) { to.width = all.width; to.height = all.height; }
   to.getContext("2d")!.drawImage(all, 0, 0); return true;
 }

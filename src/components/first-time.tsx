@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Drawer } from "@base-ui/react/drawer";
 import { ArrowLeft, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,12 +9,14 @@ import { drawing } from "@/lib/lessons";
 import { inEnglish } from "@/lib/letters";
 import { Wave } from "./wave";
 import { Tilting } from "./sketch";
+import { Glow } from "./glow";
 import { Growing } from "./step";
 
 const SHELL = drawing("shell")!;
 /** What the voice would say while the shell is drawn, one for each step. */
 const ALONG = ["Start with a few light shapes.", "Now the real outline.", "Bend the ribs around it.", "Time to shade.", "Soft layers, so it looks round.", "And that's your shell."];
-const TINTS = ["bg-peach", "bg-sky", "bg-forest/15"];
+/** The hello is a short file. The light moves with it at the pace of speech. */
+const SPEECH = () => { const t = performance.now() / 1000; return { you: 0, app: 0.05 + 0.05 * Math.max(0, Math.sin(t * 8.1) * 0.6 + Math.sin(t * 13.7 + 1) * 0.4) * (0.6 + 0.4 * Math.sin(t * 2.3)) }; };
 
 /** The hello plays from a small file, so it needs no key and no wait. */
 function useHello() {
@@ -32,31 +34,34 @@ function useHello() {
 function Drawn() {
   const [at, setAt] = useState(0);
   return (
-    <div className="relative flex w-full max-w-88 flex-col items-center px-6 short:max-w-56 md:max-w-md">
-      <Growing drawing={SHELL} pace={1900} onStep={setAt} className="w-full -rotate-2 rounded-2xl shadow-lg" />
-      <p className="relative -mt-7 flex min-h-13 items-center gap-3 rounded-full whitespace-nowrap bg-island px-5 text-island-foreground" aria-hidden><Wave on /><span key={at} className="animate-in font-medium duration-300 fade-in motion-reduce:animate-none">{ALONG[at]}</span></p>
+    <div className="relative flex w-full max-w-104 flex-col items-center px-1 short:max-w-56 md:max-w-[min(28rem,100dvh-9.5rem)] low:max-w-60">
+      <Growing drawing={SHELL} pace={1900} onStep={setAt} className="w-full bg-transparent! mix-blend-multiply" />
+      <p className="relative -mt-6 flex min-h-13 max-w-full items-center short:w-max short:max-w-[calc(100vw-4rem)] gap-3 rounded-full bg-card px-5 float" aria-hidden><Wave on /><span key={at} className="animate-in font-medium duration-300 fade-in motion-reduce:animate-none">{ALONG[at]}</span></p>
     </div>
   );
 }
 
 /** The idea itself: the screen leans over, the page comes into view, and it says so. */
 function Spot() {
-  const says = "relative mt-4 flex h-13 animate-in items-center gap-3 rounded-full bg-island px-5 font-medium whitespace-nowrap text-island-foreground delay-1700 duration-500 fill-mode-both fade-in slide-in-from-bottom-2 motion-reduce:animate-none md:mt-6 short:mt-1";
+  const says = "relative mt-4 flex min-h-13 max-w-full animate-in items-center gap-3 rounded-full bg-card px-5 font-medium float delay-1700 duration-500 fill-mode-both fade-in slide-in-from-bottom-2 motion-reduce:animate-none md:mt-6 short:mt-1 low:mt-1";
   return (
     <div className="flex w-full flex-col items-center px-4">
-      <Tilting place="phone" className="w-full max-w-48 pointer-fine:hidden short:max-w-40" /><Tilting place="laptop" className="hidden w-full max-w-xl pointer-fine:block" />
+      <Tilting place="phone" className="w-full max-w-72 pointer-fine:hidden max-[23.4rem]:max-w-60 short:max-w-40 low:max-w-48" /><Tilting place="laptop" className="hidden w-full max-w-xl pointer-fine:block" />
       <p className={says} aria-hidden><Wave on />I can see your page.</p>
     </div>
   );
 }
 
+/** Which of the three moments this is. */
+const Where = ({ at, className = "" }: { at: number; className?: string }) => <div className={`flex gap-1.5 ${className}`} role="img" aria-label={`${at + 1} of 3`}>{[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-panel motion-reduce:transition-none ${i === at ? "w-6 bg-foreground" : "w-1.5 bg-foreground/20"}`} />)}</div>;
+
 /** What the voice just said, large, in letters anyone can read and in its own. */
 function Said({ lang, on, again }: { lang: Lang; on: boolean; again: () => void }) {
   return (
-    <div className="flex w-full flex-col items-center gap-5 px-6 text-center text-sky-foreground short:gap-3">
-      <button type="button" onClick={again} aria-label="Hear it again" className="grid size-16 place-items-center rounded-full bg-island text-island-foreground transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-96 motion-reduce:transition-none short:size-12">{on ? <Wave on /> : <Volume2 className="size-6" />}</button>
-      <div key={lang} className="min-h-28 max-w-80 animate-in space-y-2 duration-300 fade-in motion-reduce:animate-none short:min-h-20" aria-live="polite">
-        <p className="font-heading text-3xl leading-tight font-medium tracking-tight text-balance short:text-2xl" lang={lang === "en-IN" ? lang : `${lang.slice(0, 2)}-Latn-IN`}>{lang === "en-IN" ? HELLO[lang] : inEnglish(HELLO[lang], lang)}</p>
+    <div className="flex w-full flex-col items-center gap-4 px-2 text-center short:gap-3">
+      <button type="button" onClick={again} aria-label="Hear it again" className="grid size-14 place-items-center rounded-full bg-card float transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-96 motion-reduce:transition-none short:size-12">{on ? <Wave on /> : <Volume2 className="size-6" />}</button>
+      <div key={lang} className="min-h-22 max-w-92 animate-in space-y-2 duration-300 fade-in motion-reduce:animate-none short:min-h-16" aria-live="polite">
+        <p className="title-3 text-balance short:text-2xl low:text-2xl" lang={lang === "en-IN" ? lang : `${lang.slice(0, 2)}-Latn-IN`}>{lang === "en-IN" ? HELLO[lang] : inEnglish(HELLO[lang], lang)}</p>
         {lang !== "en-IN" && <p className="text-balance" lang={lang}>{HELLO[lang]}</p>}
       </div>
     </div>
@@ -68,61 +73,80 @@ function Languages({ lang, onPick }: { lang: Lang; onPick: (l: Lang) => void }) 
     <fieldset className="flex flex-wrap gap-2">
       <legend className="sr-only">Language</legend>
       {(Object.keys(LANGUAGES) as Lang[]).map((l) => (
-        <label key={l} className="relative flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-card px-4 font-medium transition-colors duration-150 has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring md:bg-background">
+        <label key={l} className="relative flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-card px-4 font-medium float transition-colors duration-150 has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring md:bg-background">
           <input type="radio" name="hello" value={l} checked={l === lang} onChange={() => {}} onClick={() => onPick(l)} className="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none" />
-          {nameOf(l)}{l !== "en-IN" && <span className="font-normal opacity-65 short:hidden" lang={l}>{LANGUAGES[l]}</span>}
+          {nameOf(l)}{l !== "en-IN" && <span className="font-normal opacity-65 max-[23.4rem]:hidden short:hidden low:hidden" lang={l}>{LANGUAGES[l]}</span>}
         </label>
       ))}
     </fieldset>
   );
 }
 
+/** Whether some of it is still below, so its lower edge fades out only then. */
+function useMore() {
+  const [more, setMore] = useState(false);
+  const end = useCallback((e: HTMLElement | null) => { if (!e) return; const watch = new IntersectionObserver((all) => setMore(!all.at(-1)!.isIntersecting)); watch.observe(e); return () => watch.disconnect(); }, []);
+  return { more, end };
+}
+
 /**
  * The first visit, in three short moments: what this is, hear it talk, and let it see the page. Then the catalog, where they choose what to draw.
  * On a phone it is a sheet that comes up from below and can be swiped away. On a wide screen it sits in the middle of the catalog. It can be skipped at any point and opened again from there.
+ * Only the middle of it scrolls, when there is too little room. The light and the main button always stay where they are.
  */
 export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean; lang: Lang; live: boolean; onLang: (l: Lang) => void; onClose: () => void }) {
-  const [at, setAt] = useState(0), hello = useHello(), title = useRef<HTMLHeadingElement>(null);
+  const [at, setAt] = useState(0), hello = useHello(), title = useRef<HTMLHeadingElement>(null), page = useRef<HTMLDivElement>(null), words = useRef<HTMLDivElement>(null), { more, end } = useMore();
   const go = (n: number) => { setAt(n); if (n === 1) hello.say(lang); else hello.hush(); };
-  useEffect(() => { title.current?.focus({ preventScroll: true }); }, [at]); // each moment is read out from its heading
+  useEffect(() => { title.current?.focus({ preventScroll: true }); for (const e of [page.current, words.current]) e?.scrollTo(0, 0); }, [at]); // each moment is read out from its heading
   const leave = (then: () => void) => { hello.hush(); then(); };
-  const heading = "font-heading text-4xl leading-none font-medium tracking-tight text-balance outline-none short:text-3xl md:text-5xl", words = "text-lg leading-snug text-muted-foreground text-pretty";
+  const heading = "title-2 text-balance outline-none short:text-3xl md:text-5xl lg:text-6xl low:text-3xl", about = "text-lg leading-snug text-muted-foreground text-pretty";
   return (
     <Drawer.Root open={open} disablePointerDismissal onOpenChange={(o) => { if (!o) leave(onClose); }} onOpenChangeComplete={(o) => { if (!o) setAt(0); }}>
       <Drawer.Portal>
         <Drawer.Backdrop className="fixed inset-0 z-40 bg-foreground/45 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-300 data-swiping:duration-0 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
-        <Drawer.Popup initialFocus={title} className="h-[min(48rem,100dvh-env(safe-area-inset-top)-1.75rem)] w-full touch-auto overflow-y-auto overscroll-contain rounded-t-[2rem] bg-background outline-none transition-[transform,opacity,scale] duration-400 ease-panel data-swiping:select-none data-swiping:duration-0 max-md:[transform:translateY(var(--drawer-swipe-movement-y))] max-md:data-ending-style:[transform:translateY(100%)] max-md:data-starting-style:[transform:translateY(100%)] md:h-[min(40rem,100dvh-3rem)] md:w-[min(62rem,100vw-3rem)] md:rounded-[2rem] md:bg-card md:duration-300 md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
-          <div aria-hidden className="sticky top-0 z-10 flex h-6 items-center justify-center bg-background md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
-          <Drawer.Content className="flex min-h-[calc(100%-1.5rem)] flex-col gap-5 px-3 md:grid md:h-full md:min-h-0 md:grid-cols-2 md:gap-0 md:p-3">
-          <div className={`relative flex min-h-64 flex-1 items-center justify-center overflow-hidden rounded-3xl py-14 transition-colors duration-500 short:min-h-44 short:py-3 md:min-h-0 md:py-6 ${TINTS[at]}`}>
-            {at > 0 && <Button variant="secondary" size="icon" className="absolute top-3 left-3 size-11 bg-card" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
-            <Drawer.Close render={<Button variant="ghost" className="absolute top-3 right-3 h-11 px-4 text-base md:hidden" />}>Skip</Drawer.Close>
-            {at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}
+        <Drawer.Popup initialFocus={() => { title.current?.focus({ preventScroll: true }); return false; }} className="relative isolate flex h-[min(48rem,100dvh-env(safe-area-inset-top)-1.75rem)] w-full touch-auto flex-col overflow-hidden rounded-t-[2.25rem] bg-[var(--sheet)] outline-none transition-[transform,opacity,scale] duration-400 ease-panel data-swiping:select-none data-swiping:duration-0 max-md:[transform:translateY(var(--drawer-swipe-movement-y))] max-md:data-ending-style:[transform:translateY(100%)] max-md:data-starting-style:[transform:translateY(100%)] md:h-[min(47rem,100dvh-3rem)] lg:h-[min(40rem,100dvh-3rem)] md:w-[min(62rem,100vw-3rem)] md:rounded-[2rem] md:duration-300 low:h-[calc(100dvh-1.5rem)] md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
+          <div aria-hidden className="flex h-6 shrink-0 items-center justify-center md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
+          <Glow turn={hello.on ? "app" : "either"} loud={SPEECH} />
+          <Drawer.Content className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-2 md:grid-rows-[auto_minmax(0,1fr)_auto] md:p-3 low:grid-cols-[2fr_3fr]">
+          <div className="hidden items-center justify-end md:col-start-2 md:row-start-1 md:flex md:pt-4 md:pr-5 md:pl-10 low:justify-between low:pt-0"><span className="hidden low:block"><Where at={at} /></span><Drawer.Close render={<Button variant="ghost" className="-mr-1 h-11 px-4 text-base text-muted-foreground" />}>Skip</Drawer.Close></div>
+
+          {/* On a phone the picture and the words scroll together. On a wide screen only the words do, beside the picture. */}
+          <div ref={page} className={`-mb-2 min-h-0 flex-1 scroll-pb-12 overflow-x-hidden overflow-y-auto overscroll-contain md:contents ${more ? "max-md:[mask-image:linear-gradient(to_top,transparent_0.5rem,#000_3rem)]" : ""}`}>
+          <div className="flex min-h-full flex-col gap-5 px-3 pb-8 md:contents short:gap-3 short:pb-6">
+          <div className="relative flex min-h-56 flex-1 items-center justify-center pt-10 pb-4 short:min-h-40 short:pt-9 short:pb-1 slim:min-h-12 slim:flex-none md:col-start-1 md:row-span-3 md:row-start-1 md:min-h-0 md:py-6 low:py-0">
+            {/* Up here on a phone, where nothing ever scrolls over them. */}
+            <Where at={at} className="absolute top-5 left-1/2 -translate-x-1/2 md:hidden" />
+            {at > 0 && <Button variant="secondary" size="icon" className="absolute top-1 left-2 size-11" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
+            <Drawer.Close render={<Button variant="ghost" className="absolute top-1 right-1 h-11 px-4 text-base text-muted-foreground md:hidden" />}>Skip</Drawer.Close>
+            <div className="contents slim:hidden">{at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}</div>
           </div>
 
-          <div className="flex flex-col justify-between gap-6 px-3 md:min-h-0 md:py-4 md:pr-5 md:pl-10">
-            <div className="hidden justify-end md:flex"><Drawer.Close render={<Button variant="ghost" className="-mr-1 h-11 px-4 text-base text-muted-foreground" />}>Skip</Drawer.Close></div>
-            <div key={at} className="animate-in space-y-4 duration-300 fade-in slide-in-from-right-3 motion-reduce:animate-none">
+          <div ref={words} className={`px-3 md:col-start-2 md:row-start-2 md:-mb-2 md:max-h-[calc(100%+0.5rem)] md:scroll-pb-12 md:self-center md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain md:pt-6 md:pr-5 md:pb-8 md:pl-10 low:pt-1 ${more ? "md:[mask-image:linear-gradient(to_top,transparent_0.5rem,#000_3rem)]" : ""}`}>
+            <div key={at} className="animate-in space-y-4 duration-300 fade-in slide-in-from-right-3 motion-reduce:animate-none short:space-y-3 low:space-y-2.5">
               {at === 0 && <>
-                <Drawer.Title ref={title} tabIndex={-1} className={heading}>Anyone can begin</Drawer.Title>
-                <Drawer.Description className={words}>Pick up a pencil and draw on real paper. It sees the page, hears you, and talks you through it while you draw.</Drawer.Description>
+                <Drawer.Title ref={title} tabIndex={-1} className={heading}>Learn to sketch, live</Drawer.Title>
+                <Drawer.Description className={about}>Pick up a pencil and draw on real paper. It watches your page, listens and talks, all while you draw.</Drawer.Description>
               </>}
               {at === 1 && <>
                 <Drawer.Title ref={title} tabIndex={-1} className={heading}>It speaks your language</Drawer.Title>
-                <Drawer.Description className={words}>Eleven of them, out loud. Tap one to hear it.</Drawer.Description>
+                <Drawer.Description className={about}>Eleven of them, out loud. Tap one to hear it.</Drawer.Description>
                 <Languages lang={lang} onPick={(l) => { onLang(l); hello.say(l); }} />
               </>}
               {at === 2 && <>
                 <Drawer.Title ref={title} tabIndex={-1} className={heading}>It sees what you draw</Drawer.Title>
-                <Drawer.Description className={words}><span className="pointer-fine:hidden">Put your phone on a stand above your paper, or on a few books. Then just draw.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span> {live ? "Your camera and voice go to Sarvam so it can help. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</Drawer.Description>
+                <Drawer.Description className={about}><span className="pointer-fine:hidden">Put your phone on a stand above your paper, or on a few books. Then just draw.</span><span className="hidden pointer-fine:inline">Tilt your screen down until it can see your whole page. Then just draw, and it helps you as you go.</span> {live ? "Your camera and voice go to Sarvam so it can help. This app does not save them." : "Live help is not connected yet. You can still follow every step on screen."}</Drawer.Description>
                 <div className="hidden items-center gap-4 rounded-2xl bg-background p-3 pointer-fine:flex"><Code className="size-22 shrink-0 rounded-lg bg-paper p-1" /><p className="leading-snug text-pretty"><span className="font-medium">Even better on your phone.</span> <span className="text-muted-foreground">Scan to carry on there.</span></p></div>
               </>}
             </div>
-            <div className="sticky bottom-0 -mx-3 space-y-4 bg-background px-3 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-linear-to-t before:from-background before:to-transparent md:before:hidden pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:p-0">
-              <div className="flex justify-center gap-1.5 md:justify-start" role="img" aria-label={`${at + 1} of 3`}>{TINTS.map((t, i) => <span key={t} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-panel motion-reduce:transition-none ${i === at ? "w-6 bg-foreground" : "w-1.5 bg-foreground/20"}`} />)}</div>
+            <div ref={end} aria-hidden />
+          </div>
+          </div>
+          </div>
+
+          <div className="relative space-y-4 px-6 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:col-start-2 md:row-start-3 md:pt-0 md:pr-5 md:pb-4 md:pl-10 low:pb-1">
+              <Where at={at} className="max-md:hidden low:hidden" />
               {at < 2 ? <Button className="h-14 w-full text-lg" onClick={() => go(at + 1)}>{at === 0 ? "Get started" : "Sounds good"}</Button> : <Button className="h-14 w-full text-lg" onClick={() => leave(onClose)}>Choose what to draw</Button>}
-            </div>
           </div>
           </Drawer.Content>
         </Drawer.Popup>
