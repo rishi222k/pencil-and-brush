@@ -112,6 +112,13 @@ export const SLIPS: Record<string, string[]> = {
   shell: ["the body is small compared to the tip, or there is no pointed tip", "the inside of the opening is light", "both sides of the body are about the same grey, or bare paper", "there are no curved lines on the round body, or they are straight", "there are no lines across the pointed top"],
   eye: ["the whole big circle can be seen, with its top below the upper lid", "the small circle in the centre is light or empty", "there is no patch of white paper beside the pupil", "the skin around the eye is bare paper, or its shading stops at a hard edge", "there are no lashes, or they are thick at the ends"],
 };
+/**
+ * Two models looked at the finished page. The first says yes, partly, no or absent, and often misses pencil on paper. The second says how sure it is that a point is not so, from 0 to 1.
+ * When the second is sure, it counts. In between, the first may still praise, and a fault it saw is only a weak one.
+ */
+export function agreed(found: string[], slips: number[] | null): string[] {
+  return !slips ? found : found.map((f, i) => (slips[i] <= 0.35 ? "yes" : slips[i] >= 0.6 ? (f === "absent" ? f : "no") : f === "yes" ? f : "partly"));
+}
 /** Said first when none of it is there yet. It is still true, and still a beginning. */
 export const BEGUN = "Your drawing is on paper now, and that's a real start.";
 /** `match`: a rough guess at how close it is to the picture, from 0 to 100 in tens. Null when there is too little to go by, and then nobody hears a number. */

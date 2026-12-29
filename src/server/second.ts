@@ -1,5 +1,6 @@
 import { toDraw, type Drawing } from "@/lib/lessons";
 import { LIVE } from "../live/books";
+import { AFTER, SLIPS } from "../live/after";
 import { CLOSE, PAIRS, type Close } from "../live/pairs";
 import { findPage, mapTo, pageAspect, through, type Quad } from "../live/page";
 import { seal, type Remark } from "./notice";
@@ -83,6 +84,13 @@ export async function closer(b: Look, c: Close, page: Promise<string | null>) {
   const p = c.by !== "which" ? middle(pairs.flatMap((_, i) => [a[`pair${i}a`]?.probabilities.b ?? NaN, a[`pair${i}b`]?.probabilities.a ?? NaN])) : 1 - named("ok"); if (!Number.isFinite(p)) return null;
   const part = Object.keys(which?.parts ?? {}).sort((x, y) => named(y) - named(x))[0]; return { p, part: part && named(part) >= NAMED ? part : null };
 }
+/** The finished drawing: how sure Clef is, for each point the last page talks about, that it is not so. Null when it can't tell. */
+export async function slips(drawing: Drawing, paper: string, seen: string): Promise<number[] | null> {
+  const page = await above(paper).catch(quiet), points = AFTER[drawing.id].points, no = SLIPS[drawing.id], q: Record<string, object> = {}; points.forEach((p, i) => { q[`a${i}`] = fits(p.ask, no[i]); q[`b${i}`] = fits(no[i], p.ask); });
+  const a = await compared({ drawing: `Someone has sketched ${drawing.subject}, in pencil on paper.`, photo: "Image 1 is the picture they followed. Image 2 is a photo of their page, seen from straight above. Shaky lines are fine." }, [seen, page ?? paper], q, 4000), all = points.map((_, i) => middle([a[`a${i}`]?.probabilities.b ?? NaN, a[`b${i}`]?.probabilities.a ?? NaN]));
+  return all.every(Number.isFinite) ? all : null;
+}
+const fits = (a: string, b: string) => ({ type: "choice", instructions: "Which one fits the pencil drawing on their page better?", criteria: { a, b } });
 const quiet = (e: unknown) => { console.error("second look", e instanceof Error ? e.message : e); return null; };
 /** The step looks finished. Before anyone hears that, one more pair of eyes. If it can't tell or takes too long, the first look stands. */
 export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean }> {

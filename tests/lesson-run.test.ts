@@ -159,10 +159,11 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
     for (let t = 0; t < 40 && room.get().screen === "lesson" && room.get().step === step; t++) await wait(500);
   }
   expect(room.get()).toMatchObject({ screen: "done", step: steps, trial: {
-    camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
+    camera: "environment", vision: { failed: 0 },
   } });
+  const { started, successful } = room.get().trial!.vision; expect(successful).toBe(started); expect(started).toBeGreaterThanOrEqual(steps * 2); expect(started).toBeLessThanOrEqual(steps * 4); // one of the page as it is when a step begins, and two that agree
   expect(vi.mocked(post).mock.calls).toEqual([
-    ...drawing.stages.flatMap((_, step) => [{ notice: true }, { notice: true, sure: true }].map((more) => ["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, ...more }, expect.any(AbortSignal)])),
+    ...drawing.stages.flatMap((_, step) => [...(step ? [{}, { notice: true, sure: true }, {}] : [{ notice: true }]), { notice: true, sure: true }].map((more) => ["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, ...more }, expect.any(AbortSignal)])),
     ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo", seen: `step ${steps - 1}` }, expect.any(AbortSignal)], // one more look, at the finished page, next to the picture they followed
   ]);
   expect(track.stop).toHaveBeenCalled();

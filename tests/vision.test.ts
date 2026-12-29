@@ -156,7 +156,7 @@ describe("a vision model leads", () => {
   });
   it("the same part in another place twice: says so once, and not again", () => { const r = play((_, step) => step ? {} : ({ off: "the eye", note: "Try the eye a little higher." }), [], 120_000); expect(r.tells.map((t) => (t.act as { note: string }).note)).toEqual(["Try the eye a little higher."]); });
   it("while something never stops moving it speaks up late and once, and it lets them draw for a while before it says that the step is there", () => {
-    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play((_, step) => step ? {} : ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(1); expect(off.tells[0].at).toBeGreaterThan(30_000); expect(off.looks.length).toBeLessThanOrEqual(7);
+    const busy: [number, Fact][] = [[500, { t: "hand", moving: true }]], off = play((_, step) => step ? {} : ({ off: "the eye" }), busy, 60_000); expect(off.tells).toHaveLength(1); expect(off.tells[0].at).toBeGreaterThan(30_000); expect(off.looks.length).toBeLessThanOrEqual(8); // one more than the usual pace: the page as it was when step 2 began
     const over = play((_, step) => ({ there: !step, hand: true }), busy, 60_000), beside = play((_, step) => ({ there: !step }), busy, 60_000); expect(over.tells).toHaveLength(0); expect(over.shows).toHaveLength(1); expect(beside.tells).toHaveLength(1); expect(beside.tells[0].at).toBeLessThan(15_000);
   });
   it("part of the step is there and one thing is still missing: names it once, in a short rest, and not in the first seconds", () => {
