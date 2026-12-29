@@ -5,7 +5,7 @@ export type Up =
   | { t: "start" } | { t: "pause" } | { t: "hush" }
   /** They picked another language from the menu. */
   | { t: "speak"; lang: Lang }
-  | { t: "judge"; id: string; lesson: string; step: number; /** They asked for this language, so only asking again changes it. */ keep?: boolean }
+  | { t: "judge"; id: string; lesson: string; step: number }
   | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number | null; sure: boolean; off?: { at: number; way: string }; noticed?: string; /** The last thing they heard from us. */ said?: string; /** The pencils they have, by their names in src/lib/pencils.ts. */ have?: string[]; view?: "clear" | "covered" | "nothing_yet"; /** It is about something on their page, so answer from the photo that came before this. */ look?: true; /** They drew a grid on their page. */ grid?: true; past?: Past }
   /** Their page right now. It goes up while we still find out what they meant, so an answer never waits for it. Only a question about the page is answered from it, and then it is forgotten. */
   | { t: "page"; lesson: string; step: number; paper: string; /** The picture they follow. Once for each step is enough. */ seen?: string }
@@ -17,7 +17,7 @@ export type Down =
   /** A model supplied only a promise to look. Run the real page check silently. */
   | { t: "inspect"; id: string }
   | { t: "point"; id: string; focus: { x: number; y: number } }
-  | { t: "ready" } | { t: "heard"; text: string } | { t: "hearing"; /** What they have said so far, while they are still talking. Only for the screen. */ text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang; /** They named the language they want. */ asked?: boolean; /** Whether they ask about one thing on their page, so someone has to look at it. */ part?: boolean; /** Refers to the last part without naming a new one. */ follow?: true; /** They told us something about themselves. */ about?: true }
+  | { t: "ready" } | { t: "heard"; text: string } | { t: "hearing"; /** What they have said so far, while they are still talking. Only for the screen. */ text: string } | { t: "judged"; id: string; whole: number; wants: string; sure: number; /** They changed to this language, and so do we. */ lang?: Lang; /** What they said, by its sound. The other ears wrote it down in the letters of the language before. */ said?: string; /** They named the language they want. */ asked?: boolean; /** Whether they ask about one thing on their page, so someone has to look at it. */ part?: boolean; /** Refers to the last part without naming a new one. */ follow?: true; /** They told us something about themselves. */ about?: true }
   | { t: "voice"; id: string } | { t: "words"; id: string; text: string } | { t: "spoken"; id: string } | { t: "trouble"; at: string };
 
 /** Keeps one connection open. It holds no lesson, so losing it loses nothing. */
@@ -57,7 +57,7 @@ export class Wire {
     if (this.warm) return this.swap();
     if (this.up && !this.next && performance.now() - this.since > 200_000) { this.since = Math.max(this.since + 20_000, performance.now() - 180_000); this.next = this.open(); }
   }
-  /** Asks for a fresh connection at the next quiet moment, because the language changed. One that is already on its way would still listen for the old language. */
-  renew() { const old = this.next; this.next = null; this.warm = 0; old?.close(); this.since = -Infinity; }
+  /** The language changed, so a fresh connection opens now and takes over in the first quiet moment. One that is already on its way would still listen for the old language. */
+  renew() { const old = this.next; this.next = null; this.warm = 0; old?.close(); if (this.up) { this.since = performance.now() - 180_000; /* if this one fails, another try in twenty seconds */ this.next = this.open(); } else this.since = -Infinity; }
   close() { this.over = true; this.up = false; clearTimeout(this.timer); globalThis.removeEventListener?.("online", this.now); this.ws?.close(); this.next?.close(); }
 }

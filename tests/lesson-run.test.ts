@@ -42,13 +42,15 @@ class Socket {
   readyState = 1;
   onmessage?: (e: { data: string | ArrayBuffer }) => void;
   onclose?: () => void;
-  sent: Up[] = [];
+  sent: Up[] = []; ready = false;
   constructor(readonly url: string) { sockets.push(this); }
   send(data: string | ArrayBuffer) { if (typeof data === "string") this.sent.push(JSON.parse(data)); }
-  receive(m: Down | ArrayBuffer) { this.onmessage?.({ data: m instanceof ArrayBuffer ? m : JSON.stringify(m) }); }
+  receive(m: Down | ArrayBuffer) { if (!(m instanceof ArrayBuffer) && m.t === "ready") this.ready = true; this.onmessage?.({ data: m instanceof ArrayBuffer ? m : JSON.stringify(m) }); }
   close() { this.readyState = 3; this.onclose?.(); }
 }
 
+/** The one they are talking to. After a change of language the last one opened may still be on its way. */
+const live = () => sockets.find((s) => s.ready && s.readyState === 1) ?? socket();
 let room: Room, saved: string | null;
 const track = { enabled: true, stop: vi.fn(), getSettings: () => ({ facingMode: "environment" }) };
 const media = vi.fn(async ({ audio }: { audio: unknown }) => ({
@@ -116,8 +118,8 @@ test("a language picked in the middle of a step says that same step again in it,
   expect(room.get()).toMatchObject({ lang: "hi-IN", step: 1, screen: "lesson", task: HINDI[drawing.stages[1].say] }); expect(at).toEqual([1]); expect(sent(first)).toEqual([{ t: "speak", lang: "hi-IN" }]);
   const heard = () => new URL(socket().url).searchParams.get("lang"); expect(heard()).toBe("hi-IN"); socket().receive({ t: "ready" }); await wait(1500); // it listens in the new language too
   room.speakIn("hi-IN"); await wait(1500); expect(sent()).toEqual([]); expect(at).toEqual([1]); // it already is
-  say("Is this right?", "nothing"); expect(sent().at(-1)).toMatchObject({ t: "judge", keep: true }); // English words alone do not undo what they picked
-  const before = sockets.length; socket().close(); await wait(3000); expect(sockets.length).toBeGreaterThan(before); expect(heard()).toBe("hi-IN");
+  say("Is this right?", "question", "en-IN"); await wait(1500); expect(room.get()).toMatchObject({ lang: "en-IN", step: 1 }); room.speakIn("hi-IN"); await wait(1500); // and speaking another one changes it again
+  const before = sockets.length; for (const s of sockets.filter((s) => s.readyState === 1)) s.close(); await wait(3000); expect(sockets.length).toBeGreaterThan(before); expect(heard()).toBe("hi-IN");
 });
 test("nothing changes language after the drawing is done", async () => { await start(); finish(); room.speakIn("hi-IN"); expect(room.get().lang).toBe("en-IN"); });
 test("a lost connection is known as lost until it is back, and one that was never there is not", async () => {
@@ -343,11 +345,11 @@ function interrupt() {
 function say(words: string, wants: string, lang?: "hi-IN" | "en-IN") {
   interrupt();
   for (let i = 0; i < 12; i++) mic(new Float32Array(320));
-  expect(socket().sent.at(-1)).toEqual({ t: "pause" });
-  socket().receive({ t: "heard", text: words });
-  expect(socket().sent.filter(m => m.t !== "page").at(-1)).toMatchObject({ t: "judge", id: words }); // a photo of the page may follow it
+  expect(live().sent.at(-1)).toEqual({ t: "pause" });
+  live().receive({ t: "heard", text: words });
+  expect(live().sent.filter(m => m.t !== "page").at(-1)).toMatchObject({ t: "judge", id: words }); // a photo of the page may follow it
   const judged = { t: "judged" as const, id: words, wants, whole: 1, sure: 1, ...(lang && { lang, asked: true }) };
-  socket().receive(judged);
+  live().receive(judged);
   return judged;
 }
 
@@ -380,7 +382,7 @@ test("interruption, Hindi and English, repeats and duplicate next replies keep t
   say("दोहराओ", "repeat"); await wait();
   expect(room.get().task).toBe(HINDI[first.say]);
   const next = say("अगला", "next");
-  socket().receive(next); await wait();
+  live().receive(next); await wait();
   expect(room.get()).toMatchObject({ lang: "hi-IN", step: 1, task: HINDI[second.say] });
   say("English please", "repeat", "en-IN"); await wait();
   expect(room.get()).toMatchObject({ lang: "en-IN", step: 1, task: second.say });
