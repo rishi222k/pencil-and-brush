@@ -13,44 +13,48 @@ Each colour has one job.
 
 | Colour | It means | Where it shows |
 | --- | --- | --- |
-| Blue pencil | The app | The lines to draw now, its glow while it is the app's turn, the corners of the camera while it looks, and how far you are |
-| Warm peach | You | The glow while it is your turn, and your words in it |
+| Blue | The app | The lines to draw now, the glow while it is the app's turn, the corners of the camera while it looks, and how far you are |
+| Warm: rose, orange and amber | You | The glow while it is your turn, and your words in it |
 | Graphite | What is on the paper already | Everything from earlier steps. New blue lines turn to graphite when the step is done |
 | Coral | The camera | The dot beside "Live". The corners, when it can't see the page |
+| White | Things to tap | Next and the small pictures float above the page like cards, with the same soft shadow |
 | Dark ink | Words and buttons | The instruction, the mic while it is on, and Next once the step looks done |
 
 ## Type
 
-Two typefaces, and each one has one job, like the colours.
+Two typefaces, and each one has one job, like the colours. A third one is for the scripts they don't have.
 
 | Typeface | It means | Where it shows |
 | --- | --- | --- |
-| Newsreader, a serif | The app is speaking | What to do now, and every title in the app |
-| Google Sans | You, and what you can tap | Your own words, buttons, names, short notes |
+| Bricolage Grotesque | The app is speaking | What to do now, and every title in the app |
+| Google Sans Flex | You, and what you can tap | Your own words, buttons, names, short notes |
+| Google Sans | The same two things, in Hindi, Tamil and the other scripts | Wherever a language is shown in its own letters |
 
-Newsreader only has Latin letters. Hindi, Tamil and the other scripts use the matching Noto Serif, so the rule holds in all eleven languages. The browser loads only the one on the page.
+The first two only have Latin letters. The browser loads Google Sans only when one of its scripts is on the page, and only that script. Until a typeface is here, the phone's own is used, so there is always something to read.
 
 ## The glow
 
-Its colour is whose turn it is. Its height is how loud the voice is.
+The glow is one soft light along the bottom of the screen, printed in small dots. Its colour is whose turn it is. Its height is how loud the voice is.
 
 | State | When | What you see | Why |
 | --- | --- | --- | --- |
-| Your turn | Your voice is heard | Peach, rising from the mic and flowing out | Warm is the human in the room. It starts at the mic because your voice goes in there, and it rises as you get louder, so you can see that you are heard |
-| Thinking | You stopped, and it works out what you meant | Your peach sinks and blue takes over. One slow wave goes from the mic to one side, across to the other, and back, every three seconds. A small "Thinking..." stands under your words | Your words are becoming an answer, and the turn passes from you to the app. A voice never moves like this wave, and a pause doesn't move at all, so it can't be taken for either. The word says it for anyone who isn't sure |
+| Your turn | Your voice is heard | Rose, orange and amber, rising from the mic and flowing out | Warm is the human in the room. It starts at the mic because your voice goes in there, and it rises as you get louder, so you can see that you are heard |
+| Thinking | You stopped, and it works out what you meant | Your warm light sinks and blue takes over. One slow wave goes from the mic to one side, across to the other, and back, every three seconds. A small "Thinking..." stands under your words | Your words are becoming an answer, and the turn passes from you to the app. A voice never moves like this wave, and a pause doesn't move at all, so it can't be taken for either. The word says it for anyone who isn't sure |
 | Looking | You asked how it looks | Blue, low and still | It is busy for you, so it is the app's colour. It stays low because your page is what to watch now |
-| The app's turn | The app talks | Blue, coming in from the sides, as high as its voice is loud | It is the same blue as the lines it draws, so its voice and its drawing are one thing. It comes from the sides so it never seems to come from your mic |
+| The app's turn | The app talks | Blue, with some violet and a lighter blue moving through it, coming in from the sides, as high as its voice is loud | It is the blue of the lines it draws, so its voice and its drawing are one thing. It comes from the sides so it never seems to come from your mic |
 | Either of you | Quiet, and it can hear you | A little of both, low and almost still | Either of you can talk next. It is faint because now is the time to draw |
 | Nobody | The mic is off, or the connection is still being made | Grey, low and completely still | It can't hear you, so there is no colour and no movement. It is grey instead of empty, so you can see that the mic is off and nothing is broken |
 
-- **You always come first.** If you talk over the app, it stops, and the blue gives way to peach.
+- **You always come first.** If you talk over the app, it stops, and the blue gives way to your warm light.
 - **The glow never says how well you are doing.** A change to make has the same blue as a kind word. It is not a warning, and there is no red and no green.
-- With the mic off, the app can still look and talk, so blue can still appear. Peach can't.
+- With the mic off, the app can still look and talk, so blue can still appear. The warm light can't.
 - When it can't see your page, the glow stays as it is, because that isn't about talking. The corners of the camera change instead.
 - Talking comes in within half a second. Everything else settles more slowly, and thinking is the slowest.
 - In other languages it is what people say there when they need a moment, such as "Ek min..." in Hindi. It isn't a translation.
 - The word waits a third of a second, so a quick answer never makes it flash. With reduced motion there is no wave, and the word does the work.
-- On its way from peach to blue the glow goes through a light lilac. An even mix would be grey, and grey is for the mic.
+- Where warm and blue meet, the glow is a rosy violet. An even mix would be grey, and grey is for the mic.
+- The large words always stand on clean paper. Where your own words are, the dots step back, so they are easy to read.
+- The same light is on the first visit, behind the suggestion on the home page and behind your finished drawing. Only one of them moves at a time, and it rests when you scroll it away.
 
 ## Moments
 
