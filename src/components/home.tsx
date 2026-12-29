@@ -120,12 +120,13 @@ export function Home({ progress, lang, own, live, asks, onPick, onLang, onSetup,
   const goTo = (d: Drawing) => onPick(d, stepIn(progress, d)); // its card carries on too, so a tap there never loses their step
   return (
     <main className="mx-auto w-full max-w-md space-y-10 gutter-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl flat:max-w-4xl flat:space-y-8 flat:pt-4">
-      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
-        {/* On a phone the name is in two lines, so the language and the settings fit beside it. */}
-        <p className="flex items-center gap-2.5 title-4 font-medium! max-md:text-[1.1875rem] max-md:leading-[1.05]"><Logo className="size-[min(2rem,8.9vw)] shrink-0 md:size-6" /><span className="whitespace-nowrap">Pencil <br className="md:hidden" />and Brush</span></p>
-        <div className="flex items-center gap-1.5">
+      <header className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-3">
+        {/* In one line wherever the language leaves room for it, and in two where it doesn't. */}
+        <p className="flex flex-1 items-center gap-2 title-4 font-medium! max-md:text-[1.0625rem] max-md:leading-[1.1]"><Logo className="size-5.5 shrink-0 md:size-6" /><span>Pencil and&nbsp;Brush</span></p>
+        <div className="flex items-center rounded-full bg-card float">
           <LanguageMenu lang={lang} own={own} onPick={onLang} />
-          <Button variant="secondary" size="icon" className="size-11" onClick={onSetup} aria-label="Settings"><Settings className="size-5" /></Button>
+          <span aria-hidden className="h-5 w-px bg-foreground/12" />
+          <Button variant="ghost" size="icon" className="size-11 rounded-full" onClick={onSetup} aria-label="Settings"><Settings className="size-5" /></Button>
         </div>
       </header>
 
