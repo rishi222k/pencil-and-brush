@@ -6,6 +6,27 @@ let now = 1.9e12;
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(now += 200_000); });
 afterEach(() => { vi.useRealTimers(); });
 const on = (ms: number) => vi.setSystemTime(now += ms);
+test("three active learners have a share each, including when two keep asking first", () => {
+  for (const id of ["a", "b", "c"]) expect(reservePhotos(1, "lesson", id)).toBeTruthy();
+  on(3500);
+  for (const id of ["a", "b", "c"]) {
+    expect(reservePhotos(13, "extra", id)).toBeTruthy();
+    expect(reservePhotos(1, "extra", id)).toBeNull();
+  }
+  for (const id of ["a", "b", "c"]) {
+    expect(reservePhotos(2, "lesson", id)).toBeTruthy();
+    expect(reservePhotos(1, "lesson", id)).toBeNull();
+  }
+  expect(roomIn(1, "a", "lesson")).toBe(56_500);
+  on(56_500); expect(reservePhotos(1, "lesson", "a")).toBeTruthy();
+});
+test("the client respects a shorter server retry time without blaming the page", () => {
+  const { go, state } = lesson();
+  go(4100);
+  go(4500, { t: "unseen", id: state().looking!.id, refused: true, retryMs: 5000 });
+  expect(go(9400)).toEqual([]);
+  expect(go(9600)).toMatchObject([{ do: "look" }]);
+});
 
 test("questions that were not needed are free again, but never more than were kept", () => {
   const back = reservePhotos(40, "extra", "a")!; expect(reservePhotos(4, "extra", "a")).toBeNull();

@@ -198,7 +198,9 @@ test("a strange message is ignored, and the conversation goes on", async () => {
 });
 test("nobody can make us open voice connections without end", async () => {
   const c = await call(), before = mouths; for (let i = 0; i < 200; i++) c.send({ t: "hush" }); await wait(60); expect(mouths).toBe(before); // nothing was being said
-  let code = 0; c.w.on("close", (n) => { code = n; }); for (let i = 0; i < 60; i++) { c.send(answer); c.send({ t: "hush" }); } await wait(150); expect(mouths - before).toBeLessThanOrEqual(30); expect(code).toBe(4029);
+  const closed = new Promise<number>((resolve) => c.w.once("close", resolve));
+  for (let i = 0; i < 60; i++) { c.send(answer); c.send({ t: "hush" }); }
+  expect(await closed).toBe(4029); expect(mouths - before).toBeLessThanOrEqual(30);
 });
 test("speak Hindi in the middle, and it answers in Hindi from then on", async () => {
   const c = await call("/en"); tongue = "english"; c.send({ t: "judge", id: "Is this right?", lesson: "shell", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0;
@@ -232,6 +234,17 @@ test("Hindi spoken to someone else in the room does not change the language, and
   tongue = "english"; expect(await judge("Where on the page do I start with the small oval, tell me in Hindi")).toMatchObject({ lang: "hi-IN", wants: "question" }); // a real question gets its answer, in Hindi
   tongue = "hindi"; wants = "next"; c.got.length = 0; expect(await judge("अगला step English में")).toMatchObject({ lang: "en-IN", wants: "next" });
   tongue = ""; wants = "question"; c.w.close();
+});
+test("recorded room fragments cannot switch language, persist as a fact, or turn into a command", async () => {
+  const c = await call("/en");
+  try {
+    tongue = "hindi"; wants = "next"; forUs = 0.74;
+    for (const id of ["Haan bol", "Haan. Mainne yahan par", "हाँ बोल", "Okay. Yes.", "Yes.", "I'm still on the phone"]) {
+      if (id.startsWith("I'm")) { forUs = 0.1; about = 0.91; }
+      c.got.length = 0; c.send({ t: "judge", id, lesson: "eye", step: 1 }); const got = await c.until("judged");
+      expect(got, id).toMatchObject({ wants: "nothing" }); expect(got).not.toHaveProperty("lang"); expect(got).not.toHaveProperty("about");
+    }
+  } finally { tongue = ""; wants = "question"; forUs = undefined; about = 0; c.w.close(); }
 });
 test("talk in the room gets no answer, moves no step and changes no language, but the same words said to the app do", async () => {
   const c = await call("/en"), judge = async (id: string) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1 }); return c.until("judged"); };

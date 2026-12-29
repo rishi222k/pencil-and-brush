@@ -36,6 +36,6 @@ function told(more: Partial<Extract<Fact, { t: "looked" }>>, from = 5000) {
 describe("one photo is enough, unless a hand is close", () => {
   it("takes a second photo while the hand has only just stopped beside the drawing", () => {
     const free = told({ sure: true }), close = told({ sure: true, near: true }), over = told({ hand: true });
-    expect(free.looks).toBe(1); expect(close.looks).toBe(2); expect(close.after - free.after).toBeLessThan(3000); expect(over.after).toBeGreaterThanOrEqual(RULES.resting);
+    expect(free.looks).toBe(1); expect(close.looks).toBe(2); expect(close.after - free.after).toBeLessThan(3000); expect(over.after).toBeGreaterThanOrEqual(RULES.lying);
   });
 });

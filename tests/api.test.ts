@@ -246,6 +246,26 @@ test("a finished drawing is spoken about in their language, and a page nobody ca
   for (const bad of [{ lesson: "fish" }, { paper: "http://x" }, { paper: 7 }]) expect((await send(after, { ...end, ...bad })).status).toBe(400); expect(seen).toHaveLength(0);
 });
 
+test("a hand or a confirmed missing part overrides the first model's complete verdict", async () => {
+  const paper = "data:image/jpeg;base64," + (await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="960" height="540" fill="#7a5a3c"/><path d="M250 60L710 60L790 500L170 500Z" fill="#f6f4f0"/><g fill="none" stroke="#777" stroke-width="3"><path d="M380 180h170v140h-170zM465 180v140"/></g></svg>')).jpeg().toBuffer()).toString("base64");
+  const drawing = "data:image/jpeg;base64," + (await sharp(Buffer.from(paper.slice(23), "base64")).composite([{ input: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" rx="40" fill="#b47854"/></svg>'), left: 540, top: 250 }]).jpeg().toBuffer()).toString("base64");
+  const shell = { ...views, lesson: "shell", step: 1, live: true, paper };
+  const all = { view: "clear", enough: true, technique: "working", ...Object.fromEntries(LIVE.shell.parts[1].map((_, i) => [`part${i + 1}`, "there"])) };
+  looked = JSON.stringify({ ...all, hand: "over" });
+  expect((await send(check, { ...shell, paper: drawing })).json).toMatchObject({ view: "covered", hand: true, there: false, done: 0 });
+  expect(seen.some(s => s.path === "/v2/systemone")).toBe(false);
+  // Only one of the two sees a hand, so the lesson decides, and one photo is never enough.
+  const free = (await send(check, shell)).json; expect(free).toMatchObject({ view: "clear", hand: true, there: true }); expect(free).not.toHaveProperty("sure");
+  looked = JSON.stringify(all); const missed = (await send(check, { ...shell, paper: drawing })).json; expect(missed).toMatchObject({ view: "clear", hand: true, there: true }); expect(missed).not.toHaveProperty("sure");
+  looked = JSON.stringify(all); slip = 0.9;
+  expect((await send(check, shell)).json).toMatchObject({ view: "clear", there: false, need: "add required", note: PAIRS["shell-2"].tip });
+});
+test("missing second opinion scores with a reference photo cannot restore an unverified criticism", async () => {
+  box = { view: "clear", point1: "yes", point2: "no", point3: "no", point4: "absent" };
+  const { json } = await send(after, { ...views, lesson: "box" });
+  expect(json.back).toEqual({ good: [AFTER.box.points[0].good], next: [AFTER.box.more], match: null });
+});
+
 test("before a step is called finished, a second pair of eyes looks for its likeliest slip", async () => {
   // White paper on a brown table, a little from the side.
   const sheet = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="960" height="540" fill="#7a5a3c"/><path d="M250 60L710 60L790 500L170 500Z" fill="#f6f4f0"/></svg>')).jpeg().toBuffer(), paper = "data:image/jpeg;base64," + sheet.toString("base64");
@@ -272,12 +292,12 @@ test("a closer look that comes too late is not made sure of, and its questions a
   const lesson = { ...views, lesson: "pear", step: 0, live: true, notice: true, sure: true }, asked = () => seen.map(kind).filter(Boolean);
   see(); slow = 3700; // the app waits 3.5 seconds
   try { expect((await send(check, lesson)).json.remark).toBeNull(); await new Promise((ok) => setTimeout(ok, 500)); } finally { slow = 0; }
-  expect(asked()).toEqual(["tip"]); for (const [n, who] of [[14, "x"], [14, "y"], [12, "z"]] as const) expect(reservePhotos(n, "extra", who)).toBeTruthy(); expect(reservePhotos(1, "extra", "z")).toBeNull(); // 42 in all: it kept 4 and used 2
+  expect(asked()).toEqual(["tip"]); for (const [n, who] of [[16, "x"], [14, "y"], [10, "z"]] as const) expect(reservePhotos(n, "extra", who)).toBeTruthy(); expect(reservePhotos(1, "extra", "z")).toBeNull(); // 42 in all: it kept 4 and used 2
 }, 9000);
 test("one visitor can't use up the photo questions that everyone shares, and alone they may have them all", () => {
   const until = (visitor: string, kind: "lesson" | "extra") => { let n = 0; while (n < 60 && reservePhotos(1, kind, visitor)) n++; return n; };
   vi.setSystemTime(now += 61_000); expect(until("a", "lesson")).toBe(50);
   vi.setSystemTime(now += 61_000); expect(reservePhotos(1, "lesson", "b")).toBeTruthy(); expect(until("a", "extra")).toBe(21); expect(until("a", "lesson")).toBe(4); expect(until("b", "lesson")).toBe(24); expect(until("c", "lesson")).toBe(0); // half each, 50 in all
-  vi.setSystemTime(now += 61_000); for (const v of ["b", "c"]) expect(reservePhotos(1, "lesson", v)).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(10); // three people
+  vi.setSystemTime(now += 61_000); for (const v of ["b", "c"]) expect(reservePhotos(1, "lesson", v)).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(2); // 14 + 2 is one of three equal shares
   vi.setSystemTime(now += 61_000); expect(until("a", "extra")).toBe(42);
 });

@@ -86,6 +86,11 @@ export const CLOSE: Record<string, Close[]> = {
   ],
   "heads-4": [
     { about: "unfinished", limit: 0.6, by: "pairs", pairs: [["the biggest head, at the bottom, has a nose and a mouth", "the biggest head, at the bottom, has no nose or no mouth"]], which: { asks: [["What is missing on the biggest head, the one at the bottom?", "nothing: it has a nose and a mouth"]], parts: { nose: "the nose", mouth: "the mouth", both: "the nose and the mouth" } },
-      say: { any: { tip: "The biggest head has no nose yet. Draw a small wedge for it, below the brow line.", claim: "The biggest head has no nose" } } },
+      say: {
+        any: { tip: "Check the biggest head for a small nose below the brow and a short mouth line beneath it.", claim: "The biggest head is missing the nose or mouth" },
+        nose: { tip: "The biggest head has no nose yet. Draw a small wedge for it, below the brow line.", claim: "The biggest head has no nose" },
+        mouth: { tip: "Add a short line for the mouth just below the nose on the biggest head.", claim: "The biggest head has no mouth" },
+        both: { tip: "On the biggest head, add a small wedge for the nose and a short line below it for the mouth.", claim: "The biggest head has no nose or mouth" },
+      } },
   ],
 };
