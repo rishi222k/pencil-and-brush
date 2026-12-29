@@ -138,7 +138,7 @@ export function Home({ progress, lang, own, live, asks, onPick, onLang, onSetup,
         <div className="space-y-4">
           <h2 id="how" className="title-3 text-balance md:text-5xl flat:text-3xl">It sees what you draw</h2>
           <p className="text-lg leading-snug text-pretty">Draw on real paper. It hears you too, and talks you through each step while you draw.</p>
-          <Button className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
+          <Button variant="secondary" className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
         </div>
       </section>
     </main>
