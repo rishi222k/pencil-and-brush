@@ -82,7 +82,7 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 | **Bulbul** | Speaks it |
 | **Dictate** | Writes down the caption you say for your finished drawing |
 
-**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. During an English or Hindi conversation, try “Speak Hindi” or “Speak English” to switch without restarting the step. All 11 languages have prerecorded instructions.
+**Languages.** Choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu in setup. While you draw, say “Speak Hindi”, or name any other of the 11, to switch without restarting the step. All 11 languages have prerecorded instructions.
 
 ## How the live lesson works
 
