@@ -5,6 +5,8 @@ import { CLOSE, PAIRS, type Close } from "../live/pairs";
 import { findPage, mapTo, pageAspect, through, type Quad } from "../live/page";
 import { seal, type Remark } from "./notice";
 import { compared } from "./sarvam";
+import { bare, emptiest } from "./spots";
+import { SPOTS } from "../live/spots";
 import { zoomed } from "./zoom";
 
 /** How sure Clef has to be that the slip fits the page better. */
@@ -122,13 +124,14 @@ const quiet = (e: unknown) => { console.error("second look", e instanceof Error 
 export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean }> {
   const name = `${b.drawing.id}-${b.step + 1}`;
   if (name === "hand-4") return await outline(b).catch(quiet) ?? { slip: null, fine: false };
-  const pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], up = close.length ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
-  const [p, ...found] = await Promise.all([slipped(b, page).catch(quiet), ...close.map((c) => closer(b, c, up).catch(quiet))]);
+  const pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], places = !!SPOTS[name], up = close.length || places ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
+  const [p, empty, ...found] = await Promise.all([slipped(b, page).catch(quiet), bare(b, up, SOON).catch(quiet), ...close.map((c) => closer(b, c, up).catch(quiet))]);
   // A missing part comes before a refinement such as finger lengths.
   const missing = close.findIndex((c, k) => c.about === "unfinished" && (found[k]?.p ?? 0) >= c.limit);
   if (missing < 0 && p !== null && p >= SLIPPED) return { slip: { about: pair.about, tip: pair.tip, good: "", claim: seal(pair.slip) }, fine: false };
   const i = missing >= 0 ? missing : close.findIndex((c, k) => found[k] && found[k].p >= c.limit);
+  const spot = i < 0 ? emptiest(name, empty) : null; if (spot) return { slip: spot, fine: false };
   // A tied comparison or missing close-up is inconclusive. Let another frame confirm it.
-  if (i < 0) return { slip: null, fine: p !== null && p <= 1 - SLIPPED && found.every((v, k) => v && v.p <= 1 - close[k].limit) };
+  if (i < 0) return { slip: null, fine: p !== null && p <= 1 - SLIPPED && found.every((v, k) => v && v.p <= 1 - close[k].limit) && (!places || !!empty?.every((v) => v !== null)) };
   const c = close[i], said = c.say[found[i]!.part ?? "any"] ?? c.say.any; return { slip: { about: c.about, tip: said.tip, good: "", claim: seal(said.claim) }, fine: false };
 }

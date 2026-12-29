@@ -3,8 +3,8 @@ import { SPOTS } from "../live/spots";
 import { seal, type Remark } from "./notice";
 import { compared } from "./sarvam";
 
-/** How sure Clef has to be that a place is still empty. On real pages empty places gave 0.9 and more, and shaded ones up to 0.67. */
-export const BARE = 0.85;
+/** How sure Clef has to be that a place is still empty. On photos of real pages empty places gave 0.94 to 0.98, and shaded ones up to 0.80. */
+export const BARE = 0.88;
 const C = 8;
 type Box = [number, number, number, number];
 /** The box around all the lines, without specks. Pure, so it can be tested. */

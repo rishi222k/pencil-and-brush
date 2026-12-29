@@ -38,15 +38,4 @@ export const SPOTS: Record<string, { about: Remark["about"]; spots: Spot[] }> = 
     { box: [0, 0.35, 0.33, 0.85], ...grey("the corner of the eye, beside the big circle,"), tip: "The left corner of the eye is still white. Shade it very lightly." },
     { box: [0.6, 0.35, 0.96, 0.85], ...grey("the corner of the eye, beside the big circle,"), tip: "The right corner of the eye is still white. Shade it very lightly." },
   ] },
-  "hand-4": { about: "pressure", spots: [
-    { box: [0, 0.3, 0.38, 0.62], ...firm("the thumb"), tip: "Your thumb is still light. Go round the outside of it once more, a bit darker." },
-    { box: [0.2, 0.05, 0.5, 0.42], ...firm("the finger on the left"), tip: "Your first finger, next to the thumb, is still light. Go round it once more, a bit darker." },
-    { box: [0.4, 0, 0.66, 0.4], ...firm("the longest finger"), tip: "Your middle finger is still light. Go round it once more, a bit darker." },
-    { box: [0.72, 0.18, 1, 0.55], ...firm("the little finger on the right"), tip: "Your little finger is still light. Go round it once more, a bit darker." },
-  ] },
-  "heads-4": { about: "unfinished", spots: [
-    { box: [0, 0, 0.32, 0.5], has: "the face has a nose and a mouth", lacks: "the face is empty, with no nose and no mouth", tip: "The face at the top left is still empty. Add a wedge for the nose, and a line for the mouth." },
-    { box: [0.62, 0, 1, 0.5], has: "the face has a nose and a mouth", lacks: "the face is empty, with no nose and no mouth", tip: "The face at the top right is still empty. Add a wedge for the nose, and a line for the mouth." },
-    { box: [0.2, 0.38, 0.72, 1], has: "the face has a nose and a mouth", lacks: "the face is empty, with no nose and no mouth", tip: "The big face is still empty. Add a wedge for the nose, and a line for the mouth." },
-  ] },
 };
