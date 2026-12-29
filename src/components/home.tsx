@@ -84,9 +84,10 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
           {(!live || (wish.trim() && wish.trim() !== asked)) ? <Go label={BUTTONS.find} busy={finding} /> : <MicButton saying={saying} label={BUTTONS.sayWish} />}
         </form>}
         <div className="rounded-3xl bg-card" aria-busy={waiting}>
-          <button type="button" onClick={() => onPick(d)} className="group flex w-full items-center gap-4 rounded-3xl p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <button type="button" onClick={() => onPick(d)} className="group flex w-full flex-wrap items-center gap-4 rounded-3xl p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Growing key={d.id} drawing={d} className="size-32 shrink-0 rounded-2xl md:size-40" />
-            <span className="min-w-0 flex-1 space-y-3">
+            {/* With larger text the words go under the picture, so the button never runs off the card. */}
+            <span className="min-w-0 grow basis-28 space-y-3">
               <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block font-heading text-3xl font-medium tracking-tight">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
               <span className="inline-flex h-11 items-center rounded-full bg-primary px-6 font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{going ? "Carry on" : BUTTONS.start}</span>
             </span>
