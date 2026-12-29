@@ -26,6 +26,9 @@ test("one face without a nose keeps the step open, and it is named", async () =>
 test("a face that sits a little elsewhere is looked for further out before it counts as missing", async () => {
   bare = [0, 0.8, 0, 0.1]; const r = await look(await page()); expect(r.missing).toBeUndefined(); expect(asked).toBe(4);
 });
+test("two unfinished faces are named together, because it is said once", async () => {
+  bare = [0.8, 0, 0.9, 0.8, 0.9]; const r = await look(await page()); expect(r.slip?.tip).toMatch(/^The head at the top left and the big head at the bottom are still not finished\./); expect(r.missing).toBe(true);
+});
 test("three finished faces are three questions and no remark", async () => { const r = await look(await page()); expect(r.missing).toBeUndefined(); expect(asked).toBe(3); });
 test("a head that faded from the photo is never called missing", async () => {
   bare = [1, 1, 1, 1, 1, 1]; const r = await look(await page([circles[2]])); expect(r.missing).toBeUndefined();
