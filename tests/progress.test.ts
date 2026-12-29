@@ -39,6 +39,12 @@ describe("the last page, seen by two models", () => {
   it("never calls a shaded palm empty when the second model is sure that it isn't", () => {
     const found = agreed(["yes", "yes", "yes", "no"], [0.16, 0.1, 0.21, 0.1]); expect(found).toEqual(["yes", "yes", "yes", "yes"]); expect(after("hand", found)!.next.join()).not.toMatch(/empty/);
   });
-  it("names a missing thumb even when the first model saw one", () => expect(agreed(["yes", "yes", "yes", "yes"], [0.69, 0.25, 0.47, 0.75])).toEqual(["no", "yes", "yes", "no"]));
-  it("keeps the first answer when the second can't tell or isn't there", () => { expect(agreed(["yes", "partly", "no", "absent"], [0.5, 0.5, 0.5, 0.7])).toEqual(["yes", "partly", "partly", "absent"]); expect(agreed(["no"], null)).toEqual(["no"]); });
+  it("names a fault that both see, and says nothing where they disagree", () => { expect(agreed(["no", "yes", "partly", "yes"], [0.69, 0.25, 0.47, 0.75])).toEqual(["no", "yes", "unsure", "unsure"]); expect(after("hand", ["yes", "yes", "yes", "unsure"])!.next.join()).not.toMatch(/palm/); });
+  it("is silent when the second can't tell, and keeps the first answer when there is no second", () => { expect(agreed(["yes", "partly", "no", "absent"], [0.5, 0.5, 0.5, 0.7])).toEqual(["yes", "unsure", "unsure", "absent"]); expect(agreed(["no"], null)).toEqual(["no"]); });
+});
+
+describe("photos in one minute", () => {
+  /** The most that go out in any minute, when a hand stops and starts all the time and every step looks finished at once. */
+  const most = (page: Seen, every: number) => { const facts = Array.from({ length: Math.floor(90_000 / every) }, (_, i): [number, Fact][] => [[1000 + i * every, { t: "hand", moving: true }], [1000 + i * every + every / 2, { t: "hand", moving: false }], [1000 + i * every + every / 2 + 50, { t: "changed" }]]).flat(), { looks } = small(() => page, facts, 90_000); return Math.max(...looks.map((at) => looks.filter((t) => t >= at && t < at + 60_000).length)); };
+  it("stay under the 24 that our server allows one person", () => { for (const page of [half, whole, {}, { ...half, hand: true }, { ...whole, hand: true }]) for (const every of [1500, 3000, 6000, 12_000]) expect(most(page, every), JSON.stringify([page, every])).toBeLessThan(24); });
 });

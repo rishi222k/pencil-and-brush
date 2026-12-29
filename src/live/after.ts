@@ -114,10 +114,10 @@ export const SLIPS: Record<string, string[]> = {
 };
 /**
  * Two models looked at the finished page. The first says yes, partly, no or absent, and often misses pencil on paper. The second says how sure it is that a point is not so, from 0 to 1.
- * When the second is sure, it counts. In between, the first may still praise, and a fault it saw is only a weak one.
+ * A fault is only named when both see it. When they disagree it says nothing about that point, neither good nor bad.
  */
 export function agreed(found: string[], slips: number[] | null): string[] {
-  return !slips ? found : found.map((f, i) => (slips[i] <= 0.35 ? "yes" : slips[i] >= 0.6 ? (f === "absent" ? f : "no") : f === "yes" ? f : "partly"));
+  return !slips ? found : found.map((f, i) => (slips[i] <= 0.35 || f === "yes" && slips[i] < 0.6 ? "yes" : f !== "yes" && slips[i] >= 0.6 ? f : "unsure"));
 }
 /** Said first when none of it is there yet. It is still true, and still a beginning. */
 export const BEGUN = "Your drawing is on paper now, and that's a real start.";
@@ -128,7 +128,7 @@ export type After = { good: string[]; next: string[]; match: number | null };
 export const SAID = 40;
 /** One photo never shows that a drawing is just like the picture, so it never says more than this. */
 export const MOST = 90;
-const WORTH: Record<string, number> = { yes: 1, partly: 0.5 };
+const WORTH: Record<string, number> = { yes: 1, partly: 0.5, unsure: 0.5 };
 /**
  * Everything that is there, and everything that needs work: what isn't so comes first, then what is only weak. Nothing is praised that nobody saw.
  * `lines` is what was measured on the Box, and comes before everything else. It counts double in the guess, because the lines are the drawing.
