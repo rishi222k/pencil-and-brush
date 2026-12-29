@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Focus } from "../live/coaching.ts";
-import { toDraw, type Drawing, type Stage } from "@/lib/lessons";
+import { toDraw, type Drawing, type Stage } from "../lib/lessons.ts";
 
 /** What a remark is about. The same thing is never brought up twice in a step, so it has to have a name. */
 export const ABOUT = ["subject", "size", "shape", "place", "joins", "pressure", "shading", "strokes", "unfinished", "nothing"] as const;
