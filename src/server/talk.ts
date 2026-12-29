@@ -9,7 +9,7 @@ import { LIVE } from "../live/books.ts";
 import { termsFor } from "../live/terms.ts";
 import type { Past } from "../live/memory.ts";
 import { misfit, partFocus, SIZING, sizing } from "../live/size.ts";
-import { LIES, answering, asked, CANNOT_TELL, differs, kindOnce, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
+import { LIES, answering, asked, CANNOT_TELL, changed, differs, kindOnce, LANGUAGE, LINES, look, REGARDING, regarding, retell, untagged, VIEW } from "../live/words.ts";
 import { FACTS_HINDI, SAYS } from "../live/says.ts";
 import { endsInOurs, friendly, ours, SIZE_LINES, toTranslate } from "./lines.ts";
 import { reservePhotos } from "./photos.ts";
@@ -338,12 +338,12 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     }
     if (m.t === "answer") {
       const paper = m.look === true && picture.of === `${m.lesson} ${m.step}` && picture.image ? page : "", ago = remembered(m.past), question = really.id === words(m.words, 400) ? really.said || words(m.words, 400) : words(m.words, 400); page = "";
-      if (paper) { const asks = asked(ago, question), grid = m.grid === true ? GRID : ""; return void speak(id, "", "", (signal) => regard(signal, id, regarding({ subject: book.subject, asks, language: LANGUAGE[lang], lang }) + grid, sizing(book.subject, step.say, asks).map((x) => x + grid), [picture.image, paper])); }
+      if (paper) { const asks = asked(ago, question), grid = m.grid === true ? GRID : ""; return void speak(id, "", "", (signal) => regard(signal, id, regarding({ subject: book.subject, asks, language: LANGUAGE[lang], lang, changed: changed(ago, lang) }) + grid, sizing(book.subject, step.say, asks).map((x) => x + grid), [picture.image, paper])); }
       const seen = typeof m.view === "string" && Object.hasOwn(VIEW, m.view) ? VIEW[m.view] : m.off ? `One line differs: ${look(Number(m.off.at))} ${differs(String(m.off.way))}` : m.sure ? "Nothing stands out." : CANNOT_TELL;
       const facts = lang === "hi-IN" ? FACTS_HINDI[m.lesson] : undefined, how = howTo(book, Number(m.step), lang as Lang, pencilsIn(m.have), TIPS_IN[lang as Lang]), told = words(m.said, 200), mine = (s = "") => ours(s, lang as Lang) ?? s;
       // "What do you mean?" right after a step: only the first thing to draw, in our own words.
       const simply = !told || mine(step.say).startsWith(told.slice(0, 60)) ? mine(SAYS[m.lesson]?.[Number(m.step)]?.parts[0].add) || undefined : undefined;
-      void speak(id, answering({ ...about, ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${LIES[book.page ?? "upright"]} ${ABOUT_PENCILS} ${SPEAKS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), asked(ago, question));
+      void speak(id, answering({ ...about, changed: changed(ago, lang), ...(facts && { subject: facts.subject }), step: mine(step.say), seen, done: m.done === null ? null : Math.min(1, Math.max(0, Number(m.done) || 0)), where: (facts ?? live).where[m.step], know: `${(facts ?? live).know} ${LIES[book.page ?? "upright"]} ${ABOUT_PENCILS} ${SPEAKS}`, how: how && `${how.pencil}. ${how.hand}`, noticed: words(m.noticed, 330) || undefined, said: told || undefined, simply }), asked(ago, question));
     }
   };
   me.on("message", (d, bin) => { try { hear(d, bin); } catch { /* not one of our messages */ } });
