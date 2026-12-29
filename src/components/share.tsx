@@ -82,7 +82,7 @@ function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption,
   return (
     <Drawer.Popup initialFocus={title} className="max-h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full touch-auto overflow-y-auto overscroll-contain rounded-t-[2.25rem] bg-background outline-none transition-[transform,opacity,scale] duration-400 ease-panel data-swiping:select-none data-swiping:duration-0 max-md:[transform:translateY(var(--drawer-swipe-movement-y))] max-md:data-ending-style:[transform:translateY(100%)] max-md:data-starting-style:[transform:translateY(100%)] md:w-[min(54rem,100vw-3rem)] md:rounded-[2rem] md:duration-300 md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
       <div aria-hidden className="flex h-5 items-center justify-center md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
-      <Drawer.Content className="grid gap-3 px-6 md:grid-cols-2 md:grid-rows-[auto_auto_1fr] md:gap-x-10 md:p-8">
+      <Drawer.Content className="grid grid-cols-[minmax(0,1fr)] gap-3 px-6 md:grid-cols-2 md:grid-rows-[auto_auto_1fr] md:gap-x-10 md:p-8">
         <TopBar className="md:col-start-2"
           left={<Drawer.Close render={<Button variant="secondary" size="icon" className="size-11" aria-label={BUTTONS.close} />}><X className="size-5" /></Drawer.Close>}
           right={<Button variant="secondary" size="icon" className="size-11" aria-label={BUTTONS.turn} onClick={() => setTurns((turns + 1) % 4)}><RotateCw className="size-5" /></Button>}
@@ -104,7 +104,7 @@ function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption,
           {/* Only when something went wrong. The box itself says the rest. */}
           <p ref={status} role="status" className={wrong ? "scroll-mb-28 px-4 text-sm leading-snug text-muted-foreground" : "sr-only"}>{busy || wrong || (saved ? BUTTONS.saved : "")}</p>
         </div>
-        <div className="sticky bottom-0 -mx-6 flex gap-2 bg-background px-6 pt-1 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:col-start-2 md:mx-0 md:self-end md:p-0">
+        <div className="sticky bottom-0 -mx-6 flex flex-wrap gap-2 bg-background px-6 pt-1 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:col-start-2 md:mx-0 md:self-end md:p-0">
           {/* On an iPhone both are the same sheet, with "Save Image" in it. */}
           {!(apple && sharing) && <Button variant={sharing ? "secondary" : "default"} className="h-14 flex-1 text-base" disabled={!page} onClick={() => void save()}>{saved ? <Check /> : <Download />}{saved ? BUTTONS.saved : BUTTONS.save}</Button>}
           {sharing && <Button className="h-14 flex-1 text-base" disabled={!page} onClick={() => void share()}><ShareIcon />{apple ? BUTTONS.saveOrShare : BUTTONS.share}</Button>}

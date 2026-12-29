@@ -35,7 +35,7 @@ const Photo = ({ src, alt, className }: { src: string; alt: string; className: s
 function Choice<T extends string>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: Record<string, string>; onChange: (v: T) => void }) {
   return (
     <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
-      <SelectTrigger aria-labelledby={id} className={`${ROW} h-auto! rounded-none border-0`}><span id={id}>{label}</span><SelectValue className="ml-auto flex-none text-right text-muted-foreground" /></SelectTrigger>
+      <SelectTrigger aria-labelledby={id} className={`${ROW} h-auto! rounded-none border-0 whitespace-normal`}><span id={id} className="-mr-px">{label}</span><SelectValue className="ml-auto min-w-min flex-initial text-right text-balance text-muted-foreground" /></SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false}>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
     </Select>
   );
@@ -110,7 +110,7 @@ function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay, loud }: { 
         </details>}
       </div>
       <Bar>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {/* The photo itself is never mirrored, only shown so. A computer's own camera sees the page from the far side, so there it starts turned round. */}
           {s.shot && <Share drawing={s.drawing} shot={s.shot} turned={s.facing ? 2 : 0} lang={s.lang} latin={s.lang !== "en-IN" && !own} live={live} onQuiet={onQuiet} />}
           <Button className="h-14 flex-1 px-4 text-base" onClick={onHome}>{t.home}</Button>

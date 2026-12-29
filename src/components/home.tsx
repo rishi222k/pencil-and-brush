@@ -36,7 +36,8 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
         <div className="flex items-baseline justify-between gap-4"><h2 id={id} className="title-3">{title}</h2>{drawn > 0 && <p className="shrink-0 text-muted-foreground tabular-nums">{drawn} of {items.length} drawn</p>}</div>
         <p className="text-muted-foreground text-pretty">{about}</p>
       </div>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {/* Two beside each other on a phone. With much larger text one, so no name runs out of its card. */}
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-3 md:grid-cols-4">
         {items.map((d) => (
           <li key={d.id}>
             <button type="button" onClick={() => onPick(d)} className="group flex size-full flex-col gap-3 rounded-[1.75rem] bg-card p-3 text-left outline-none float focus-visible:ring-3 focus-visible:ring-ring">
@@ -92,10 +93,10 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-[var(--sheet)] float" aria-busy={waiting}>
           <Glow turn="either" loud={QUIET} />
           <button type="button" onClick={() => onPick(d)} className="group flex w-full flex-col rounded-[2rem] p-5 text-left md:flex-row md:items-center md:gap-8 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-            <Growing key={d.id} drawing={d} className="mx-auto size-56 shrink-0 bg-transparent! mix-blend-multiply md:mx-0 md:size-64" />
+            <Growing key={d.id} drawing={d} className="mx-auto w-full max-w-56 shrink-0 bg-transparent! mix-blend-multiply md:mx-0 md:w-64 md:max-w-none" />
             {/* With larger text the button goes under the words, so it never runs off the card. */}
             <span className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-3 md:flex-col md:items-start">
-              <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block title-2">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
+              <span className="block leading-tight"><span className="block text-foreground/80 md:text-muted-foreground">{above}</span><span className="block title-2">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
               <span className="inline-flex h-13 shrink-0 items-center rounded-full bg-primary px-7 text-lg font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{going ? "Carry on" : BUTTONS.start}</span>
             </span>
           </button>
@@ -118,7 +119,7 @@ export function Home({ progress, lang, own, live, asks, onPick, onSetup, onHow }
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
-        <p className="flex items-center gap-2.5 title-4 font-medium!"><Logo className="size-6" />Pencil and Brush</p>
+        <p className="flex items-center gap-2.5 title-4 font-medium!"><Logo className="size-[min(1.5rem,6.8vw)] shrink-0" />Pencil and Brush</p>
         <Button variant="secondary" className="h-11 px-5 text-base" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
       </header>
 

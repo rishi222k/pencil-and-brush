@@ -7,7 +7,7 @@ import { cn } from "cn";
  * Choices are rows in one white card. A pill only says something, and can never be tapped.
  */
 export function TopBar({ left, right, children, className }: { left?: React.ReactNode; right?: React.ReactNode; /** The name of the screen. */ children?: React.ReactNode; className?: string }) {
-  return <div className={cn("grid h-11 grid-cols-[1fr_auto_1fr] items-center gap-3", className)}><div className="flex">{left}</div><div className="min-w-0 text-center">{children}</div><div className="flex justify-end">{right}</div></div>;
+  return <div className={cn("grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-3", className)}><div className="flex">{left}</div><div className="min-w-0 text-center">{children}</div><div className="flex justify-end">{right}</div></div>;
 }
 
 /** Things that belong together, with a thin line between them. */
