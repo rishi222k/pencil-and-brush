@@ -271,7 +271,15 @@ function due(m: Mind): boolean {
   if (m.owed !== null && m.now - m.owed >= RULES.owe) m = { ...m, owed: null };
   if (m.owed === null && gone(m)) return false; // nobody is at the page. The next stroke, mark or word starts it again
   // Some of a minute's looks are kept for when their hand has really stopped. That is when they wait for us. A short rest between two strokes gets fewer.
-  const stopped = !m.kind && m.stillAt > m.lookedAt && !m.moving, news = !m.moving && (stopped || m.changedAt !== null && m.changedAt > m.lookedAt), pause = m.now - m.stillAt, room = m.glance?.there && (!m.kind || news) ? RULES.background + (drawn(m) ? 6 : 0) : m.glance?.hand && still && pause >= RULES.settled ? RULES.background : !news ? RULES.plain : pause < RULES.settled ? RULES.short : stopped && pause < RULES.letGo ? RULES.background - 2 : RULES.background;
+  const stopped = !m.kind && m.stillAt > m.lookedAt && !m.moving, pause = m.now - m.stillAt;
+  const news = !m.moving && (stopped || m.changedAt !== null && m.changedAt > m.lookedAt);
+  let room = RULES.background;
+  if (m.glance?.there && (!m.kind || news)) room += drawn(m) ? 6 : 0;
+  else if (!(m.glance?.hand && still && pause >= RULES.settled)) {
+    if (!news) room = RULES.plain;
+    else if (pause < RULES.settled) room = RULES.short;
+    else if (stopped && pause < RULES.letGo) room -= 2;
+  }
   const used = background(m).length;
   // Count opening pictures and retries too. Leave three of the 24 slots for direct requests.
   if (used >= backgroundLimit(m) || m.owed === null && !unseen(m) && used >= room) return false;
@@ -363,8 +371,8 @@ function through(m: Mind) {
   const long = last ? RULES.close : m.loose.includes(m.step) ? RULES.shaded : RULES.on;
   return since >= long && (!marks || since >= long * 2);
 }
-/** The next step won't begin by itself for now, so the screen must not promise it: they came back to a finished step and have changed nothing yet, or no photo has got through for a while. */
-export const waits = (m: Mind) => m.again && m.stillAt <= m.begunAt + RULES.think || m.misses > 2 || m.undoneAt !== null && m.changedAt === null || m.now - m.begunAt >= RULES.unseen && !m.kind && (!!m.glance?.there && !drawn(m) || m.same >= 3);
+/** Offer explicit Next when we cannot reliably see progress or a background check must wait. */
+export const waits = (m: Mind) => m.again && m.stillAt <= m.begunAt + RULES.think || m.misses > 2 || m.undoneAt !== null && m.changedAt === null || m.now - m.begunAt >= RULES.unseen && !m.kind && (!!m.glance?.there && !drawn(m) || m.same >= 3 || !m.moving && (busy(m) && m.obscured >= 2 || background(m).length >= backgroundLimit(m)));
 /** Something new is on the page since this step began. On a page that has not changed, photos sometimes find a step that nobody has drawn, and they all make the same mistake. People do draw ahead, so after a while, or once they say "okay", the photos are believed. The first step begins with an empty page, where that does not happen. */
 function drawn(m: Mind) {
   if (m.changedAt !== null) return true;
@@ -534,10 +542,12 @@ function decided(was: Mind, f: Fact, now: number): [Mind, Act[]] {
       const unlike = f.there && m.glance?.there && m.glance.note !== f.note, changed = unlike && m.kind, torn = unlike && !m.kind && !m.asked;
       // Two looks in a row, or three of the last five. A model that is unsure of every other photo would otherwise hold back a finished step for ever.
       // Under a hand the model fills in what it can't see from the picture. So that photo is no proof that the step is done, even if the hand is still.
-      const under = !!f.hand;
-      const lately = f.view === "clear" && !under ? [...m.lately, f.there].slice(-5) : m.lately, most = lately.filter(Boolean).length >= 3;
-      const agree = f.view === "covered" || under ? m.agree : f.view === "clear" && f.there ? (changed ? 1 : Math.max(m.agree + 1, most || f.sure && current && !f.light && !m.requireChange.includes(m.step) ? 2 : 0)) : 0, doubt = f.view === "covered" || under ? m.doubt : f.view === "clear" && f.there ? 0 : m.doubt + 1;
-      m = { ...m, light: f.light ?? null, obscured: f.view === "covered" ? m.obscured + 1 : 0, ...(f.view !== "covered" && { blocked: 0 }), ...(m.owed !== null && capture >= (m.changedAt ?? 0) && f.view !== "covered" && (!f.light || f.there) && !m.asked && { owed: null, ...(now - m.owed < RULES.owe && { asked: { id: f.id, at: now } }) }), glance: { id: f.id, at: now, view: f.view, there: f.there, done: f.done, off: f.off, need: f.need ?? null, note: torn ? "" : f.note, technique: torn ? undefined : f.technique, ...(f.hand && { hand: true }) }, ...noticed(m, f, now, capture, was.looking?.retryTip), agree, lately, doubt, readyAt: agree >= 2 && m.agree < 2 && !m.kind ? now : m.readyAt, same: f.view !== "clear" || !need ? 0 : last === need ? m.same + 1 : 1, ...(m.again && f.view === "clear" && !f.there && { again: false, kind: false }) };
+      const lately = f.view === "clear" ? [...m.lately, f.there].slice(-5) : m.lately, most = lately.filter(Boolean).length >= 3;
+      const confirmed = most || f.sure && current && !f.light && !m.requireChange.includes(m.step);
+      const agree = f.view === "covered" ? m.agree : f.view === "clear" && f.there ? (changed ? 1 : Math.max(m.agree + 1, confirmed ? 2 : 0)) : 0;
+      const doubt = f.view === "covered" ? m.doubt : f.view === "clear" && f.there ? 0 : m.doubt + 1;
+      const obscured = f.view === "covered" ? (!!m.glance?.hand === !!f.hand ? m.obscured + 1 : 1) : 0;
+      m = { ...m, light: f.light ?? null, obscured, ...(f.view !== "covered" && { blocked: 0 }), ...(m.owed !== null && capture >= (m.changedAt ?? 0) && f.view !== "covered" && (!f.light || f.there) && !m.asked && { owed: null, ...(now - m.owed < RULES.owe && { asked: { id: f.id, at: now } }) }), glance: { id: f.id, at: now, view: f.view, there: f.there, done: f.done, off: f.off, need: f.need ?? null, note: torn ? "" : f.note, technique: torn ? undefined : f.technique, ...(f.hand && { hand: true }) }, ...noticed(m, f, now, capture, was.looking?.retryTip), agree, lately, doubt, readyAt: agree >= 2 && m.agree < 2 && !m.kind ? now : m.readyAt, same: f.view !== "clear" || !need ? 0 : last === need ? m.same + 1 : 1, ...(m.again && f.view === "clear" && !f.there && { again: false, kind: false }) };
       if (m.changedAt !== null && was.looking!.at < m.changedAt) m = { ...m, hint: once(m.hint), open: once(m.open), good: null, same: 0 }; // taken before the page changed
     }
   }

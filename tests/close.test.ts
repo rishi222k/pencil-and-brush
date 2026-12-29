@@ -32,6 +32,12 @@ test("the thumb can be unfinished even when the fingers are dark", async () => {
   expect(await look(3)).toEqual({ slip: null, fine: true });
 });
 
+test("a missing mouth does not tell the learner to redraw the nose", async () => {
+  const drawing = DRAWINGS.find(d => d.id === "heads")!;
+  fits = t => /has no nose or no mouth|^the mouth$/.test(t) ? 1 : 0;
+  const result = await secondLook({ drawing, step: 3, seen: await photo(), paper: await photo() });
+  expect(result.slip?.tip).toBe(CLOSE["heads-4"][0].say.mouth.tip);
+});
 test("a crooked finger is named, and so is one that is missing", async () => {
   fits = (t) => (/different lengths|same four|none, all four/.test(t) || /pinched or bent|bent like a hook|third finger/.test(t) ? 1 : 0);
   expect((await look(1)).slip?.tip).toBe(CLOSE["hand-2"][0].say.third.tip); expect(asked).toHaveLength(3);

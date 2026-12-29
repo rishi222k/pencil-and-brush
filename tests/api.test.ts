@@ -246,6 +246,22 @@ test("a finished drawing is spoken about in their language, and a page nobody ca
   for (const bad of [{ lesson: "fish" }, { paper: "http://x" }, { paper: 7 }]) expect((await send(after, { ...end, ...bad })).status).toBe(400); expect(seen).toHaveLength(0);
 });
 
+test("a hand or a confirmed missing part overrides the first model's complete verdict", async () => {
+  const paper = "data:image/jpeg;base64," + (await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="960" height="540" fill="#7a5a3c"/><path d="M250 60L710 60L790 500L170 500Z" fill="#f6f4f0"/></svg>')).jpeg().toBuffer()).toString("base64");
+  const shell = { ...views, lesson: "shell", step: 1, live: true, paper };
+  const all = { view: "clear", enough: true, technique: "working", ...Object.fromEntries(LIVE.shell.parts[1].map((_, i) => [`part${i + 1}`, "there"])) };
+  looked = JSON.stringify({ ...all, hand: "over" });
+  expect((await send(check, shell)).json).toMatchObject({ view: "covered", hand: true, there: false, done: 0 });
+  expect(seen.some(s => s.path === "/v2/systemone")).toBe(false);
+  looked = JSON.stringify(all); slip = 0.9;
+  expect((await send(check, shell)).json).toMatchObject({ view: "clear", there: false, need: "add required", note: PAIRS["shell-2"].tip });
+});
+test("missing second opinion scores with a reference photo cannot restore an unverified criticism", async () => {
+  box = { view: "clear", point1: "yes", point2: "no", point3: "no", point4: "absent" };
+  const { json } = await send(after, { ...views, lesson: "box" });
+  expect(json.back).toEqual({ good: [AFTER.box.points[0].good], next: [AFTER.box.more], match: null });
+});
+
 test("before a step is called finished, a second pair of eyes looks for its likeliest slip", async () => {
   // White paper on a brown table, a little from the side.
   const sheet = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><rect width="960" height="540" fill="#7a5a3c"/><path d="M250 60L710 60L790 500L170 500Z" fill="#f6f4f0"/></svg>')).jpeg().toBuffer(), paper = "data:image/jpeg;base64," + sheet.toString("base64");

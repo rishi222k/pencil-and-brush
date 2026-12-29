@@ -198,7 +198,9 @@ test("a strange message is ignored, and the conversation goes on", async () => {
 });
 test("nobody can make us open voice connections without end", async () => {
   const c = await call(), before = mouths; for (let i = 0; i < 200; i++) c.send({ t: "hush" }); await wait(60); expect(mouths).toBe(before); // nothing was being said
-  let code = 0; c.w.on("close", (n) => { code = n; }); for (let i = 0; i < 60; i++) { c.send(answer); c.send({ t: "hush" }); } await wait(150); expect(mouths - before).toBeLessThanOrEqual(30); expect(code).toBe(4029);
+  const closed = new Promise<number>((resolve) => c.w.once("close", resolve));
+  for (let i = 0; i < 60; i++) { c.send(answer); c.send({ t: "hush" }); }
+  expect(await closed).toBe(4029); expect(mouths - before).toBeLessThanOrEqual(30);
 });
 test("speak Hindi in the middle, and it answers in Hindi from then on", async () => {
   const c = await call("/en"); tongue = "english"; c.send({ t: "judge", id: "Is this right?", lesson: "shell", step: 1 }); expect(await c.until("judged")).not.toHaveProperty("lang"); c.got.length = 0;

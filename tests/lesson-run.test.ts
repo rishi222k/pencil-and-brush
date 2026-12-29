@@ -100,7 +100,7 @@ test("normal hand movements and single camera misses don't flash a warning, sust
   await start();
   await wait(4500); expect(room.get().view).toBeNull();
   await wait(2500); expect(room.get().view).toBeNull();
-  await wait(21_000); expect(room.get().view).toBe("covered");
+  await wait(5000); expect(room.get().view).toBe("covered");
   vi.mocked(post).mockResolvedValue({ ...clear, there: false, done: 0.5 });
   room.check(); await wait(500); expect(room.get().view).toBe("clear");
   room.next(); expect(room.get().view).toBeNull();
