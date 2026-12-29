@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { DRAWINGS } from "../src/lib/lessons";
 import type { LessonState } from "../src/lib/lesson";
 import type { Part } from "../src/lib/guide";
-import { glowOf, momentOf, nowOf, SCENES, type Moment } from "../src/lib/moment";
+import { glowOf, missingOf, momentOf, nowOf, SCENES, type Moment } from "../src/lib/moment";
 import { boxOf, closeOf, wholeOf } from "../src/lib/view";
 
 const quiet = { drawing: DRAWINGS[0], step: 0, lang: "en-IN", status: "watching", mic: true, talking: false, eye: "small", task: "Draw one circle.", line: "" } as unknown as LessonState, when = (s: Partial<LessonState>) => ({ ...quiet, ...s }) as LessonState;
@@ -20,6 +20,12 @@ test("the glow is whose turn it is, and theirs comes first", () => {
 });
 test("the glow never says it hears them when it can't", () => {
   for (const s of [{ mic: null }, { mic: false }, { linked: false }, { linked: false, hearing: true }]) expect(glowOf(when(s as Partial<LessonState>))).toBe("off");
+});
+test("a connection that is still being made is not one that was lost, and with the mic off neither matters", () => {
+  expect(missingOf(quiet)).toBe(""); expect(missingOf(when({ linked: true, dropped: false }))).toBe("");
+  expect(missingOf(when({ linked: false }))).toBe("connecting"); expect(missingOf(when({ linked: false, mic: null, micPending: true }))).toBe("connecting");
+  expect(missingOf(when({ linked: false, dropped: true }))).toBe("lost");
+  for (const mic of [false, null]) expect(missingOf(when({ linked: false, dropped: true, mic }))).toBe("");
 });
 test("a change to make looks the same as a kind word", () => {
   expect(new Set((["fix", "page", "step", "answer"] as const).map((about) => glowOf(when({ talking: true, about })))).size).toBe(1);

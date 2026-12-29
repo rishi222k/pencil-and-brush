@@ -31,6 +31,8 @@ export type LessonState = {
   aloud?: string;
   /** Whether what they say gets through right now. False while the connection is being made, also when it dropped. */
   linked?: boolean;
+  /** It was connected, and that connection is gone. */
+  dropped?: boolean;
   /** False until it has said the first thing. */
   begun?: boolean;
   /** What to change now, in its own words. Empty when there is nothing, or once it is changed. */

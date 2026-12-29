@@ -23,6 +23,8 @@ type Copy = {
   look: string; lineUp: string;
   /** In the glow, while nobody talks. `thinking` is under their own words, until the answer comes, with three dots after it. It is what people say there when they need a moment, like "ek min", and not a translation of the English. `movesOn` is for when it sees their page, and `sayNext` for when it can't. */
   listening: string; thinking: string; movesOn: string; sayNext: string; micOff: string; micOn: string;
+  /** In the glow, when it can't hear them because of the connection: it is still being made, it is gone, and under that what happens now. */
+  connecting: string; lost: string; trying: string;
   /** Before anyone has spoken. */
   hint: string;
   /** Around the few lines about a finished drawing. `match` is a guess from one photo, so `guess` says so. */
@@ -32,46 +34,57 @@ const words: Record<Lang, Copy> = {
   "en-IN": {
     step: "Step", wait: "One moment", sees: "I can see your page", covered: "I can't see your drawing", looking: "Looking", look: "Let me take a look.", lineUp: "Line up your page", listening: "Listening", thinking: "Thinking", movesOn: "I'll move on when it's done", sayNext: "Say next when you're done", micOff: "Mic is off", micOn: "Tap the mic to talk", hint: "Talk any time. Ask how it looks, ask how to draw something, or say next, go back or say it again.", noMic: "I can't hear you without the microphone. The buttons work.", noCamera: "I can't see without the camera, so tap Next after each part.",
     working: "What's working", nextTime: "What to work on", lookingBack: "Looking at your drawing", match: "About %% like the picture", guess: "A rough guess from one photo",
+    connecting: "Still connecting", lost: "Connection lost", trying: "Reconnecting. Keep drawing.",
   },
   "hi-IN": {
     step: "Step", wait: "एक second", sees: "Page दिख रहा है", covered: "Drawing दिख नहीं रही", looking: "देख रहे हैं", look: "देख रहे हैं", lineUp: "ऐसे रखो कि पूरा page दिखे", listening: "सुन रहे हैं", thinking: "एक min", movesOn: "हो जाए तो next खुद आएगा", sayNext: "हो जाए तो बोलो next", micOff: "Mic बंद है", micOn: "बोलने के लिए mic दबाओ", hint: "कभी भी बोलो। पूछो कैसा बन रहा है, या कुछ कैसे बनाना है। या बोलो next, पीछे चलो, फिर से बोलो।", noMic: "Mic बंद है। Buttons से चलाओ।", noCamera: "Camera बंद है। हर step के बाद next दबाओ।",
     working: "क्या अच्छा बना है", nextTime: "इस पर ध्यान दो", lookingBack: "तुम्हारी drawing देख रहे हैं", match: "Picture से करीब %% मिलती है", guess: "बस एक photo देखकर लगाया अंदाज़ा",
+    connecting: "अभी connect हो रहा है", lost: "Connection टूट गया", trying: "फिर से जुड़ रहा है। Drawing करते रहो।",
   },
   "bn-IN": {
     step: "Step", wait: "এক second", sees: "Page দেখা যাচ্ছে", covered: "Drawing দেখা যাচ্ছে না", looking: "দেখছি", look: "দেখছি", lineUp: "এমন করে রাখো যেন পুরো page দেখা যায়", listening: "শুনছি", thinking: "এক minute", movesOn: "হয়ে গেলে নিজে থেকেই next", sayNext: "হয়ে গেলে বলো next", micOff: "Mic বন্ধ", micOn: "কথা বলতে mic-এ চাপ দাও", hint: "যখন খুশি কথা বলো। জিজ্ঞেস করো কেমন হচ্ছে, বা কোনো কিছু কীভাবে আঁকবে। বা বলো next, পিছনে চলো, আবার বলো।", noMic: "Mic বন্ধ। Button দিয়ে চালাও।", noCamera: "Camera বন্ধ। প্রতিটা step-এর পর Next-এ চাপ দাও।",
     working: "যা ভালো হয়েছে", nextTime: "এদিকে একটু নজর দাও", lookingBack: "তোমার drawing দেখছি", match: "Picture-এর সাথে প্রায় %% মিলছে", guess: "একটা photo দেখে মোটামুটি আন্দাজ",
+    connecting: "এখনো connect হচ্ছে", lost: "Connection কেটে গেছে", trying: "আবার connect হচ্ছে। আঁকতে থাকো।",
   },
   "gu-IN": {
     step: "Step", wait: "એક second", sees: "Page દેખાય છે", covered: "Drawing દેખાતું નથી", looking: "જોઉં છું", look: "જોઉં છું", lineUp: "આખું page દેખાય એમ રાખો", listening: "સાંભળું છું", thinking: "એક minute", movesOn: "થઈ જાય એટલે આપોઆપ next", sayNext: "થઈ જાય એટલે બોલો next", micOff: "Mic બંધ છે", micOn: "બોલવા માટે mic દબાવો", hint: "ગમે ત્યારે બોલો. પૂછો કેવું બને છે, કે કંઈક કેવી રીતે દોરવું. અથવા બોલો next, પાછા જાઓ, ફરીથી બોલો.", noMic: "Mic બંધ છે. Buttons થી ચલાવો.", noCamera: "Camera બંધ છે. દરેક step પછી Next દબાવો.",
     working: "શું સારું બન્યું છે", nextTime: "આના પર ધ્યાન આપો", lookingBack: "તમારું drawing જોઉં છું", match: "Picture સાથે લગભગ %% મળે છે", guess: "ફક્ત એક photo પરથી અંદાજ",
+    connecting: "હજી connect થાય છે", lost: "Connection તૂટી ગયું", trying: "ફરી connect થાય છે. દોરતા રહો.",
   },
   "kn-IN": {
     step: "Step", wait: "ಒಂದು second", sees: "Page ಕಾಣ್ತಿದೆ", covered: "Drawing ಕಾಣ್ತಿಲ್ಲ", looking: "ನೋಡ್ತಿದೀನಿ", look: "ನೋಡ್ತಿದೀನಿ", lineUp: "ಪೂರ್ತಿ page ಕಾಣೋ ತರ ಇಡಿ", listening: "ಕೇಳ್ತಿದೀನಿ", thinking: "ಒಂದು ನಿಮಿಷ", movesOn: "ಆದ್ಮೇಲೆ ತಾನಾಗೇ next", sayNext: "ಆದ್ಮೇಲೆ next ಅನ್ನಿ", micOff: "Mic off ಇದೆ", micOn: "ಮಾತಾಡೋಕೆ mic ಒತ್ತಿ", hint: "ಯಾವಾಗ ಬೇಕಾದ್ರೂ ಮಾತಾಡಿ. ಹೇಗೆ ಬರ್ತಿದೆ ಅಂತ ಕೇಳಿ, ಇಲ್ಲಾ ಹೇಗೆ ಬಿಡಿಸೋದು ಅಂತ ಕೇಳಿ. ಇಲ್ಲಾ next, ಹಿಂದೆ ಹೋಗಿ, ಮತ್ತೆ ಹೇಳಿ ಅನ್ನಿ.", noMic: "Mic off ಇದೆ. Buttons use ಮಾಡಿ.", noCamera: "Camera off ಇದೆ. ಪ್ರತಿ step ಆದ್ಮೇಲೆ Next ಒತ್ತಿ.",
     working: "ಯಾವುದು ಚೆನ್ನಾಗಿ ಬಂದಿದೆ", nextTime: "ಇದರ ಕಡೆ ಗಮನ ಕೊಡಿ", lookingBack: "ನಿಮ್ಮ drawing ನೋಡ್ತಿದೀನಿ", match: "Picture ತರ ಸುಮಾರು %% ಇದೆ", guess: "ಒಂದೇ photo ನೋಡಿ ಹೇಳಿದ ಅಂದಾಜು",
+    connecting: "ಇನ್ನೂ connect ಆಗ್ತಿದೆ", lost: "Connection ಹೋಗಿದೆ", trying: "ಮತ್ತೆ connect ಆಗ್ತಿದೆ. ಬಿಡಿಸ್ತಾ ಇರಿ.",
   },
   "ml-IN": {
     step: "Step", wait: "ഒരു second", sees: "Page കാണാം", covered: "Drawing കാണുന്നില്ല", looking: "നോക്കുന്നുണ്ട്", look: "നോക്കട്ടെ", lineUp: "page മുഴുവൻ കാണുന്ന പോലെ വയ്ക്കൂ", listening: "കേൾക്കുന്നുണ്ട്", thinking: "ഒരു minute", movesOn: "കഴിഞ്ഞാൽ തനിയെ next", sayNext: "കഴിഞ്ഞാൽ next എന്ന് പറയൂ", micOff: "Mic off ആണ്", micOn: "സംസാരിക്കാൻ mic അമർത്തൂ", hint: "എപ്പോ വേണേലും സംസാരിക്കാം. എങ്ങനെയുണ്ടെന്ന് ചോദിക്കൂ, എങ്ങനെ വരയ്ക്കണമെന്ന് ചോദിക്കൂ. അല്ലെങ്കിൽ next, പിന്നോട്ട് പോകൂ, ഒന്നൂടെ പറയൂ എന്ന് പറയൂ.", noMic: "Mic off ആണ്. Buttons ഉപയോഗിക്കൂ.", noCamera: "Camera off ആണ്. ഓരോ step കഴിഞ്ഞ് Next അമർത്തൂ.",
     working: "നന്നായി വന്നത്", nextTime: "ഇനി ശ്രദ്ധിക്കേണ്ടത്", lookingBack: "നിങ്ങളുടെ drawing നോക്കുന്നുണ്ട്", match: "ഏകദേശം %% picture പോലെയുണ്ട്", guess: "ഒരു photo മാത്രം നോക്കിയുള്ള ഊഹം",
+    connecting: "ഇപ്പോഴും connect ആകുന്നു", lost: "Connection പോയി", trying: "വീണ്ടും connect ആകുന്നു. വരച്ചോളൂ.",
   },
   "mr-IN": {
     step: "Step", wait: "एक second", sees: "Page दिसतंय", covered: "Drawing दिसत नाहीये", looking: "बघतेय", look: "बघतेय", lineUp: "पूर्ण page दिसेल असं ठेवा", listening: "ऐकतेय", thinking: "एक minute", movesOn: "झालं की आपोआप next", sayNext: "झालं की बोला next", micOff: "Mic बंद आहे", micOn: "बोलण्यासाठी mic दाबा", hint: "कधीही बोला. कसं होतंय ते विचारा, किंवा काही कसं काढायचं ते विचारा. किंवा बोला next, मागे चला, परत सांगा.", noMic: "Mic बंद आहे. Buttons वापरा.", noCamera: "Camera बंद आहे. प्रत्येक step नंतर Next दाबा.",
     working: "काय छान जमलंय", nextTime: "याकडे लक्ष द्या", lookingBack: "तुमचं drawing बघतेय", match: "Picture शी साधारण %% जुळतंय", guess: "फक्त एका photo वरून अंदाज",
+    connecting: "अजून connect होतंय", lost: "Connection तुटलं", trying: "पुन्हा connect होतंय. काढत राहा.",
   },
   "od-IN": {
     step: "Step", wait: "ଗୋଟେ second", sees: "Page ଦେଖାଯାଉଛି", covered: "Drawing ଦେଖାଯାଉନାହିଁ", looking: "ଦେଖୁଛି", look: "ଦେଖୁଛି", lineUp: "ପୂରା page ଦେଖାଯିବ ଏମିତି ରଖ", listening: "ଶୁଣୁଛି", thinking: "ଗୋଟେ minute", movesOn: "ହୋଇଗଲେ ଆପେ ଆପେ next", sayNext: "ହୋଇଗଲେ next କୁହ", micOff: "Mic ବନ୍ଦ ଅଛି", micOn: "କଥା ହେବାକୁ mic ଦବାଅ", hint: "ଯେତେବେଳେ ଇଚ୍ଛା କୁହ। ପଚାର କେମିତି ହେଉଛି, କି କିଛି କେମିତି ଆଙ୍କିବ। କି କୁହ next, ପଛକୁ ଚାଲ, ଆଉଥରେ କୁହ।", noMic: "Mic ବନ୍ଦ ଅଛି। Buttons ରେ ଚଲାଅ।", noCamera: "Camera ବନ୍ଦ ଅଛି। ପ୍ରତି step ପରେ Next ଦବାଅ।",
     working: "ଯାହା ଭଲ ହୋଇଛି", nextTime: "ଏଥିରେ ଧ୍ୟାନ ଦିଅ", lookingBack: "ତୁମ drawing ଦେଖୁଛି", match: "Picture ସହ ପାଖାପାଖି %% ମିଶୁଛି", guess: "ଗୋଟେ photo ଦେଖି ଅନ୍ଦାଜ",
+    connecting: "ଏବେ ବି connect ହେଉଛି", lost: "Connection କଟିଗଲା", trying: "ଆଉଥରେ connect ହେଉଛି। ଆଙ୍କୁଥାଅ।",
   },
   "pa-IN": {
     step: "Step", wait: "ਇੱਕ second", sees: "Page ਦਿਸ ਰਿਹਾ ਹੈ", covered: "Drawing ਦਿਸ ਨਹੀਂ ਰਹੀ", looking: "ਦੇਖ ਰਿਹਾ ਹਾਂ", look: "ਦੇਖ ਰਿਹਾ ਹਾਂ", lineUp: "ਇਵੇਂ ਰੱਖੋ ਕਿ ਪੂਰਾ page ਦਿਸੇ", listening: "ਸੁਣ ਰਿਹਾ ਹਾਂ", thinking: "ਇੱਕ minute", movesOn: "ਹੋ ਜਾਵੇ ਤਾਂ ਆਪਣੇ ਆਪ next", sayNext: "ਹੋ ਜਾਵੇ ਤਾਂ ਬੋਲੋ next", micOff: "Mic ਬੰਦ ਹੈ", micOn: "ਬੋਲਣ ਲਈ mic ਦਬਾਓ", hint: "ਜਦੋਂ ਮਰਜ਼ੀ ਬੋਲੋ। ਪੁੱਛੋ ਕਿਵੇਂ ਬਣ ਰਿਹਾ ਹੈ, ਜਾਂ ਕੁਝ ਕਿਵੇਂ ਬਣਾਉਣਾ ਹੈ। ਜਾਂ ਬੋਲੋ next, ਪਿੱਛੇ ਚੱਲੋ, ਫੇਰ ਤੋਂ ਬੋਲੋ।", noMic: "Mic ਬੰਦ ਹੈ। Buttons ਨਾਲ ਚਲਾਓ।", noCamera: "Camera ਬੰਦ ਹੈ। ਹਰ step ਮਗਰੋਂ Next ਦਬਾਓ।",
     working: "ਕੀ ਵਧੀਆ ਬਣਿਆ ਹੈ", nextTime: "ਇਸ ਵੱਲ ਧਿਆਨ ਦਿਓ", lookingBack: "ਤੁਹਾਡੀ drawing ਦੇਖ ਰਿਹਾ ਹਾਂ", match: "Picture ਨਾਲ ਲਗਭਗ %% ਮਿਲਦੀ ਹੈ", guess: "ਬੱਸ ਇੱਕ photo ਦੇਖ ਕੇ ਲਾਇਆ ਅੰਦਾਜ਼ਾ",
+    connecting: "ਅਜੇ connect ਹੋ ਰਿਹਾ ਹੈ", lost: "Connection ਟੁੱਟ ਗਿਆ", trying: "ਫੇਰ connect ਹੋ ਰਿਹਾ ਹੈ। ਬਣਾਉਂਦੇ ਰਹੋ।",
   },
   "ta-IN": {
     step: "Step", wait: "ஒரு second", sees: "Page தெரியுது", covered: "Drawing தெரியல", looking: "பாக்குறேன்", look: "பாக்குறேன்", lineUp: "முழு page தெரியுற மாதிரி வைங்க", listening: "கேக்குறேன்", thinking: "ஒரு நிமிஷம்", movesOn: "முடிஞ்சதும் தானாவே next", sayNext: "முடிஞ்சதும் next சொல்லுங்க", micOff: "Mic off-ல இருக்கு", micOn: "பேச mic-அ அழுத்துங்க", hint: "எப்ப வேணா பேசுங்க. எப்படி வருதுன்னு கேளுங்க, இல்லனா எப்படி வரையறதுன்னு கேளுங்க. இல்லனா next, பின்னாடி போங்க, மறுபடி சொல்லுங்கன்னு சொல்லுங்க.", noMic: "Mic off-ல இருக்கு. Buttons use பண்ணுங்க.", noCamera: "Camera off-ல இருக்கு. ஒவ்வொரு step முடிஞ்சதும் Next அழுத்துங்க.",
     working: "எது நல்லா வந்திருக்கு", nextTime: "இதை கொஞ்சம் கவனிங்க", lookingBack: "உங்க drawing-அ பாக்குறேன்", match: "Picture மாதிரி சுமார் %% இருக்கு", guess: "ஒரே ஒரு photo பாத்து போட்ட கணிப்பு",
+    connecting: "இன்னும் connect ஆகுது", lost: "Connection போயிடுச்சு", trying: "மறுபடி connect ஆகுது. வரைங்க.",
   },
   "te-IN": {
     step: "Step", wait: "ఒక్క second", sees: "Page కనిపిస్తోంది", covered: "Drawing కనిపించట్లేదు", looking: "చూస్తున్నా", look: "చూస్తున్నా", lineUp: "page మొత్తం కనిపించేలా పెట్టండి", listening: "వింటున్నా", thinking: "ఒక్క నిమిషం", movesOn: "అయిపోయాక దానంతటదే next", sayNext: "అయిపోయాక next అనండి", micOff: "Mic off లో ఉంది", micOn: "మాట్లాడటానికి mic నొక్కండి", hint: "ఎప్పుడైనా మాట్లాడండి. ఎలా వస్తోందో అడగండి, లేదా ఏదైనా ఎలా గీయాలో అడగండి. లేదా next, వెనక్కి వెళ్ళండి, మళ్ళీ చెప్పండి అనండి.", noMic: "Mic off లో ఉంది. Buttons వాడండి.", noCamera: "Camera off లో ఉంది. ప్రతి step తర్వాత Next నొక్కండి.",
     working: "ఏది బాగా వచ్చింది", nextTime: "దీని మీద దృష్టి పెట్టండి", lookingBack: "మీ drawing చూస్తున్నా", match: "Picture లాగా సుమారు %% ఉంది", guess: "ఒక్క photo చూసి వేసిన అంచనా",
+    connecting: "ఇంకా connect అవుతోంది", lost: "Connection పోయింది", trying: "మళ్ళీ connect అవుతోంది. గీస్తూ ఉండండి.",
   },
 };
 

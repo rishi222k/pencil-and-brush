@@ -5,7 +5,7 @@ import { ArrowLeft, Ellipsis, Eye, Flashlight, Grid3x3, Mic, MicOff, Volume2, X 
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
 import { howTo, permissionNote } from "@/lib/lesson-text";
-import { aloudOf, glowOf, momentOf, nowOf, SCENES, SEEN, type Moment, type Place } from "@/lib/moment";
+import { aloudOf, glowOf, MISSED, missingOf, momentOf, nowOf, SCENES, SEEN, type Moment, type Place } from "@/lib/moment";
 import type { Pencil } from "@/lib/pencils";
 import { Glow } from "./glow";
 import { LettersSwitch, useLetters } from "./letters";
@@ -114,17 +114,24 @@ function useFront(moment: Moment, step: number): Place {
   return moment === "opening" ? "camera" : front;
 }
 
+/** Why it can't hear them, once that has lasted a while. */
+function useMissing(s: LessonState) {
+  const now = missingOf(s), [lasts, setLasts] = useState<typeof now>("");
+  useEffect(() => { const later = setTimeout(() => setLasts(now), MISSED[now]); return () => clearTimeout(later); }, [now]);
+  return lasts === now ? now : "";
+}
+
 /** The drawing they follow is the main thing. What is on the screen, and when, is decided in src/lib/moment.ts. */
 export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions }) {
   const { t, read, code, english } = useLetters(s.lang), [ratio, setRatio] = useState(4 / 3), { main, stage, left, right, places } = usePlaces(ratio);
-  const moment = momentOf(s), scene = SCENES[moment], auto = useFront(moment, s.step), camera = !!s.stream, glow = glowOf(s);
+  const moment = momentOf(s), scene = SCENES[moment], auto = useFront(moment, s.step), camera = !!s.stream, glow = glowOf(s), missing = useMissing(s);
   /** What they tapped. It holds until the lesson itself wants something else in front. */
   const [chosen, setChosen] = useState<{ what: Place | "finished"; over: string } | null>(null), over = `${auto} ${s.step}`, pick = chosen?.over === over ? chosen.what : auto, front = pick === "camera" && !camera ? "drawing" : pick, choose = (what: Place | "finished") => () => setChosen({ what, over });
   if (chosen && chosen.over !== over) setChosen(null); // or an old tap would come back when the lesson does
   useEffect(() => { if (document.activeElement === document.body) main.current?.focus({ preventScroll: true }); }, [main, front]); // the button they pressed may be gone, and the keyboard still needs a place to go on from
   const steps = s.drawing.stages.length, opening = moment === "opening", connecting = s.status === "connecting", talks = s.mode === "sarvam" && !s.micLimit, note = s.micError || read(permissionNote(s.note, s.lang));
   const words = scene.words === "line up" ? (camera ? t.lineUp : t.wait) : scene.words === "look" ? t.look : read((scene.words === "line" && aloudOf(s)) || nowOf(s)) || t.wait;
-  const state = opening ? "" : s.micPending ? t.wait : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen && !s.stays && !s.turnedAway ? t.movesOn : t.sayNext) : talks && !s.micPending ? t.micOn : "");
+  const state = opening ? "" : missing ? (missing === "lost" ? t.lost : t.connecting) : s.micPending ? t.wait : s.mic ? (s.linked === false ? t.wait : t.listening) : talks ? t.micOff : "", more = note || (opening ? "" : missing === "lost" ? t.trying : s.view === "covered" ? t.covered : s.mic ? (canLook && camera && s.seen && !s.stays && !s.turnedAway ? t.movesOn : missing ? "" : t.sayNext) : talks && !s.micPending ? t.micOn : "");
   return (
     <main ref={main} tabIndex={-1} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson outline-none">
       <Glow turn={glow} loud={act.loud} />

@@ -69,6 +69,10 @@ There is one moment at a time.
 | You change it | The drawing, close up on that part | What to change | Listening. I'll move on when it's done |
 | It answers anything else | The drawing | The answer, and then back to what you were doing | |
 
+On a slow line the first step waits four seconds for its pictures and its voice. Then the step is on the screen without them, and Next works. The voice joins in once it is here.
+
+When the mic is on and it still isn't connected after four seconds, the glow says "Still connecting" instead of "Listening". If the connection is lost for two seconds, it says "Connection lost. Reconnecting. Keep drawing." It never promises to move on by itself then.
+
 When two things happen at once, the first of these wins: the camera starts, you talk, it looks, it talks, it thinks, something to change, you draw.
 
 ## Rules that hold in every moment
@@ -78,7 +82,7 @@ When two things happen at once, the first of these wins: the camera starts, you 
 - The app also looks quietly while you draw. That never changes the screen. The screen changes only if it has something to say.
 - Small pictures hold still, so only one thing on the screen draws itself.
 - Tap a small picture to bring it to the front. It stays until the lesson needs something else there.
-- What it says appears together with its voice, never before.
+- What it says appears together with its voice, never before. Only a step doesn't wait longer than four seconds for it.
 - Nothing changes size or jumps because of how long a sentence is.
 - With reduced motion turned on, the drawing is shown complete, the glow holds still, and nothing slides.
 
