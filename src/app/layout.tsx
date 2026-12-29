@@ -3,8 +3,8 @@ import { Bricolage_Grotesque, Google_Sans, Google_Sans_Flex } from "next/font/go
 import "./globals.css";
 
 // Bricolage Grotesque is what the app says: titles and instructions. Google Sans Flex is everything you tap or look up.
-// Both only have Latin letters. Google Sans follows them for every other script the app speaks in, so a sentence that mixes two scripts still looks like one.
-const sans = Google_Sans({ variable: "--font-app", subsets: ["latin"] });
+// Both only have Latin letters. Google Sans follows them for every other script the app speaks in, so a sentence that mixes two scripts still looks like one. The browser fetches only the script on the page, and until a typeface is here, the phone's own is used.
+const sans = Google_Sans({ variable: "--font-app", preload: false, fallback: ["system-ui", "sans-serif"] });
 const flex = Google_Sans_Flex({ variable: "--font-flex", subsets: ["latin"], axes: ["ROND"], adjustFontFallback: false });
 const title = Bricolage_Grotesque({ variable: "--font-title", subsets: ["latin"], axes: ["opsz"], adjustFontFallback: false });
 const fonts = [sans, flex, title].map((f) => f.variable).join(" ");
