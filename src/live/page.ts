@@ -39,7 +39,8 @@ function lamp(f: Frame): [number, number, number] | null {
   const c = [0, 0, 0]; for (let i = 0; i < f.data.length; i += step) if (light(i) >= cut) for (let k = 0; k < 3; k++) c[k] += f.data[i + k];
   const [r, g, b] = c; return r >= g && g > b && r - b < r * 0.5 ? [1, g / r, b / r] : null;
 }
-function patch(f: Frame, white = [1, 1, 1]): { quad: Quad; clear: number } | null {
+/** The largest bright, colourless patch, in a picture about 320 wide. `id` is `top` wherever it is. */
+function largest(f: Frame, white = [1, 1, 1]) {
   const k = Math.max(1, Math.round(f.width / 320)), w = Math.floor(f.width / k), h = Math.floor(f.height / k), L = new Uint8Array(w * h), hist = new Uint32Array(256), pale = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = (y * k * f.width + x * k) * 4, r = f.data[i], g = f.data[i + 1], b = f.data[i + 2], R = r / white[0], G = g / white[1], Z = b / white[2], hi = Math.max(R, G, Z), l = (r * 3 + g * 6 + b) / 10;
@@ -53,7 +54,16 @@ function patch(f: Frame, white = [1, 1, 1]): { quad: Quad; clear: number } | nul
     while (stack.length) { const p = stack.pop()!, x = p % w; size++; for (const q of [x ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < n && !id[q] && L[q] > cut && pale[q]) { id[q] = next; stack.push(q); } }
     if (size > topSize) { topSize = size; top = next; }
   }
-  if (topSize < n * 0.08) return null;
+  return topSize < n * 0.08 ? null : { id, top, topSize, w, h, k };
+}
+/** The rim of the paper, point by point, in a picture `w` by `h`. Where the picture ends is no edge of the paper, so that is left out. */
+export function rim(f: Frame): { at: Pt[]; w: number; h: number } | null {
+  const p = largest(f) ?? largest(f, lamp(f) ?? undefined); if (!p) return null;
+  const { id, top, w, h } = p, at: Pt[] = [], m = 3; for (let y = m; y < h - m; y++) for (let x = m; x < w - m; x++) { const i = y * w + x; if (id[i] === top && (id[i - 1] !== top || id[i + 1] !== top || id[i - w] !== top || id[i + w] !== top)) at.push([x, y]); }
+  return { at, w, h };
+}
+function patch(f: Frame, white = [1, 1, 1]): { quad: Quad; clear: number } | null {
+  const found = largest(f, white); if (!found) return null; const { id, top, topSize, w, h, k } = found;
   const pick = (s: (x: number, y: number) => number) => { let b = -1e9, at: Pt = [0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (id[y * w + x] === top) { const v = s(x, y); if (v > b) { b = v; at = [x, y]; } } return at; };
   let c: Quad = [pick((x, y) => -x - y), pick((x, y) => x - y), pick((x, y) => x + y), pick((x, y) => y - x)];
   // Each edge is refitted as a straight line through the border, so one covered or curled corner matters less.

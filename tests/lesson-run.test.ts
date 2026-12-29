@@ -12,8 +12,10 @@ import { PAGE } from "@/live/words";
 // Only the browser devices, pictures, recorded sentences and remote services are stand-ins.
 vi.mock("@/lib/api", () => ({ post: vi.fn(), getPass: async () => "pass", passNow: () => "pass" }));
 vi.mock("@/lib/camera", async (original) => ({
-  ...await original<typeof import("@/lib/camera")>(), photo: () => ({ image: "private photo" }),
+  ...await original<typeof import("@/lib/camera")>(), photo: (_: unknown, lies: number) => { taken.push(lies); return { image: "private photo" }; },
 }));
+/** How each photo was turned, in quarter turns. */
+const taken: number[] = [];
 /** On a slow line the pictures and the voices take this long. */
 let slow = { pictures: 0, voices: 0 };
 const takes = (ms: number) => ms ? new Promise<void>((ok) => setTimeout(ok, ms)) : undefined;
@@ -124,6 +126,21 @@ test("a lost connection is known as lost until it is back, and one that was neve
   await room.start(DRAWINGS[0], "en-IN", "environment"); await wait(); expect(room.get()).toMatchObject({ linked: false }); expect(room.get().dropped).toBeFalsy();
   socket().receive({ t: "ready" }); expect(room.get()).toMatchObject({ linked: true, dropped: false });
   socket().close(); expect(room.get()).toMatchObject({ linked: false, dropped: true }); await wait(3000); socket().receive({ t: "ready" }); expect(room.get()).toMatchObject({ linked: true, dropped: false });
+});
+
+test("a page on the slant is looked at upright, and the question about it is asked once", async () => {
+  const w = 320, h = 240, sheet = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x - w / 2, v = y - h / 2, p = (u - v) * Math.SQRT1_2, q = (u + v) * Math.SQRT1_2; sheet.fill(Math.abs(p) < 60 && Math.abs(q) < 75 ? 230 : 40, 4 * (y * w + x), 4 * (y * w + x) + 4); }
+  vi.stubGlobal("document", { ...document, createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {}, translate() {}, rotate() {}, getImageData: (_x: number, _y: number, W: number) => (W === 96 ? { data: frame } : { data: sheet, width: w, height: h }) }) }) });
+  const asked = () => vi.mocked(post).mock.calls.filter(([what]) => what === "turn"); vi.mocked(post).mockImplementation(async (what: string, b: object) => (what === "turn" ? { way: (b as { ways: number[] }).ways[1] } : clear) as never);
+  await start(DRAWINGS[0]); draw(); await wait(6000); expect(asked()).toHaveLength(0); expect(new Set(taken)).toEqual(new Set([0])); room.stop();
+  room = new Room({ talk: "/api/talk", sarvam: true, turn: true }); room.attach({ videoWidth: 640, videoHeight: 480, readyState: 4, get currentTime() { return Date.now(); }, play: async () => {} } as unknown as HTMLVideoElement); taken.length = 0;
+  await start(DRAWINGS[0]); for (let i = 0; i < 6; i++) { draw(); await wait(2500); }
+  expect(asked()).toHaveLength(1); expect(taken.slice(0, 2)).toEqual([0, 0]); expect(taken.length).toBeGreaterThan(3); for (const lies of taken.slice(2)) expect(lies).toBeCloseTo(2.5, 1); // one photo as it is, and one for the question
+});
+test("if nobody can say which side is up, the lesson goes on as it always did", async () => {
+  vi.mocked(post).mockImplementation(async (what: string) => { if (what === "turn") throw new Error("busy"); return clear as never; }); room = new Room({ talk: "/api/talk", sarvam: true, turn: true });
+  room.attach({ videoWidth: 640, videoHeight: 480, readyState: 4, get currentTime() { return Date.now(); }, play: async () => {} } as unknown as HTMLVideoElement); await start(DRAWINGS[0]); for (let i = 0; i < 4; i++) { draw(); await wait(2500); }
+  expect(vi.mocked(post).mock.calls.some(([what]) => what === "check")).toBe(true);
 });
 
 test.each(DRAWINGS)("$title goes from the first picture to saved progress on two agreeing looks per step", async (drawing) => {
