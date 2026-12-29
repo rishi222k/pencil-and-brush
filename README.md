@@ -9,7 +9,7 @@
 A multimodal, full-duplex app that watches your page, listens and talks, all while you draw.<br>
 Cut in with a question anytime, in any of 11 languages. Built entirely on Sarvam.
 
-**[Try it](https://pencil-and-brush.vercel.app)** · **[Watch the film](https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing)** · [How it works](#how-the-live-lesson-works) · [Run it yourself](#run-it-yourself)
+**[Try it](https://pencil-and-brush.vercel.app)** · **[Watch the film](https://youtu.be/Edi06a3PXQE)** · [How it works](#how-the-live-lesson-works) · [Run it yourself](#run-it-yourself)
 
 <img src="docs/demo.webp" width="860" alt="Three phones, each going through a drawing step by step: an eye, a shell and a hand. What to draw now is in blue, what is there already is in grey">
 
@@ -23,9 +23,9 @@ Pick up a pencil and draw on real paper. Your phone stands above the page, sees 
 
 ## Watch it
 
-<a href="https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing"><img src="docs/film.jpg" width="100%" alt="The film: Pencil and Brush in 11 languages, on phones and laptops. Opens the video"></a>
+<a href="https://youtu.be/Edi06a3PXQE"><img src="docs/film.jpg" width="100%" alt="The film: Pencil and Brush in 11 languages, on phones and laptops. Opens the video"></a>
 
-<p align="center"><b><a href="https://drive.google.com/file/d/1c9Y4pQ-169dylKC6BhWvQ3roR6h8keAl/view?usp=sharing">The film</a></b>, two minutes, from the first line to a finished drawing you can share. Or follow one whole drawing in a short clip:</p>
+<p align="center"><b><a href="https://youtu.be/Edi06a3PXQE">The film</a></b>, two minutes, from the first line to a finished drawing you can share. Or follow one whole drawing in a short clip:</p>
 
 <table><tr>
 <td align="center" valign="top" width="20%"><a href="https://youtube.com/shorts/VjLY4DH1jPo"><img src="docs/shorts/eye.jpg" width="150" alt="Draw: eye, a short video"></a><br><b>Eye</b><br><sub>7 simple steps</sub></td>
