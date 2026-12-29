@@ -9,7 +9,7 @@ import { reference } from "./notice-pages.ts";
 import { key, wait } from "./voice/key.ts";
 process.env.SARVAM_API_KEY = key;
 /** The step that puts each point on the page, counted from 1. */
-const FROM: Record<string, number[]> = { lines: [1, 1, 3, 4], shapes: [1, 2, 3, 4], perspective: [3, 3, 2, 1], shades: [2, 3, 4, 3], box: [1, 3, 4, 2], ball: [3, 4, 3, 1, 3], heads: [3, 2, 4, 3, 5], hand: [3, 2, 3, 5], body: [1, 3, 3, 4, 5], pear: [2, 4, 5, 4, 4], feather: [1, 3, 5, 4, 2], shell: [1, 6, 4, 3, 2], eye: [2, 5, 5, 6, 7] };
+const FROM: Record<string, number[]> = { lines: [1, 1, 3, 4, 2], shapes: [1, 2, 3, 4, 3], perspective: [3, 3, 2, 1], shades: [2, 3, 4, 3], box: [1, 3, 4, 2], ball: [3, 4, 3, 1, 3], heads: [3, 2, 4, 3, 5], hand: [3, 2, 3, 5], body: [1, 3, 3, 4, 5], pear: [2, 4, 5, 4, 4], feather: [1, 3, 5, 4, 2], shell: [1, 6, 4, 3, 2], eye: [2, 5, 5, 6, 7] };
 const only = process.argv[2]?.split(","), jobs = DRAWINGS.filter((d) => !only || only.includes(d.id)).flatMap((d) => [0, 1, 2, 3].map((n) => d.stages.length - n).filter((n) => n > 0).map((upto) => ({ d, upto })));
 const rows: { id: string; upto: number; end: boolean; found: string[]; from: number[]; next: string; match: number | null; ms: number }[] = [], todo = [...jobs];
 await Promise.all([0, 1].map(async () => { for (let j; (j = todo.shift()); ) {
