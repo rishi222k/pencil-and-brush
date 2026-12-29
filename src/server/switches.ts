@@ -4,6 +4,6 @@ export const switches = {
   wish: () => process.env.SAY_WISH === "on",
   /** Speaking any of the eleven languages in the middle of a drawing, and the app goes on in it. TONGUES=off goes back to only Hindi and English. */
   tongues: () => process.env.TONGUES !== "off",
-  /** Turning a photo upright before the models see it, when someone draws on a slanted page. TURN_PAGES=off goes back to photos just as the camera takes them. */
-  turn: () => process.env.TURN_PAGES !== "off",
+  /** Turning a photo upright before the models see it, when someone draws on a slanted page. Off unless TURN_PAGES=on: with a real hand on the page it sometimes made the look worse, and never better. */
+  turn: () => process.env.TURN_PAGES === "on",
 };

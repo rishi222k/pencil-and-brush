@@ -93,7 +93,8 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
           {(!live || (wish.trim() && wish.trim() !== asked)) ? <Go label={BUTTONS.find} busy={finding} /> : <MicButton saying={saying} label={BUTTONS.sayWish} />}
         </form>}
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-[var(--sheet)] float" aria-busy={waiting}>
-          <Glow turn="either" loud={QUIET} />
+          {/* Safari forgets the round corners of a box once something in it is drawn on the graphics card. So the light is cut to shape on its own. */}
+          <div className="absolute inset-0 -z-10 [clip-path:inset(0_round_2rem)]"><Glow turn="either" loud={QUIET} /></div>
           <button type="button" onClick={() => onPick(d)} className="group flex w-full flex-col rounded-[2rem] p-5 text-left md:flex-row md:items-center md:gap-8 flat:flex-row flat:items-center flat:gap-6 flat:py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Growing key={d.id} drawing={d} className="mx-auto w-full max-w-56 shrink-0 bg-transparent! mix-blend-multiply md:mx-0 md:w-64 md:max-w-none flat:mx-0 flat:w-40" />
             {/* With larger text the button goes under the words, so it never runs off the card. */}

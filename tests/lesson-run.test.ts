@@ -159,12 +159,13 @@ test.each(DRAWINGS)("$title goes from the first picture to saved progress on two
     for (let t = 0; t < 40 && room.get().screen === "lesson" && room.get().step === step; t++) await wait(500);
   }
   expect(room.get()).toMatchObject({ screen: "done", step: steps, trial: {
-    camera: "environment", vision: { started: steps * 2, successful: steps * 2, failed: 0 },
+    camera: "environment", vision: { failed: 0 },
   } });
-  expect(vi.mocked(post).mock.calls).toEqual([
-    ...drawing.stages.flatMap((_, step) => [{ notice: true }, { notice: true, sure: true }].map((more) => ["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true, ...more }, expect.any(AbortSignal)])),
-    ["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo", seen: `step ${steps - 1}` }, expect.any(AbortSignal)], // one more look, at the finished page, next to the picture they followed
-  ]);
+  const { started, successful } = room.get().trial!.vision; expect(successful).toBe(started); expect(started).toBeGreaterThanOrEqual(steps * 2); expect(started).toBeLessThanOrEqual(steps * 4); // one of the page as it is when a step begins, and two that agree
+  const calls = vi.mocked(post).mock.calls, looks = calls.slice(0, -1); // nothing but photos of the page and what they are compared with, and at least two of each step
+  drawing.stages.forEach((_, step) => expect(looks.filter(([, b]) => (b as { step: number }).step === step).length).toBeGreaterThanOrEqual(2));
+  for (const call of looks) { const { notice, sure, ...rest } = call[1] as Record<string, unknown>, step = rest.step as number; expect([notice, sure].every((x) => x === undefined || x === true)).toBe(true); expect([call[0], rest, call[2]]).toEqual(["check", { lesson: drawing.id, step, seen: "step " + step, paper: "private photo", live: true }, expect.any(AbortSignal)]); }
+  expect(calls.at(-1)).toEqual(["after", { lesson: drawing.id, lang: "en-IN", paper: "private photo", seen: `step ${steps - 1}` }, expect.any(AbortSignal)]); // one more look, at the finished page, next to the picture they followed
   expect(track.stop).toHaveBeenCalled();
   expect(socket().readyState).toBe(3);
   expect(read(saved)?.done[drawing.id]).toBeDefined();

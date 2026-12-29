@@ -53,3 +53,15 @@ const UNDONE = any(
   `(?:തീർന്നി|തീര്ന്നി|പൂർത്തിയായി|പൂര്ത്തിയായി)(?:ല്ല|ട്ടില്ല|രുന്നില്ല)|കഴിഞ്ഞി(?:ട്ടില്ല|രുന്നില്ല)|${START}ആയിട്ടില്ല`, String.raw`\btheernn?i(?:lla|ttilla|runnilla)\b|\bkazhinji(?:ttilla|runnilla)\b|\baa?yittilla\b`,
 );
 export const unfinished = (words: string) => UNDONE.test(same(words));
+/** "My fourth finger is still left", "I haven't outlined the thumb yet". They tell us what is missing, so it isn't a question, and the step isn't done. */
+const DID = "(?:kiya|kiye|kari|kar[aiy]+|ki|banay[aie]|banai|bana|draw|hu[aei])\\b";
+const LEFT = any(
+  String.raw`\b(?:is|are|have|has|got|'s)${S}(?:still${S})?(?:one ${S})?(?:left|remaining|pending|missing)(?:${S}to${S}\w+)?${END}`, String.raw`\b(?:still|yet)${S}(?:have|need|got|has)${S}to${S}\w+`, String.raw`\b(?:I|we)(?:'m| am| are|'re)${S}(?:still|not done|not finished)\b`,
+  String.raw`\b(?:haven't|have not|hasn't|didn't|did not)${S}(?:\w+${S})?(?:draw|drawn|drew|add|added|outline|outlined|shade|shaded|make|made|do|done|finish|finished|start|started)\b`,
+  String.raw`\b(?:baa?ki|baaqi|bacha|bachi|bache|reh gay[aie]|pending)${S}(?:hai|hain|he|h|ache|achhe|che|chhe|aahe|ahe)\b`, String.raw`\babhi${S}(?:\S+${S}){0,4}nah?i+n?${S}${DID}`, String.raw`\bnah?i+n?${S}${DID}${S}(?:\S+${S}){0,2}abhi\b`,
+  `बाक[ीि]|बाक़ी|(?:बच[ाीे]|रह${S}ग[यई]\\p{M}*)${S}(?:है|हैं)|अभी${S}(?:\\S+${S}){0,4}नहीं${S}(?:किया|की|बनाय|बनाई|बना|हु)|नहीं${S}(?:किया|की|बनाया|बनाई)${S}(?:\\S+${S}){0,2}अभी|राहिल|अजून.*नाही`, "বাকি|এখনও.*নি|এখনো.*নি", "બાકી|હજી.*નથી|હજુ.*નથી", "ਬਾਕੀ|ਅਜੇ.*ਨਹੀਂ", "ବାକି|ଏପର୍ଯ୍ୟନ୍ତ.*ନି",
+  "பாக்கி|மீதி|மிச்சம்|இன்னும்.*(?:இல்ல|ல" + END + ")", "బాకీ|మిగిలి|ఇంకా.*లేదు", "ಬಾಕಿ|ಉಳಿದಿದೆ|ಇನ್ನೂ.*ಿಲ್ಲ", "ബാക്കി|ഇനിയും.*ില്ല", String.raw`\b(?:paakki|baakki|mee?dhi|michcham|innum .*(?:illa|la)|inka .*ledu|innu .*illa)\b`,
+);
+/** "What's left?" and "Is anything missing?" ask us to look, and "I haven't done this before" is about them. */
+const ASKING = any(String.raw`\b(?:before|ever|never|what|which|how|why|where|anything|something else|kya|kyaa|kaun\w*|kitn\w+|enna|emi|yenu|enthu|ki ki)\b`, "क्या|कौन|कितन|काय|কি" + END + "|કયું|શું|ਕੀ" + END + "|என்ன|ఏమి|ఏం|ಏನು|എന്ത്");
+export const missing = (words: string) => { const w = same(words); return !/[?？]\s*$/.test(words) && !ASKING.test(w) && (UNDONE.test(w) || LEFT.test(w)); };

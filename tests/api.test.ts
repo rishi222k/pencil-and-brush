@@ -188,11 +188,11 @@ test("lashes under the eye are too small to see from the whole page, so we look 
 test("every live lesson names the parts of each step", () => { for (const [id, l] of Object.entries(LIVE)) { const steps = DRAWINGS.find((b) => b.id === id)!.stages.length; expect(l.parts).toHaveLength(steps); expect(l.where).toHaveLength(steps); for (const p of l.parts) expect(p.length).toBeGreaterThan(0); } });
 test("which way up a page lies is asked twice in another order, and only an answer that is the same both times counts", async () => {
   const sheet = async () => `data:image/jpeg;base64,${(await sharp({ create: { width: 120, height: 160, channels: 3, background: "#fff" } }).jpeg().toBuffer()).toString("base64")}`, body = { lesson: "pear", step: 1, seen: "data:image/jpeg;base64,SEEN", paper: await sheet(), ways: [326, 56, 146, 236] };
-  const say = (...a: string[]) => { let n = 0; answers = () => a[n++ % a.length]; seen = []; }; try {
+  const say = (...a: string[]) => { let n = 0; answers = () => a[n++ % a.length]; seen = []; }; process.env.TURN_PAGES = "on"; try {
     say("image 3", "image 5"); const r = await send(turn, body); expect([null, 56, 326]).toContain(r.json.way); expect(seen).toHaveLength(2);
     const pictures = seen.map((s) => JSON.parse(s.body).messages[0].content.slice(1).map((c: { image_url: { url: string } }) => c.image_url.url)); expect(pictures[0][0]).toBe(body.seen); expect(pictures[0]).toHaveLength(5); expect(pictures[0].slice(1)).not.toEqual(pictures[1].slice(1)); expect([...pictures[0]].sort()).toEqual([...pictures[1]].sort());
     say("image 2"); expect((await send(turn, body)).json).toEqual({ way: null }); // the same place in both orders is a guess
-    expect((await send(turn, { ...body, ways: [0, 90] })).status).toBe(400); process.env.TURN_PAGES = "off"; seen = []; expect((await send(turn, body)).json).toEqual({ way: null }); expect(seen).toHaveLength(0);
+    expect((await send(turn, { ...body, ways: [0, 90] })).status).toBe(400); delete process.env.TURN_PAGES; seen = []; expect((await send(turn, body)).json).toEqual({ way: null }); expect(seen).toHaveLength(0);
   } finally { answers = undefined; delete process.env.TURN_PAGES; }
 });
 test("hear returns words and meaning", async () => expect((await send(hear, { audio: "AAAA", lang: "en-IN", lesson: "shell", step: 2 })).json).toEqual({ heard: "next", intent: "next", sure: 0.8 }));
@@ -219,7 +219,7 @@ test("lesson checks share the photo minute with speech, keep priority and recove
   expect((await send(check, lesson)).status).toBe(200);
 });
 test("too many looks in a minute are refused", async () => {
-  const all = []; for (let i = 0; i < 21; i++) all.push((await send(check, views)).status); expect(all).toEqual([...Array(20).fill(200), 429]);
+  const all = []; for (let i = 0; i < 25; i++) all.push((await send(check, views)).status); expect(all).toEqual([...Array(24).fill(200), 429]);
 });
 test("only Sarvam is ever asked, whatever other keys this computer has", async () => {
   process.env.OPENAI_API_KEY = "test"; const all: string[] = [], real = globalThis.fetch; globalThis.fetch = (u, init) => { all.push(new URL(String(u instanceof Request ? u.url : u)).origin); return real(u, init); };
