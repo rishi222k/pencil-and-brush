@@ -74,10 +74,11 @@ export const STAY = /\b(?:do not|did not|don't|didn't|dont|didnt|never|no need t
 const SLOWER = /^(?:(?:hey|ok|okay|please|no|can you|could you|just)[\s,]+)*slow down(?: (?:please|a (?:bit|little)|for me))*[\s.!?]*$|\byou(?:'re| are)(?: (?:going|moving|talking|speaking|drawing))?(?: way| a bit| a little| much)? too fast\b/i;
 /** "Okay" and the like never take the drawing back, whatever Prism makes of them. */
 const AGREED = /^(?:(?:all ?right|okay|ok|cool|sure|fine|yeah|yes|yep|right|great|nice|good|got it|hmm+|हाँ|हां|ठीक है|अच्छा|ओके|theek hai|thik hai|achh?a|haan?)\s*)+$/i;
+const plainly = (words: string) => words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
 /** Acknowledgements and unfinished conversational phrases by themselves give no direction.
  * "Theek hai?" is a request for feedback. Keep questions and longer commands intact. */
 export function incidental(words: string) {
-  const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  const plain = plainly(words);
   return !/[?？]/.test(words) && (AGREED.test(plain) || /^(?:haan?|हाँ|हां|acha|achha|अच्छा) (?:bol|bolo|बोल|बोलो|sun|सुन|mai+n(?:ne|e) yah[aā]n? par|मैंने यहाँ पर)$/iu.test(plain));
 }
 const FINISHED = /^(?:(?:yes|okay|ok|yeah) )?(?:(?:i (?:have )?|i ve )(?:done|finished|completed) (?:it|that|this)(?: already|(?: really)* (?:dark|light|lightly))?|i (?:am|m) (?:done|finished)|ho gay[ai]|हो ग(?:या|ई))$/i;
@@ -187,14 +188,15 @@ export class Session {
     if (m.t === "heard") {
       this.forget(); this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all);
-      const { kind, again, refining, open, kindAt } = this.mind; if (kind && !again && !refining && !open && this.body.now() - kindAt < RULES.fresh && !/[?？]/.test(all) && AGREED.test(all.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim())) { this.parts = []; return this.tell({ t: "meant", wants: this.from === this.mind.step ? "maybe" : "nothing", words: all }); } // "okay", right after we said it is done: nothing to find out
+      const { kind, again, refining, open, kindAt } = this.mind; if (kind && !again && !refining && !open && this.body.now() - kindAt < RULES.fresh && !/[?？]/.test(all) && AGREED.test(plainly(all))) { this.parts = []; return this.tell({ t: "meant", wants: this.from === this.mind.step ? "maybe" : "nothing", words: all }); } // "okay", right after we said it is done: nothing to find out
       this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); this.tell({ t: "words" }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); this.tell({ t: "words", lost: true }); }
     if (m.t === "judged") {
       if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget();
       if (m.aside) {
         this.parts = []; this.held = null;
-        return this.tell({ t: "meant", wants: "nothing", words: m.id });
+        // A bare "okay" in the middle of a step gives no direction, but it may mean that they are ready. So look, and speak only if there is something to say.
+        return this.tell({ t: "meant", wants: !this.mind.kind && AGREED.test(plainly(m.id)) ? "maybe" : "nothing", words: m.id });
       }
       const go = (meant: Wants) => {
         // Once we have said that the step is done, "my fourth finger is still left" takes it back. It is not a question.

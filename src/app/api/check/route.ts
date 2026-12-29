@@ -14,9 +14,9 @@ export const POST = route("check", 24, async (b, _, spare) => {
   const more = beside({ ...about, notice: b.notice === true, retry: b.retry === true, sure: b.sure === true, open: b.open, before, spare }), room = { ...(typeof b.later === "number" && { later: b.later }), ...(b.shared === true && { shared: true }) };
   const [found, hand] = await Promise.all([lookAtParts({ ...about, parts: needed(about.drawing.id, step), near: live.near?.[step] }), handAt(about.paper)]);
   // Whoever is still drawing is not done. The model misses many hands and fills in what they hide, so the photo itself is measured as well.
-  const met = hand === "at" || hand === "near", r = { ...found, ...(!found.hand && hand === "at" && { hand: true }), ...room };
-  // The page may be in frame while the part being drawn is hidden. No verdict until the hand lifts.
-  if (found.hand && met) return { ...room, view: "covered", hand: true, there: false, done: 0, off: null, need: null, part: null, note: "" };
+  const r = { ...found, ...(!found.hand && hand === "at" && { hand: true }), ...room };
+  // The page may be in frame while the part being drawn is hidden. No verdict until the hand lifts. One that rests beside the drawing hides nothing, so the lesson decides how long to wait for it.
+  if (found.hand && hand === "at") return { ...room, view: "covered", hand: true, there: false, done: 0, off: null, need: null, part: null, note: "" };
   // It looks finished. Someone else compares the same photo with the likeliest slips, and that takes a third of a second. What a friend might add about it takes two to three, and nobody should wait for that with their pencil down. It counts only if it is already here.
   const finished = r.view === "clear" && r.there;
   const second = finished ? await secondLook({ ...about, step }) : null;

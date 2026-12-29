@@ -14,5 +14,5 @@ export const POST = route("after", 6, async (b) => {
   // A part that was left out, such as a thumb without any grey. The general questions about the whole page miss it, and it is the most useful thing to say.
   const spot = emptiest(`${drawing.id}-${step + 1}`, empty); if (spot) back.next = [spot.tip, ...back.next.filter((n) => n !== AFTER[drawing.id].more)];
   // Only our own sentences. Words from the model itself could hand out a mark or a verdict, and nobody would have read them first.
-  const say = async (s: string) => ours(s, lang) ?? (lang === "en-IN" ? s : await translate(s, lang).catch(() => s)); const [good, next] = await Promise.all([back.good, back.next].map((all) => Promise.all(all.map(say)))); return { back, said: { ...back, good, next } };
+  const say = async (s: string) => ours(s, lang) ?? (lang === "en-IN" ? s : await Promise.race([translate(s, lang).catch(() => s), new Promise<string>((ok) => setTimeout(ok, 3000, s))])); const [good, next] = await Promise.all([back.good, back.next].map((all) => Promise.all(all.map(say)))); return { back, said: { ...back, good, next } };
 });

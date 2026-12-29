@@ -34,6 +34,18 @@ describe("a hand on the page", () => {
     const r = play((_, step) => step ? {} : perhaps); expect(r.tells[0]).toBeGreaterThanOrEqual(RULES.lying); expect(r.tells[0]).toBeLessThan(16_000); expect(r.shows[1]).toBeLessThan(20_000);
     expect(play((t, step) => step ? {} : t < 40_000 ? perhaps : there, strokes(1000, 40_000), 60_000).tells[0]).toBeGreaterThan(38_000);
   });
+  it("a pencil that has come to rest gets its second look soon after it no longer counts, not nine seconds later", () => {
+    const rest: [number, Fact][] = [[1000, { t: "hand", moving: true }], [8000, { t: "hand", moving: false }]], r = play((_, step) => step ? {} : perhaps, rest); expect(r.tells[0]).toBeLessThan(8000 + RULES.lying + 5000);
+  });
+  it("something that both take for a hand and that stays there is mentioned once, and never while they draw", () => {
+    const r = play((_, step) => step ? {} : under, [], 90_000); expect(r.clips.filter((c) => c.what === "hand")).toHaveLength(1); expect(r.clips.find((c) => c.what === "hand")!.at).toBeLessThan(40_000);
+    expect(play((_, step) => step ? {} : under, strokes(1000, 90_000), 90_000).clips.filter((c) => c.what === "hand")).toHaveLength(0);
+  });
+  it("a finger we count as missing is mentioned, and nobody is stuck if we are wrong", () => {
+    const less: Seen = { there: false, done: 1, need: "add required", note: "I count three fingers so far." }, r = play((_, step) => step ? {} : less, [[1000, { t: "hand", moving: true }], [8000, { t: "hand", moving: false }], [8200, { t: "changed" }]], 70_000);
+    expect(r.tells).toHaveLength(1); expect(r.shows[1]).toBeGreaterThan(r.tells[0] + RULES.enough); expect(r.shows[1]).toBeLessThan(60_000);
+    expect(play((_, step) => step ? {} : less, [[8200, { t: "changed" }], ...strokes(10_000, 60_000)], 58_000).shows).toHaveLength(1);
+  });
   it("asked under a hand, it says so once and answers when the hand is gone, instead of asking for it again and again", () => {
     for (const seen of [under, perhaps]) {
       const busy = strokes(1000, 36_000), r = play((t, step) => step ? {} : t < 36_000 ? seen : there, [...busy, [9000, { t: "meant", wants: "check", words: "is this right?" }]], 50_000);
@@ -90,6 +102,15 @@ describe("\"one finger is still left\"", () => {
       const s = new Session(body, { id: "x", stages: [{ say: "a" }, { say: "b" }], done: "c" }, [], true, 0, "balanced", false); s.wire(true); s.mind = { ...s.mind, kind, saying: null, begunAt: 0 };
       const words = "mera ek finger baaki hai"; s.down({ t: "heard", text: words }); s.down({ t: "judged", id: words, whole: 0.95, wants: guess, sure: 0.95 });
       expect(clips.at(-1) === "wait", `${guess} ${kind}`).toBe(kind || guess === "wait"); expect(s.mind.undoneAt !== null, `${guess} ${kind}`).toBe(kind || guess === "wait"); s.stop();
+    }
+  });
+  it("a bare okay in the middle of a step makes it look, and room talk does nothing at all", () => {
+    for (const [words, wants, kind, looks] of [["Okay.", "maybe", false, 1], ["haan", "maybe", false, 1], ["Haan bol", "nothing", false, 0], ["dinner is still left", "nothing", false, 0], ["Okay.", "nothing", true, 0]] as const) {
+      let n = 0; const got: Fact[] = [], clips: string[] = [], body = { now: () => 60_000, later: () => () => {}, show: () => {}, over: () => {}, live: () => {}, hush: () => {}, look: () => { n++; }, play: (_: number, c: string) => { clips.push(c); }, send: () => {} } as unknown as Body;
+      const s = new Session(body, { id: "x", stages: [{ say: "a" }, { say: "b" }], done: "c" }, [], true, 0, "balanced", false); s.wire(true); s.mind = { ...s.mind, kind, saying: null, looking: null, begunAt: 0, kindAt: 40_000, lookedAt: 59_000 }; n = 0; clips.length = 0;
+      const tell = s.tell.bind(s); s.tell = (fact: Fact) => { got.push(fact); return tell(fact); };
+      s.down({ t: "heard", text: words }); s.down({ t: "judged", id: words, whole: 1, wants: "nothing", sure: 1, part: false, aside: true });
+      expect(got.find((x) => x.t === "meant"), words).toMatchObject({ wants }); expect(n, words).toBe(looks); expect(clips, words).toEqual([]); expect(s.mind.step).toBe(0); s.stop();
     }
   });
 });

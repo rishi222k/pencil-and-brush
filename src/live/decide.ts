@@ -164,7 +164,9 @@ function backward(m: Mind): [Mind, Act[]] {
 }
 /** All of it is on the page, we said the one thing we had to say about it, and they left it like that. Then it is done. How dark is dark enough is theirs to say, and nobody should be held back by a photo. A part that is not drawn yet is another matter. */
 function heeded(m: Mind, g: Glance) {
-  const left = g.off ?? g.need ?? "shading"; if (g.view !== "clear" || g.done < (m.loose.includes(m.step) ? 0.1 : 0.5) || left.startsWith("add")) return false;
+  const left = g.off ?? g.need ?? "shading"; if (g.view !== "clear" || g.done < (m.loose.includes(m.step) ? 0.1 : 0.5) || left.startsWith("add") && left !== "add required") return false;
+  // "One finger is missing" has been said. If they have left it for this long, either they want it so or we were wrong.
+  if (left === "add required") return !m.moving && m.now - m.stillAt >= RULES.settle && m.told.includes(left) && m.now - m.advisedAt >= RULES.enough;
   // Earlier steps can already look half shaded. Hearing a reminder is not evidence of a new stroke.
   if (m.changedAt === null && (m.undoneAt !== null || m.step > 0 && !g.there)) return false;
   // Half a circle that nobody has touched since is not done, and "that looks good" would not be true. If they add to it, they get time, and a new look.
@@ -281,6 +283,8 @@ function due(m: Mind): boolean {
   if (!slow(m) && (m.stirred && (still && (m.agree >= 2 || m.glance?.hand) || m.kind && !m.again && m.lookedAt < tells(m) && m.now >= tells(m)) || m.agree === 1 && free(m) && drawn(m))) return since >= RULES.confirm; // is the hand gone, and is it all there?
   // Their hand has just stopped, so this may be it. The more of the step is there, the sooner we look.
   if (!slow(m) && !m.kind && m.glance && stopped && m.now - m.stillAt >= RULES.stop) return since >= (m.glance.done >= 0.5 ? RULES.confirm : background(m).length < 5 ? RULES.again : RULES.look);
+  // It may only lie there, such as a pencil. After this long that no longer counts as a hand, so look once more.
+  if (!slow(m) && still && !m.kind && m.glance?.hand && pause >= RULES.lying && m.lookedAt < m.stillAt + RULES.lying) return true;
   // Confirm a lost view promptly. A hand can lift without registering as movement on a small drawing.
   if (!slow(m) && still && m.glance?.view === "covered" && since >= (m.obscured === 1 ? RULES.again : m.glance.hand ? (m.kind ? RULES.change : RULES.busy) : RULES.idle)) return true;
   if (m.kind && !m.again && !m.refining && !m.open && !m.asked && m.owed === null && !m.stirred) return since >= RULES.after; // the step is done and they know it
@@ -395,6 +399,8 @@ function alone(m: Mind): [Mind, Act[]] {
   if (m.asked) return [m, []]; // the look they asked for is about to be told, and another would take its place
   // If that also finished the step, the kind word about the step says it.
   if (quiet && m.coaching !== "quiet" && still && m.open && m.open.n >= 2 && !(g?.there && !m.kind) && since >= RULES.breath) return utter({ ...m, open: null, refining: false }, m.open.fixed, "fine");
+  // Something that looks like a hand has lain on the drawing for a while. Say so once, or they would wait and not know why.
+  if (quiet && !m.moving && m.now - m.stillAt >= RULES.nudge && !m.kind && g?.hand && m.obscured >= 3 && m.owed === null && since >= RULES.nudge && !m.told.includes("hand")) return say({ ...m, told: [...m.told, "hand"] }, "hand");
   // Two looks have to agree before it speaks up. Being wrong is worse than being late. In poor light it can only talk about the light.
   if (quiet && m.light && !m.lamp && !m.lit && g?.view === "clear" && !g.there && m.same >= 2 && since >= RULES.breath) return say({ ...m, lamp: true }, m.light);
   if (quiet && !m.light && g?.view === "clear" && !m.kind && worth(m) && over && since >= RULES.breath && m.now - m.begunAt >= RULES.settle) return utter(mention(m), m.hint!.tip);
