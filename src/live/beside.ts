@@ -458,6 +458,11 @@ export class Beside {
   check = () => { this.notes?.asked(); this.session?.tell({ t: "meant", wants: "check", words: "", tapped: true }); };
   next = () => this.session?.tell({ t: "next" });
   back = () => this.session?.tell({ t: "back" });
+  /** They picked a language from the menu. It is the same as asking for it out loud: the step they are on is said again in it, and only asking or picking changes it after that. */
+  speakIn = (lang: Lang) => {
+    if (this.state.screen !== "lesson" || lang === this.state.lang) return;
+    this.keep = true; this.wire?.send({ t: "speak", lang }); this.goOnIn(lang); this.repeat();
+  };
   repeat = () => { this.sound?.unlock(); this.session?.tell({ t: "meant", wants: "repeat", words: "", tapped: true }); };
   toggleMic = () => {
     const run = this.run;

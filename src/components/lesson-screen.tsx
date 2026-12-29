@@ -4,10 +4,12 @@ import { Dialog } from "@base-ui/react/dialog";
 import { ArrowLeft, Camera as CameraIcon, Ellipsis, Eye, Flashlight, Grid3x3, Mic, MicOff, Volume2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LessonState } from "@/lib/lesson";
+import type { Lang } from "@/lib/languages";
 import { howTo, permissionNote } from "@/lib/lesson-text";
 import { aloudOf, glowOf, MISSED, missingOf, momentOf, nowOf, SCENES, SEEN, type Moment, type Place } from "@/lib/moment";
 import type { Pencil } from "@/lib/pencils";
 import { Glow } from "./glow";
+import { LanguageMenu } from "./language";
 import { LettersSwitch, useLetters } from "./letters";
 import { Guide, Whole } from "./guide";
 import { HowDark } from "./pencils";
@@ -102,7 +104,7 @@ function Yours({ text, on, thinks, thinking }: { text: string; on: boolean; thin
 
 export type LessonActions = {
   attach: (v: HTMLVideoElement | null) => void; toggleMic: () => void; turnOnCamera: () => void; stop: () => void; toggleTorch: () => void; loud: () => { you: number; app: number };
-  check: () => void; next: () => void; back: () => void; repeat: () => void; toggleGrid: () => void;
+  check: () => void; next: () => void; back: () => void; repeat: () => void; toggleGrid: () => void; speakIn: (l: Lang) => void;
 };
 
 /** What is in front, unless they choose. Their page comes forward when something is said about it, and before a change is shown on the drawing. */
@@ -125,7 +127,7 @@ function useMissing(s: LessonState) {
 
 /** The drawing they follow is the main thing. What is on the screen, and when, is decided in src/lib/moment.ts. */
 export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions }) {
-  const { t, read, code, english } = useLetters(s.lang), [ratio, setRatio] = useState(4 / 3), { main, stage, left, right, places } = usePlaces(ratio);
+  const { t, own, read, code, english } = useLetters(s.lang), [ratio, setRatio] = useState(4 / 3), { main, stage, left, right, places } = usePlaces(ratio);
   const moment = momentOf(s), scene = SCENES[moment], auto = useFront(moment, s.step), camera = !!s.stream, glow = glowOf(s), missing = useMissing(s);
   /** What they tapped. It holds until the lesson itself wants something else in front. */
   const [chosen, setChosen] = useState<{ what: Place | "finished"; over: string } | null>(null), over = `${auto} ${s.step}`, pick = chosen?.over === over ? chosen.what : auto, front = pick === "camera" && !camera ? "drawing" : pick, choose = (what: Place | "finished") => () => setChosen({ what, over });
@@ -140,7 +142,7 @@ export function LessonScreen({ s, canLook, have, act }: { s: LessonState; canLoo
       <header className="top">
         <Button variant="ghost" size="icon" className="size-11 [&_svg]:size-5.5" onClick={act.stop} aria-label={t.stop}><X /></Button>
         <div className="bars" role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{s.drawing.stages.map((_, i) => <i key={i} data-on={i <= s.step} />)}</div>
-        <More s={s} canLook={canLook} have={have} act={act} />
+        <div className="flex"><LanguageMenu small lang={s.lang} own={own} disabled={connecting} onPick={act.speakIn} /><More s={s} canLook={canLook} have={have} act={act} /></div>
       </header>
       <section ref={stage} className="stage" aria-label="The drawing"><div className="band"><div ref={left} className="spot" /><div ref={right} className="spot" /></div></section>
       {places && <>

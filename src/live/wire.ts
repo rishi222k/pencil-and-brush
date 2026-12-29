@@ -3,6 +3,8 @@ import type { Past } from "./memory.ts";
 /** What the browser asks for. It names the lesson, the step and plain facts. The words for the models are written on the server. */
 export type Up =
   | { t: "start" } | { t: "pause" } | { t: "hush" }
+  /** They picked another language from the menu. */
+  | { t: "speak"; lang: Lang }
   | { t: "judge"; id: string; lesson: string; step: number; /** They asked for this language, so only asking again changes it. */ keep?: boolean }
   | { t: "answer"; id: string; lesson: string; step: number; words: string; done: number | null; sure: boolean; off?: { at: number; way: string }; noticed?: string; /** The last thing they heard from us. */ said?: string; /** The pencils they have, by their names in src/lib/pencils.ts. */ have?: string[]; view?: "clear" | "covered" | "nothing_yet"; /** It is about something on their page, so answer from the photo that came before this. */ look?: true; /** They drew a grid on their page. */ grid?: true; past?: Past }
   /** Their page right now. It goes up while we still find out what they meant, so an answer never waits for it. Only a question about the page is answered from it, and then it is forgotten. */

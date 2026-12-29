@@ -229,6 +229,15 @@ test("Hindi spoken to someone else in the room does not change the language, and
   tongue = "hindi"; wants = "next"; c.got.length = 0; expect(await judge("अगला step English में")).toMatchObject({ lang: "en-IN", wants: "next" });
   tongue = ""; wants = "question"; c.w.close();
 });
+test("picking a language from the menu changes the voice at once, and only for a language we have", async () => {
+  const c = await call("/en"), before = mouths; c.send({ t: "speak", lang: "en-IN" }); c.send({ t: "speak", lang: "fr-FR" }); c.send({ t: "speak", lang: "constructor" }); c.send({ t: "speak" }); await wait(40); expect(mouths).toBe(before);
+  c.send({ t: "speak", lang: "ta-IN" }); await wait(60); expect(mouths).toBe(before + 1); expect(setup).toMatchObject({ language_code: "ta-IN" });
+  c.send(answer); await c.until("words"); expect(JSON.stringify(asked.at(-1)!.body)).toContain("Tamil"); c.w.close();
+});
+test("switching languages over and over cannot open voice connections without end", async () => {
+  const c = await call("/en"), before = mouths; let code = 0; c.w.on("close", (n) => { code = n; });
+  for (let i = 0; i < 60; i++) c.send({ t: "speak", lang: i % 2 ? "en-IN" : "hi-IN" }); await wait(150); expect(mouths - before).toBeLessThanOrEqual(30); expect(code).toBe(4029);
+});
 test("hanging up while the language changes leaves no voice connection open", async () => {
   await wait(50); const before = open, c = await call("/en"); tongue = "hindi"; think = 60; c.send({ t: "judge", id: "ये कहाँ बनाऊँ?", lesson: "shell", step: 1 }); await wait(20); c.w.close(); await wait(150); expect(open).toBe(before); tongue = ""; think = 0;
 });

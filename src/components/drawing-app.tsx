@@ -20,6 +20,7 @@ import { Bar } from "./bar";
 import { FirstTime } from "./first-time";
 import { Glow } from "./glow";
 import { Home } from "./home";
+import { Tongues } from "./language";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
@@ -32,11 +33,12 @@ import { loadTips, useTips } from "./tips";
 // eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
 const Photo = ({ src, alt, className }: { src: string; alt: string; className: string }) => <img src={src} alt={alt} className={className} />;
 
-function Choice<T extends string>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: Record<string, string>; onChange: (v: T) => void }) {
+/** `about` says more about each choice, in the menu only. The row itself just says what is picked. */
+function Choice<T extends string>({ id, label, value, options, about, children, onChange }: { id: string; label: string; value: T; options: Record<string, string>; about?: Record<T, string>; children?: React.ReactNode; onChange: (v: T) => void }) {
   return (
     <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
       <SelectTrigger aria-labelledby={id} className={`${ROW} h-auto! rounded-none border-0 whitespace-normal`}><span id={id} className="-mr-px">{label}</span><SelectValue className="ml-auto min-w-min flex-initial text-right text-balance text-muted-foreground" /></SelectTrigger>
-      <SelectContent align="end" alignItemWithTrigger={false}>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
+      <SelectContent align="end" alignItemWithTrigger={false} className="w-auto min-w-[min(15rem,var(--available-width))]">{children ?? Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k}>{about ? <span className="leading-snug">{v}<span className="block text-sm text-muted-foreground">{about[k as T]}</span></span> : v}</SelectItem>)}</SelectContent>
     </Select>
   );
 }
@@ -167,7 +169,7 @@ export function DrawingApp({ services }: { services: Services }) {
   const s = useSyncExternalStore(lesson.subscribe, lesson.get, Lesson.initial);
   const progress = useSyncExternalStore(store.subscribe, store.get, () => undefined);
   /** Kept with their progress. On a first visit there is nothing to keep it with yet, so it waits here. */
-  const [picked, setPicked] = useState<Lang | null>(null), lang = picked ?? progress?.lang ?? "en-IN";
+  const [picked, setPicked] = useState<Lang | null>(null), lang = progress?.lang ?? picked ?? "en-IN";
   const setLang = (l: Lang) => { setPicked(l); if (progress) store.set({ ...progress, lang: l }); };
   /** The other choices are kept with it, so nobody has to make them again on their next visit. */
   const [changed, setChanged] = useState<Ways>({}), { own, camera, coaching, mic: useMic } = { own: false, camera: "environment" as PhoneCamera, coaching: "balanced" as Coaching, mic: true, ...progress?.ways, ...changed };
@@ -185,6 +187,10 @@ export function DrawingApp({ services }: { services: Services }) {
   // Where they are is kept as they go, so a reload can bring them back to it. A look at another drawing doesn't wipe it.
   const at = s.screen === "lesson" ? s.step : -1, what = s.drawing.id;
   useEffect(() => { if (at > 0 || at === 0 && store.get()?.open?.id === what) store.set({ ...(store.get() ?? fresh()), open: { id: what, step: at, at: Date.now() } }); }, [at, what]);
+
+  // They changed it while they drew, from the menu or by asking, so it stays that way for the next drawing.
+  const spoken = s.screen === "lesson" ? s.lang : null;
+  useEffect(() => { const p = store.get(); if (spoken && p && p.lang !== spoken) store.set({ ...p, lang: spoken }); }, [spoken]);
 
   useEffect(() => { if (services.sarvam) void getPass(); }, [services]);
   useEffect(() => { void loadTips(lang); }, [lang]); // before a lesson starts, so its first tip is already in their language
@@ -207,10 +213,10 @@ export function DrawingApp({ services }: { services: Services }) {
           <p className="text-lg text-pretty text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Put your phone on a stand above your paper, back camera down. A few books work too. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
         </div></>}
         <Rows>
-          <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
+          <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang}><Tongues /></Choice>
           {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
           {services.sarvam && <label className={ROW}>Let it hear me while I draw<End><Switch checked={useMic} onCheckedChange={setUseMic} /></End></label>}
-          {services.talk && <Choice id="coaching" label="Feedback" value={coaching} options={{ quiet: "Quiet, only when I ask", balanced: "Balanced, one thing at a time", intensive: "Intensive, whenever I pause" }} onChange={setCoaching} />}
+          {services.talk && <Choice id="coaching" label="Feedback" value={coaching} options={{ quiet: "Quiet", balanced: "Balanced", intensive: "Intensive" }} about={{ quiet: "Only when I ask", balanced: "One thing at a time", intensive: "Whenever I pause" }} onChange={setCoaching} />}
           <SoundCheck key={lang} lang={lang} />
         </Rows>
         <Pencils have={progress?.pencils ?? []} onChange={(pencils) => store.set({ ...(progress ?? fresh()), pencils })} />
@@ -225,11 +231,11 @@ export function DrawingApp({ services }: { services: Services }) {
     </main>
   );
   if (s.screen === "start") return progress === undefined ? <main className="min-h-dvh" /> : <>
-    <Home progress={progress ?? fresh()} lang={lang} own={own} live={services.sarvam} asks={services.wish === true} onPick={begin} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
+    <Home progress={progress ?? fresh()} lang={lang} own={own} live={services.sarvam} asks={services.wish === true} onPick={begin} onLang={setLang} onSetup={() => { scrollTo(0, 0); setSetup("settings"); }} onHow={() => setTour(true)} />
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
   if (s.screen === "done") return <Letters value={letters}><Done s={s} live={services.sarvam} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} loud={lesson.loud} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching, true); }} /></Letters>;
 
-  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, turnOnCamera: () => void lesson.turnOnCamera(), stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
+  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, turnOnCamera: () => void lesson.turnOnCamera(), stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, speakIn: lesson.speakIn, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }
