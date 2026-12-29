@@ -16,6 +16,9 @@ export async function seen(d: Drawing, step: number) {
 /** Part left out: which one it is, and where it sits in the picture, from 0 to 1. Inside that area the page is still at the step before. */
 export type Hole = { step: number; part: number; at: (x: number, y: number) => boolean };
 const QUADS = [[[300, 70], [1010, 110], [1120, 900], [170, 860]], [[250, 150], [960, 60], [1130, 800], [330, 930]]];
+/** The page turned on the table by this many degrees, clockwise as the camera sees it, the way people turn their paper to draw. TURN=-40 turns every page. */
+const TURN = Number(process.env.TURN ?? 0);
+const swing = (q: number[][], deg: number) => { const a = (deg * Math.PI) / 180, k = deg % 180 ? 1 - 0.16 * Math.abs(Math.sin(2 * a)) - 0.1 * Math.abs(Math.sin(a)) : 1; return q.map(([x, y]) => { const u = (x - 640) * k, v = (y - 485) * k; return [640 + u * Math.cos(a) - v * Math.sin(a), 485 + u * Math.sin(a) + v * Math.cos(a)]; }); };
 /** Solves for the tilt that puts the page's four corners on the table. */
 function tilt(q: number[][]) {
   const from = [[-0.06, -0.06], [1.06, -0.06], [1.06, 1.06], [-0.06, 1.06]], A = q.flatMap(([x, y], i) => { const [u, v] = from[i]; return [[x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]]; });
@@ -23,8 +26,8 @@ function tilt(q: number[][]) {
   return A.map((r, i) => r[8] / r[i]);
 }
 /** `lamp` changes the light in the photo before anything else sees it, and `ready` is how the app gets it ready. */
-export async function photo(d: Drawing, step: number, hole?: Hole, size = SIZE, lamp?: (px: Buffer, w: number, h: number) => void, ready = (px: Buffer) => { clearer(px, 3, Number(process.env.BY ?? 1.35)); }) {
-  const r = rng(SEED * 1009 + step * 31 + d.id.charCodeAt(0)), blank = Buffer.alloc(C * C, 255), get = (s: number) => (s < 0 ? Promise.resolve(blank) : cell(d, s, 0)), ink = await get(step), old = hole ? await get(step - 1) : ink, h = tilt(QUADS[(SEED + DRAWINGS.indexOf(d)) % 2]), b = Buffer.alloc(W * H * 3), p = Array.from({ length: 6 }, () => r() * 7), light = 0.72 + r() * 0.16;
+export async function photo(d: Drawing, step: number, hole?: Hole, size = SIZE, lamp?: (px: Buffer, w: number, h: number) => void, ready = (px: Buffer) => { clearer(px, 3, Number(process.env.BY ?? 1.35)); }, turn = TURN) {
+  const r = rng(SEED * 1009 + step * 31 + d.id.charCodeAt(0)), blank = Buffer.alloc(C * C, 255), get = (s: number) => (s < 0 ? Promise.resolve(blank) : cell(d, s, 0)), ink = await get(step), old = hole ? await get(step - 1) : ink, h = tilt(swing(QUADS[(SEED + DRAWINGS.indexOf(d)) % 2], turn)), b = Buffer.alloc(W * H * 3), p = Array.from({ length: 6 }, () => r() * 7), light = 0.72 + r() * 0.16;
   const at = (g: Buffer, x: number, y: number) => { const i = Math.min(C - 2, x | 0), j = Math.min(C - 2, y | 0), u = x - i, v = y - j; return (g[j * C + i] * (1 - u) + g[j * C + i + 1] * u) * (1 - v) + (g[(j + 1) * C + i] * (1 - u) + g[(j + 1) * C + i + 1] * u) * v; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const w = h[6] * x + h[7] * y + 1, u = (h[0] * x + h[1] * y + h[2]) / w, v = (h[3] * x + h[4] * y + h[5]) / w, i = (y * W + x) * 3, shade = 1.0 - 0.2 * (x / W) - 0.1 * (y / H), n = (r() - 0.5) * 9;

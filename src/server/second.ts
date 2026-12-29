@@ -1,4 +1,4 @@
-import type { Drawing } from "@/lib/lessons";
+import { toDraw, type Drawing } from "@/lib/lessons";
 import { LIVE } from "../live/books";
 import { PAIRS } from "../live/pairs";
 import { findPage, mapTo, pageAspect, through, type Quad } from "../live/page";
@@ -28,7 +28,7 @@ export async function above(photo: string): Promise<string | null> {
 export async function slipped(b: { seen: string; paper: string; drawing: Drawing; step: number }) {
   const pair = PAIRS[`${b.drawing.id}-${b.step + 1}`], page = pair && (await above(b.paper)); if (!page) return null;
   const choice = (a: string, z: string) => ({ type: "choice", instructions: "Which one fits the pencil lines on their page better?", criteria: { a, b: z } });
-  const { first, second } = await compared({ drawing: `A beginner is sketching ${b.drawing.subject}, in pencil on paper, one step at a time.`, step: b.drawing.stages[b.step].say, how_it_should_look: LIVE[b.drawing.id].where[b.step],
+  const { first, second } = await compared({ drawing: `A beginner is sketching ${b.drawing.subject}, in pencil on paper, one step at a time.`, step: toDraw(b.drawing.stages[b.step].say), how_it_should_look: LIVE[b.drawing.id].where[b.step],
     photo: "Image 1 is the picture they follow. Its dark lines belong to this step, its pale lines to earlier steps. Image 2 is a photo of their page, seen from straight above. Shaky lines are fine." },
   [b.seen, page], { first: choice(pair.right, pair.slip), second: choice(pair.slip, pair.right) }, SOON);
   const p = ((first?.probabilities.b ?? NaN) + (second?.probabilities.a ?? NaN)) / 2; return Number.isFinite(p) ? p : null;

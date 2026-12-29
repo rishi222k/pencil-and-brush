@@ -143,13 +143,21 @@ export const CLOSE = 1280;
 export const SMALL = 640;
 /** For a question about one part of the page. It goes up while we find out what they meant, so it has to be light. */
 export const ASKED = 768;
+/** Turns a picture back upright. `lies` is how far the drawing is turned in it, in quarter turns: 2 is upside down, and half a turn more or less is fine too. */
+function upright(from: CanvasImageSource, w: number, h: number, lies: number, most: number) {
+  const whole = Number.isInteger(lies), t = (-lies * Math.PI) / 2, C = Math.abs(Math.cos(t)), S = Math.abs(Math.sin(t)), wide = whole ? (lies % 2 ? h : w) : w * C + h * S, tall = whole ? (lies % 2 ? w : h) : w * S + h * C;
+  const k = Math.min(1, most / Math.max(wide, tall)), a = Math.round(w * k), b = Math.round(h * k), c = whole ? (lies % 2 ? canvas(b, a) : canvas(a, b)) : canvas(Math.round(wide * k), Math.round(tall * k)), x = c.getContext("2d")!;
+  if (!whole) { x.fillStyle = "#888888"; x.fillRect(0, 0, c.width, c.height); } // the corners of a picture that stands askew
+  x.translate(c.width / 2, c.height / 2); x.rotate(t); x.drawImage(from, -a / 2, -b / 2, a, b);
+  return c;
+}
 /** A photo of everything the camera sees now, small enough to send quickly. `lies` is how many quarter turns to undo. */
 export function capture(video: HTMLVideoElement, lies = 0, most = PHOTO) {
   const w = video.videoWidth, h = video.videoHeight; if (!w) throw new Error("The camera is not ready");
-  const k = Math.min(1, most / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k), c = lies % 2 ? canvas(b, a) : canvas(a, b), x = c.getContext("2d")!;
-  x.translate(c.width / 2, c.height / 2); x.rotate((-lies * Math.PI) / 2); x.drawImage(video, -a / 2, -b / 2, a, b);
-  return c;
+  return upright(video, w, h, lies, most);
 }
+/** The picture as numbers, small, to find the edges of the paper in. */
+export function glance(video: HTMLVideoElement) { const c = capture(video, 0, 320), x = c.getContext("2d")!; return x.getImageData(0, 0, c.width, c.height); }
 /** Makes faint pencil easier to see: the paper turns nearly white and the lines darker, in a bright room or a dim one. Thin outlines were often missed without it.
  *  `px` holds `n` numbers for each pixel, red, green and blue first. It is changed in place. Measured with lab/path.ts. */
 export function clearer(px: Uint8ClampedArray | Uint8Array, n = 4, by = 1.35) {
@@ -179,7 +187,9 @@ export function lightOf(px: Uint8ClampedArray | Uint8Array, w: number, h: number
 }
 /** `toCompare` is for the photo a model compares with the picture. Without it, the photo stays as the camera took it, like the one kept at the end. */
 export function photo(video: HTMLVideoElement, lies = 0, toCompare = false, most = PHOTO) {
-  const c = capture(video, lies, most); let light: ReturnType<typeof lightOf> = null; if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); light = lightOf(all.data, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); }
+  // Light and contrast are measured before a page is turned by an odd angle, or the empty corners would count as paper.
+  const askew = !Number.isInteger(lies); let c = capture(video, askew && toCompare ? 0 : lies, most), light: ReturnType<typeof lightOf> = null;
+  if (toCompare) { const x = c.getContext("2d")!, all = x.getImageData(0, 0, c.width, c.height); light = lightOf(all.data, c.width, c.height); clearer(all.data); x.putImageData(all, 0, 0); if (askew) c = upright(c, c.width, c.height, lies, most); }
   return { image: c.toDataURL("image/jpeg", most > SMALL ? 0.85 : 0.7), w: c.width, h: c.height, light };
 }
 

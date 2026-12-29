@@ -8,12 +8,14 @@ export function focusAt(x: unknown, y: unknown): Focus | undefined {
   return { x: x / 1000, y: y / 1000 };
 }
 
-/** Map a point from the upright photo back to the original video before its CSS rotation. */
-export function cameraPoint({ x, y }: Focus, turns: number): Focus {
+/** Map a point from the upright photo back to the original video before its CSS rotation. A page turned by an odd angle also needs the size of the video. */
+export function cameraPoint({ x, y }: Focus, turns: number, w = 1, h = 1): Focus {
   if (turns === 1) return { x: 1 - y, y: x };
   if (turns === 2) return { x: 1 - x, y: 1 - y };
   if (turns === 3) return { x: y, y: 1 - x };
-  return { x, y };
+  if (Number.isInteger(turns)) return { x, y };
+  const t = (turns * Math.PI) / 2, C = Math.cos(t), S = Math.sin(t), a = (x - 0.5) * (w * Math.abs(C) + h * Math.abs(S)), b = (y - 0.5) * (w * Math.abs(S) + h * Math.abs(C));
+  return { x: 0.5 + (a * C - b * S) / w, y: 0.5 + (a * S + b * C) / h };
 }
 
 export type Effort = {

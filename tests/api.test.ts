@@ -6,6 +6,7 @@ import { POST as ask } from "@/app/api/ask/route";
 import { POST as check } from "@/app/api/check/route";
 import { POST as hear } from "@/app/api/hear/route";
 import { POST as say } from "@/app/api/say/route";
+import { POST as turn } from "@/app/api/turn/route";
 import { LINES } from "@/live/words";
 import { TECHNIQUE, UNCLEAR } from "@/server/technique";
 import { LIVE } from "@/live/books";
@@ -25,7 +26,8 @@ let server: Server, seen: Seen[] = [], fail = 0, ip = 0, pass = "";
 let beside: Record<"tip" | "doubt" | "same" | "mend", object> = { tip: {}, doubt: {}, same: {}, mend: {} };
 const kind = (s: Seen) => { if (!s.body.includes("json_schema")) return null; const keys: string[] = JSON.parse(s.body).response_format.json_schema.schema.required; return keys.includes("tip") ? "tip" : keys.includes("so1") || keys.includes("kind") ? "doubt" : keys.includes("now") ? "mend" : null; };
 /** Gemma is asked three things: about the whole page, where something is, and what one small part looks like from close by. */
-const gemma = (s: Seen) => { const { name, schema } = JSON.parse(s.body).response_format.json_schema, asks = kind(s); if (asks) return JSON.stringify(asks === "doubt" && s.body.includes("base64,SEEN") ? beside.same : beside[asks]); return name !== "glance" ? looked : schema.required.includes("part") ? JSON.stringify({ part: close }) : JSON.stringify(box); };
+let /** Which picture has the page upright. */ answers: (() => string) | undefined;
+const gemma = (s: Seen) => { const { name, schema } = JSON.parse(s.body).response_format.json_schema, asks = kind(s); if (name === "turn") return JSON.stringify({ same: answers!() }); if (asks) return JSON.stringify(asks === "doubt" && s.body.includes("base64,SEEN") ? beside.same : beside[asks]); return name !== "glance" ? looked : schema.required.includes("part") ? JSON.stringify({ part: close }) : JSON.stringify(box); };
 // A Map, so an address can only ever find a reply we put in, and not something every object is born with.
 const replies = new Map<string, object | ((s: Seen) => object)>(Object.entries({
   "/translate": { translated_text: "अनुवाद" }, "/text-to-speech": { audios: ["UklG"] }, "/speech-to-text": { transcript: "next" },
@@ -184,6 +186,15 @@ test("lashes under the eye are too small to see from the whole page, so we look 
   for (const d of DRAWINGS) for (let step = 0; step < d.stages.length; step++) if (d.id !== "eye" || step !== 6) expect(LIVE[d.id].near?.[step]).toBeUndefined();
 });
 test("every live lesson names the parts of each step", () => { for (const [id, l] of Object.entries(LIVE)) { const steps = DRAWINGS.find((b) => b.id === id)!.stages.length; expect(l.parts).toHaveLength(steps); expect(l.where).toHaveLength(steps); for (const p of l.parts) expect(p.length).toBeGreaterThan(0); } });
+test("which way up a page lies is asked twice in another order, and only an answer that is the same both times counts", async () => {
+  const sheet = async () => `data:image/jpeg;base64,${(await sharp({ create: { width: 120, height: 160, channels: 3, background: "#fff" } }).jpeg().toBuffer()).toString("base64")}`, body = { lesson: "pear", step: 1, seen: "data:image/jpeg;base64,SEEN", paper: await sheet(), ways: [326, 56, 146, 236] };
+  const say = (...a: string[]) => { let n = 0; answers = () => a[n++ % a.length]; seen = []; }; try {
+    say("image 3", "image 5"); const r = await send(turn, body); expect([null, 56, 326]).toContain(r.json.way); expect(seen).toHaveLength(2);
+    const pictures = seen.map((s) => JSON.parse(s.body).messages[0].content.slice(1).map((c: { image_url: { url: string } }) => c.image_url.url)); expect(pictures[0][0]).toBe(body.seen); expect(pictures[0]).toHaveLength(5); expect(pictures[0].slice(1)).not.toEqual(pictures[1].slice(1)); expect([...pictures[0]].sort()).toEqual([...pictures[1]].sort());
+    say("image 2"); expect((await send(turn, body)).json).toEqual({ way: null }); // the same place in both orders is a guess
+    expect((await send(turn, { ...body, ways: [0, 90] })).status).toBe(400); process.env.TURN_PAGES = "off"; seen = []; expect((await send(turn, body)).json).toEqual({ way: null }); expect(seen).toHaveLength(0);
+  } finally { answers = undefined; delete process.env.TURN_PAGES; }
+});
 test("hear returns words and meaning", async () => expect((await send(hear, { audio: "AAAA", lang: "en-IN", lesson: "shell", step: 2 })).json).toEqual({ heard: "next", intent: "next", sure: 0.8 }));
 test("ask trims the answer", async () => expect((await send(ask, { lesson: "shell", step: 2, question: "How round?" })).json).toEqual({ text: "Look at the rim." }));
 test("missing keys, bad input, other sites and outages are refused clearly", async () => {
