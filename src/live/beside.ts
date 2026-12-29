@@ -60,7 +60,7 @@ export class Beside {
   private video: HTMLVideoElement | null = null; private run = 0; private undo: (() => void)[] = [];
   private session: Session | null = null; private sound: Sound | null = null; private wire: Wire | null = null; private film: Recorder | null = null;
   private eyes: Worker | null = null; private lines: Lines = []; private pages: { canvas: HTMLCanvasElement; image: string }[] = [];
-  private saying: { id: number; live: boolean; more: boolean } | null = null; private folding: ReturnType<typeof setTimeout> | undefined;
+  private saying: { id: number; live: boolean; more: boolean; readUntil?: number } | null = null; private folding: ReturnType<typeof setTimeout> | undefined;
 
   constructor(services: Services) { this.services = services; }
   subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
@@ -147,7 +147,7 @@ export class Beside {
     this.session.wire(false); // The buttons and prepared sentences work while live speech connects.
     this.set({ status: this.eyes || this.sees ? "watching" : "idle" });
     const tick = setInterval(() => {
-      const s = this.saying; if (s && !s.more && !this.sound?.busy) { this.saying = null; this.session?.said(s.id); this.set({ ...this.reveal(), talking: false }); this.fold(2200); }
+      const s = this.saying; if (s && !s.more && !this.sound?.busy && performance.now() >= (s.readUntil ?? 0)) { this.saying = null; this.session?.said(s.id); this.set({ ...this.reveal(), talking: false }); this.fold(2200); }
       this.notes?.tick(); const m = this.session?.mind, ready = !!m?.kind && !m.again, stays = !!m && waits(m); if (ready !== this.state.ready || stays !== this.state.stays) this.set({ ready, stays });
       const turnedAway = !!m?.refused; if (turnedAway !== !!this.state.turnedAway) this.set({ turnedAway }); // while our server turns looks away, the screen asks them to say next
       if (m?.asked && this.state.status === "watching") { this.looked = true; this.set({ status: "checking", eye: "looking", waiting: false }); }
@@ -398,7 +398,7 @@ export class Beside {
   /** The last thing they heard from us, so "what do you mean?" can be answered. */
   private told = "";
   private async play(voices: Voices, id: number, clip: Clip, sentences: string[], slip?: Slip) {
-    const me: { id: number; live: boolean; more: boolean } = (this.saying = { id, live: false, more: true }), gone = () => this.saying !== me, two = clip === "back" || (clip === "step" && sentences.length > 1), again = clip === "step" && !this.arrived, put = (line: string, first = "") => {
+    const me: NonNullable<typeof this.saying> = (this.saying = { id, live: false, more: true }), gone = () => this.saying !== me, two = clip === "back" || (clip === "step" && sentences.length > 1), again = clip === "step" && !this.arrived, put = (line: string, first = "") => {
       if (clip === "step") { if (first) this.put("app", first); this.set({ task: line, about: first ? "page" : "step", aloud: first, ...(this.state.eye === "right" ? {} : { eye: first ? "say" as const : "small" as const }) }); if (again) { this.put("app", line); this.strokes(null); } return; }
       if (clip === "back") { this.put("app", first); return this.set({ task: line, about: "answer", aloud: first, eye: "small" }); }
       const spot = this.spot?.note && sentences[0].endsWith(this.spot.note) && this.spot.highlight ? this.spot : null;
@@ -416,7 +416,15 @@ export class Beside {
     }, this.state.begun ? PATIENCE : Math.max(0, this.due - performance.now()));
     try { const [whole, ...all] = await Promise.all([full ? voices.said(full) : "", ...sentences.map((s) => voices.get(s))]); if (gone()) return; this.looked = false; if (two) put(all[1].said, all[0].said); else put(whole || all.map((a) => a.said).join(" ")); this.spoken = all.map((a) => a.said).join(" "); this.sound?.begin(); all.forEach((a) => this.sound?.add(a.sound)); this.set({ talking: true, waiting: false, begun: true });
       if (two) setTimeout(() => { if (!gone()) this.told = sentences.at(-1)!; if (!gone()) this.set({ about: "step", aloud: "", ...(this.state.eye === "say" && { eye: "small" as const }) }); }, (all[0].sound?.duration || 0) * 1000); } // the first sentence is about the paper, and the second about the drawing
-    catch { if (gone()) return; const all = (full ? [full] : sentences).map((s) => voices.words(s)); if (two) put(all[1], all[0]); else put(all.join(" ")); this.set({ begun: true, note: "I lost my voice for a moment. The words are still here." }); }
+    catch {
+      if (gone()) return;
+      const all = (full ? [full] : sentences).map((s) => voices.words(s)), line = all.join(" ");
+      if (two) put(all[1], all[0]); else put(line);
+      // With no audio the lesson would replace a written tip after just 250 ms. Only automatic
+      // progression waits for reading. Next, a new question or leaving discards this saying.
+      if (clip === "fine" || clip === "not-sure") me.readUntil = performance.now() + Math.min(8000, Math.max(2500, line.length * 60));
+      this.set({ begun: true, talking: false, waiting: false, note: "I lost my voice for a moment. The words are still here." });
+    }
     me.more = false;
   }
   /** The same, in the words and the language it was spoken in, to know our own voice when the microphone hears it. */
