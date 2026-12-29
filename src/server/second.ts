@@ -102,7 +102,7 @@ export async function slips(drawing: Drawing, paper: string, seen: string): Prom
 const fits = (a: string, b: string) => ({ type: "choice", instructions: "Which one fits the pencil drawing on their page better?", criteria: { a, b } });
 const quiet = (e: unknown) => { console.error("second look", e instanceof Error ? e.message : e); return null; };
 /** The step looks finished. Before anyone hears that, one more pair of eyes. If it can't tell or takes too long, the first look stands. */
-export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean }> {
+export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean; /** A part is missing that the step cannot do without. */ missing?: true }> {
   const name = `${b.drawing.id}-${b.step + 1}`;
   const pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], places = !!SPOTS[name], up = close.length || places ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
   const [p, empty, ...found] = await Promise.all([slipped(b, page).catch(quiet), bare(b, up, SOON).catch(quiet), ...close.map((c) => closer(b, c, up).catch(quiet))]);
@@ -113,5 +113,5 @@ export async function secondLook(b: Look): Promise<{ /** What is wrong with it, 
   const spot = i < 0 ? emptiest(name, empty) : null; if (spot) return { slip: spot, fine: false };
   // A tied comparison or missing close-up is inconclusive. Let another frame confirm it.
   if (i < 0) return { slip: null, fine: p !== null && p <= 1 - SLIPPED && found.every((v, k) => v && v.p <= 1 - close[k].limit) && (!places || !!empty?.every((v) => v !== null)) };
-  const c = close[i], said = c.say[found[i]!.part ?? "any"] ?? c.say.any; return { slip: { about: c.about, tip: said.tip, good: "", claim: seal(said.claim) }, fine: false };
+  const c = close[i], said = c.say[found[i]!.part ?? "any"] ?? c.say.any; return { slip: { about: c.about, tip: said.tip, good: "", claim: seal(said.claim) }, fine: false, ...(c.must && { missing: true as const }) };
 }

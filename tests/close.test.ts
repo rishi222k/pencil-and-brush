@@ -24,11 +24,11 @@ test("a tied comparison or an unavailable close-up is not independent confirmati
   const blocked = await photo('<path d="M960 540L960 260L520 170L470 230L560 420Z" fill="#8a5a3a"/>');
   expect((await look(1, blocked)).fine).toBe(false);
 });
-test("the thumb can be unfinished even when the fingers are dark", async () => {
-  fits = t => /dark, firm|just as thin/.test(t) ? 1 : 0;
-  expect((await look(3)).slip?.tip).toContain("thumb");
-  fits = t => /dark, firm|clearly darker/.test(t) ? 1 : 0;
-  expect(await look(3)).toEqual({ slip: null, fine: true });
+test("a missing finger keeps the step open, and any other slip is only mentioned", async () => {
+  fits = t => (t === "the little finger, at the right" ? 1 : fine.test(t) ? 0.2 : 0);
+  const little = await look(1); expect(little.slip?.tip).toContain("Add the little one"); expect(little.missing).toBe(true);
+  fits = t => (/pinched or bent|squeezed|the third finger/.test(t) ? 1 : /none, all four|same four/.test(t) ? 1 : 0);
+  const bent = await look(1); expect(bent.slip?.about).toBe("shape"); expect(bent.missing).toBeUndefined();
 });
 
 test("a missing mouth does not tell the learner to redraw the nose", async () => {

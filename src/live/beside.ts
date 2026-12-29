@@ -236,7 +236,7 @@ export class Beside {
       const status = Number((e as { status?: number }).status) || 0; if (gone()) return; this.notes?.add("look failed", performance.now() - t, status);
       this.trial?.checked(id, false, false, false);
       this.film?.note("look failed", { step, why: e instanceof Error ? e.message : "" });
-      this.session?.tell({ t: "unseen", id, ...(status === 429 && { refused: true as const, retryMs: (e as { retryMs?: number }).retryMs }) }); // 429 is our own server: too many at once, or a limit is full
+      this.session?.tell({ t: "unseen", id, ...(status === 429 && { refused: true as const }) }); // 429 is our own server: too many at once, or a limit is full
     }
   }
   /** Sample only new camera frames. A small local view keeps running during

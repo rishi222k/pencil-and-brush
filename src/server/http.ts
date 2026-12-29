@@ -5,7 +5,7 @@ import { reservePhotos, roomIn, sharing } from "./photos.ts";
 
 export class HttpError extends Error {
   status: number;
-  constructor(status: number, message: string, readonly retryMs?: number) { super(message); this.status = status; }
+  constructor(status: number, message: string) { super(message); this.status = status; }
 }
 
 type Body = Record<string, unknown>;
@@ -98,7 +98,7 @@ function charge(name: string, body: Body, who: Who) {
   if (name === "after") photos = lastLooks(body);
   if (name === "turn") photos = 2; // like the closer questions, it never takes the place of a plain look
   const refund = photos ? reservePhotos(photos, name === "turn" ? "extra" : "lesson", who.visitor) : undefined;
-  if (refund === null) throw new HttpError(429, "Too many photo questions this minute", roomIn(photos, who.visitor, name === "turn" ? "extra" : "lesson"));
+  if (refund === null) throw new HttpError(429, "Too many photo questions this minute");
   const cost = RUPEES[name]?.(body) ?? 0;
   const full = cost && pay(cost, who);
   if (full) { refund?.(); throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); }
@@ -145,7 +145,7 @@ export function guarded(fn: (req: Request) => Promise<object>) {
       return r instanceof Response ? r : Response.json(r, { headers: { "cache-control": "no-store" } });
     } catch (e) {
       if (!(e instanceof HttpError)) console.error(e);
-      return Response.json({ error: e instanceof HttpError ? e.message : "Something went wrong" }, { status: e instanceof HttpError ? e.status : 500, ...(e instanceof HttpError && e.retryMs && { headers: { "Retry-After": String(Math.ceil(e.retryMs / 1000)) } }) });
+      return Response.json({ error: e instanceof HttpError ? e.message : "Something went wrong" }, { status: e instanceof HttpError ? e.status : 500 });
     }
   };
 }

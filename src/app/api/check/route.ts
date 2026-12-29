@@ -28,7 +28,7 @@ export const POST = route("check", 24, async (b, _, spare) => {
   const slip = second?.slip;
   // A missing limb is a requirement, not an optional refinement.
   // Returning there=true would let two identical warnings complete the step.
-  if (slip?.about === "unfinished") {
+  if (slip && second?.missing) {
     return { ...r, there: false, need: "add required", note: slip.tip, technique: undefined };
   }
   if (slip && !remark?.tip) return { ...r, ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }), remark: slip };

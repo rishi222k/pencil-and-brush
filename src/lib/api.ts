@@ -1,7 +1,7 @@
 import { finished, started } from "./speed";
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number, public retryMs?: number) { super(message); }
+  constructor(message: string, public status: number) { super(message); }
 }
 
 const send = (name: string, data: object, pass = "", signal?: AbortSignal) =>
@@ -25,7 +25,7 @@ export function passNow() { if (known && !renewing && parseInt(known, 36) - Date
 export async function call(name: string, data: object, signal?: AbortSignal): Promise<Response> {
   const mine = getPass(); let r = await send(name, data, await mine, signal);
   if (r.status === 401) { if (pass === mine) pass = null; r = await send(name, data, await getPass(), signal); }
-  if (!r.ok) throw new ApiError((await r.json().catch(() => ({}))).error || "No connection", r.status, Number(r.headers?.get("Retry-After")) * 1000 || undefined);
+  if (!r.ok) throw new ApiError((await r.json().catch(() => ({}))).error || "No connection", r.status);
   return r;
 }
 export async function post<T>(name: string, data: object, signal?: AbortSignal): Promise<T> {
