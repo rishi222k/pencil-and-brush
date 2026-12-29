@@ -33,7 +33,7 @@ GPT-Live watches the video and decides by itself when to talk. That is why it fe
 | 74 · Say once what got better | After a tip, each new photo is asked only whether that one thing has changed. Two photos have to agree. |
 | 77 · Recheck when unsure | One quick second photo. If the two disagree, it stays quiet and doesn't keep retrying. |
 | 45 · Say what and where, briefly | What it sees in theirs, then one small thing to do. |
-| 75, 79 · "Tell me when…", and a quiet or chatty setting | Not built. "Give me a minute" already keeps it quiet for 20 seconds. |
+| 75, 79 · "Tell me when…", and a quiet or chatty setting | Not built. "Give me a minute" already keeps it quiet for a minute, or for 20 seconds once you draw or speak again. |
 
 ## The rules against nagging
 

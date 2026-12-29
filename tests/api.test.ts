@@ -95,6 +95,7 @@ test("the live look asks about each part of the step, and our code decides wheth
   say({ enough: false, part2: "different" }); expect((await send(check, shell)).json).toMatchObject({ there: false });
   say({ enough: false }); expect((await send(check, { ...shell, step: 3 })).json).toMatchObject({ there: false, done: 1, need: "more", part: null, note: MORE }); // shading can be there and still be too light
   say({ view: "covered" }); expect((await send(check, shell)).json).toMatchObject({ there: false, view: "covered", need: null, part: null });
+  say({ paper: "none", part1: "not_there", part2: "not_there", part3: "not_there", enough: false }); expect((await send(check, shell)).json).toMatchObject({ view: "covered", there: false, done: 0, need: null, note: "" }); // a bare table is "clear" to the model, and "draw an oval" is no answer to someone whose page has slipped away
   say({ part2: "maybe" }); expect((await send(check, shell)).status).toBe(502);
 });
 test("asked to notice more, a live look also brings back a remark about this page, checked in a second look, and says when it has changed", async () => {

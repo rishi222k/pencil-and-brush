@@ -4,7 +4,8 @@
  * The questions are in the order that helps a drawing most.
  */
 import { SHAPE, SHAPE_LINES } from "./shape.ts";
-export type Point = { /** What the model looks for on the page. */ ask: string; /** It is there. */ good: string; /** It isn't there, or only weakly: what we see, and then what to do about it. */ next: string };
+export type Point = { /** What the model looks for on the page. */ ask: string; /** It is there. Empty when only a missing part is worth a word. */ good: string; /** It isn't there, or only weakly: what we see, and then what to do about it. */ next: string };
+export const ABSENT = "Some parts aren't drawn yet. You can go back a step and add them.";
 /** `more` is for a page where everything is already there. */
 export const AFTER: Record<string, { points: Point[]; more: string }> = {
   lines: { more: "Next time, try the same page a little faster.", points: [
@@ -12,12 +13,14 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
     { ask: "each line is one long stroke, not many short scratchy pieces", good: "Your lines are smooth, each one in a single stroke.", next: "Some lines are made of short pieces. Go a little faster, in one stroke." },
     { ask: "most of the circles close up and look roughly round", good: "Your circles close up, and they look round.", next: "Some circles are still open. Go a little past the start, so the ends meet." },
     { ask: "the ovals in the bottom row are tilted the same way and about the same size", good: "Your ovals belong together. Same lean, same size.", next: "The ovals lean different ways. Draw two faint lines first, and fit the ovals between them." },
+    { ask: "there is a row of S-shaped curves under the slanted lines", good: "", next: ABSENT },
   ] },
   shapes: { more: "Next time, try one of them lying on its side.", points: [
     { ask: "the box at the upper left shows a flat top and two sides", good: "Your box shows its top and two sides, so it looks solid.", next: "The box looks a bit flat. Make its diamond wide and low, so the top shows." },
     { ask: "the bottom of the cylinder is a curve, not a straight line", good: "The bottom of your cylinder is curved, and that makes it round.", next: "The bottom of the cylinder is too straight. Bend it like the front of its oval." },
     { ask: "the two sides of the cone meet in one point at the top", good: "Your cone comes up to one clear point.", next: "The sides of the cone don't meet in one point. Draw both down from the tip." },
     { ask: "the pyramid shows two sides, with an edge between them that comes down from its point", good: "The pyramid shows two sides, so it looks solid.", next: "The pyramid looks flat. Start all three lines at the same point, so both sides show." },
+    { ask: "a curved line closes the bottom of the cone", good: "", next: ABSENT },
   ] },
   perspective: { more: "Next time, move the dot to one side, and watch the boxes turn.", points: [
     { ask: "the light lines from the squares all come together at the dot", good: "Your lines all come together at the dot, so the page looks deep.", next: "Some light lines miss the dot. Start at the dot, and go out to the corner." },
@@ -97,7 +100,6 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
 export const BEGUN = "Your drawing is on paper now, and that's a real start.";
 /** `match`: a rough guess at how close it is to the picture, from 0 to 100 in tens. Null when there is too little to go by, and then nobody hears a number. */
 /** For a part that is not on the page at all, where a tip about how it looks would make no sense. */
-export const ABSENT = "Some parts aren't drawn yet. You can go back a step and add them.";
 export type After = { good: string[]; next: string[]; match: number | null };
 /** Below this a number would only sting. There the words do the work. */
 export const SAID = 40;
@@ -111,10 +113,10 @@ const WORTH: Record<string, number> = { yes: 1, partly: 0.5 };
 export function after(lesson: string, found: string[], lines?: (keyof typeof SHAPE)[] | null): After | null {
   const a = AFTER[lesson]; if (!a || found.length !== a.points.length) return null;
   const of = (...which: string[]) => a.points.filter((_, i) => which.includes(found[i])), measured = lines ?? [], off = measured.length ? a.points[0] : null; // lines that measure wrong are never praised, whatever the model makes of them. Lines that measure fine prove little, since a tilted camera hides some slips
-  const good = of("yes").filter((p) => p !== off).map((p) => p.good), next = [...measured.map((k) => SHAPE[k].tip), ...(found.includes("absent") ? [ABSENT] : []), ...[...of("no"), ...of("partly")].filter((p) => p !== off).map((p) => p.next)];
+  const good = of("yes").filter((p) => p !== off && p.good).map((p) => p.good), next = [...new Set([...measured.map((k) => SHAPE[k].tip), ...(found.includes("absent") ? [ABSENT] : []), ...[...of("no"), ...of("partly").filter((p) => p.good)].filter((p) => p !== off).map((p) => p.next)])];
   const worth = found.map((f, i) => (off && !i ? { of: 2, got: Math.max(0, 2 - measured.length) } : { of: 1, got: WORTH[f] ?? 0 })), match = Math.round((worth.reduce((s, w) => s + w.got, 0) / worth.reduce((s, w) => s + w.of, 0)) * 10) * 10;
   // With nothing of it on the page yet, such as after tapping through to see the end, a list of faults helps nobody. One thing to begin with does.
   return { good: good.length ? good : [BEGUN], next: !next.length ? [a.more] : good.length ? next : next.slice(0, 1), match: match >= SAID ? Math.min(match, MOST) : null };
 }
 /** Everything it can say, so that each line can be checked, translated and spoken. */
-export const AFTER_LINES = [...new Set([...Object.values(AFTER).flatMap((a) => [...a.points.flatMap((p) => [p.good, p.next]), a.more]), BEGUN, ABSENT, ...SHAPE_LINES])];
+export const AFTER_LINES = [...new Set([...Object.values(AFTER).flatMap((a) => [...a.points.flatMap((p) => [p.good, p.next].filter(Boolean)), a.more]), BEGUN, ABSENT, ...SHAPE_LINES])];

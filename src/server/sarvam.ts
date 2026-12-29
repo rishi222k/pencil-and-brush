@@ -327,8 +327,8 @@ export async function lookAtParts(b: { seen: string; paper: string; drawing: Dra
   const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null));
   const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "started", "not_there", "different"];
   const step = b.drawing.stages.indexOf(b.stage), skill = TECHNIQUE[b.drawing.id]?.[step]; // not every lesson has these
-  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", ...(skill ? ["technique"] : [])],
-    properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])),
+  const schema = { type: "object", additionalProperties: false, required: ["paper", "view", ...keys, "enough", ...(skill ? ["technique"] : [])],
+    properties: { paper: { type: "string", enum: ["whole", "part", "none"] }, view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])),
       enough: { type: "boolean" }, ...(skill && { technique: { type: "string", enum: choices(skill) } }) } };
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "gemma4", temperature: 0.1, max_tokens: 250,
@@ -336,7 +336,8 @@ export async function lookAtParts(b: { seen: string; paper: string; drawing: Dra
     messages: [{ role: "user", content: [
       { type: "text", text: `Someone is sketching ${b.drawing.subject} on paper, one step at a time. Image 1 is the picture they follow. Its dark lines belong to this step, and its pale lines are from earlier steps. Image 2 is a photo of their paper from a camera that may be at any angle, on any table. Look only at pencil lines on the paper. Ignore the table, cloth, pens and shadows.${b.grid ? GRID : ""}
 This step: "${b.stage.say}"
-First, view: "covered" if something hides the drawing or the paper is not in the photo, "nothing_yet" if the paper is empty, otherwise "clear".
+First, paper: look only at image 2, because image 1 is always white. "none" if it shows a bare table, or a table with other things on it, and no sheet of paper. "part" if only some of the sheet can be seen, "whole" if all of it can be seen or the paper fills the photo. A table can be pale too: it has a grain, seams or a colour, and no edge of a sheet lying on it.
+Then view: "covered" if something hides the drawing or the paper is not in the photo, "nothing_yet" if the paper is empty, otherwise "clear".
 Then look at the photo for each part of this step, one at a time:
 ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
 For each part say "there" if it is drawn all the way, "started" if only some of it is drawn so far, such as a line that does not go all the way round yet, or an area that is outlined or only partly filled with pencil and still has bare paper in it, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
@@ -347,7 +348,7 @@ ${skill ? compareTechnique(skill) : ""}` },
   }, 8000);
   try {
     const o = JSON.parse(r.choices[0].message.content.replace(/^```(?:json)?|```$/g, "").trim()) as Record<string, unknown>, found = keys.map((k) => o[k]) as string[];
-    const quality = o.technique;
+    const quality = o.technique; if (o.paper === "none") o.view = "covered"; // asked on its own, because a bare table is often "clear" to it
     if (typeof o.view !== "string" || !LOOK.properties.view.enum.includes(o.view) || typeof o.enough !== "boolean"
       || (skill && (typeof quality !== "string" || !choices(skill).includes(quality))) || found.some(f => typeof f !== "string" || !states.includes(f))) throw new Error("shape");
     const clear = o.view === "clear", sure = near && clear && found.every((f, i) => i === b.near!.part || f === "there") ? await near.look().catch(() => null) : null; if (sure) found[b.near!.part] = sure;

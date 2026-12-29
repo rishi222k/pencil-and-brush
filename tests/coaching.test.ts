@@ -177,5 +177,7 @@ it("only points at a located part, and maps the mark back to each camera orienta
 it("keeps interruptions out of echo suppression and understands short Hinglish requests", () => {
   expect(isEcho("wait draw a circle", "Draw a circle")).toBe(false);
   for (const words of ["Ruko", "hold on!", "एक सेकंड", "please wait"]) expect(meaning(words, "next", { next: 1 }, 1).wants).toBe("wait");
+  for (const words of ["Stop. Stop. Hold on.", "wait, wait", "Stop, stop, please!", "रुको, रुको", "ruko ruko zara"]) expect(meaning(words, "question", { question: 1 }, 1).wants).toBe("wait");
+  for (const words of ["Where do I stop?", "Wait, is this right?", "Should I stop the line here?"]) expect(meaning(words, "question", { question: 1 }, 1).wants).not.toBe("wait");
   for (const words of ["ye sahi hai?", "ab kaisi lag rahi hai", "check karo"]) expect(meaning(words, "question", { question: 1 }, 1).wants).toBe("check");
 });
