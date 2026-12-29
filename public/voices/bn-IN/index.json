@@ -179,9 +179,9 @@
   "said": "একটা হালকা plus আঁকো, চওড়া আর নিচু। মাথাগুলো জুড়ে একটা diamond করো। নিচে তিনটে line দাও, ওগুলোও জুড়ে দাও।",
   "file": "2150a0350ebe.mp3"
  },
- "The light comes from the upper left. Leave the top white. Shade the left side light grey.": {
-  "said": "Light আসছে ওপরের left থেকে। ওপরটা white রেখে দাও। Left side-এ হালকা grey দাও।",
-  "file": "cfb3699bdbc5.mp3"
+ "Rub out the plus. The light comes from the upper left. Leave the top white. Shade the left side light grey.": {
+  "said": "plus-টা মুছে ফেলো। Light আসছে ওপরের left থেকে। ওপরটা white রেখে দাও। Left side-এ হালকা grey দাও।",
+  "file": "00e842549f3d.mp3"
  },
  "Now shade the right side, much darker. Keep the edge between the two sides sharp.": {
   "said": "এবার right side-এ shade করো, অনেক বেশি dark করে। দুটো side-এর মাঝের edge-টা sharp রেখো।",
@@ -203,9 +203,9 @@
   "said": "একটা হালকা plus আঁকো। এবার একটা বড় circle আঁকো, যেটা চারটে মাথাই ছোঁয়। Right দিকে shadow-র জন্য জায়গা রেখো।",
   "file": "53b54ff309b9.mp3"
  },
- "The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.": {
-  "said": "Light আসছে ওপরের left থেকে। নিচে right-এ হালকা grey দাও, মোটা চাঁদের মতো।",
-  "file": "c911d2f7f567.mp3"
+ "Rub out the plus. The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.": {
+  "said": "plus-টা মুছে ফেলো। Light আসছে ওপরের left থেকে। নিচে right-এ হালকা grey দাও, মোটা চাঁদের মতো।",
+  "file": "683ade62ec38.mp3"
  },
  "Now make it round. Add soft layers, lighter each time. Leave one spot white.": {
   "said": "এবার এটাকে round করো। Soft layer দাও, প্রতিবার আরও হালকা। একটা জায়গা white রেখো।",
@@ -267,9 +267,9 @@
   "said": "এবার আসল outline, একটু dark করে। ছোট ছোট সোজা stroke দাও। প্রতিটা joint-এ একটা corner দাও।",
   "file": "e24fb8a4ac2f.mp3"
  },
- "Last step. Draw the creases, and the big lines in the palm. Then shade the right side with quick strokes.": {
-  "said": "Last step। ভাঁজগুলো আঁকো, আর তালুর বড় line-গুলো। তারপর right side-এ quick stroke দিয়ে shade করো।",
-  "file": "d4c7381ace37.mp3"
+ "Last step. Rub out the box and the tubes. Draw the creases and the big palm lines. Then shade the right side with quick strokes.": {
+  "said": "Last step। box আর tubes মুছে ফেলো। ভাঁজগুলো আঁকো, আর তালুর বড় line-গুলো। তারপর right side-এ quick stroke দিয়ে shade করো।",
+  "file": "0fdcffde7f4b.mp3"
  },
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
   "said": "এই তো হাত, যেটা সবার কাছেই কঠিন লাগে। পরের বার, নিজের হাতটা আঁকো।",
@@ -295,9 +295,9 @@
   "said": "এবার আসল outline, একটু dark করে। লম্বা সোজা stroke দাও। Hips আর হাঁটুতে একটা corner দাও।",
   "file": "51e07a684747.mp3"
  },
- "Last step. Shade the right side of the body with quick strokes. Add a few folds, and a shadow under the foot.": {
-  "said": "Last step। Body-র right side-এ quick stroke দিয়ে shade করো। কয়েকটা ভাঁজ দাও, আর পায়ের নিচে একটা shadow।",
-  "file": "911e6fae28fe.mp3"
+ "Last step. Rub out the tubes and circles. Shade the right side with quick strokes. Add a few folds, and a shadow under the foot.": {
+  "said": "Last step। tubes আর circles মুছে ফেলো। Body-র right side-এ quick stroke দিয়ে shade করো। কয়েকটা ভাঁজ দাও, আর পায়ের নিচে একটা shadow।",
+  "file": "d06b1aebbcd7.mp3"
  },
  "A whole body, and it moves. Hold it up and look at it from a little further away.": {
   "said": "পুরো একটা body, আর মনে হচ্ছে সত্যি নাচছে। এবার তুলে ধরে একটু দূর থেকে দেখো।",
@@ -315,9 +315,9 @@
   "said": "এবার দুটো circle-এর বাইরে দিয়ে একটা outline আঁকো। Neck-এর কাছে ভেতরের দিকে বাঁকাও। ওপরে একটা ছোট stem দাও।",
   "file": "ee7614956ecd.mp3"
  },
- "Time to shade. The light comes from the upper left. Put a light grey on the right side, and on the table.": {
-  "said": "এবার shading। Light আসছে ওপরের left থেকে। Right side-এ হালকা grey দাও, আর table-এও।",
-  "file": "bddd9ca5bb78.mp3"
+ "Rub out the two circles. Time to shade. The light comes from the upper left. Put a light grey on the right side, and on the table.": {
+  "said": "দুটো circle মুছে ফেলো। এবার shading। Light আসছে ওপরের left থেকে। Right side-এ হালকা grey দাও, আর table-এও।",
+  "file": "04628449ad41.mp3"
  },
  "Now make it round. Bring the grey across in soft layers, lighter each time. Leave one spot white.": {
   "said": "এবার এটাকে round করো। Grey-টা soft layer দিয়ে এগিয়ে নাও, প্রতিবার আরও হালকা। একটা জায়গা white রেখো।",
@@ -343,9 +343,9 @@
   "said": "এবার আসল edge। Leaf shape-টা ধরে চলো। কয়েকটা পাতলা gap কাটো, আসল feather-এর মতো।",
   "file": "393e501e3d3f.mp3"
  },
- "Fill it with quick strokes. Start at the middle line, sweep out to the edge, and lift off.": {
-  "said": "Quick stroke দিয়ে ভরে দাও। মাঝের line থেকে শুরু করো, edge পর্যন্ত টানো, আর pencil তুলে নাও।",
-  "file": "1a16bb03a734.mp3"
+ "Rub out the leaf shape. Fill the feather with quick strokes. Start at the middle line, sweep out to the edge, and lift off.": {
+  "said": "পাতার shape-টা মুছে ফেলো। এবার feather-এ জলদি জলদি stroke দাও। মাঝের line থেকে শুরু করে edge পর্যন্ত টেনে তুলে নাও।",
+  "file": "c1529d4db817.mp3"
  },
  "Add a second layer. Use short strokes, close to the middle line. It should get darker there.": {
   "said": "আরেকটা layer দাও। ছোট ছোট stroke, মাঝের line-এর কাছে। ওখানটা আরও dark হবে।",
@@ -371,9 +371,9 @@
   "said": "এবার ওই shape-গুলোর ওপর আসল outline-টা আঁকো। Tip-এর কাছে কয়েকটা তেরছা line দাও, ring-গুলোর জন্য।",
   "file": "bd84cfb7210c.mp3"
  },
- "Next, the ribs. Draw curved lines down the shell. Bend them with its shape.": {
-  "said": "এবার ribs। Shell-এর ওপর থেকে নিচে curved line আঁকো। Shape-টার সাথে সাথে বাঁকাও।",
-  "file": "0d8a916a69ac.mp3"
+ "Rub out the first shapes. Next, the ribs. Draw curved lines down the shell. Bend them with its shape.": {
+  "said": "প্রথম shapes গুলো মুছে ফেলো। এবার ribs। Shell-এর ওপর থেকে নিচে curved line আঁকো। Shape-টার সাথে সাথে বাঁকাও।",
+  "file": "664d69f4cb1d.mp3"
  },
  "Time to shade. Put a light grey on the lower right, inside the opening, and on the table.": {
   "said": "এবার shading। নিচে right-এ হালকা grey দাও, opening-এর ভেতরেও, আর table-এও।",
