@@ -17,7 +17,7 @@ vi.mock("@/lib/prices", () => ({ CALL: { step: 0.15, notice: 0.15, sure: 0.15 },
 // The open connection, with a stand-in for Sarvam. It proves what we send and when we stop, not how well the real models do.
 let follow = 0, retellFails = false, part = 0, about = 0, boxes: object[] = [], busy = 0, differ = "clear", slowBoxes = 0; const seen = "The right ear is lower. Raise it.";
 let observation = seen, view = "whole";
-let setup: object = {}, mouths = 0, open = 0, tongue = "", speak = "", speakSure = 0.92, wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
+let forUs: number | undefined; let setup: object = {}, mouths = 0, open = 0, tongue = "", speak = "", speakSure = 0.92, wants = "question", think = 0, sarvam: Server, ours: WebSocketServer, asked: { path: string; key: unknown; body: Record<string, never> & { messages: { content: string }[]; state: Record<string, string> } }[] = [], voiced: string[] = [], says = ["On the right, ", "just under ", "the nose."], asks: string[] = [], heard: (string | number)[] = [], fail = 0, slow = 0, left = Infinity, bill: number[] = [], ears: WebSocket | null = null;
 /** The English ears that listen along in a lesson in another language. */
 let main = "other", along: import("ws").WebSocket | undefined, bySound = "";
 const port = (s: Server | WebSocketServer) => (s.address() as { port: number }).port, wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
@@ -27,7 +27,7 @@ beforeAll(async () => {
     let b = ""; q.on("data", (d) => (b += d)).on("end", async () => {
       asked.push({ path: q.url!, key: q.headers["api-subscription-key"], body: JSON.parse(b) });
       if (q.url === "/v2/systemone") await wait(think);
-      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(speak && { speak: { choice: speak, probabilities: { [speak]: speakSure, no: speak === "no" ? speakSure : 0.02 } } }), ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, part: { noul: part }, follow: { noul: follow }, about: { noul: about }, wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
+      if (q.url === "/v2/systemone") return r.end(JSON.stringify({ answers: { ...(speak && { speak: { choice: speak, probabilities: { [speak]: speakSure, no: speak === "no" ? speakSure : 0.02 } } }), ...(tongue && { tongue: { choice: tongue, probabilities: { [tongue]: 0.95 } } }), done: { noul: 0.9 }, part: { noul: part }, follow: { noul: follow }, about: { noul: about }, ...(forUs !== undefined && { ours: { noul: forUs } }), wants: { choice: wants, probabilities: { [wants]: 0.8 } } } }));
       if (b.includes("tight boxes")) { const box = boxes[b.includes("apart from the one they ask about") ? 1 : 0]; await wait(slowBoxes); if (!box) r.statusCode = 500; return r.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(box ?? {}) } }] })); }
       if (retellFails && b.includes("This is what to tell them")) { r.statusCode = 500; return r.end("{}"); }
       if (b.includes("This is what to tell them")) return r.end(JSON.stringify({ choices: [{ message: { content: "इसे double बड़ा बनाओ।" } }] }));
@@ -54,7 +54,7 @@ beforeEach(() => {
   const clock = vi.spyOn(Date, "now").mockImplementation(() => realTime() + offset);
   return () => clock.mockRestore();
 });
-beforeEach(() => { bySound = ""; retellFails = false; view = "whole"; observation = seen; follow = part = about = slowBoxes = busy = 0; boxes = []; differ = "clear"; asked = []; voiced = []; asks = []; says = ["On the right, ", "just under ", "the nose."]; heard = []; slow = 0; fail = 0; left = Infinity; bill = []; });
+beforeEach(() => { forUs = undefined; bySound = ""; retellFails = false; view = "whole"; observation = seen; follow = part = about = slowBoxes = busy = 0; boxes = []; differ = "clear"; asked = []; voiced = []; asks = []; says = ["On the right, ", "just under ", "the nose."]; heard = []; slow = 0; fail = 0; left = Infinity; bill = []; });
 async function call(way = "/") {
   main = way.startsWith("/en") ? "en-IN" : "other";
   const w = new WebSocket(`ws://127.0.0.1:${port(ours)}${way}`), got: Down[] = [], sound: number[] = [], raw: string[] = [], order: string[] = []; w.on("message", (d, bin) => { order.push(bin ? "sound" : JSON.parse(String(d)).t); if (bin) sound.push((d as Buffer).length); else { raw.push(String(d)); got.push(JSON.parse(String(d))); } });
@@ -232,6 +232,16 @@ test("Hindi spoken to someone else in the room does not change the language, and
   tongue = "english"; expect(await judge("Where on the page do I start with the small oval, tell me in Hindi")).toMatchObject({ lang: "hi-IN", wants: "question" }); // a real question gets its answer, in Hindi
   tongue = "hindi"; wants = "next"; c.got.length = 0; expect(await judge("अगला step English में")).toMatchObject({ lang: "en-IN", wants: "next" });
   tongue = ""; wants = "question"; c.w.close();
+});
+test("talk in the room gets no answer, moves no step and changes no language, but the same words said to the app do", async () => {
+  const c = await call("/en"), judge = async (id: string) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1 }); return c.until("judged"); };
+  for (const said of ["next", "back", "question"]) {
+    wants = said; tongue = "hindi"; forUs = 0.1; const other = await judge("peeche chalte hain, gaadi wahan hai"); expect(other).toMatchObject({ wants: "nothing" }); expect(other).not.toHaveProperty("lang");
+    forUs = 0.8; expect(await judge("achha to ab ye wala karein")).toMatchObject({ wants: said });
+  }
+  // A clear "wait" is heard even when it is not sure who it was for: stopping is never wrong. And asking for a language by name always works.
+  wants = "wait"; tongue = ""; forUs = 0.1; expect(await judge("ruko ek minute")).toMatchObject({ wants: "wait" }); wants = "nothing"; expect(await judge("please speak in English")).toMatchObject({ lang: "en-IN" });
+  wants = "question"; tongue = ""; c.w.close();
 });
 /** Says something out loud in a lesson that is not in English. Its own ears write `own`, the English ones `sound`. */
 const aloud = async (c: Awaited<ReturnType<typeof call>>, own: string, sound: string) => { bySound = sound; c.got.length = 0; c.send({ t: "start" }); c.send({ t: "pause" }); await wait(20); ears!.send(JSON.stringify({ event: "transcript.final", text: own })); await wait(20); c.got.length = 0; c.send({ t: "judge", id: own, lesson: "shell", step: 1 }); return c.until("judged"); };

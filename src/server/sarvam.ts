@@ -1,4 +1,5 @@
 // Every call to Sarvam lives here, so it is easy to see what the app depends on.
+import { zoomed } from "./zoom";
 import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import { PHOTO } from "@/lib/camera";
@@ -326,7 +327,7 @@ async function closer(paper: string, near: Near, drawing: Drawing) {
 /** While someone is drawing, their hand hides what is missing, and the model fills the gap from the picture they follow. So it also says whether a hand is there. */
 const HAND = `is there bare paper to see all the way round the drawing in image 2? "over" if a real hand or a held pencil reaches the drawing, so there is no bare paper between them. "beside" if a hand is in the photo and there is bare paper between it and the drawing. "none" if there is no real hand.`;
 export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[]; near?: Near; grid?: boolean }): Promise<Parts> {
-  const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null));
+  const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null)), paper = await zoomed(near?.small ?? b.paper);
   const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "started", "not_there", "different"];
   const step = b.drawing.stages.indexOf(b.stage), skill = TECHNIQUE[b.drawing.id]?.[step]; // not every lesson has these
   const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", ...(skill ? ["technique"] : []), "hand"],
@@ -344,7 +345,7 @@ ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
 For each part say "there" if it is drawn all the way, "started" if only some of it is drawn so far, such as a line that does not go all the way round yet, or an area that is outlined or only partly filled with pencil and still has bare paper in it, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
 - enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${KIND} A part that is not there at all is not enough.
 ${skill ? compareTechnique(skill) + "\n" : ""}- hand: ${HAND}` },
-      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: near?.small ?? b.paper } },
+      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: paper } },
     ] }],
   }, 8000);
   try {
