@@ -4,6 +4,8 @@
 
 /* Small phones, where the browser's own bars leave little height. The drawing needs the room more than the words do. */
 @custom-variant short (@media (max-height: 44rem) and (max-width: 47.99rem));
+/* A phone turned sideways, as on the drawing screen. Wide, but with very little height. */
+@custom-variant low (@media (min-width: 48rem) and (max-height: 31rem) and (orientation: landscape));
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
