@@ -27,8 +27,8 @@ describe("going on by itself", () => {
   });
   it("answers a question before it goes on, however long it takes to work out what they meant", () => {
     for (const [sure, meaning] of [[0.6, 400], [0.95, 1300], [0.95, 3000]]) for (const [steps, from] of [[2, 1], [3, 0]]) {
-      const r = run({ steps, from, sure, meaning, page: (_, n) => n === from ? there : {}, facts: [[3000, (s) => s.tell({ t: "changed" })], [9400, (_, ask) => ask("Can I make the shadow darker here")]], ms: 30_000 }), went = r.over || r.moves[0];
-      expect(r.heard).toContain("answer"); expect(went).toBeGreaterThan(9400 + 900 + 300 + meaning + 700 + 2500);
+      const r = run({ steps, from, sure, meaning, page: (_, n) => n === from ? there : {}, facts: [[3000, (s) => s.tell({ t: "changed" })], [7000, (_, ask) => ask("Can I make the shadow darker here")]], ms: 30_000 }), went = r.over || r.moves[0];
+      expect(r.heard).toContain("answer"); expect(went).toBeGreaterThan(7000 + 900 + 300 + meaning + 700 + 2500);
     }
   });
   it("still answers when they draw on before its first sound, and a tip nobody heard is not held against them", () => {
@@ -80,7 +80,7 @@ describe("a photo finds a step that nobody has drawn", () => {
   it("it waits for a new mark, and then goes on as soon as before", () => {
     expect(at([], 40_000)).toMatchObject({ step: 1, told: [] }); // not a word about it either
     const r = at(mark(20_000)); expect(r.moves[0]).toBeGreaterThan(23_300); expect(r.moves[0]).toBeLessThan(34_000);
-    const before = r.looks.filter((l) => l.at < 23_300).length, after = r.looks.filter((l) => l.at >= 23_300 && l.at < r.moves[0]).length; expect(before).toBeGreaterThan(1); expect(after).toBeGreaterThan(1); // two photos of the new page, whatever the old ones showed
+    const before = r.looks.filter((l) => l.at < 23_000).length, after = r.looks.filter((l) => l.at >= 23_000 && l.at < r.moves[0]).length; /* the hand stopped at 23_000 */ expect(before).toBeGreaterThan(1); expect(after).toBeGreaterThan(1); // two photos of the new page, whatever the old ones showed
   });
   it("someone who drew ahead still goes on: after a while, or at once when they say so", () => {
     const r = at(); expect(r.moves[0]).toBeGreaterThan(45_000); expect(r.moves[0]).toBeLessThan(55_000);

@@ -96,6 +96,29 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
     { ask: "there are curved lashes along the upper lid that get thinner at the tip", good: "Your lashes curve, and get thin at the tip.", next: "The lashes are thick at the ends. Flick each one quickly, and lift off." },
   ] },
 };
+/** How a page looks when a point is not so, in the same order as the points. A second model only says which of the two fits the page better. That catches what the first one got wrong, such as calling a shaded palm empty. */
+export const SLIPS: Record<string, string[]> = {
+  lines: ["the slanted lines in the top row lean in many different directions", "the lines are made of many short scratchy pieces", "most of the circles are open or far from round", "the ovals in the bottom row lean different ways or have very different sizes", "there is no row of S-shaped curves"],
+  shapes: ["the box at the upper left looks flat, without a top", "the bottom of the cylinder is a straight, flat line", "the two sides of the cone miss each other at the top", "the pyramid is one flat triangle, without an edge down its front", "the bottom of the cone is open"],
+  perspective: ["many of the light lines from the squares miss the dot or run side by side", "the lower boxes show only a flat front", "one or more of the three squares is missing", "the long line clearly slopes"],
+  shades: ["the last box in the row is only grey", "two or more of the four boxes have about the same shade", "there is no shaded strip under the boxes, or it jumps suddenly from light to dark", "the second or the third box has big gaps of bare paper in it, or is empty"],
+  box: ["it looks like a flat square, without a top and two sides", "the left and the right side are about the same grey, or both are white", "there is no shadow on the table, or it does not touch the box", "the sides are bare paper, or the shading runs far over the edges"],
+  ball: ["the ball is one even grey, or bare paper", "there is no dark shadow on the table under the ball", "there is no bright white spot on the ball, or the whole ball is white", "the ball is clearly squashed or lopsided", "the grey is scratchy, with gaps of bare paper in it"],
+  heads: ["one or more of the heads has no jaw or no neck", "the three heads all look the same way", "the heads are flat circles, without a side", "the outline of the jaw is one round curve, or there is no jaw", "the heads are only outlines, without any grey"],
+  hand: ["a finger or the thumb is missing", "the fingers all reach about the same height", "the thumb grows out of the upper part of the palm, next to the fingers, or there is no thumb", "the palm is bare paper and the fingers have no lines across them"],
+  body: ["the body is stiff and straight", "an arm or a leg is missing", "the head is large compared to the body", "the arms and legs are the same width all along, or only single lines", "there is no shadow on the floor"],
+  pear: ["the pear is about as wide at the top as at the bottom, without a neck", "the pear is one even grey, or bare paper", "there is no dark shadow under the pear", "there is no bright white spot on the pear, or the whole pear is white", "the grey is scratchy, with gaps of bare paper in it"],
+  feather: ["the middle line is shaky or bent in several places", "the strokes go straight out from the middle line, or there are none", "the feather has no dark stripes across it", "the feather is just as light near the middle line as at the outer edge", "the outer edge is smooth all the way round, without gaps"],
+  shell: ["the body is small compared to the tip, or there is no pointed tip", "the inside of the opening is light", "both sides of the body are about the same grey, or bare paper", "there are no curved lines on the round body, or they are straight", "there are no lines across the pointed top"],
+  eye: ["the whole big circle can be seen, with its top below the upper lid", "the small circle in the centre is light or empty", "there is no patch of white paper beside the pupil", "the skin around the eye is bare paper, or its shading stops at a hard edge", "there are no lashes, or they are thick at the ends"],
+};
+/**
+ * Two models looked at the finished page. The first says yes, partly, no or absent, and often misses pencil on paper. The second says how sure it is that a point is not so, from 0 to 1.
+ * When the second is sure, it counts. In between, the first may still praise, and a fault it saw is only a weak one.
+ */
+export function agreed(found: string[], slips: number[] | null): string[] {
+  return !slips ? found : found.map((f, i) => (slips[i] <= 0.35 ? "yes" : slips[i] >= 0.6 ? (f === "absent" ? f : "no") : f === "yes" ? f : "partly"));
+}
 /** Said first when none of it is there yet. It is still true, and still a beginning. */
 export const BEGUN = "Your drawing is on paper now, and that's a real start.";
 /** `match`: a rough guess at how close it is to the picture, from 0 to 100 in tens. Null when there is too little to go by, and then nobody hears a number. */

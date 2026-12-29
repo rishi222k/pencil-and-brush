@@ -1,4 +1,5 @@
 // Every call to Sarvam lives here, so it is easy to see what the app depends on.
+import { zoomed } from "./zoom";
 import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import { PHOTO } from "@/lib/camera";
@@ -186,7 +187,7 @@ Return JSON:
   } catch { throw new HttpError(502, "The answer could not be read"); }
 }
 
-export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string; technique?: "working" | "adjust" };
+export type Parts = { view: Look["view"]; there: boolean; done: number; off: string | null; /** What is still to do, such as "add 1", and which part of the step the note is about. */ need: string | null; part: number | null; note: string; technique?: "working" | "adjust"; /** Their hand lies over the drawing. */ hand?: boolean };
 const SAW = ["yes", "partly", "no", "absent"];
 /**
  * A look at the finished page. The model only answers a few plain questions about it, and never words anything itself.
@@ -323,13 +324,15 @@ async function closer(paper: string, near: Near, drawing: Drawing) {
  * The model picks observations. Code keeps a useful refinement separate from whether the step is done.
  * `near` is a part too small to see from there, so it gets a closer look. If that fails, the first answer stands.
  */
+/** While someone is drawing, their hand hides what is missing, and the model fills the gap from the picture they follow. So it also says whether a hand is there. */
+const HAND = `is there bare paper to see all the way round the drawing in image 2? "over" if a real hand or a held pencil reaches the drawing, so there is no bare paper between them. "beside" if a hand is in the photo and there is bare paper between it and the drawing. "none" if there is no real hand.`;
 export async function lookAtParts(b: { seen: string; paper: string; drawing: Drawing; stage: Stage; parts: string[]; near?: Near; grid?: boolean }): Promise<Parts> {
-  const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null));
+  const near = b.near && (await closer(b.paper, b.near, b.drawing).catch(() => null)), paper = await zoomed(near?.small ?? b.paper);
   const keys = b.parts.map((_, i) => `part${i + 1}`), states = ["there", "started", "not_there", "different"];
   const step = b.drawing.stages.indexOf(b.stage), skill = TECHNIQUE[b.drawing.id]?.[step]; // not every lesson has these
-  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", ...(skill ? ["technique"] : [])],
+  const schema = { type: "object", additionalProperties: false, required: ["view", ...keys, "enough", ...(skill ? ["technique"] : []), "hand"],
     properties: { view: LOOK.properties.view, ...Object.fromEntries(keys.map((k) => [k, { type: "string", enum: states }])),
-      enough: { type: "boolean" }, ...(skill && { technique: { type: "string", enum: choices(skill) } }) } };
+      enough: { type: "boolean" }, ...(skill && { technique: { type: "string", enum: choices(skill) } }), hand: { type: "string", enum: ["none", "beside", "over"] } } };
   const r = await call<{ choices: { message: { content: string } }[] }>("/v2/chat/completions", {
     model: "gemma4", temperature: 0.1, max_tokens: 250,
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema } },
@@ -341,8 +344,8 @@ Then look at the photo for each part of this step, one at a time:
 ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}
 For each part say "there" if it is drawn all the way, "started" if only some of it is drawn so far, such as a line that does not go all the way round yet, or an area that is outlined or only partly filled with pencil and still has bare paper in it, "not_there" if you cannot find it on the paper, or "different" if it is drawn but in a clearly different place or with a clearly different shape from image 1. Hand-drawn wobble, size, slant and ends that are a little long or short are all fine: that is "there". Never guess that a part is drawn because it is in image 1.
 - enough: true if a friendly person beside them would say this step is on the paper and they can go on. ${KIND} A part that is not there at all is not enough.
-${skill ? compareTechnique(skill) : ""}` },
-      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: near?.small ?? b.paper } },
+${skill ? compareTechnique(skill) + "\n" : ""}- hand: ${HAND}` },
+      { type: "image_url", image_url: { url: b.seen } }, { type: "image_url", image_url: { url: paper } },
     ] }],
   }, 8000);
   try {
@@ -354,7 +357,7 @@ ${skill ? compareTechnique(skill) : ""}` },
     const off = found.indexOf("different"), all = found.every((f) => f === "there");
     const there = clear && !found.includes("not_there") && !found.includes("started") && (o.enough === true || sure === "there" || (!b.stage.tidy && all)); // a step that is only lines is done when every line is there. Shading can be there and still too light
     const done = found.reduce((n, f) => n + (f === "not_there" ? 0 : f === "started" ? 0.5 : 1), 0) / found.length;
-    const base = { view: o.view as Look["view"], there, done, off: null, need: null, part: null };
+    const base = { view: o.view as Look["view"], there, done, off: null, need: null, part: null, ...(o.hand === "over" && { hand: true }) };
     if (!clear) return { ...base, note: "" };
     // A missing part (including a close-up finding) takes priority over polish.
     if (skill && (all || there)) {
