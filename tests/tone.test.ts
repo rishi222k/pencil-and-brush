@@ -6,7 +6,7 @@ const langs = Object.keys(LANGUAGES) as Lang[], ask = (lang: Lang) => answering(
 it("every language has its own examples of how a friend answers, so none of them falls back to reciting the step", () => {
   const seen = new Set<string>();
   for (const lang of langs) for (const said of [ask(lang), retell("Close the circle.", LANGUAGE[lang], lang), regarding({ subject: "a ball", asks: "?", language: LANGUAGE[lang], lang })]) {
-    const own = said.split("This is how you sound.")[1]; expect(own, lang).toBeTruthy(); expect(own.match(/" → "/g), lang).toHaveLength(4); expect(own).toContain("never mention a cup"); seen.add(own.split("\n")[0]);
+    const own = said.split("This is how you sound.")[1]; expect(own, lang).toBeTruthy(); expect(own.match(/" → "/g), lang).toHaveLength(4); expect(own).toContain("never mention a cup"); seen.add(own.split(/\n| They speak /)[0]);
   }
   expect(seen.size).toBe(langs.length);
 });
