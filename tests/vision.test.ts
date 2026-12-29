@@ -119,6 +119,13 @@ describe("a vision model leads", () => {
     const what = (need: string, loose: number[] = [0]) => play((_, step) => (step ? {} : { done: 0.5, need, note: "Darker on the right." }), [], 90_000, loose);
     const shade = what("more 0"); expect(notes(shade)).toEqual(["Darker on the right."]); expect(shade.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]); expect(what("add 1").m.step).toBe(0);
   });
+  it("told that a part has another shape, and nobody has touched it since: it never calls that good, not even when they ask again. Once they have had a go at it, it goes on", () => {
+    const wrong = { done: 1, off: "the S curves", note: "Each one bends both ways, like an S." }, page = (more: Exclude<Sees, string> = {}) => (_: number, step: number): Sees => (step ? {} : { ...wrong, ...more }), drew: [number, Fact] = [3000, { t: "changed" }];
+    for (const more of [{}, { remark: { about: "shape", tip: wrong.note, claim: "sealed", good: "" } }] as Exclude<Sees, string>[]) { const r = play(page(more), [drew], 90_000); expect(notes(r)).toEqual([wrong.note]); expect(r.clips.map((c) => c.what)).toEqual(["step"]); expect(r.m.step).toBe(0); }
+    const asks = play(page(), [drew, ...ask(8000), ...ask(30_000)], 60_000); expect(notes(asks)).toEqual([wrong.note, wrong.note, wrong.note]); /* once by itself, and twice because they asked */ expect(asks.clips.map((c) => c.what)).not.toContain("fine");
+    expect(play(page(), [drew, ...ask(8000), [16_000, { t: "changed" }]], 60_000).m.step).toBe(1);
+    expect(play(page(), [drew, ...ask(8000)], 60_000, [0]).m.step).toBe(1); // in shading it is still theirs to judge
+  });
   it("cut off before they heard what to draw: it answers, and then says it again, once", () => {
     const empty = () => ({ view: "nothing_yet" as const, done: 0 }), asks = (on: number, left: number, wants: "question" | "wait" | "next" = "question"): [number, Fact][] => [[on, { t: "voice", on: true, left }], [on + 700, { t: "voice", on: false }], [on + 900, { t: "meant", wants, words: "which side?" }]];
     const what = (facts: [number, Fact][]) => play(empty, facts, 15_000).clips; expect(what(asks(800, 6)).map((c) => c.what)).toEqual(["step", "step"]); expect(what(asks(800, 6))[1].at).toBe(800 + 900 + 2000);

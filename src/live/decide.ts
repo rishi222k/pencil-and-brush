@@ -163,6 +163,8 @@ function heeded(m: Mind, g: Glance) {
   const left = g.off ?? g.need ?? "shading"; if (g.view !== "clear" || g.done < (m.loose.includes(m.step) ? 0.1 : 0.5) || left.startsWith("add")) return false;
   // Half a circle that nobody has touched since is not done, and "that looks good" would not be true. If they add to it, they get time, and a new look.
   if (!g.off && !m.loose.includes(m.step) && m.advisedAt >= 0 && (m.changedAt === null || m.changedAt < m.advisedAt || m.now - m.changedAt < RULES.attempt || g.at < m.changedAt)) return false;
+  // The same goes for a part in another shape or place. A phone in the hand can look like a change, so here any change since we told them is enough.
+  if (g.off && !m.loose.includes(m.step) && (m.changedAt ?? -1) < Math.max(m.advisedAt, m.open?.at ?? -1)) return false;
   return m.told.includes(left) || (!!g.off && SPOTS.some((x) => m.told.includes(x)));
 }
 /** "Is this right?" The page has been watched all along, so the answer is already known. If a hand hides it, or we cannot tell yet, we say so and never guess. */
@@ -363,7 +365,7 @@ function alone(m: Mind): [Mind, Act[]] {
   if (quiet && m.light && !m.lamp && !m.lit && g?.view === "clear" && !g.there && m.same >= 2 && since >= RULES.breath) return say({ ...m, lamp: true }, m.light);
   if (quiet && !m.light && g?.view === "clear" && !m.kind && worth(m) && over && since >= RULES.breath && m.now - m.begunAt >= RULES.settle) return utter(mention(m), m.hint!.tip);
   // If something never stops moving, such as light on a shiny pencil, waiting for a rest would mean never saying it. So the same thing seen often enough will do.
-  if (quiet && !m.kind && g?.off && m.same >= 2 && (still || m.same > 3) && !m.light && !m.loose.includes(m.step) && !m.told.includes(g.off) && !SPOTS.some((x) => m.told.includes(x)) && !pending(m) && !worth(m) && m.nudges < limit(m) && spaced(m) && since >= RULES.breath) return tell({ ...m, told: [...m.told, g.off, ...SPOTS], nudges: m.nudges + 1, nudgedAt: m.now }, g.note);
+  if (quiet && !m.kind && g?.off && m.same >= 2 && (still || m.same > 3) && !m.light && !m.loose.includes(m.step) && !m.told.includes(g.off) && !SPOTS.some((x) => m.told.includes(x)) && !pending(m) && !worth(m) && m.nudges < limit(m) && spaced(m) && since >= RULES.breath) return tell({ ...m, advisedAt: m.now, told: [...m.told, g.off, ...SPOTS], nudges: m.nudges + 1, nudgedAt: m.now }, g.note);
   // Some of the step is there, and the same thing is still to do. "add" can be said while they draw, in a short rest. "more" is about the part they are on, so it waits until they have stopped.
   if (quiet && (m.coaching !== "quiet" || !m.told.includes("reminded")) && !m.kind && g?.need && !g.off && g.done > 0 && m.same >= 2 && !m.light && !m.told.includes(g.need) && spaced(m) && since >= RULES.nudge && m.now - m.begunAt >= RULES.idle && (g.need.startsWith("add") ? still || m.same > 3 : rest)) return tell({ ...m, advisedAt: m.now, nudgedAt: m.now, told: [...m.told, g.need, "reminded"] }, g.note);
   // A settled page can be examined while they speak. All speech above still waits for quiet.
