@@ -20,7 +20,7 @@ export function Rows({ label, about, children, className }: { label?: string; ab
   );
 }
 /** One row, whether it is a button, a label or a list to choose from. What it is comes first, and how it is set is at the end. */
-export const ROW = "flex min-h-15 w-full items-center gap-3 px-4 py-2 text-left text-base leading-snug outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/4 disabled:opacity-50 [&>svg]:size-5 [&>svg]:shrink-0";
+export const ROW = "flex min-h-15 w-full items-center gap-[min(0.75rem,3.35vw)] px-[min(1rem,4.45vw)] py-2 text-left text-base leading-snug outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/4 disabled:opacity-50 [&>svg]:size-5 [&>svg]:shrink-0";
 /** How a row is set, at its end. */
 export const Set = ({ children }: { children: React.ReactNode }) => <span className="ml-auto shrink-0 pl-3 text-muted-foreground">{children}</span>;
 
