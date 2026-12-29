@@ -15,7 +15,7 @@ import { Logo } from "./logo";
 import { Glow } from "./glow";
 import { LanguageMenu } from "./language";
 import { Growing, Step } from "./step";
-import { Pill } from "./rows";
+import { Island, Pill, ROUND } from "./rows";
 
 const MARK: Record<Difficulty, [name: string, tint: string]> = { easy: ["Easy", "bg-light/12 text-thinks"], medium: ["Medium", "bg-live/14 text-you"], hard: ["Hard", "bg-plum/12 text-plum"] };
 
@@ -120,14 +120,13 @@ export function Home({ progress, lang, own, live, asks, onPick, onLang, onSetup,
   const goTo = (d: Drawing) => onPick(d, stepIn(progress, d)); // its card carries on too, so a tap there never loses their step
   return (
     <main className="mx-auto w-full max-w-md space-y-10 gutter-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl flat:max-w-4xl flat:space-y-8 flat:pt-4">
-      <header className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-1 gap-y-3">
         {/* In one line wherever the language leaves room for it, and in two where it doesn't. */}
-        <p className="flex flex-1 items-center gap-2 title-4 font-medium! max-md:text-[1.0625rem] max-md:leading-[1.1]"><Logo className="size-5.5 shrink-0 md:size-6" /><span>Pencil and&nbsp;Brush</span></p>
-        <div className="flex items-center rounded-full bg-card float">
+        <p className="flex flex-1 items-center gap-1.5 md:gap-2 title-4 font-medium! max-md:text-[1.0625rem] max-md:leading-[1.1]"><Logo className="size-5.5 shrink-0 md:size-6" /><span>Pencil and&nbsp;Brush</span></p>
+        <Island>
           <LanguageMenu lang={lang} own={own} onPick={onLang} />
-          <span aria-hidden className="h-5 w-px bg-foreground/12" />
-          <Button variant="ghost" size="icon" className="size-11 rounded-full" onClick={onSetup} aria-label="Settings"><Settings className="size-5" /></Button>
-        </div>
+          <Button variant="ghost" size="icon" className={ROUND} onClick={onSetup} aria-label="Settings"><Settings /></Button>
+        </Island>
       </header>
 
       <Wish progress={progress} lang={lang} live={live} asks={asks} onPick={goTo} />

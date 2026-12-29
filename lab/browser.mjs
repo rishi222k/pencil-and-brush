@@ -279,6 +279,16 @@ test("on an upright phone one button turns the whole drawing screen, and everyth
   }
 });
 
+test("everything to tap while drawing is at least 48 by 48, on the screen and 8 apart, also with larger letters", async t => {
+  for (const [view, letters] of [[{ width: 320, height: 568 }, 16], [{ width: 390, height: 844 }, 16], [{ width: 360, height: 640 }, 24], [{ width: 667, height: 375 }, 24]]) {
+    const { page } = await visit(t, view); await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await button(page, "Begin").click(); await atStep(page, 1); await page.addStyleTag({ content: `html { font-size: ${letters}px !important; }` }); await page.locator('main.lesson[data-front="drawing"]').waitFor(); await page.waitForTimeout(1000);
+    const wrong = await page.evaluate(() => { const all = [...document.querySelectorAll(".lesson button, .lesson [role=combobox]")].filter(e => e.offsetWidth && e.closest(".card")?.dataset.front !== "true").map(e => [e.getAttribute("aria-label") ?? e.textContent, e.getBoundingClientRect()]), out = [];
+      for (const [i, [n, r]] of all.entries()) { if (Math.min(r.width, r.height) < 47.5) out.push(`${n} is small`); if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push(`${n} is cut off`); for (const [m, q] of all.slice(i + 1)) if (Math.max(r.left - q.right, q.left - r.right, r.top - q.bottom, q.top - r.bottom) < 7.5) out.push(`${n} is too close to ${m}`); }
+      return all.length < 8 ? [`only ${all.length}`] : out; });
+    assert.deepEqual(wrong, [], `${view.width}×${view.height} at ${letters}px`);
+  }
+});
+
 /** Whole, on the screen, and what a tap there would reach. */
 const inReach = (page, name) => button(page, name).evaluate(b => { const r = b.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 && b.contains(at); });
 for (const view of [{ width: 360, height: 640 }, phone, laptop]) {
@@ -389,12 +399,10 @@ test("voice reconnect, Hindi script switch and English preserve the step", async
   speak("Speak Hindi");
   await page.locator('main[lang="hi-Latn-IN"]').waitFor();
   const toggle = page.getByRole("button", { name: /letters$/ });
-  await button(page, "More").click();
   await toggle.click();
   await page.locator('main[lang="hi-IN"]').waitFor();
   await page.waitForFunction(() => /[\u0900-\u097f]/.test(document.querySelector('h1[aria-live="polite"]').textContent));
   await toggle.click();
-  await page.keyboard.press("Escape");
   speak("Speak English");
   await page.locator('main[lang="en-IN"]').waitFor();
   await finish(page, 5);

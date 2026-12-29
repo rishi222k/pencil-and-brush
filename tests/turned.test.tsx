@@ -30,7 +30,7 @@ describe("turning the screen", () => {
 });
 
 test("the switch between letters is on the drawing in every language but English, and shows a letter of its own script", () => {
-  const seen = (l: Lang) => renderToStaticMarkup(<LettersSwitch small lang={l} />), scripts = new Set<string>(); expect(seen("en-IN")).toBe("");
+  const seen = (l: Lang) => renderToStaticMarkup(<LettersSwitch lang={l} />), scripts = new Set<string>(); expect(seen("en-IN")).toBe("");
   for (const l of Object.keys(LANGUAGES) as Lang[]) { if (l === "en-IN") continue; const page = seen(l), own = page.match(/>([^<A-Za-z]+)</)![1]; expect(page).toContain(`aria-label="${LANGUAGES[l]} letters"`); expect(page).toContain("Abc"); scripts.add(own); expect(LANGUAGES[l].codePointAt(0)! >> 7, l).toBe(own.codePointAt(0)! >> 7); }
   expect(scripts.size).toBe(9); // Hindi and Marathi share one
 });

@@ -58,5 +58,5 @@ export function usePlaces(ratio: number, turn: Turn) {
   return { main, stage, left, right, places };
 }
 
-/** The large words take the biggest of five sizes that fits their box, so the box never has to grow. How much fits depends on the script, so it is measured, not guessed. */
-export function fitWords(box: HTMLElement) { let i = 0; do box.dataset.size = String(i); while (box.scrollHeight > box.clientHeight + 1 && ++i < 5); }
+/** The large words take the biggest of six sizes that fits their box, so the box never has to grow. How much fits depends on the script, so it is measured, not guessed. */
+export function fitWords(box: HTMLElement) { let i = 0; do box.dataset.size = String(i); while (box.scrollHeight > box.clientHeight + 1 && ++i < 6); }

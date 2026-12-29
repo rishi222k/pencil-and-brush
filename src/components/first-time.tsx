@@ -11,6 +11,7 @@ import { Wave } from "./wave";
 import { Tilting } from "./sketch";
 import { Glow } from "./glow";
 import { Growing } from "./step";
+import { ROUND } from "./rows";
 
 const SHELL = drawing("shell")!;
 /** What the voice would say while the shell is drawn, one for each step. */
@@ -117,7 +118,7 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
           <div className="relative flex min-h-56 flex-1 items-center justify-center pt-10 pb-4 short:min-h-40 short:pt-9 short:pb-1 slim:min-h-12 slim:flex-none md:col-start-1 md:row-span-3 md:row-start-1 md:min-h-0 md:py-6 low:py-0">
             {/* Up here on a phone, where nothing ever scrolls over them. */}
             <Where at={at} className="absolute top-5 left-1/2 -translate-x-1/2 md:hidden" />
-            {at > 0 && <Button variant="secondary" size="icon" className="absolute top-1 left-2 size-11" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
+            {at > 0 && <Button variant="secondary" size="icon" className={`${ROUND} absolute top-1 left-2`} onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
             <Drawer.Close render={<Button variant="ghost" className="absolute top-1 right-1 h-11 px-4 text-base text-muted-foreground md:hidden" />}>Skip</Drawer.Close>
             <div className="contents slim:hidden">{at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}</div>
           </div>
