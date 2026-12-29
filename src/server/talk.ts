@@ -21,7 +21,7 @@ import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
 import { CALL, PRICE } from "../lib/prices.ts";
 import { GRID } from "./notice.ts";
 import { VOICE } from "./voice.ts";
-import { ENGLISH_NAME, nameOf, type Lang } from "../lib/languages.ts";
+import { ENGLISH_NAME, isLang, nameOf, type Lang } from "../lib/languages.ts";
 
 export const QUESTIONS = {
   done: { type: "noul", instructions: "Is what they said so far a whole question or request, not cut off in the middle?" },
@@ -264,10 +264,13 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
     if (bin) { const b = d as Buffer; if (ears.readyState === 1 && b.length <= 8192) { ears.send(b); sound += b.length; if (sound >= 5 * SECOND) try { listened(); } catch { /* the connection is already closing */ } } return; }
     const m: Up | null = read(d); if (!m) return;
     if (m.t === "start" || m.t === "pause") { if (ears.readyState === 1) ears.send(JSON.stringify({ event: m.t === "start" ? "speech_start" : "speech_end" })); return; }
+    /** Another voice connection opens now. Too many in a minute, and we hang up. */
+    const often = () => { const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) me.close(4029, "limit"); return cuts.length > CUTS; };
+    if (m.t === "speak") { if (isLang(m.lang) && m.lang !== lang && !often()) change(m.lang); return; }
     if (m.t === "hush") {
       response?.abort();
       if (!speaking) return; // nothing to cut off
-      const now = Date.now(); cuts = cuts.filter((t) => now - t < 60_000); cuts.push(now); if (cuts.length > CUTS) return me.close(4029, "limit"); turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
+      if (often()) return; turn++; pending = 0; complete = false; speaking = told = ""; const old = mouth; open(); old.close(); return; }
     if (m.t === "page") { page = jpeg(m.paper); if (m.seen !== undefined) picture = { of: `${m.lesson} ${m.step}`, image: jpeg(m.seen) }; return; } // kept here until the next one, and sent nowhere unless they ask about it
     const book = drawing(m.lesson), step = book?.stages[Number(m.step)], live = LIVE[m.lesson]; if (!book || !step || !live) { if (m.t === "judge" || m.t === "tell" || m.t === "answer") trouble(m.t === "judge" ? "judge" : "speak", "not a step we know"); return; } // the page may be older or newer than this server, and it must not wait for ever
     const id = words(m.id, 400);

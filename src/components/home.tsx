@@ -1,8 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
+import type { Lang } from "@/lib/languages";
 import { post } from "@/lib/api";
 import { BUTTONS } from "@/lib/lesson-text";
 import { CATEGORIES, drawing, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
@@ -13,6 +13,7 @@ import { Go, MicButton, useSaying } from "./saying";
 import { Desk } from "./sketch";
 import { Logo } from "./logo";
 import { Glow } from "./glow";
+import { LanguageMenu } from "./language";
 import { Growing, Step } from "./step";
 import { Pill } from "./rows";
 
@@ -114,13 +115,17 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
 }
 
 /** Everything at once: one suggestion, then the whole catalog by category. */
-export function Home({ progress, lang, own, live, asks, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; asks: boolean; onPick: (d: Drawing, step?: number) => void; onSetup: () => void; onHow: () => void }) {
+export function Home({ progress, lang, own, live, asks, onPick, onLang, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; asks: boolean; onPick: (d: Drawing, step?: number) => void; onLang: (l: Lang) => void; onSetup: () => void; onHow: () => void }) {
   const goTo = (d: Drawing) => onPick(d, stepIn(progress, d)); // its card carries on too, so a tap there never loses their step
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
-      <header className="flex items-center justify-between">
-        <p className="flex items-center gap-2.5 title-4 font-medium!"><Logo className="size-[min(1.5rem,6.8vw)] shrink-0" />Pencil and Brush</p>
-        <Button variant="secondary" className="h-11 px-5 text-base" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
+      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+        {/* On a phone the name is in two lines, so the language and the settings fit beside it. */}
+        <p className="flex items-center gap-2.5 title-4 font-medium! max-md:text-[1.1875rem] max-md:leading-[1.05]"><Logo className="size-[min(2rem,8.9vw)] shrink-0 md:size-6" /><span className="whitespace-nowrap">Pencil <br className="md:hidden" />and Brush</span></p>
+        <div className="flex items-center gap-1.5">
+          <LanguageMenu lang={lang} own={own} onPick={onLang} />
+          <Button variant="secondary" size="icon" className="size-11" onClick={onSetup} aria-label="Settings"><Settings className="size-5" /></Button>
+        </div>
       </header>
 
       <Wish progress={progress} lang={lang} live={live} asks={asks} onPick={goTo} />

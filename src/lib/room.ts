@@ -28,6 +28,6 @@ export class Room {
     if (problem) return this.now.hint(problem);
     const { drawing, lang, step, mic } = this.get(); await this.start(drawing, lang, this.camera, step, mic === true, this.coaching);
   };
-  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; back = () => { this.now.back(); }; repeat = () => { this.now.repeat(); }; quiet = () => this.now.quiet(); replay = () => this.now.replay();
+  stop = () => this.now.stop(); check = () => void this.now.check(); next = () => { this.now.next(); }; back = () => { this.now.back(); }; repeat = () => { this.now.repeat(); }; speakIn = (lang: Lang) => this.now.speakIn(lang); quiet = () => this.now.quiet(); replay = () => this.now.replay();
   loud = () => this.now.loud(); toggleMic = () => this.now.toggleMic(); toggleTorch = () => this.now.toggleTorch(); toggleGrid = () => this.now.toggleGrid();
 }

@@ -207,6 +207,12 @@ export class Lesson {
   quiet = () => { this.saying++; this.voice?.stop(); this.set({ talking: false }); };
   replay = () => { this.voice?.unlock(); this.announce(this.state.drawing.done); };
   repeat = () => { this.voice?.unlock(); this.strokes(); this.announce(this.state.drawing.stages[this.state.step].say, "task"); };
+  /** They picked another language, so the step begins again in it. */
+  speakIn = (lang: Lang) => {
+    if (this.state.screen !== "lesson" || lang === this.state.lang) return;
+    this.set({ lang }); if (this.voice && !this.services.sarvam) { this.voice.close(); this.voice = new Voice(lang); } // without Sarvam, a voice only has the recordings of one language
+    this.voice?.unlock(); this.go(this.state.step);
+  };
   /** Plays the strokes on the drawing once more. */
   private strokes() { this.set({ show: { part: null, n: this.state.show.n + 1 } }); }
 

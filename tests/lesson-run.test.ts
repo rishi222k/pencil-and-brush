@@ -110,6 +110,16 @@ test("a step whose voice is late has its words in their language, and a quick on
   await wait(200); expect(room.get()).toMatchObject({ begun: true, task: `ta-IN ${DRAWINGS[4].stages[0].say}` }); expect(at).toEqual([]); await wait(5000); expect(at).toEqual([0]);
   slow.voices = 2000; room.next(); await wait(1900); expect(room.get()).toMatchObject({ step: 1, task: "" }); await wait(200); expect(at).toEqual([0, 1]);
 });
+test("a language picked in the middle of a step says that same step again in it, and it stays", async () => {
+  await start(DRAWINGS[4]); room.next(); await wait(3000); const at = talks(), first = socket(), sent = (s = socket()) => s.sent.filter((m) => m.t === "speak" || m.t === "judge"), { step, drawing } = room.get(); expect(step).toBe(1);
+  room.speakIn("hi-IN"); await wait(1500);
+  expect(room.get()).toMatchObject({ lang: "hi-IN", step: 1, screen: "lesson", task: HINDI[drawing.stages[1].say] }); expect(at).toEqual([1]); expect(sent(first)).toEqual([{ t: "speak", lang: "hi-IN" }]);
+  const heard = () => new URL(socket().url).searchParams.get("lang"); expect(heard()).toBe("hi-IN"); socket().receive({ t: "ready" }); await wait(1500); // it listens in the new language too
+  room.speakIn("hi-IN"); await wait(1500); expect(sent()).toEqual([]); expect(at).toEqual([1]); // it already is
+  say("Is this right?", "nothing"); expect(sent().at(-1)).toMatchObject({ t: "judge", keep: true }); // English words alone do not undo what they picked
+  const before = sockets.length; socket().close(); await wait(3000); expect(sockets.length).toBeGreaterThan(before); expect(heard()).toBe("hi-IN");
+});
+test("nothing changes language after the drawing is done", async () => { await start(); finish(); room.speakIn("hi-IN"); expect(room.get().lang).toBe("en-IN"); });
 test("a lost connection is known as lost until it is back, and one that was never there is not", async () => {
   await room.start(DRAWINGS[0], "en-IN", "environment"); await wait(); expect(room.get()).toMatchObject({ linked: false }); expect(room.get().dropped).toBeFalsy();
   socket().receive({ t: "ready" }); expect(room.get()).toMatchObject({ linked: true, dropped: false });
