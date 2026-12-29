@@ -219,7 +219,7 @@ test("lesson checks share the photo minute with speech, keep priority and recove
   expect((await send(check, lesson)).status).toBe(200);
 });
 test("too many looks in a minute are refused", async () => {
-  const all = []; for (let i = 0; i < 21; i++) all.push((await send(check, views)).status); expect(all).toEqual([...Array(20).fill(200), 429]);
+  const all = []; for (let i = 0; i < 25; i++) all.push((await send(check, views)).status); expect(all).toEqual([...Array(24).fill(200), 429]);
 });
 test("only Sarvam is ever asked, whatever other keys this computer has", async () => {
   process.env.OPENAI_API_KEY = "test"; const all: string[] = [], real = globalThis.fetch; globalThis.fetch = (u, init) => { all.push(new URL(String(u instanceof Request ? u.url : u)).origin); return real(u, init); };

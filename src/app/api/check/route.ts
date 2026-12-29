@@ -6,7 +6,7 @@ import { secondLook } from "@/server/second";
 
 /** Stands in for what isn't here yet, as if it had not been asked for. */
 const LATER: Promise<Awaited<ReturnType<typeof beside>>> = Promise.resolve({ remark: undefined, fixed: undefined, unchanged: undefined });
-export const POST = route("check", 20, async (b, _, spare) => {
+export const POST = route("check", 24, async (b, _, spare) => {
   const about = { ...stepOf(b), seen: image(b.seen, "seen"), paper: image(b.paper, "paper"), grid: b.grid === true }, step = about.drawing.stages.indexOf(about.stage), live = b.live === true ? LIVE[about.drawing.id] : undefined;
   if (!live?.parts[step]) return look(about);
   const before = b.open && b.before !== undefined ? image(b.before, "before") : undefined;
