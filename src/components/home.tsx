@@ -19,10 +19,11 @@ import { Pill } from "./rows";
 
 const MARK: Record<Difficulty, [name: string, tint: string]> = { easy: ["Easy", "bg-light/12 text-thinks"], medium: ["Medium", "bg-live/14 text-you"], hard: ["Hard", "bg-plum/12 text-plum"] };
 
-/** How hard it is, in a pill, and how long. It only informs. Nobody has to choose a difficulty. */
+/** How hard it is, in a pill. It only informs. Nobody has to choose a difficulty. */
+export const Level = ({ drawing: d }: { drawing: Drawing }) => <Pill className={MARK[d.difficulty][1]}>{MARK[d.difficulty][0]}</Pill>;
+/** The same, and how long it is. */
 function Mark({ drawing: d }: { drawing: Drawing }) {
-  const [name, tint] = MARK[d.difficulty];
-  return <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-muted-foreground"><Pill className={tint}>{name}</Pill><span>{d.stages.length} steps</span></span>;
+  return <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-muted-foreground"><Level drawing={d} /><span>{d.stages.length} steps</span></span>;
 }
 
 /** Nobody is talking here, so the light only breathes. */

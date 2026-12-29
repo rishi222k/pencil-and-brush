@@ -1,37 +1,31 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, Mic, Pencil as PencilIcon, Square, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, Mic, Square, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { getPass } from "@/lib/api";
 import { audioMode, MIC_OPTIONS, type PhoneCamera } from "@/lib/camera";
-import { instruction } from "@/lib/lesson-text";
 import { largeOf, strokesOf } from "@/lib/guide";
-import { afterwards } from "@/lib/path";
 import { BOTH_NAMES, LANGUAGES, type Lang } from "@/lib/languages";
-import { Lesson, type LessonState, type Services } from "@/lib/lesson";
+import { Lesson, type Services } from "@/lib/lesson";
 import type { Coaching } from "@/live/coaching";
 import { Room } from "@/lib/room";
 import { Voice } from "@/lib/voice";
 import type { Drawing } from "@/lib/lessons";
-import { fresh, store, type Progress, type Ways } from "@/lib/progress";
+import { fresh, store, type Ways } from "@/lib/progress";
 import { Bar } from "./bar";
+import { Finish } from "./finish";
 import { FirstTime } from "./first-time";
-import { Glow } from "./glow";
 import { Home } from "./home";
 import { Tongues } from "./language";
 import { LessonScreen } from "./lesson-screen";
-import { Letters, useLetters } from "./letters";
+import { Letters } from "./letters";
 import { Pencils } from "./pencils";
 import { ROW, Rows, Set as End, TopBar } from "./rows";
-import { AWAY, Share } from "./share";
+import { AWAY } from "./share";
 import { Tilting } from "./sketch";
-import { Step } from "./step";
-import { loadTips, useTips } from "./tips";
-
-// eslint-disable-next-line @next/next/no-img-element -- a photo held in memory, never a file
-const Photo = ({ src, alt, className }: { src: string; alt: string; className: string }) => <img src={src} alt={alt} className={className} />;
+import { loadTips } from "./tips";
 
 /** `about` says more about each choice, in the menu only. The row itself just says what is picked. */
 function Choice<T extends string>({ id, label, value, options, about, children, onChange }: { id: string; label: string; value: T; options: Record<string, string>; about?: Record<T, string>; children?: React.ReactNode; onChange: (v: T) => void }) {
@@ -45,82 +39,6 @@ function Choice<T extends string>({ id, label, value, options, about, children, 
 
 /** A new screen starts at its heading, also for people who listen to it or use the keyboard. */
 const arrive = { tabIndex: -1, ref: (h: HTMLElement | null) => h?.focus({ preventScroll: true }) };
-
-function latency(average: number | null, slowest: number | null) {
-  return average === null ? "No timings yet" : `Average ${average} ms · Slowest ${slowest} ms`;
-}
-
-/** What works in their drawing, what to work on, and roughly how close it is. The words are never about them, only about what is on the page. */
-function LookingBack({ s }: { s: LessonState }) {
-  const { t, read, code } = useLetters(s.lang), { after } = s; if (!after) return null;
-  const picture = <Step drawing={s.drawing} step={s.drawing.stages.length - 1} label={t.finished} className="size-16 shrink-0 rounded-2xl ring-1 ring-foreground/7" />;
-  if (after === "looking") return <div className="flex items-center gap-4 rounded-[1.75rem] bg-card p-4 float">{picture}<p role="status" className="animate-pulse text-lg leading-snug text-muted-foreground motion-reduce:animate-none" lang={code}>{t.lookingBack}</p></div>;
-  const row = "flex gap-3 text-lg leading-snug text-pretty";
-  return (
-    <section className="space-y-5 rounded-[1.75rem] bg-card p-4 pb-5 float" aria-live="polite">
-      {after.back.match !== null && <div className="flex items-center gap-4" lang={code}>{picture}<div><p className="title-4">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="leading-snug text-muted-foreground">{t.guess}</p></div></div>}
-      <div className="space-y-2.5 px-1">
-        <h2 className="text-muted-foreground" lang={code}>{t.working}</h2>
-        <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-light/12 text-light"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
-      </div>
-      <div className="space-y-2.5 px-1">
-        <h2 className="text-muted-foreground" lang={code}>{t.nextTime}</h2>
-        <ul className="space-y-2.5" lang={code}>{after.said.next.map((n) => <li key={n} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-live/12 text-live"><PencilIcon className="size-3.5" /></span>{read(n)}</li>)}</ul>
-      </div>
-    </section>
-  );
-}
-
-function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay, loud }: { s: LessonState; live: boolean; loud: () => { you: number; app: number }; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
-  const next = afterwards(progress, s.lang, useTips(s.lang)), { t, own, read, code } = useLetters(s.lang);
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 md:max-w-2xl">
-      <div className="space-y-5">
-        {/* It always sits in the same place, so it can be found while something is being said. */}
-        <TopBar className="sticky top-0 z-10 -mx-6 h-auto bg-linear-to-b from-background from-70% to-transparent px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-4"
-          left={<Button variant="secondary" size="icon" className="size-11" onClick={onBack} aria-label={t.reopen}><ArrowLeft className="size-5" /></Button>}
-          right={<Button variant="secondary" size="icon" className="size-11" onClick={s.talking ? onQuiet : onReplay} aria-label={s.talking ? t.quiet : t.again}>{s.talking ? <Square className="size-4 fill-current" /> : <Volume2 className="size-5" />}</Button>}
-        ><h1 {...arrive} className="title-4 outline-none">{s.drawing.title}</h1></TopBar>
-        {/* What they made, like a print on the light of the voice that talks about it. The picture they followed is beside what it says. */}
-        <div className="relative isolate -mt-1! flex items-center justify-center overflow-hidden rounded-[2rem] bg-[var(--sheet)] p-6 pb-12 float">
-          <Glow turn={s.talking ? "app" : "either"} loud={loud} />
-          {s.shot ? <Photo src={s.shot} alt="Your drawing" className={`max-h-[min(24rem,44dvh)] max-w-full rounded-2xl border-[6px] border-card shadow-[0_0_0_1px_oklch(0.3_0.05_262/0.06),0_18px_40px_-12px_oklch(0.3_0.08_262/0.35)] ${s.facing ? "-scale-x-100" : ""}`} /> : <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="w-full max-w-72 bg-transparent! mix-blend-multiply" />}
-        </div>
-        <p className="title-3 text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
-        <LookingBack s={s} />
-        {next && <p className="text-lg text-muted-foreground" lang={code}>{read(next)}</p>}
-        {s.trial && <details className="rounded-2xl bg-card p-4">
-          <summary className="cursor-pointer font-medium">Live test results</summary>
-          <div className="my-3 space-y-3 text-sm">
-            <div>
-              <p className="font-medium">Camera checks</p>
-              <p>{s.trial.vision.successful} successful · {s.trial.vision.failed} failed · {s.trial.vision.timedOut} timed out · {s.trial.vision.abandoned} abandoned</p>
-              <p>{latency(s.trial.vision.averageMs, s.trial.vision.slowestMs)}</p>
-              <p>{s.trial.pagesDuringSpeech} completed while the app spoke · {s.trial.pagesDuringListening} while you spoke</p>
-              <p>{s.trial.live.changes} page changes · {s.trial.live.comparisons} before-and-after checks · {s.trial.live.reused} of {s.trial.live.earlyChecks} early checks used</p>
-            </div>
-            <div>
-              <p className="font-medium">Live answers</p>
-              <p>From your pause to the first audio queued. Speaker delay is extra.</p>
-              {s.trial.averageMs !== null && <p>{latency(s.trial.averageMs, s.trial.slowestMs)}</p>}
-              <p>{s.trial.medianMs === null ? "No timed answers" : `Median ${s.trial.medianMs} ms`} · {s.trial.unanswered} unanswered</p>
-              <p>{s.trial.interruptions} interruptions · {s.trial.drops} connection drops · {s.trial.connectionFailures} failed connections</p>
-            </div>
-            <p>Estimated Sarvam cost ₹{s.trial.estimatedSarvamInr.toFixed(2)}. Actual charges may differ.</p>
-          </div>
-          <a className="underline" download={`${s.trial.lesson}-${s.trial.lang}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(s.trial, null, 2))}`}>Save timings without recordings</a>
-        </details>}
-      </div>
-      <Bar>
-        <div className="flex flex-wrap gap-2">
-          {/* The photo itself is never mirrored, only shown so. A computer's own camera sees the page from the far side, so there it starts turned round. */}
-          {s.shot && <Share drawing={s.drawing} shot={s.shot} turned={s.facing ? 2 : 0} lang={s.lang} latin={s.lang !== "en-IN" && !own} live={live} onQuiet={onQuiet} />}
-          <Button className="h-14 flex-1 px-4 text-base" onClick={onHome}>{t.home}</Button>
-        </div>
-      </Bar>
-    </main>
-  );
-}
 
 /**
  * Before they begin: does it sound right, and can it hear them? The microphone test stays on the device and ends by itself.
@@ -238,7 +156,7 @@ export function DrawingApp({ services }: { services: Services }) {
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} live={services.sarvam} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} loud={lesson.loud} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching, true); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Finish s={s} live={services.sarvam} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} loud={lesson.loud} onNext={(d) => { lesson.stop(); begin(d); }} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching, true); }} /></Letters>;
 
   return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, turnOnCamera: () => void lesson.turnOnCamera(), stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, speakIn: lesson.speakIn, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }

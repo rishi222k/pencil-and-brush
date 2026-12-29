@@ -8,7 +8,7 @@ import type { Lang } from "@/lib/languages";
 import { howTo, permissionNote } from "@/lib/lesson-text";
 import { aloudOf, glowOf, MISSED, missingOf, momentOf, nowOf, SCENES, SEEN, type Moment, type Place } from "@/lib/moment";
 import type { Pencil } from "@/lib/pencils";
-import { nextTurn, type Turn } from "@/lib/turned";
+import { keepTurn, keptTurn, nextTurn, type Turn } from "@/lib/turned";
 import { Glow } from "./glow";
 import { LanguageMenu } from "./language";
 import { LettersSwitch, useLetters } from "./letters";
@@ -133,13 +133,11 @@ function useMissing(s: LessonState) {
 
 /** The drawing they follow is the main thing. What is on the screen, and when, is decided in src/lib/moment.ts. */
 export function LessonScreen(p: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions }) {
-  const upright = useUpright(), [turned, setTurned] = useState<Turn>(kept), turn = upright ? turned : 0;
-  useEffect(() => { kept = turned; }, [turned]);
+  const upright = useUpright(), [turned, setTurned] = useState(keptTurn), turn = upright ? turned : 0;
+  useEffect(() => keepTurn(turned), [turned]);
   if (!upright && turned) setTurned(0); // the phone turns the page itself, so there is nothing left to do
   return <Room turn={turn}><Drawing {...p} turn={turn} onTurn={upright ? () => setTurned(nextTurn(turn)) : undefined} /></Room>;
 }
-/** The phone stays where it is for the next drawing, so the screen does too. */
-let kept: Turn = 0;
 
 function Drawing({ s, canLook, have, act, turn, onTurn }: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions; turn: Turn; onTurn?: () => void }) {
   const { t, own, read, code, english } = useLetters(s.lang), [ratio, setRatio] = useState(4 / 3), { main, stage, left, right, places } = usePlaces(turn ? 1 / ratio : ratio, turn);

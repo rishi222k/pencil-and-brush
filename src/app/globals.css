@@ -115,8 +115,24 @@
     > * { grid-column: 2; padding-block: 1rem max(1.25rem, env(safe-area-inset-bottom)); }
     > .stays, > .bar { grid-column: 1; grid-row: 1; position: sticky; margin: 0; } > .stays { top: 0; height: 100dvh; } > .stays > * + * { margin-top: 1rem; }
     > .bar { align-self: end; padding: 0 0 max(1rem, env(safe-area-inset-bottom)); background: none; > [aria-hidden] { display: none; } }
+    > [aria-hidden] { display: none; }
   }
 }
+
+/* The last page, on a computer: the same two halves, with more room. */
+@media (min-width: 64rem) and (min-height: 31.01rem) {
+  .finish { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3rem; max-width: 70rem; padding: 0 2rem;
+    > * { grid-column: 2; padding-block: 4.75rem 3rem; }
+    > .stays, > .bar { grid-column: 1; grid-row: 1; position: sticky; margin: 0; } > .stays { top: 0; height: 100dvh; padding-block: 0; }
+    > .bar { align-self: end; padding: 0 0 2rem; background: none; > [aria-hidden] { display: none; } }
+    > [aria-hidden] { display: none; }
+  }
+}
+/* There the drawing takes all the height that the name above it and the buttons under it leave. */
+@media (min-width: 64rem), (max-height: 31rem) and (orientation: landscape) {
+  .finish > .stays { display: flex; flex-direction: column; > * + * { margin-top: 0; } > .hero { flex: 1; min-height: 0; margin-bottom: 6.5rem; img { max-height: 100%; } } }
+}
+@media (max-height: 31rem) and (orientation: landscape) { .finish > .stays { padding-block: 0; > :first-child { margin: 0; padding: 1rem 0 0.75rem; } > .hero { margin-bottom: calc(4.25rem + max(1rem, env(safe-area-inset-bottom))); padding: 0.75rem 0.75rem 1.25rem; > [role="img"] { width: auto; height: 100%; } } } }
 
 @keyframes wave { 50% { transform: scaleY(0.4); } }
 

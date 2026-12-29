@@ -18,3 +18,14 @@ export function cameFrom(r: Rect, was: { w: number; h: number; turn: Turn }, now
   const dx = r.x + r.w / 2 - was.w / 2, dy = r.y + r.h / 2 - was.h / 2, x = dx * cos - dy * sin, y = dx * sin + dy * cos;
   return { x: now.w / 2 + (x * now.w) / (across ? was.h : was.w), y: now.h / 2 + (y * now.h) / (across ? was.w : was.h), by };
 }
+
+/** The phone stays where it is for the next drawing, so the screen does too, until the page is loaded again. */
+let kept: Turn = 0;
+export const keepTurn = (t: Turn) => { kept = t; };
+export const keptTurn = () => kept;
+
+/** A photo, turned by so many quarters. The camera doesn't know either that the phone lies on its side. */
+export async function upright(photo: string, quarters: number) {
+  const i = new Image(); i.src = photo; await i.decode(); const c = document.createElement("canvas"), across = quarters % 2 === 1, w = i.naturalWidth, h = i.naturalHeight; c.width = across ? h : w; c.height = across ? w : h;
+  const x = c.getContext("2d")!; x.translate(c.width / 2, c.height / 2); x.rotate((quarters * Math.PI) / 2); x.drawImage(i, -w / 2, -h / 2); const url = c.toDataURL("image/jpeg", 0.9); c.width = c.height = 0; return url;
+}

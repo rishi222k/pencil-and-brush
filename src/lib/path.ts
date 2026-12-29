@@ -26,3 +26,8 @@ export function afterwards(p: Progress, lang: Lang, said?: Record<string, string
   const next = pick(p), line = p.done[next.id] ? ALL : upNext(next);
   return lang === "en-IN" ? line : (lang === "hi-IN" ? NEXT : said)?.[line] ?? null;
 }
+/** The same, for something to tap: which drawing, whether they have drawn it before, and in a few words what it is for. The line already says its name first, and that stands above it. */
+export function nextUp(p: Progress, lang: Lang, said?: Record<string, string>) {
+  const next = pick(p), again = !!p.done[next.id], line = afterwards(p, lang, said) ?? "";
+  return { drawing: next, again, about: again ? line : line.replace(/^.*?[.।]\s+/, "") };
+}
