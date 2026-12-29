@@ -90,7 +90,7 @@ export function aboutPage(words: string) {
 /** What Prism made of their words, put right where the words themselves leave no doubt. `last` is the last step of a drawing, where "the last step" is not the one before. */
 export function meaning(words: string, wants: string, p: Record<string, number>, whole: number, last = false): { wants: string; sure: number } {
   const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
-  if (/^(?:(?:hey|please|arre|arey) )?(?:wait|stop|hold on|hold up|hang on|pause|one sec(?:ond)?|ruko|ruk jao|ek second|bas ruko|रुको|रुक जाओ|एक सेकंड)(?: please| zara| ना)?$/i.test(plain)) return { wants: "wait", sure: 1 };
+  if (/^(?:(?:hey|please|arre|arey) )?(?:(?:wait|stop|hold on|hold up|hang on|pause|one sec(?:ond)?|ruko|ruk jao|ek second|bas ruko|रुको|रुक जाओ|एक सेकंड)\s*)+(?:please|zara|ना)?$/i.test(plain)) return { wants: "wait", sure: 1 };
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
   if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
   if (FEEDBACK.test(plain) && (!OKAY.test(plain) || words.includes("?"))) return { wants: "check", sure: 1 };
