@@ -465,6 +465,8 @@ export class Beside {
     return this.mic.toggle(() => run !== this.run || this.state.screen !== "lesson" || !!this.state.micLimit,
       stream => this.listen(stream, run));
   };
+  /** What they can do about something that didn't work. */
+  hint = (note: string) => this.set({ note, micError: "" });
   /** The first time in a lesson, it also says what to do with it. */
   toggleGrid = () => { const grid = !this.state.grid; this.set({ grid }); if (grid && !this.gridded) { this.gridded = true; this.session?.tell({ t: "grid" }); } };
   private gridded = false;

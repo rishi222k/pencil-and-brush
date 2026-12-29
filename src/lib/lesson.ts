@@ -198,6 +198,8 @@ export class Lesson {
     if (this.services.sarvam) this.voice?.prepare(drawing.stages[step + 1]?.say ?? drawing.done, lang).catch(() => {});
   }
   /** Back to the step before. */
+  /** What they can do about something that didn't work. */
+  hint = (note: string) => this.set({ note, micError: "" });
   back = () => { this.voice?.chime(); this.set({ note: "" }); this.go(Math.max(0, this.state.step - 1)); };
   /** The learner moves on by themselves. */
   next = () => { this.voice?.chime(); this.set({ note: "" }); this.go(this.state.step + 1); };

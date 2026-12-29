@@ -214,6 +214,23 @@ test("a denied microphone leaves the camera working and denied video still permi
   expect(Object.keys(store.get()!.done)).toEqual(DRAWINGS.slice(0, 2).map((d) => d.id));
 });
 
+test("the camera can be turned on later: nothing changes while the browser still says no, and then the same step goes on with it", async () => {
+  const no = () => Promise.reject(new DOMException("denied", "NotAllowedError")); media.mockImplementationOnce(no); await room.start(DRAWINGS[4], "en-IN", "environment", 0, false, "quiet"); await wait(); room.next(); await wait(3000);
+  expect(room.get()).toMatchObject({ stream: null, step: 1, status: "idle" }); const was = room.get();
+  media.mockImplementationOnce(no); await room.turnOnCamera(); expect(room.get()).toEqual({ ...was, note: "Allow Camera in this site's browser settings, then turn it on in the menu." });
+  media.mockImplementationOnce(() => Promise.reject(new Error("in use"))); await room.turnOnCamera(); expect(room.get().note).toMatch(/^Camera unavailable/);
+  media.mockClear(); track.stop.mockClear(); await Promise.all([room.turnOnCamera(), room.turnOnCamera()]); await wait();
+  expect(media).toHaveBeenCalledTimes(2); expect(track.stop).toHaveBeenCalledOnce(); // asked once, closed, and opened by the lesson itself
+  for (const [o] of media.mock.calls) expect(o).toMatchObject({ audio: false }); // a mic that is off stays off
+  expect(room.get()).toMatchObject({ step: 1, status: "watching", seen: "step 1", note: "" }); expect(room.get().stream).toBeTruthy();
+  media.mockClear(); await room.turnOnCamera(); expect(media).not.toHaveBeenCalled(); // it is on
+});
+test("a yes to the camera that comes after they have left opens nothing", async () => {
+  media.mockImplementationOnce(() => Promise.reject(new Error("no"))); await room.start(DRAWINGS[4], "en-IN", "environment", 0, false); await wait();
+  const late = Promise.withResolvers<Awaited<ReturnType<typeof media>>>(); media.mockReturnValueOnce(late.promise); const asked = room.turnOnCamera(); room.stop(); media.mockClear(); track.stop.mockClear();
+  late.resolve({ getVideoTracks: () => [track], getAudioTracks: () => [], getTracks: () => [track] }); await asked; expect(track.stop).toHaveBeenCalledOnce(); expect(media).not.toHaveBeenCalled(); expect(room.get().screen).toBe("start");
+});
+
 const advice = { good: ["The shadow touches the pear."], next: ["Keep the bright spot white."], match: 70 };
 test("finishing stops the devices immediately, and what it said about the drawing is not kept", async () => {
   await start();
