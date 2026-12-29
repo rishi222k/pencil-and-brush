@@ -27,6 +27,7 @@ const RUPEES: Partial<Record<string, (b: Body) => number>> = {
   check: (b) => (b.live === true ? asking(b.lesson, b.step, b).rupees : PRICE.look),
   ask: () => PRICE.answer,
   after: (b) => PRICE.look * lastLooks(b),
+  turn: () => PRICE.look * 2,
   caption: (b) => PRICE.dictated * secondsIn(b.audio),
   wish: (b) => PRICE.wish + (b.audio === undefined ? 0 : PRICE.clip),
 };
@@ -95,7 +96,8 @@ function charge(name: string, body: Body, who: Who) {
     photos = calls - extra;
   }
   if (name === "after") photos = lastLooks(body);
-  const refund = photos ? reservePhotos(photos, "lesson", who.visitor) : undefined;
+  if (name === "turn") photos = 2; // like the closer questions, it never takes the place of a plain look
+  const refund = photos ? reservePhotos(photos, name === "turn" ? "extra" : "lesson", who.visitor) : undefined;
   if (refund === null) throw new HttpError(429, "Too many photo questions this minute");
   const cost = RUPEES[name]?.(body) ?? 0;
   const full = cost && pay(cost, who);

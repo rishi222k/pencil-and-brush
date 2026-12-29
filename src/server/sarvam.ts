@@ -39,7 +39,7 @@ async function request(path: string, body: FormData | object, signal: AbortSigna
   }
   return r;
 }
-const call = async <T>(path: string, body: FormData | object, ms = 15000) => (await request(path, body, AbortSignal.timeout(ms))).json() as Promise<T>;
+export const call = async <T>(path: string, body: FormData | object, ms = 15000) => (await request(path, body, AbortSignal.timeout(ms))).json() as Promise<T>;
 
 /** For what people say or type themselves. Whatever goes wrong, none of their words end up in the log. */
 const discreet = async <T>(path: string, body: FormData | object, ms: number) => {

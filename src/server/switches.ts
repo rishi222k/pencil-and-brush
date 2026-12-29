@@ -1,5 +1,7 @@
-/** Parts of the app that are finished but not shown. Read when a page is asked for, so turning one on needs a new deployment on Vercel, but no change in the code. */
+/** Parts of the app that can be turned on or off without a change in the code. Read when a page is asked for, so a change needs a new deployment on Vercel. */
 export const switches = {
   /** The line on the first page where they say or type what they want to draw. Off while there are only 13 drawings, because most wishes would end at "Not here yet". SAY_WISH=on turns it on. */
   wish: () => process.env.SAY_WISH === "on",
+  /** Turning a photo upright before the models see it, when someone draws on a slanted page. TURN_PAGES=off goes back to photos just as the camera takes them. */
+  turn: () => process.env.TURN_PAGES !== "off",
 };
