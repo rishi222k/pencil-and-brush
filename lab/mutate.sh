@@ -46,7 +46,7 @@ sees decide.ts 'if (f.on && m.offer === "owed") m = { ...m, offer: "made" };' ''
 sees decide.ts 'kind: true, offer: "made", again: true' 'again: true' "praises a step again after going back" &
 sees decide.ts '{ again: false, kind: false, offer: "none" as const }' '{}' "never helps again on a step they went back to" &
 sees decide.ts 'if (m.step === 0) return say({ ...m, saying: null }, "step", stop);' '' "goes back before the first step" &
-sees decide.ts 'quiet = calmNow(m) && m.now >= m.hold' 'quiet = calmNow(m)' "forgets that they asked for a moment" &
+sees decide.ts 'quiet = calmNow(m) && !held(m)' 'quiet = calmNow(m)' "forgets that they asked for a moment" &
 wait
 sees decide.ts 'now - m.glance.at < RULES.fresh' 'true' "says it can see the page from an old look" &
 sees decide.ts 'g?.need && !g.off && g.done > 0 && m.same >= 2' 'g?.need && !g.off && g.done > 0 && m.same >= 1' "names a missing part after a single look" &
