@@ -339,8 +339,8 @@ function through(m: Mind) {
 export const waits = (m: Mind) => m.again && m.stillAt <= m.begunAt + RULES.think || m.misses > 2;
 /** Something new is on the page since this step began. On a page that has not changed, photos sometimes find a step that nobody has drawn, and they all make the same mistake. People do draw ahead, so after a while, or once they say "okay", the photos are believed. The first step begins with an empty page, where that does not happen. */
 const drawn = (m: Mind) => !m.step || m.changedAt !== null || m.okay || m.now - m.begunAt >= (m.moving || m.stillAt > m.begunAt + RULES.think ? RULES.unseen : RULES.ahead);
-/** They asked for a moment. If they have not drawn or spoken since, they are not back yet. */
-const held = (m: Mind) => m.now < m.hold || m.now < m.hold - RULES.hold + RULES.minute && Math.max(m.changedAt ?? -1, m.heardAt) < m.hold - RULES.hold;
+/** They asked for a moment. If they have not drawn or spoken since, they are not back yet. A hand at work counts as drawing, because the camera misses light pencil. A hand that only moves away does not. */
+const held = (m: Mind) => { const asked = m.hold - RULES.hold; return m.now < m.hold || m.now < asked + RULES.minute && !m.moving && m.stillAt <= asked + RULES.think && Math.max(m.changedAt ?? -1, m.heardAt) < asked; };
 /** What it does on its own when a vision model leads. */
 function led(m: Mind): [Mind, Act[]] {
   const [n, acts] = alone(m); if (n.saying === m.saying || n.saying?.clip !== "tell") return [n, acts];

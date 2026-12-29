@@ -237,6 +237,11 @@ describe("a vision model leads", () => {
     expect(first([])).toBeGreaterThanOrEqual(16_000 + 60_000);
     for (const back of [[[30_000, { t: "changed" }]], says(30_000, "nothing")] as [number, Fact][][]) { expect(first(back)).toBeGreaterThanOrEqual(16_000 + RULES.hold); expect(first(back)).toBeLessThan(60_000); }
   });
+  it("asked for a moment, and then drew too lightly for the camera to notice: the hand at work is enough. A hand that only moves away is not", () => {
+    const need = (): Sees => ({ done: 0.5, need: "add 1" }), hand = (at: number, moving: boolean): [number, Fact] => [at, { t: "hand", moving }], first = (...more: [number, Fact][]) => play(need, [...says(16_000, "wait"), ...more], 100_000).tells[0].at;
+    for (const work of [[hand(20_000, true), hand(31_000, false)], [hand(15_000, true), hand(31_000, false)]]) { expect(first(...work)).toBeGreaterThanOrEqual(16_000 + RULES.hold); expect(first(...work)).toBeLessThan(60_000); }
+    expect(first(hand(16_300, true), hand(17_500, false))).toBeGreaterThanOrEqual(16_000 + 60_000);
+  });
   it("asked whether it can see: says so at once when it just looked, and otherwise takes a new photo first", () => {
     const now = play(() => ({}), says(9200, "there"), 14_000); expect(now.clips[1]).toEqual({ at: 9200, what: "here" });
     const old = play((t) => (t > 20_000 ? { view: "covered" } : {}), says(24_000, "there"), 30_000); expect(old.clips[1].what).toBe("hand"); expect(old.clips[1].at).toBeGreaterThan(24_000); expect(old.clips[1].at).toBeLessThan(25_000);
