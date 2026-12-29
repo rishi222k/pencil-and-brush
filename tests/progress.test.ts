@@ -39,6 +39,6 @@ describe("the last page, seen by two models", () => {
   it("never calls a shaded palm empty when the second model is sure that it isn't", () => {
     const found = agreed(["yes", "yes", "yes", "no"], [0.16, 0.1, 0.21, 0.1]); expect(found).toEqual(["yes", "yes", "yes", "yes"]); expect(after("hand", found)!.next.join()).not.toMatch(/empty/);
   });
-  it("names a missing thumb even when the first model saw one", () => expect(agreed(["yes", "yes", "yes", "yes"], [0.69, 0.25, 0.47, 0.75])).toEqual(["no", "yes", "yes", "no"]));
-  it("keeps the first answer when the second can't tell or isn't there", () => { expect(agreed(["yes", "partly", "no", "absent"], [0.5, 0.5, 0.5, 0.7])).toEqual(["yes", "partly", "partly", "absent"]); expect(agreed(["no"], null)).toEqual(["no"]); });
+  it("names a fault that both see, and says nothing where they disagree", () => { expect(agreed(["no", "yes", "partly", "yes"], [0.69, 0.25, 0.47, 0.75])).toEqual(["no", "yes", "unsure", "unsure"]); expect(after("hand", ["yes", "yes", "yes", "unsure"])!.next.join()).not.toMatch(/palm/); });
+  it("is silent when the second can't tell, and keeps the first answer when there is no second", () => { expect(agreed(["yes", "partly", "no", "absent"], [0.5, 0.5, 0.5, 0.7])).toEqual(["yes", "unsure", "unsure", "absent"]); expect(agreed(["no"], null)).toEqual(["no"]); });
 });
