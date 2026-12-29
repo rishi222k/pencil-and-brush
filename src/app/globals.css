@@ -167,7 +167,7 @@
 .lesson {
   --move: 620ms cubic-bezier(0.65, 0, 0.35, 1);
   /* The large words are large already. With larger letters they grow too, but only so far that the drawing keeps its place. */
-  --u: min(1rem, 20px); --ctl: 56px; --small: min(112px, 13.2cqh); --fine: min(0.78125rem, 13.5px, 2.2cqh);
+  --u: min(1rem, 20px); --ctl: 48px; --small: min(112px, 13.2cqh); --fine: min(0.78125rem, 13.5px, 2.2cqh);
   --top: calc(6px + var(--in-t)); --bot: max(0.875rem, var(--in-b));
   position: relative; isolation: isolate; height: 100%; overflow: hidden; display: grid; grid-template: "top" 48px "stage" minmax(0, 1fr) "words" auto "talk" calc(var(--u) * 5.75) "foot" 76px / minmax(0, 1fr); padding: var(--top) 16px var(--bot); background: var(--sheet);
 
@@ -180,8 +180,8 @@
   .script { grid-area: stage; z-index: 5; place-self: start center; margin-top: calc(12px + (var(--small) * 0.75 - 48px) / 2); }
   .turn { grid-area: stage; z-index: 5; place-self: end; }
 
-  .card { position: absolute; left: 0; top: 0; z-index: 1; overflow: hidden; border-radius: 1.875rem; transition: transform var(--move), width var(--move), height var(--move), border-radius var(--move), box-shadow var(--move), background-color 0.3s; }
-  .card[data-front="false"] { z-index: 3; border-radius: 1.375rem; background: var(--tile); box-shadow: 0 0 0 3px #fff, 0 0 0 4px oklch(0.27 0.05 262 / 0.09), 0 5px 16px oklch(0.35 0.08 262 / 0.08); }
+  .card { position: absolute; left: 0; top: 0; z-index: 1; overflow: hidden; border-radius: 24px; transition: transform var(--move), width var(--move), height var(--move), border-radius var(--move), box-shadow var(--move), background-color 0.3s; }
+  .card[data-front="false"] { z-index: 3; border-radius: 12px; background: var(--tile); box-shadow: 0 0 0 3px #fff, 0 0 0 4px oklch(0.27 0.05 262 / 0.09), 0 5px 16px oklch(0.35 0.08 262 / 0.08); }
   .eye { position: absolute; left: 50%; top: 50%; width: 100cqw; height: 100cqh; translate: -50% -50%; }
   .card.camera { container: camera / size; z-index: 4; background: oklch(0.9 0 0); } .card.finished[data-front="true"] { z-index: 4; }
   .tag { position: absolute; z-index: 2; left: 50%; bottom: 6px; translate: -50% 0; display: flex; align-items: center; gap: 5px; height: 21px; padding: 0 8px; border-radius: 99px; background: rgb(255 255 255 / 0.88); font-size: var(--fine); font-weight: 500; white-space: nowrap; pointer-events: none; transition: opacity 0.3s 0.3s; b { width: 7px; height: 7px; border-radius: 9px; background: var(--live); animation: live 1.9s ease-in-out infinite; } }
@@ -216,21 +216,21 @@
   .thinking { --one: calc(var(--u) * 3.1875); --two: calc(var(--u) * 4.5625); position: absolute; top: calc(var(--u) * 1.625); inset-inline: 0; font-weight: 500; font-size: calc(var(--u) * 1); line-height: calc(var(--u) * 1.25); color: var(--thinks); opacity: 0; transition: opacity 0.2s; i { font-style: normal; margin-left: 0.06em; } &[data-lines="1"] { top: var(--one); } &[data-lines="2"] { top: var(--two); } &[data-on="true"] { opacity: 1; transition: opacity 0.3s 0.35s; i { animation: dot 1.5s infinite both; } i:nth-child(2) { animation-delay: 0.25s; } i:nth-child(3) { animation-delay: 0.5s; } } }
   .state[data-on="true"], .yours[data-on="true"] { opacity: 1; transition: opacity 0.3s 0.16s; }
 
-  /* Back, the mic and Next stand on one line and are equally high. */
+  /* Back and Next are equally high, and the mic between them is a little larger. */
   .foot { grid-area: foot; display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 8px; align-items: center; }
-  .back { width: var(--ctl); height: var(--ctl); justify-self: start; border-radius: 99px; svg { width: 22px; height: 22px; } }
-  .mic { position: relative; display: grid; place-items: center; width: var(--ctl); height: var(--ctl); border-radius: 99px; overflow: hidden; background: var(--foreground); color: #fff; outline: none; svg { width: 26px; height: 26px; } span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 99px; background: #fff; color: var(--foreground); box-shadow: inset 0 0 0 1.5px oklch(0.27 0.03 262 / 0.24); transition: opacity 0.3s; } &[aria-pressed="true"] span { opacity: 0; } &:focus-visible { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--ring); } &:active { scale: 0.96; } &:disabled { opacity: 0.6; } }
+  .back { width: var(--ctl); height: var(--ctl); justify-self: start; border-radius: 99px; svg { width: 20px; height: 20px; } }
+  .mic { position: relative; display: grid; place-items: center; width: calc(var(--ctl) + 8px); height: calc(var(--ctl) + 8px); border-radius: 99px; overflow: hidden; background: var(--foreground); color: #fff; outline: none; svg { width: 26px; height: 26px; } span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 99px; background: #fff; color: var(--foreground); box-shadow: inset 0 0 0 1.5px oklch(0.27 0.03 262 / 0.24); transition: opacity 0.3s; } &[aria-pressed="true"] span { opacity: 0; } &:focus-visible { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--ring); } &:active { scale: 0.96; } &:disabled { opacity: 0.6; } }
   .back:active, .next:active { scale: 0.96; }
-  .next { justify-self: end; height: var(--ctl); min-width: calc(2.95em + 48px); padding: 0 24px; font-size: min(1.1875rem, 24px, 6.4cqw); background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 2px 10px oklch(0.35 0.08 262 / 0.07); transition: background-color 0.3s, color 0.3s; &[data-ready="true"] { background: var(--foreground); color: #fff; } }
+  .next { justify-self: end; height: var(--ctl); min-width: calc(2.95em + 40px); padding: 0 20px; font-size: min(1.0625rem, 21px, 5.8cqw); background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 2px 10px oklch(0.35 0.08 262 / 0.07); transition: background-color 0.3s, color 0.3s; &[data-ready="true"] { background: var(--foreground); color: #fff; } }
 }
 /* In px, as everywhere in this file where the size of the screen decides: larger text is no other screen. */
 @container frame ((max-height: 700px) and (max-width: 895.99px)) or ((orientation: landscape) and (max-height: 496px)) { .lesson { --u: min(1rem, 17px); grid-template-rows: 48px minmax(0, 1fr) auto calc(var(--u) * 5) 64px; .words { height: calc(var(--u) * 6.875); padding-top: calc(var(--u) * 0.5); } .state { top: calc(var(--u) * 0.875); } .yours { top: 0; } .thinking { --one: calc(var(--u) * 2.375); --two: calc(var(--u) * 3.6875); } } }
 @container frame (min-width: 896px) and (min-height: 496.01px) {
-  .lesson { --ctl: 64px; grid-template: "top top" 48px "stage words" minmax(0, 1fr) "talk talk" calc(var(--u) * 5.75) "foot foot" 6.5rem / minmax(0, 1fr) 26.25rem; column-gap: 3.5rem; padding: 1rem 2rem 1.375rem;
+  .lesson { --ctl: 56px; grid-template: "top top" 48px "stage words" minmax(0, 1fr) "talk talk" calc(var(--u) * 5.75) "foot foot" 6.5rem / minmax(0, 1fr) 26.25rem; column-gap: 3.5rem; padding: 1rem 2rem 1.375rem;
     .glow { height: 26.25rem; } .top { justify-content: space-between; } .bars { flex: none; width: 28.75rem; gap: 7px; i { height: 5px; } }
     .band { position: absolute; left: calc(100% + 3.5rem); top: 0.875rem; width: 26.25rem; padding: 0; } .spot { width: min(12.625rem, 28cqh); }
     .script { grid-area: top; place-self: center end; margin: 0 116px 0 0; }
-    .card { border-radius: 2.125rem; } .card[data-front="false"] { border-radius: 1.75rem; .inside { inset: 10px 10px 38px; } } .tag { bottom: 11px; height: 28px; padding: 0 12px; font-size: 0.9375rem; } .corners { --edge: 12px; --long: 20px; --thick: 2.5px; }
+    .card { border-radius: 28px; } .card[data-front="false"] { border-radius: 16px; .inside { inset: 10px 10px 38px; } } .tag { bottom: 11px; height: 28px; padding: 0 12px; font-size: 0.9375rem; } .corners { --edge: 12px; --long: 20px; --thick: 2.5px; }
     .words { height: 100%; font-size: calc(var(--u) * 2.25); line-height: calc(var(--u) * 2.6875); &[data-size="1"] { font-size: calc(var(--u) * 1.875); line-height: calc(var(--u) * 2.375); } &[data-size="2"] { font-size: calc(var(--u) * 1.5); line-height: calc(var(--u) * 2); } &:is([data-size="3"], [data-size="4"], [data-size="5"]) { font-size: calc(var(--u) * 1.25); line-height: calc(var(--u) * 1.75); } padding: calc(min(calc(var(--u) * 9.46), 21cqh) + calc(var(--u) * 2.5)) 0 0; }
     .state p:first-child { font-size: calc(var(--u) * 1.25); } .state p { font-size: calc(var(--u) * 1.125); line-height: calc(var(--u) * 1.5625); } .yours { inset: calc(var(--u) * 0.5) 50% auto auto; translate: 50% 0; width: calc(var(--u) * 40); height: calc(var(--u) * 4.375); font-size: calc(var(--u) * 1.5); line-height: calc(var(--u) * 1.9375); } .thinking { --one: calc(var(--u) * 3.1875); --two: calc(var(--u) * 4.9375); font-size: calc(var(--u) * 1.125); line-height: calc(var(--u) * 1.5); }
     .next { min-width: calc(2.95em + 4.25rem); padding: 0 2.125rem; font-size: 1.3125rem; }
@@ -240,7 +240,7 @@
 @container frame (orientation: landscape) and (max-height: 496px) {
   .lesson { --u: min(1rem, 17px); --beside: 104px; --small: 88px; --fine: min(0.78125rem, 13.5px); --above: max(12px, var(--in-t)); grid-template: "stage top" 48px "stage words" minmax(0, 1fr) "stage talk" calc(var(--u) * 4.75) "stage foot" 60px / minmax(0, 1fr) clamp(280px, 44%, 352px); column-gap: 20px; padding: var(--above) max(16px, var(--in-r)) max(12px, var(--in-b)) max(16px, var(--in-l));
     .glow { height: 75cqh; } .stage { margin-left: var(--beside); } .band { position: absolute; left: calc(var(--beside) * -1); top: 0; flex-direction: column; gap: 12px; padding: 0; }
-    .script { place-self: start; width: 88px; margin-top: 154px; display: grid; justify-content: center; } .turn { place-self: end start; margin: 0 0 0 20px; } .next { font-size: min(1.1875rem, 20px); }
+    .script { place-self: start; width: 88px; margin-top: 154px; display: grid; justify-content: center; } .turn { place-self: end start; margin: 0 0 0 20px; } .next { font-size: min(1.0625rem, 18px); }
     .words { height: 100%; padding-top: clamp(4px, 100cqh - 330px, 8px); } .state { top: calc(var(--u) * 0.75); } .yours { inset: calc(var(--u) * 0.125) 0 auto; height: calc(var(--u) * 3.125); font-size: calc(var(--u) * 1.0625); line-height: calc(var(--u) * 1.375); p { padding-top: calc(var(--u) * 0.125); } } .thinking { --one: calc(var(--u) * 1.875); --two: calc(var(--u) * 3.1875); }
   }
 }

@@ -18,7 +18,7 @@ export function LanguageMenu({ lang, own, small, label = "Talk to me in", disabl
   return (
     <Select value={lang} onValueChange={(l) => l && l !== lang && onPick(l as Lang)} disabled={disabled}>
       <SelectTrigger aria-label={`Language: ${nameOf(lang)}`} className={cn("shrink-0 rounded-full border-0 text-base font-medium transition-[background-color,scale] duration-150 active:scale-97 motion-reduce:transition-none",
-        small ? "size-[48px]! justify-center bg-transparent p-0 hover:bg-muted active:bg-muted data-popup-open:bg-muted [&_svg]:size-[22px]! [&>svg:last-child]:hidden" : "h-[48px]! gap-1.5 bg-transparent pr-1 pl-3 hover:bg-muted active:bg-muted data-popup-open:bg-muted [&>svg:first-child]:size-4.5 max-[23.9rem]:pr-3 max-[23.9rem]:pl-3 max-[23.9rem]:[&>svg:last-child]:hidden")}>
+        small ? "relative size-[40px]! justify-center bg-transparent p-0 after:absolute after:-inset-[4px] hover:bg-muted active:bg-muted data-popup-open:bg-muted [&_svg]:size-[20px]! [&>svg:last-child]:hidden" : "relative h-[40px]! after:absolute after:-inset-y-[4px] after:inset-x-0 gap-1.5 bg-transparent pr-1 pl-3 hover:bg-muted active:bg-muted data-popup-open:bg-muted [&>svg:first-child]:size-4.5 max-[23.9rem]:pr-3 max-[23.9rem]:pl-3 max-[23.9rem]:[&>svg:last-child]:hidden")}>
         <Languages aria-hidden />{!small && <SelectValue><span lang={own ? lang : undefined}>{name}</span></SelectValue>}
       </SelectTrigger>
       <SelectContent container={use(Frame) ?? undefined} align="end" sideOffset={8} alignItemWithTrigger={false} className="w-auto min-w-[min(15rem,var(--available-width))]">
