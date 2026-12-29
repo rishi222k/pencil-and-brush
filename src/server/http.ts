@@ -1,7 +1,7 @@
 import { needsPass, visitorOf } from "./pass.ts";
 import { PRICE } from "../lib/prices.ts";
 import { asking } from "../live/books.ts";
-import { reservePhotos, roomIn, sharing } from "./photos.ts";
+import { reservePhotos, roomIn, sharing, type More } from "./photos.ts";
 
 export class HttpError extends Error {
   status: number;
@@ -80,16 +80,16 @@ export function seat({ visitor, network }: Who) {
 }
 /** Below this many rupees left, noticing more than the step asks stops. The lesson itself needs what is left. */
 const KEEP = 50;
-/** Counts what this call will cost before it is made. Returns a way to take that back. `asked`: Sarvam was asked and said no. That still used up a photo question of this minute, but no money. `spare`: so many questions were not needed after all.
- * When there is no room for the closer questions they are left out, and `later` says when to try again. `shared`: someone else is drawing too. */
+/** Counts what this call will cost before it is made. Returns a way to take that back. `asked`: Sarvam was asked and said no. That still used up a photo question of this minute, but no money. `more`: may so many questions more be asked after all? `plain` ones may use what is kept for the looks that move a lesson on.
+ * When there is no room for the closer questions they are left out, and `later` says when to try again. `shared`: someone else is drawing too, and the minute is filling up. */
 function charge(name: string, body: Body, who: Who) {
-  let photos = 0;
+  let photos = 0; const more: More = (questions, plain) => { const back = reservePhotos(questions, plain ? "lesson" : "extra", who.visitor); if (back && !pay(questions * PRICE.look, who)) return true; back?.(); return false; };
   if (name === "check") {
     delete body.later; body.shared = sharing(who.visitor);
     const { calls, extra } = asking(body.lesson, body.step, body);
-    if (extra) {
-      const all = RUPEES.check!(body), spare = inRupees(KEEP, who), refund = reservePhotos(calls, "extra", who.visitor);
-      if (refund && !take(inRupees(all + KEEP, who))) { give(spare); return { undo: (asked = false) => { if (!asked) refund(); payBack(all, who); }, spare: refund }; }
+    if (extra || body.notice === true) {
+      const all = RUPEES.check!(body), kept = inRupees(KEEP, who), refund = reservePhotos(calls, extra ? "extra" : "lesson", who.visitor);
+      if (refund && !take(inRupees(all + KEEP, who))) { give(kept); return { undo: (asked = false) => { if (!asked) refund(); payBack(all, who); }, more }; }
       refund?.(); body.later = refund ? MINUTE : roomIn(calls, who.visitor); delete body.notice; delete body.sure; delete body.open;
     }
     photos = calls - extra;
@@ -100,7 +100,7 @@ function charge(name: string, body: Body, who: Who) {
   const cost = RUPEES[name]?.(body) ?? 0;
   const full = cost && pay(cost, who);
   if (full) { refund?.(); throw new HttpError(429, full.startsWith("day") ? "That is all for today" : "That is all for this hour"); }
-  return { undo: (asked = false) => { if (!asked) refund?.(); if (cost) payBack(cost, who); }, spare: () => {} };
+  return { undo: (asked = false) => { if (!asked) refund?.(); if (cost) payBack(cost, who); }, more };
 }
 
 const networkOf = (req: Request) => {
@@ -165,15 +165,15 @@ export function open(name: string, perMinute: number, fn: () => Promise<object>)
 
 /** Sarvam said that it has no credits left, or that there are too many calls just now. Inside a route nothing else answers 429. */
 export const refused = (e: unknown) => e instanceof HttpError && e.status === 429;
-/** A route that spends credits. It asks for a pass, then counts what each visitor, each network and the whole app have used. `back` gives the money back, for a refusal that comes after the answer has begun. `spare` frees photo questions that were not asked. */
-export function route(name: string, perMinute: number, fn: (body: Body, back: () => void, spare: (questions: number) => void) => Promise<object>) {
+/** A route that spends credits. It asks for a pass, then counts what each visitor, each network and the whole app have used. `back` gives the money back, for a refusal that comes after the answer has begun. `more` asks for photo questions that only turned out to be needed on the way. */
+export function route(name: string, perMinute: number, fn: (body: Body, back: () => void, more: More) => Promise<object>) {
   return guarded(async (req) => {
     const who = admit(req, name, perMinute), raw = await req.text();
     if (raw.length > 4_000_000) throw new HttpError(413, "Too large");
     let body: Body;
     try { body = JSON.parse(raw); } catch { throw new HttpError(400, "Not valid JSON"); }
     if (!body || typeof body !== "object") throw new HttpError(400, "Not valid JSON");
-    const { undo, spare } = charge(name, body, who); let given = false; const back = (asked = true) => { if (!given) undo(asked); given = true; };
-    try { return await fn(body, back, spare); } catch (e) { if (refused(e)) back(); else if (e instanceof HttpError && e.status === 400) back(false); throw e; } // 400 is our own answer, given before Sarvam is asked
+    const { undo, more } = charge(name, body, who); let given = false; const back = (asked = true) => { if (!given) undo(asked); given = true; };
+    try { return await fn(body, back, more); } catch (e) { if (refused(e)) back(); else if (e instanceof HttpError && e.status === 400) back(false); throw e; } // 400 is our own answer, given before Sarvam is asked
   });
 }

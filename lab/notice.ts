@@ -6,7 +6,7 @@ import sharp from "sharp";
 import { DRAWINGS } from "../src/lib/lessons.ts";
 import { asSent, cell, draw, flip, O, photo, reference } from "./notice-pages.ts";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
-const { notice } = await import("../src/server/sarvam.ts");
+const { remarkOn } = await import("./remark.ts");
 const DIR = "lab/out/notice"; mkdirSync(DIR, { recursive: true });
 type Case = { name: string; id: string; step: number; art: () => Promise<Buffer>; /** Any of these counts as seeing it. None: a good page, so nothing should be said unasked. */ sees: string[] };
 const good: Case[] = DRAWINGS.flatMap((d) => d.stages.map((_, i) => ({ name: `good ${d.id} ${i + 1}`, id: d.id, step: i, art: () => cell(d.id, i), sees: [] })));
@@ -45,8 +45,8 @@ for (const c of cases) for (let k = 0; k < +times; k++) {
   const url = (b: Buffer, t = "jpeg") => `data:image/${t};base64,${b.toString("base64")}`, t = performance.now();
   const b = { drawing: d, stage: d.stages[c.step], seen: url(await sharp(seen).jpeg({ quality: 85 }).toBuffer()), paper: url(paper) }, failed = (e: unknown) => ({ about: "failed" as const, tip: "", good: String(e), claim: "" });
   // The way the app does it: a quick look first, and only if something stands out, a second photo that makes sure. Both have to name the same kind of thing.
-  const first = await notice({ ...b, quick: true }).catch(failed), gap = () => new Promise((o) => setTimeout(o, Number(process.env.GAP ?? 1200))); await gap();
-  const second = first.tip ? await notice(b).catch(failed) : null, r = second && second.about === first.about ? second : { ...(second ?? first), tip: "" }; if (second) await gap();
+  const first = await remarkOn(b, true).then((r) => r.remark).catch(failed), gap = () => new Promise((o) => setTimeout(o, Number(process.env.GAP ?? 1200))); await gap();
+  const second = first.tip ? await remarkOn(b).then((r) => r.remark).catch(failed) : null, r = second && second.about === first.about ? second : { ...(second ?? first), tip: "" }; if (second) await gap();
   ms.push(performance.now() - t); const ok = !c.sees.length ? !r.tip : c.sees[0] === "?" ? true : !!r.tip && c.sees.includes(r.about);
   if (c.sees[0] !== "?") { if (c.sees.length) { bad++; caught += +ok; } else { fine++; quiet += +ok; } }
   const line = `${ok ? "ok  " : "MISS"} ${c.name.padEnd(34)} ${r.tip ? "SAYS " : "quiet"} ${r.about.padEnd(9)} ${r.tip || "-"}   (good: ${r.good || "-"})`; rows.push(line); console.log(line); await new Promise((o) => setTimeout(o, 400));

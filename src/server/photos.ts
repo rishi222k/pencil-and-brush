@@ -2,6 +2,8 @@
  * server. Keep one rolling minute of reservations per server instance. */
 type Reservation = { at: number; count: number; visitor: string };
 type Priority = "lesson" | "extra";
+/** May so many photo questions more be asked in this minute? `plain`: they are for the look that moves the lesson on. */
+export type More = (questions: number, plain?: boolean) => boolean;
 const server = globalThis as typeof globalThis & { drawingPhotos?: Reservation[] };
 const recent = server.drawingPhotos ??= [], MINUTE = 60_000;
 const tidy = (now: number) => { while (recent.length && now - recent[0].at >= MINUTE) recent.shift(); };
@@ -35,5 +37,7 @@ export function roomIn(count: number, visitor = "") {
   for (let i = 0; i <= recent.length; i++) if (fits(recent.slice(i), count, "extra", visitor)) return i ? recent[i - 1].at + MINUTE - now : 0;
   return MINUTE;
 }
-/** Somebody else has drawn in this minute too, so the photo questions have to last for both. */
-export const sharing = (visitor = "") => { tidy(Date.now()); return recent.some((r) => r.visitor !== visitor); };
+/** From here on the minute is filling up. Three people together stay below it. */
+const FULL = 36;
+/** Somebody else has drawn in this minute too, and the photo questions have to last for both. */
+export const sharing = (visitor = "") => { tidy(Date.now()); return sum(recent, 0) > FULL && recent.some((r) => r.visitor !== visitor); };

@@ -18,8 +18,8 @@ test("it knows when there will be room, for one person and for two", () => {
   on(61_000); reservePhotos(1, "lesson", "b"); on(1000); reservePhotos(20, "lesson", "a"); expect(roomIn(4, "a")).toBe(59_000); // alone again once the other one's look is a minute old
   on(59_000); expect(reservePhotos(4, "extra", "a")).toBeTruthy(); expect(roomIn(43, "a")).toBeLessThanOrEqual(60_000);
 });
-test("it knows whether someone else is drawing", () => {
-  expect(sharing("a")).toBe(false); reservePhotos(1, "lesson", "a"); expect(sharing("a")).toBe(false); expect(sharing("b")).toBe(true); on(61_000); expect(sharing("b")).toBe(false);
+test("it knows when someone else is drawing and the minute is filling up", () => {
+  expect(sharing("a")).toBe(false); reservePhotos(36, "lesson", "a"); expect(sharing("b")).toBe(false); reservePhotos(1, "lesson", "a"); expect(sharing("a")).toBe(false); expect(sharing("b")).toBe(true); on(61_000); expect(sharing("b")).toBe(false);
 });
 test("however many draw, there are never more than 50 questions in a minute", () => {
   const all: { at: number; n: number }[] = []; let seed = 5; const dice = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
