@@ -20,7 +20,7 @@ export const AFTER: Record<string, { points: Point[]; more: string }> = {
     { ask: "the bottom of the cylinder is a curve, not a straight line", good: "The bottom of your cylinder is curved, and that makes it round.", next: "The bottom of the cylinder is too straight. Bend it like the front of its oval." },
     { ask: "the two sides of the cone meet in one point at the top", good: "Your cone comes up to one clear point.", next: "The sides of the cone don't meet in one point. Draw both down from the tip." },
     { ask: "the pyramid shows two sides, with an edge between them that comes down from its point", good: "The pyramid shows two sides, so it looks solid.", next: "The pyramid looks flat. Start all three lines at the same point, so both sides show." },
-    { ask: "a curved line closes the bottom of the cone", good: "", next: ABSENT },
+    { ask: "a line closes the bottom of the cone, curved or straight", good: "", next: ABSENT },
   ] },
   perspective: { more: "Next time, move the dot to one side, and watch the boxes turn.", points: [
     { ask: "the light lines from the squares all come together at the dot", good: "Your lines all come together at the dot, so the page looks deep.", next: "Some light lines miss the dot. Start at the dot, and go out to the corner." },
