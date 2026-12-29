@@ -135,7 +135,7 @@ test("a page on the slant is looked at upright, and the question about it is ask
   await start(DRAWINGS[0]); draw(); await wait(6000); expect(asked()).toHaveLength(0); expect(new Set(taken)).toEqual(new Set([0])); room.stop();
   room = new Room({ talk: "/api/talk", sarvam: true, turn: true }); room.attach({ videoWidth: 640, videoHeight: 480, readyState: 4, get currentTime() { return Date.now(); }, play: async () => {} } as unknown as HTMLVideoElement); taken.length = 0;
   await start(DRAWINGS[0]); for (let i = 0; i < 6; i++) { draw(); await wait(2500); }
-  expect(asked()).toHaveLength(1); expect(taken[0]).toBe(0); expect(taken.length).toBeGreaterThan(1); for (const lies of taken.slice(1)) expect(lies).toBeCloseTo(2.5, 1); // the first one is only for the question
+  expect(asked()).toHaveLength(1); expect(taken.slice(0, 2)).toEqual([0, 0]); expect(taken.length).toBeGreaterThan(3); for (const lies of taken.slice(2)) expect(lies).toBeCloseTo(2.5, 1); // one photo as it is, and one for the question
 });
 test("if nobody can say which side is up, the lesson goes on as it always did", async () => {
   vi.mocked(post).mockImplementation(async (what: string) => { if (what === "turn") throw new Error("busy"); return clear as never; }); room = new Room({ talk: "/api/talk", sarvam: true, turn: true });

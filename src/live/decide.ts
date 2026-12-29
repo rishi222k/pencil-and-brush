@@ -29,7 +29,7 @@ export type Fact =
   /** What the page shows now. `sure` means it was judged and nothing stood out. `done` is how much of this step is there, `hidden` how much of it the hand covers. */
   | { t: "page"; done: number; slip: Slip | null; sure: boolean; hidden: number; drawing: boolean }
   /** A vision model compared a photo of the paper with the picture. `there`: every part of this step is drawn. `done`: how many of them, from 0 to 1. `off`: a part that is drawn, but in another place or shape. `need`: what the note asks for, such as "add 1", when a part is not finished. */
-  | { t: "looked"; id: number; view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need?: string | null; note: string; technique?: "working" | "adjust"; /** Nothing when this look did not ask for it, or it did not work out. */ remark?: Remark | null; /** What is better now, if what we last mentioned has changed. */ fixed?: string | null; unchanged?: boolean; /** What the device made of the light in that photo, when it was poor. */ light?: Light; /** The closer questions were left out, because this minute's are used up. There is room for them after this many milliseconds. */ later?: number; /** Someone else is drawing too, so the closer questions have to last for both. */ shared?: boolean }
+  | { t: "looked"; id: number; view: "clear" | "covered" | "nothing_yet"; there: boolean; done: number; off: string | null; need?: string | null; note: string; technique?: "working" | "adjust"; /** Nothing when this look did not ask for it, or it did not work out. */ remark?: Remark | null; /** What is better now, if what we last mentioned has changed. */ fixed?: string | null; unchanged?: boolean; /** What the device made of the light in that photo, when it was poor. */ light?: Light; /** The closer questions were left out, because this minute's are used up. There is room for them after this many milliseconds. */ later?: number; /** Someone else is drawing too, so the closer questions have to last for both. */ shared?: boolean; /** There is more on the page than in the last photo of this step. Only for a page on the slant, where the device's own small picture is more likely to miss a fine line. */ grew?: true }
   /** That look did not work out. `refused`: our own server turned it away, because too many people draw at once or a limit is full. Their page is not to blame. */
   | { t: "unseen"; id: number; refused?: true }
   /** Something in the camera picture started or stopped moving. */
@@ -467,7 +467,7 @@ export function decide(was: Mind, f: Fact, now: number): [Mind, Act[]] {
     if (m.looking?.id !== f.id) return [m, []]; const quick = now - m.looking.at < RULES.late / 2; m = { ...m, looking: null, misses: f.t === "looked" ? 0 : m.misses + 1, took: f.t === "looked" ? now - m.looking.at : m.took };
     if (f.t === "unseen" && quick && !f.refused && m.asked?.id === f.id && !m.asked.retry) { const [n, a] = glanceAt(m); return [{ ...n, asked: { ...m.asked, id: n.id, retry: true } }, a]; } // a stumble, so try once more before saying anything
     if (f.t === "looked") {
-      const capture = was.looking!.at, effort = m.effort;
+      const capture = was.looking!.at, effort = m.effort; if (f.grew && m.changedAt === null) m = { ...m, changedAt: capture };
       const current = !m.moving && capture >= (m.changedAt ?? 0) && capture >= m.movedAt;
       if (current && f.view === "clear" && !f.light) {
         if (f.fixed || f.done > (m.glance?.done ?? 0)) m = { ...m, effort: freshEffort(now) };

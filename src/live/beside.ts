@@ -101,7 +101,7 @@ export class Beside {
     const media = await openCamera(camera, useMic ? MIC_OPTIONS : false, gone);
     if (!media) return;
     const { stream, torch, mic: hears, front, note } = media, guess: Turn = front ? 2 : 0;
-    this.lies = guess; this.upright = this.services.turn ? new Upright(guess) : null; this.drawn = -1;
+    this.lies = guess; this.upright = this.services.turn ? new Upright(guess) : null; this.had = { step: -1, done: 0 };
     this.set({ stream, torch, mic: null, micPending: !!hears, half: front, note: note.replace(NO_MIC, "").trim() }); this.attach(this.video);
     keepCamera(stream, camera, gone, { lost: () => { if (this.video) this.video.srcObject = null; this.set({ stream: null, torch: null, view: null, note: NO_CAMERA }); }, back: (s) => { this.set({ stream: s, ...(this.state.note === NO_CAMERA && { note: "" }) }); this.attach(this.video); } });
     this.due = performance.now() + PATIENCE;
@@ -211,7 +211,7 @@ export class Beside {
         || !(r.done >= 0 && r.done <= 1) || (r.part !== null && !Number.isInteger(r.part))) throw new Error("Invalid page check");
       this.notes?.looked(performance.now() - t); if (light) this.notes?.add(light === "dark" ? "page in the dark" : "light on the page"); else if (r.view === "covered") this.notes?.add("page not in view");
       this.trial?.checked(id, true, this.state.talking, !!this.session?.mind.talking);
-      if (r.view === "clear") this.drawn = Math.max(this.drawn, step);
+      const grew = lies % 1 !== 0 && r.view === "clear" && this.had.step === step && r.done > this.had.done; if (r.view === "clear") this.had = { step, done: r.done };
       const provisional = this.session?.mind.prepared?.id === id;
       const candidate = remarkOf(r.remark);
       const remark = candidate && (!more.sure || this.lies !== lies) ? { ...candidate, focus: undefined } : candidate;
@@ -226,7 +226,7 @@ export class Beside {
       if (!provisional && this.state.show.part !== null && (!this.saying || this.session?.mind.asked?.id === id) && r.view === "clear" && r.part !== this.state.show.part) {
         this.set({ eye: "small", fix: "", show: { ...this.state.show, part: null } });
       }
-      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark, ...(r.unchanged === true && { unchanged: true }), ...(Number.isFinite(r.later) && { later: r.later }), ...(r.shared === true && { shared: true }), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }), ...(light && { light }) });
+      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark, ...(r.unchanged === true && { unchanged: true }), ...(Number.isFinite(r.later) && { later: r.later }), ...(r.shared === true && { shared: true }), ...(grew && { grew }), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }), ...(light && { light }) });
     } catch (e) {
       const status = Number((e as { status?: number }).status) || 0; if (gone()) return; this.notes?.add("look failed", performance.now() - t, status);
       this.trial?.checked(id, false, false, false);
@@ -264,12 +264,12 @@ export class Beside {
     this.undo.push(() => clearInterval(t));
   }
   private voice = ""; /** How far the drawing is turned in the camera picture, in quarter turns. */ private lies = 0;
-  private upright: Upright | null = null; /** The last step where something was on the page. */ private drawn = -1; private turning: Promise<void> | null = null;
+  private upright: Upright | null = null; /** How much of the step was there in the last photo. */ private had = { step: -1, done: 0 }; private turning: Promise<void> | null = null;
   private lie(lies: number) { if (lies === this.lies) return; this.shown = false; this.clearPoint(); this.lies = lies; }
-  /** Keeps every photo upright while they turn their paper. A page that lies straight never waits for this, and its photo stays exactly as the camera took it. */
+  /** Keeps every photo upright while they turn their paper. A page that lies straight from the start is never asked about and never waits, and its photo stays exactly as the camera took it. */
   private straighten(v: HTMLVideoElement, step: number, seen: string): Promise<unknown> | undefined {
     const up = this.upright; if (!up || !this.sees) return;
-    let ask = false; try { ask = up.see(leanOf(glance(v)), step); } catch { return; } this.lie(up.lies); if (!ask || (up.straight && this.drawn < step - 1) || this.turning) return;
+    let ask = false; try { ask = up.see(leanOf(glance(v)), step); } catch { return; } this.lie(up.lies); if (!ask || this.turning) return;
     const run = this.run, ways = up.ways(), wait = !up.straight, t = performance.now();
     const asked = this.turning = post<{ way: number | null }>("turn", { lesson: this.state.drawing!.id, step, seen, paper: photo(v, 0, true, SMALL).image, ways }, AbortSignal.timeout(3000)).then(({ way }) => way, () => null).then((way) => {
       if (this.turning === asked) this.turning = null; if (run !== this.run || this.upright !== up) return;
