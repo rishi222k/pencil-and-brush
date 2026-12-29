@@ -108,3 +108,5 @@ export const LANGUAGE: Record<string, string> = { "en-IN": "plain, natural Engli
 /** What the last photo showed, for when they ask whether we can see it. */
 export const VIEW: Record<string, string> = { clear: "You can see their drawing clearly.", covered: "Something is in front of the drawing now, or it is out of view.", nothing_yet: "The paper is in view and there are no lines on it yet." };
 export const CANNOT_TELL = "You cannot tell yet how the lines compare with the picture. If they ask about that, say so.";
+/** The last words of a lesson say that it is done, and then something to read. This is the first sentence, in any of our languages. Only this much is said aloud. */
+export const opening = (line: string) => line.split(/(?<=[.!?।])\s+/)[0];

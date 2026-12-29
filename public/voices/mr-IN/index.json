@@ -99,6 +99,10 @@
   "said": "हात warm up झाला. पुढे तुम्ही काढलेला प्रत्येक sketch याच चार गोष्टींवर बनतो.",
   "file": "694de67a69a2.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "हात warm up झाला.",
+  "file": "b92f6c042bf6.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "वर left ला एक box काढूया. आधी एक flat diamond काढा. मग तीन lines खाली काढा, आणि त्या जोडा.",
   "file": "161b02fa6120.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "चार solid shapes, आणि फक्त lines. खोलीत नजर फिरवा, सगळीकडे दिसतील.",
   "file": "d7c16ac74309.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "चार solid shapes, आणि फक्त lines.",
+  "file": "5de2ac315c77.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Page वर एक लांब आडवी line काढा, मध्यापेक्षा थोडी वर. Line च्या मधोमध एक dot काढा.",
@@ -139,6 +147,10 @@
   "said": "एक dot, आणि तीन flat squares चे boxes झाले. असं perspective काम करतं.",
   "file": "a4c788512fa2.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "एक dot, आणि तीन flat squares चे boxes झाले.",
+  "file": "bca662012d70.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Page वर एक लांब आडवा box काढा. त्याचे चार भाग करा.",
   "file": "ef2f2cde2fc9.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "बस एवढेच shades लागतात. Shading म्हणजे फक्त त्यांना बरोबर जागेवर ठेवणं.",
   "file": "02aa0972d2cb.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "बस एवढेच shades लागतात.",
+  "file": "ecab734631c8.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "एक हलका plus काढा, रुंद आणि कमी उंच. त्याची टोकं जोडून diamond काढा. तीन lines खाली काढा, आणि त्या पण जोडा.",
@@ -179,6 +195,10 @@
   "said": "तुमचा box झाला. हा वर उचला आणि थोडं लांबून बघा.",
   "file": "1a1c62d0e215.mp3"
  },
+ "That's your box done.": {
+  "said": "तुमचा box झाला.",
+  "file": "8c5cabd09a9d.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "एक हलका plus काढा. आता चारही टोकांना लागणारा एक मोठा circle काढा. Right ला shadow साठी जागा सोडा.",
   "file": "da5d2685eaf3.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "झाला तुमचा ball. वर उचला आणि थोडं लांबून बघा.",
   "file": "f177e9f83b84.mp3"
+ },
+ "And that's your ball.": {
+  "said": "झाला तुमचा ball.",
+  "file": "2f2e8049c86a.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "तीन हलक्या circles पासून सुरू करा. दोन वर, एक खाली. प्रत्येकाचं एक head होईल.",
@@ -223,6 +247,10 @@
   "said": "एकच head, तीन angles मधून. आता चेहरा हवा तसा फिरवता येईल.",
   "file": "9f1373574b3e.mp3"
  },
+ "One head, from three angles.": {
+  "said": "एकच head, तीन angles मधून.",
+  "file": "82913bfc3010.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "तुमचा left तळहात बघा. तो एका box सारखा काढा, वर रुंद. खाली मनगटासाठी दोन lines काढा.",
   "file": "fd5468283c93.mp3"
@@ -246,6 +274,10 @@
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
   "said": "आणि हा झाला हात, जो सगळ्यांना अवघड वाटतो. पुढच्या वेळी, तुमचा स्वतःचा काढा.",
   "file": "f2ddfe0dd87c.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "आणि हा झाला हात, जो सगळ्यांना अवघड वाटतो.",
+  "file": "2ca9bde55bb7.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "वरच्या बाजूला एक छोटा oval काढा, head साठी. त्याच्या बाजूने एक लांब curve काढा, खाली पायापर्यंत.",
@@ -271,6 +303,10 @@
   "said": "पूर्ण body झाली, आणि ती हलतेय पण. वर उचला आणि थोडं लांबून बघा.",
   "file": "49807e9cc562.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "पूर्ण body झाली, आणि ती हलतेय पण.",
+  "file": "9839381500ef.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "एकदम हलक्या हाताने सुरू करा. खाली एक मोठा circle काढा. त्याच्या वर एक छोटा काढा, थोडा overlap करून.",
   "file": "564ec8283484.mp3"
@@ -295,6 +331,10 @@
   "said": "झालं, हा तुमचा pear. हातात घ्या आणि थोडं लांबून बघा.",
   "file": "224680341344.mp3"
  },
+ "And that's your pear.": {
+  "said": "झालं, हा तुमचा pear.",
+  "file": "7bc452aee5fc.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "एकदम हलक्या हाताने सुरू करा. वर right कडे एक लांब curve काढा. त्याभोवती पानासारखी लांब shape काढा. खालचा भाग मोकळा सोडा.",
   "file": "3be72c8c90a6.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "झालं तुमचं feather. वर उचला आणि थोडं लांबून बघा.",
   "file": "642c205a03a0.mp3"
+ },
+ "And that's your feather.": {
+  "said": "झालं तुमचं feather.",
+  "file": "17a66cf50e08.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "एकदम हलक्या हाताने सुरू करा. Body साठी एक मोठा oval काढा. Tip पर्यंत एक cone, आणि opening साठी एक छोटा oval काढा.",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "झाला तुमचा shell. वर उचला आणि थोडं लांबून बघा.",
   "file": "1e26b6fc0032.mp3"
+ },
+ "And that's your shell.": {
+  "said": "झाला तुमचा shell.",
+  "file": "740a3c32b273.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "एकदम हलक्या हाताने सुरू करा. एक आडवी line काढा, आणि एक उभी. त्यांच्यावर एक रुंद lemon shape काढा.",
@@ -378,5 +426,9 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "झाला, डोळा तयार. वर उचला आणि थोडं लांबून बघा.",
   "file": "94a4bd35c54c.mp3"
+ },
+ "And the eye is done.": {
+  "said": "झाला, डोळा तयार.",
+  "file": "343121ad5f20.mp3"
  }
 }

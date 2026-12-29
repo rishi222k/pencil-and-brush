@@ -99,6 +99,10 @@
   "said": "ਲਓ, ਤੁਹਾਡਾ ਹੱਥ warm up ਹੋ ਗਿਆ। ਹਰ sketch ਇਨ੍ਹਾਂ ਚਾਰ ਚੀਜ਼ਾਂ ਤੋਂ ਹੀ ਬਣਦਾ ਹੈ।",
   "file": "61a72675d2e1.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "ਲਓ, ਤੁਹਾਡਾ ਹੱਥ warm up ਹੋ ਗਿਆ।",
+  "file": "0891ce6b3620.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "ਉੱਪਰ left ਵਿੱਚ ਇੱਕ box ਬਣਾਉਂਦੇ ਹਾਂ। ਪਹਿਲਾਂ ਇੱਕ flat diamond ਬਣਾਓ। ਫਿਰ ਤਿੰਨ lines ਹੇਠਾਂ ਖਿੱਚੋ, ਤੇ ਉਹਨਾਂ ਨੂੰ ਜੋੜ ਦਿਓ।",
   "file": "2172ce9b8ad9.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "ਚਾਰ solid shapes, ਤੇ ਸਿਰਫ਼ lines। ਕਮਰੇ ਵਿੱਚ ਦੇਖੋ, ਹਰ ਜਗ੍ਹਾ ਇਹੀ ਨੇ।",
   "file": "481873a2254f.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "ਚਾਰ solid shapes, ਤੇ ਸਿਰਫ਼ lines।",
+  "file": "73b66a7a16e2.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Page ਦੇ ਆਰ-ਪਾਰ ਇੱਕ ਲੰਬੀ line ਬਣਾਓ, ਵਿਚਕਾਰੋਂ ਥੋੜ੍ਹੀ ਉੱਪਰ। Line ਦੇ ਵਿਚਕਾਰ ਇੱਕ dot ਲਾਓ।",
@@ -139,6 +147,10 @@
   "said": "ਇੱਕ dot, ਤੇ ਤਿੰਨ flat squares boxes ਬਣ ਗਏ। ਇੱਦਾਂ ਹੀ perspective ਕੰਮ ਕਰਦਾ ਹੈ।",
   "file": "ff1e97b7bba2.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "ਇੱਕ dot, ਤੇ ਤਿੰਨ flat squares boxes ਬਣ ਗਏ।",
+  "file": "270afe54cb04.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Page ਦੇ ਆਰ-ਪਾਰ ਇੱਕ ਲੰਬਾ box ਬਣਾਓ। ਇਸਨੂੰ ਚਾਰ ਹਿੱਸਿਆਂ ਵਿੱਚ ਵੰਡ ਦਿਓ।",
   "file": "c1d00d1960c0.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "ਬੱਸ ਇੰਨੇ ਹੀ shades ਚਾਹੀਦੇ ਨੇ। shading ਦਾ ਮਤਲਬ ਬੱਸ ਇਨ੍ਹਾਂ ਨੂੰ ਸਹੀ ਜਗ੍ਹਾ 'ਤੇ ਲਗਾਉਣਾ ਹੈ।",
   "file": "d3dc9d50b965.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "ਬੱਸ ਇੰਨੇ ਹੀ shades ਚਾਹੀਦੇ ਨੇ।",
+  "file": "63a3dbff2aca.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "ਇੱਕ ਹਲਕਾ plus ਬਣਾਓ, ਚੌੜਾ ਤੇ ਨੀਵਾਂ। ਇਸਦੇ ਸਿਰੇ ਜੋੜ ਕੇ diamond ਬਣਾਓ। ਤਿੰਨ lines ਹੇਠਾਂ ਖਿੱਚੋ, ਤੇ ਉਹਨਾਂ ਨੂੰ ਵੀ ਜੋੜ ਦਿਓ।",
@@ -179,6 +195,10 @@
   "said": "ਤੁਹਾਡਾ box ਬਣ ਗਿਆ। ਇਹਨੂੰ ਉੱਪਰ ਚੁੱਕੋ ਤੇ ਥੋੜ੍ਹਾ ਦੂਰੋਂ ਦੇਖੋ।",
   "file": "d501812cf73c.mp3"
  },
+ "That's your box done.": {
+  "said": "ਤੁਹਾਡਾ box ਬਣ ਗਿਆ।",
+  "file": "ffc4b418221a.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "ਇੱਕ ਹਲਕਾ plus ਬਣਾਓ। ਹੁਣ ਇੱਕ ਵੱਡਾ circle ਬਣਾਓ, ਜਿਹੜਾ ਚਾਰੇ ਸਿਰਿਆਂ ਨੂੰ ਛੂਹੇ। Right ਪਾਸੇ shadow ਲਈ ਜਗ੍ਹਾ ਛੱਡ ਦਿਓ।",
   "file": "a071254f3909.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "ਬਸ, ਬਣ ਗਈ ਤੁਹਾਡੀ ball। ਇਹਨੂੰ ਉੱਪਰ ਚੁੱਕੋ ਤੇ ਥੋੜ੍ਹਾ ਦੂਰੋਂ ਦੇਖੋ।",
   "file": "0a8502933079.mp3"
+ },
+ "And that's your ball.": {
+  "said": "ਬਸ, ਬਣ ਗਈ ਤੁਹਾਡੀ ball।",
+  "file": "588ee2749b4d.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "ਤਿੰਨ ਹਲਕੇ circles ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ। ਦੋ ਉੱਪਰ, ਇੱਕ ਹੇਠਾਂ। ਹਰ circle ਇੱਕ head ਬਣੇਗਾ।",
@@ -223,6 +247,10 @@
   "said": "ਇੱਕੋ head, ਤਿੰਨ angles ਤੋਂ। ਹੁਣ ਚਿਹਰਾ ਜਿੱਧਰ ਮਰਜ਼ੀ ਘੁਮਾ ਸਕਦੇ ਹੋ।",
   "file": "892049a4f368.mp3"
  },
+ "One head, from three angles.": {
+  "said": "ਇੱਕੋ head, ਤਿੰਨ angles ਤੋਂ।",
+  "file": "2f3faa13586a.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "ਆਪਣੀ left ਹਥੇਲੀ ਦੇਖੋ। ਇਸਨੂੰ ਇੱਕ box ਵਾਂਗ ਬਣਾਓ, ਉੱਪਰੋਂ ਚੌੜੀ। ਹੇਠਾਂ ਗੁੱਟ ਲਈ ਦੋ lines ਬਣਾਓ।",
   "file": "887f18bd9d7a.mp3"
@@ -246,6 +274,10 @@
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
   "said": "ਤੇ ਇਹ ਰਿਹਾ ਹੱਥ, ਜਿਹੜਾ ਸਭ ਨੂੰ ਔਖਾ ਲੱਗਦਾ ਹੈ। ਅਗਲੀ ਵਾਰ, ਆਪਣਾ ਵਾਲਾ ਬਣਾਓ।",
   "file": "1082693d5589.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "ਤੇ ਇਹ ਰਿਹਾ ਹੱਥ, ਜਿਹੜਾ ਸਭ ਨੂੰ ਔਖਾ ਲੱਗਦਾ ਹੈ।",
+  "file": "a4629c4ffe35.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "ਉੱਪਰ ਇੱਕ ਛੋਟਾ oval ਬਣਾਓ, head ਲਈ। ਉਸਦੇ ਨਾਲੋਂ ਇੱਕ ਲੰਬਾ curve ਬਣਾਓ, ਹੇਠਾਂ ਪੈਰ ਤੱਕ।",
@@ -271,6 +303,10 @@
   "said": "ਪੂਰੀ body ਬਣ ਗਈ, ਤੇ ਹਿੱਲਦੀ ਵੀ ਲੱਗਦੀ ਹੈ। ਇਸਨੂੰ ਉੱਪਰ ਚੁੱਕੋ ਤੇ ਥੋੜ੍ਹਾ ਦੂਰੋਂ ਦੇਖੋ।",
   "file": "075a165f212d.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "ਪੂਰੀ body ਬਣ ਗਈ, ਤੇ ਹਿੱਲਦੀ ਵੀ ਲੱਗਦੀ ਹੈ।",
+  "file": "2cd9cb40c05c.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "ਬਿਲਕੁਲ ਹਲਕੇ ਹੱਥ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ। ਹੇਠਾਂ ਇੱਕ ਵੱਡਾ circle ਬਣਾਓ। ਉਸਦੇ ਉੱਪਰ ਇੱਕ ਛੋਟਾ ਬਣਾਓ, ਥੋੜ੍ਹਾ overlap ਕਰਕੇ।",
   "file": "1a5057ec9dd6.mp3"
@@ -295,6 +331,10 @@
   "said": "ਬਸ, ਤੁਹਾਡਾ pear ਤਿਆਰ ਹੈ। ਇਹਨੂੰ ਉੱਪਰ ਚੁੱਕੋ ਤੇ ਥੋੜ੍ਹਾ ਦੂਰੋਂ ਦੇਖੋ।",
   "file": "56dd8206ecda.mp3"
  },
+ "And that's your pear.": {
+  "said": "ਬਸ, ਤੁਹਾਡਾ pear ਤਿਆਰ ਹੈ।",
+  "file": "b69753e43117.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "ਬਿਲਕੁਲ ਹਲਕੇ ਹੱਥ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ। ਉੱਪਰ right ਵੱਲ ਇੱਕ ਲੰਬਾ curve ਬਣਾਓ। ਉਸਦੇ ਦੁਆਲੇ ਪੱਤੇ ਵਰਗੀ ਲੰਬੀ shape ਬਣਾਓ। ਹੇਠਲਾ ਹਿੱਸਾ ਖਾਲੀ ਛੱਡ ਦਿਓ।",
   "file": "a65f1035a2c1.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "ਤੇ ਬੱਸ, ਤੁਹਾਡਾ feather ਬਣ ਗਿਆ। ਇਸਨੂੰ ਉੱਪਰ ਚੁੱਕੋ ਤੇ ਥੋੜ੍ਹਾ ਦੂਰੋਂ ਦੇਖੋ।",
   "file": "14b56c9d70b2.mp3"
+ },
+ "And that's your feather.": {
+  "said": "ਤੇ ਬੱਸ, ਤੁਹਾਡਾ feather ਬਣ ਗਿਆ।",
+  "file": "a274e0b7bf98.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "ਬਿਲਕੁਲ ਹਲਕੇ ਹੱਥ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ। Body ਲਈ ਇੱਕ ਵੱਡਾ oval ਬਣਾਓ। Tip ਤੱਕ ਇੱਕ cone, ਤੇ opening ਲਈ ਇੱਕ ਛੋਟਾ oval ਬਣਾਓ।",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "ਬਸ, ਤੁਹਾਡਾ shell ਤਿਆਰ ਹੈ। ਇਸਨੂੰ ਉੱਪਰ ਚੁੱਕੋ ਤੇ ਥੋੜ੍ਹਾ ਦੂਰੋਂ ਦੇਖੋ।",
   "file": "34b7564cecb0.mp3"
+ },
+ "And that's your shell.": {
+  "said": "ਬਸ, ਤੁਹਾਡਾ shell ਤਿਆਰ ਹੈ।",
+  "file": "f0ab8996ecfe.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "ਬਿਲਕੁਲ ਹਲਕੇ ਹੱਥ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ। ਇੱਕ line ਆਰ-ਪਾਰ ਬਣਾਓ, ਤੇ ਇੱਕ ਉੱਪਰੋਂ ਹੇਠਾਂ। ਇਹਨਾਂ ਦੇ ਉੱਪਰ ਇੱਕ ਚੌੜੀ lemon shape ਬਣਾਓ।",
@@ -378,5 +426,9 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "ਬਸ, ਅੱਖ ਬਣ ਗਈ। ਇਸਨੂੰ ਉੱਪਰ ਚੁੱਕੋ ਤੇ ਥੋੜ੍ਹਾ ਦੂਰੋਂ ਦੇਖੋ।",
   "file": "1d5a6f89a242.mp3"
+ },
+ "And the eye is done.": {
+  "said": "ਬਸ, ਅੱਖ ਬਣ ਗਈ।",
+  "file": "daea5c46b603.mp3"
  }
 }
