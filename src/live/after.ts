@@ -117,7 +117,11 @@ export const SLIPS: Record<string, string[]> = {
  * A fault is only named when both see it. When they disagree it says nothing about that point, neither good nor bad.
  */
 export function agreed(found: string[], slips: number[] | null): string[] {
-  return !slips ? found : found.map((f, i) => (slips[i] <= 0.35 || f === "yes" && slips[i] < 0.6 ? "yes" : f !== "yes" && slips[i] >= 0.6 ? f : "unsure"));
+  return found.map((f, i) => {
+    const risk = slips?.[i];
+    if (risk === undefined || !Number.isFinite(risk)) return f === "yes" ? "yes" : "unsure";
+    return (f === "yes" ? risk < 0.6 : risk >= 0.6) ? f : "unsure";
+  });
 }
 /** Said first when none of it is there yet. It is still true, and still a beginning. */
 export const BEGUN = "Your drawing is on paper now, and that's a real start.";
@@ -128,7 +132,7 @@ export type After = { good: string[]; next: string[]; match: number | null };
 export const SAID = 40;
 /** One photo never shows that a drawing is just like the picture, so it never says more than this. */
 export const MOST = 90;
-const WORTH: Record<string, number> = { yes: 1, partly: 0.5, unsure: 0.5 };
+const WORTH: Record<string, number> = { yes: 1, partly: 0.5 };
 /**
  * Everything that is there, and everything that needs work: what isn't so comes first, then what is only weak. Nothing is praised that nobody saw.
  * `lines` is what was measured on the Box, and comes before everything else. It counts double in the guess, because the lines are the drawing.
@@ -137,7 +141,10 @@ export function after(lesson: string, found: string[], lines?: (keyof typeof SHA
   const a = AFTER[lesson]; if (!a || found.length !== a.points.length) return null;
   const of = (...which: string[]) => a.points.filter((_, i) => which.includes(found[i])), measured = lines ?? [], off = measured.length ? a.points[0] : null; // lines that measure wrong are never praised, whatever the model makes of them. Lines that measure fine prove little, since a tilted camera hides some slips
   const good = of("yes").filter((p) => p !== off && p.good).map((p) => p.good), next = [...new Set([...measured.map((k) => SHAPE[k].tip), ...(found.includes("absent") ? [ABSENT] : []), ...[...of("no"), ...of("partly").filter((p) => p.good)].filter((p) => p !== off).map((p) => p.next)])];
-  const worth = found.map((f, i) => (off && !i ? { of: 2, got: Math.max(0, 2 - measured.length) } : { of: 1, got: WORTH[f] ?? 0 })), match = Math.round((worth.reduce((s, w) => s + w.got, 0) / worth.reduce((s, w) => s + w.of, 0)) * 10) * 10;
+  // An inconclusive point is neither half a mistake nor a success. With fewer than half the points, omit the estimate.
+  const worth = found.map((f, i) => (off && !i ? { of: 2, got: Math.max(0, 2 - measured.length) } : { of: f === "unsure" ? 0 : 1, got: WORTH[f] ?? 0 }));
+  const total = worth.reduce((s, w) => s + w.of, 0);
+  const match = worth.filter(w => w.of).length * 2 < found.length ? 0 : Math.round(worth.reduce((s, w) => s + w.got, 0) / total * 10) * 10;
   // With nothing of it on the page yet, such as after tapping through to see the end, a list of faults helps nobody. One thing to begin with does.
   return { good: good.length ? good : [BEGUN], next: !next.length ? [a.more] : good.length ? next : next.slice(0, 1), match: match >= SAID ? Math.min(match, MOST) : null };
 }

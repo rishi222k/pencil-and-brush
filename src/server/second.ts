@@ -5,6 +5,7 @@ import { CLOSE, PAIRS, type Close } from "../live/pairs";
 import { findPage, mapTo, pageAspect, through, type Quad } from "../live/page";
 import { seal, type Remark } from "./notice";
 import { compared } from "./sarvam";
+import { zoomed } from "./zoom";
 
 /** How sure Clef has to be that the slip fits the page better. */
 export const SLIPPED = 0.6;
@@ -74,6 +75,24 @@ export async function slipped(b: Look, flattened = flat(b.paper)) {
   const { first, second } = await compared(about(b, "seen from straight above"), [b.seen, await whole(page)], { first: choice(pair.right, pair.slip), second: choice(pair.slip, pair.right) }, SOON);
   const p = ((first?.probabilities.b ?? NaN) + (second?.probabilities.a ?? NaN)) / 2; return Number.isFinite(p) ? p : null;
 }
+/** A perspective correction can blur the difference between a single line and one traced over.
+ * Keep the original strokes and check the thumb separately. One request, both choice orders. */
+async function outline(b: Look) {
+  const { right, slip } = PAIRS["hand-4"];
+  const thumb = "The outside of the thumb on the left has been traced over with visibly darker thicker strokes.";
+  const thin = "The thumb at the left has a thin single pencil line, no darker than the guidelines inside it.";
+  const a = await compared({
+    drawing: "Someone is sketching a hand in pencil on paper.",
+    photo: "Image 1 is the picture they follow. Image 2 is a photo of their drawing. Shaky lines are fine.",
+  }, [b.seen, await zoomed(b.paper)], {
+    edgeA: choice(right, slip), edgeB: choice(slip, right), thumbA: choice(thumb, thin), thumbB: choice(thin, thumb),
+  }, SOON);
+  const risk = (key: string) => ((a[key + "A"]?.probabilities.b ?? NaN) + (a[key + "B"]?.probabilities.a ?? NaN)) / 2;
+  const edge = risk("edge"), left = risk("thumb");
+  const tip = "Trace the outside of the thumb and fingers once more, a little darker than the lines inside.";
+  if (edge >= SLIPPED || left >= SLIPPED) return { slip: { about: "pressure" as const, tip, claim: seal(left >= SLIPPED ? thin : slip), good: "" }, fine: false };
+  return { slip: null, fine: edge <= 1 - SLIPPED && left <= 1 - SLIPPED };
+}
 /** The same for what only shows close up: a crooked finger, or a part that is missing. How sure it is, and which part it means, if it can say. */
 export async function closer(b: Look, c: Close, page: Promise<string | null>) {
   const photo = await page; if (!photo) return null;
@@ -82,7 +101,10 @@ export async function closer(b: Look, c: Close, page: Promise<string | null>) {
   which?.asks.forEach(([ask, none], i) => { const all = Object.entries({ ok: none, ...which.parts }), one = (list: typeof all) => ({ type: "choice", instructions: ask, criteria: Object.fromEntries(list) }); q[`which${i}a`] = one(all); q[`which${i}b`] = one(which.turned ? [...all].reverse() : all); });
   const a = await compared(about(b, "close up and evened out"), [b.seen, photo], q, SOON), named = (part: string) => middle((which?.asks ?? []).flatMap((_, i) => ["a", "b"].map((k) => a[`which${i}${k}`]?.probabilities[part] ?? NaN)));
   const p = c.by !== "which" ? middle(pairs.flatMap((_, i) => [a[`pair${i}a`]?.probabilities.b ?? NaN, a[`pair${i}b`]?.probabilities.a ?? NaN])) : 1 - named("ok"); if (!Number.isFinite(p)) return null;
-  const part = Object.keys(which?.parts ?? {}).sort((x, y) => named(y) - named(x))[0]; return { p, part: part && named(part) >= NAMED ? part : null };
+  const part = Object.keys(which?.parts ?? {}).sort((x, y) => named(y) - named(x))[0];
+  // With several body parts, even a uniform guess assigns most of the mass to "missing".
+  if (c.by === "which" && p >= c.limit && !(named(part) > named("ok") + 0.1)) return null;
+  return { p, part: part && named(part) >= NAMED ? part : null };
 }
 /** The finished drawing: how sure Clef is, for each point the last page talks about, that it is not so. Null when it can't tell. */
 export async function slips(drawing: Drawing, paper: string, seen: string): Promise<number[] | null> {
@@ -94,9 +116,15 @@ const fits = (a: string, b: string) => ({ type: "choice", instructions: "Which o
 const quiet = (e: unknown) => { console.error("second look", e instanceof Error ? e.message : e); return null; };
 /** The step looks finished. Before anyone hears that, one more pair of eyes. If it can't tell or takes too long, the first look stands. */
 export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean }> {
-  const name = `${b.drawing.id}-${b.step + 1}`, pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], up = close.length ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
+  const name = `${b.drawing.id}-${b.step + 1}`;
+  if (name === "hand-4") return await outline(b).catch(quiet) ?? { slip: null, fine: false };
+  const pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], up = close.length ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
   const [p, ...found] = await Promise.all([slipped(b, page).catch(quiet), ...close.map((c) => closer(b, c, up).catch(quiet))]);
-  if (p !== null && p >= SLIPPED) return { slip: { about: pair.about, tip: pair.tip, good: "", claim: seal(pair.slip) }, fine: false };
-  const i = close.findIndex((c, k) => found[k] && found[k].p >= c.limit); if (i < 0) return { slip: null, fine: p !== null };
+  // A missing part comes before a refinement such as finger lengths.
+  const missing = close.findIndex((c, k) => c.about === "unfinished" && (found[k]?.p ?? 0) >= c.limit);
+  if (missing < 0 && p !== null && p >= SLIPPED) return { slip: { about: pair.about, tip: pair.tip, good: "", claim: seal(pair.slip) }, fine: false };
+  const i = missing >= 0 ? missing : close.findIndex((c, k) => found[k] && found[k].p >= c.limit);
+  // A tied comparison or missing close-up is inconclusive. Let another frame confirm it.
+  if (i < 0) return { slip: null, fine: p !== null && p <= 1 - SLIPPED && found.every((v, k) => v && v.p <= 1 - close[k].limit) };
   const c = close[i], said = c.say[found[i]!.part ?? "any"] ?? c.say.any; return { slip: { about: c.about, tip: said.tip, good: "", claim: seal(said.claim) }, fine: false };
 }

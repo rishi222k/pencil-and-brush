@@ -12,6 +12,12 @@ function page(lines: [number, number, number, number][], hand?: [number, number,
 const square = (x: number, y: number, s: number): [number, number, number, number][] => [[x, y, x + s, y], [x + s, y, x + s, y + s], [x + s, y + s, x, y + s], [x, y + s, x, y]];
 
 describe("closer to a small drawing", () => {
+  it("finds one-pixel light lines but never zooms in on a ruled sheet or a smooth shadow", () => {
+    const faint = (x: number, y: number) => (x === 220 || x === 350) && y >= 420 && y <= 550 || (y === 420 || y === 550) && x >= 220 && x <= 350;
+    expect(boxOf((x,y) => faint(x,y) ? 222 : 238, W,H)).not.toBeNull();
+    expect(boxOf((x,y) => y % 25 === 0 ? 210 : 238, W,H)).toBeNull();
+    expect(boxOf((x) => 220 - Math.min(60, Math.abs(x - 200) * 0.4), W,H)).toBeNull();
+  });
   it("finds it on the page, with paper all the way round", () => {
     const b = boxOf(page(square(220, 420, 130)), W, H)!; expect(b).not.toBeNull();
     expect(b.left).toBeLessThan(200); expect(b.top).toBeLessThan(400); expect(b.right).toBeGreaterThan(370); expect(b.bottom).toBeGreaterThan(570); expect(b.right - b.left).toBeLessThan(300);

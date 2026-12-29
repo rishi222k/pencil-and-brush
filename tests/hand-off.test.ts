@@ -25,15 +25,30 @@ describe("a hand on the page", () => {
     const r = play((t, step) => step ? {} : t < 16_700 ? under : there, strokes(1000, 21_000), 40_000), gone = 16_700;
     expect(r.tells[0] - gone).toBeLessThan(6500); expect(r.shows[1] - r.tells[0]).toBeLessThan(2000 + RULES.onto + 200);
   });
-  it("a hand that only lies there, or a pencil across the page, never leaves anyone stuck", () => {
-    const r = play((_, step) => step ? {} : under); expect(r.tells[0]).toBeLessThan(16_000); expect(r.shows[1]).toBeLessThan(20_000);
+  it("a long pause under a hand is not proof. A clear view or an explicit Next still works", () => {
+    const r = play((t, step) => step ? {} : t < 30_000 ? under : there, [[30_000, { t: "hand", moving: true }], [31_000, { t: "hand", moving: false }]]);
+    expect(r.tells[0]).toBeGreaterThanOrEqual(30_000); expect(r.shows[1]).toBeLessThan(40_000);
+    expect(play(() => under, [[18_000, { t: "next" }]]).shows).toEqual([0, 18_000]);
   });
   it("goes back to drawing after the kind word: the next step waits for them", () => {
     const first = play((_, step) => step ? {} : there).tells[0], r = play((t, step) => step ? {} : t < first + 200 || t > 25_000 ? there : under, strokes(first + 300, 25_000), 45_000);
     expect(r.tells[0]).toBe(first); expect(r.shows[1]).toBeGreaterThan(22_000); expect(r.shows[1]).toBeLessThan(32_000);
   });
-  it("still says what is missing when it can see that under a hand", () => {
-    const r = play((_, step) => step ? {} : { there: false, done: 0.5, need: "add 1", note: "Add the last finger.", hand: true }, [], 40_000); expect(r.tells.length).toBeGreaterThan(0); expect(r.shows).toHaveLength(1);
+  it("never guesses which finger is missing under a hand, and answers once when the hand lifts", () => {
+    const ask: Fact = { t: "meant", wants: "check", words: "How is it?" };
+    const r = play((t, step) => step ? {} : t < 30_000 ? { ...under, there: false, done: 0.5, need: "add 1", note: "Add the last finger." } : there, [[8000, ask], [16_000, ask]]);
+    expect(r.tells).toHaveLength(1); expect(r.tells[0]).toBeGreaterThan(30_000);
+    expect(r.clips.filter(c => c.what === "hand")).toHaveLength(1);
+  });
+  it("never treats an obscured baseline as a gain when the same page comes back into view", () => {
+    for (const first of [{ view: "covered" as const }, under, { light: "glare" as const }]) {
+      const r = play((t, step) => !step ? {} : t < 5000 ? first : { ...there, sure: true }, [[500, { t: "next" }], [2000, { t: "hand", moving: true }], [5500, { t: "hand", moving: false }]], 18_000);
+      expect(r.shows).toHaveLength(2); expect(r.m.changedAt).toBeNull();
+    }
+  });
+  it("respects an explicit correction even after the normal 45 second timeout", () => {
+    const r = play(() => there, [[6000, { t: "meant", wants: "undone", words: "still drawing" }]], 80_000);
+    expect(r.shows).toHaveLength(1);
   });
 });
 

@@ -272,12 +272,12 @@ test("a closer look that comes too late is not made sure of, and its questions a
   const lesson = { ...views, lesson: "pear", step: 0, live: true, notice: true, sure: true }, asked = () => seen.map(kind).filter(Boolean);
   see(); slow = 3700; // the app waits 3.5 seconds
   try { expect((await send(check, lesson)).json.remark).toBeNull(); await new Promise((ok) => setTimeout(ok, 500)); } finally { slow = 0; }
-  expect(asked()).toEqual(["tip"]); for (const [n, who] of [[14, "x"], [14, "y"], [12, "z"]] as const) expect(reservePhotos(n, "extra", who)).toBeTruthy(); expect(reservePhotos(1, "extra", "z")).toBeNull(); // 42 in all: it kept 4 and used 2
+  expect(asked()).toEqual(["tip"]); for (const [n, who] of [[16, "x"], [14, "y"], [10, "z"]] as const) expect(reservePhotos(n, "extra", who)).toBeTruthy(); expect(reservePhotos(1, "extra", "z")).toBeNull(); // 42 in all: it kept 4 and used 2
 }, 9000);
 test("one visitor can't use up the photo questions that everyone shares, and alone they may have them all", () => {
   const until = (visitor: string, kind: "lesson" | "extra") => { let n = 0; while (n < 60 && reservePhotos(1, kind, visitor)) n++; return n; };
   vi.setSystemTime(now += 61_000); expect(until("a", "lesson")).toBe(50);
   vi.setSystemTime(now += 61_000); expect(reservePhotos(1, "lesson", "b")).toBeTruthy(); expect(until("a", "extra")).toBe(21); expect(until("a", "lesson")).toBe(4); expect(until("b", "lesson")).toBe(24); expect(until("c", "lesson")).toBe(0); // half each, 50 in all
-  vi.setSystemTime(now += 61_000); for (const v of ["b", "c"]) expect(reservePhotos(1, "lesson", v)).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(10); // three people
+  vi.setSystemTime(now += 61_000); for (const v of ["b", "c"]) expect(reservePhotos(1, "lesson", v)).toBeTruthy(); expect(until("a", "extra")).toBe(14); expect(until("a", "lesson")).toBe(2); // 14 + 2 is one of three equal shares
   vi.setSystemTime(now += 61_000); expect(until("a", "extra")).toBe(42);
 });

@@ -10,6 +10,14 @@ function hears(text: string, wants: string, sure: number, whole: number, goesOn 
   s.voice(true); s.voice(false); s.down({ t: "heard", text }); s.down({ t: "judged", id: text, wants, sure, whole }); const atOnce = step;
   if (goesOn) s.voice(true); later(); return { atOnce, after: step };
 }
+test("an explicit completion cannot become a wait, and a question or a negation cannot skip a step", () => {
+  for (const words of ["Yes. I have done it really really dark", "I've done it.", "I have done that already.", "ho gaya"]) {
+    expect(meaning(words, "wait", { wait: 0.9 }, 0.9).wants, words).toBe("next");
+  }
+  for (const words of ["I have done it?", "I haven't done it", "I have done it but wait", "I have done it before"]) {
+    expect(meaning(words, "wait", { wait: 0.9 }, 0.9).wants, words).not.toBe("next");
+  }
+});
 test("a single word for next is enough, once they have clearly stopped", () => {
   for (const [word, sure, whole] of [["Next", 0.93, 0.28], ["അടുത്തത്.", 0.94, 0.25], ["அடுத்தது.", 0.95, 0.16], ["পরের।", 0.95, 0.08]] as const) expect(hears(word, "next", sure, whole), word).toEqual({ atOnce: 0, after: 1 });
 });

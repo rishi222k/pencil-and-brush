@@ -10,6 +10,8 @@ export type Live = {
   parts: string[][];
   /** Steps whose last part is in the picture but not in the spoken words, counted from 0. The page is never checked for it, or it would hold back someone who did all they were told. */
   unasked?: number[];
+  /** The previous drawing can already pass both models. Never infer these steps from elapsed time. */
+  requireChange?: number[];
   /** A part too small to see in a photo of the whole page. The step it is in, counted from 0, and where to look closer before saying anything about it. */
   near?: Record<number, Near>;
   /** What a person would need to know to answer the usual questions: how big, how long, what if it goes wrong. Measured on the picture, or common to drawing lessons. */
@@ -73,6 +75,7 @@ export const LIVE: Record<string, Live> = {
     loose: [4],
   },
   hand: {
+    requireChange: [3],
     know: "Any size is fine, but leave room above the palm: the middle finger is almost as long as the palm is tall. The middle finger is the longest. The index finger ends higher than the ring finger, because the ring finger bends towards you and stands a bit in front of the middle one. The little finger is about two thirds as long as the middle one, and leans out to the right. Each finger has three parts, with two folds between them. The thumb starts low, near the wrist, and its tip ends just above the top edge of the palm. The wrist is about two thirds as wide as the palm. The light comes from the upper left, so the dark sits on the right side of each finger. It is darkest between the ring finger and its neighbours. Most of the palm stays white. Looking at your own hand helps: hold it up in the same pose. If a finger went wrong, draw the new line beside it. The light lines from the first steps can stay.",
     where: ["It is a left hand with the palm facing you. The fingers point up, the thumb is on the left and the wrist is at the bottom. The light comes from the upper left, so the right side is darker.", "It is a left hand with the palm facing you. The fingers point up, the thumb is on the left and the wrist is at the bottom. The light comes from the upper left, so the right side is darker.", "It is a left hand with the palm facing you. The fingers point up, the thumb is on the left and the wrist is at the bottom. The light comes from the upper left, so the right side is darker.", "It is a left hand with the palm facing you. The fingers point up, the thumb is on the left and the wrist is at the bottom. The light comes from the upper left, so the right side is darker.", "It is a left hand with the palm facing you. The fingers point up, the thumb is on the left and the wrist is at the bottom. The light comes from the upper left, so the right side is darker."],
     parts: [["a box-like shape for the palm, a bit wider at the top", "two short lines under the palm for the wrist"], ["four long tubes on top of the palm, for the fingers", "two short lines across each finger, for the joints"], ["the whole thumb on the left side of the palm, starting low: a closed shape with both of its sides and a rounded tip"], ["a dark outline around the four fingers", "an outline around the thumb and down both sides of the palm to the wrist"], ["short creases at the finger joints and big curved lines in the palm", "grey strokes on the right side of the hand"]],
@@ -103,6 +106,7 @@ export const LIVE: Record<string, Live> = {
     loose: [2, 3, 4],
   },
   feather: {
+    requireChange: [3],
     know: "Any size is fine. A long one is easier, because the strokes get more room. The leaf shape is about three times as long as it is wide, and a bit wider on the upper left side. About the bottom quarter of the line stays bare. Two or three gaps on each side are plenty. The strokes slant up towards the tip and never go straight out to the side. There are four dark bands and a dark tip. The stroke that presses at the start and lifts off at the end is the one that draws hair, fur, grass and lashes too. A stroke that went wrong disappears under the next ones. A line can be rubbed out later. No two feathers look the same, so yours doesn't have to match the picture.",
     where: [
       `${FEATHER} The leaf shape goes around the upper three quarters of the line. The lower quarter stays bare.`,
@@ -145,6 +149,7 @@ export const LIVE: Record<string, Live> = {
     loose: [3, 4, 5, 6],
   },
   shell: {
+    requireChange: [4, 5],
     know: "Any size is fine, as long as there is room for a shadow at the lower right. The big oval is about as wide as it is tall. The small oval, which is the opening, is clearly smaller than the big one, about two thirds of its width. The tip is not far above the big oval, about a third of its height. There are about five rings between the tip and the body. What makes it look round is going slowly darker towards the lower right and leaving the upper left bright. A line that went wrong can stay: draw a new one beside it and rub the old one out later. Shading that got too dark can be dabbed lighter with an eraser. A shell never has to match the picture exactly, because no two real shells do.",
     where: [
       `${SHELL} The light line down the middle of the cone is only a guide.`,

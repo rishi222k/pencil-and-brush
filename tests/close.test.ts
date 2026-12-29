@@ -18,6 +18,19 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 const hand = DRAWINGS.find((d) => d.id === "hand")!, look = async (step: number, paper?: string) => secondLook({ seen: await photo(), paper: paper ?? (await photo()), drawing: hand, step });
 const fine = /long as|wide|different lengths|none|same four/;
+test("a tied comparison or an unavailable close-up is not independent confirmation", async () => {
+  expect((await look(2)).fine).toBe(false);
+  fits = t => /different lengths|none|same four/.test(t) ? 1 : 0;
+  const blocked = await photo('<path d="M960 540L960 260L520 170L470 230L560 420Z" fill="#8a5a3a"/>');
+  expect((await look(1, blocked)).fine).toBe(false);
+});
+test("the thumb can be unfinished even when the fingers are dark", async () => {
+  fits = t => /dark, firm|thin single/.test(t) ? 1 : 0;
+  expect((await look(3)).slip?.tip).toContain("thumb");
+  expect(asked).toHaveLength(1);
+  fits = t => /dark, firm|traced over/.test(t) ? 1 : 0;
+  expect(await look(3)).toEqual({ slip: null, fine: true });
+});
 
 test("a crooked finger is named, and so is one that is missing", async () => {
   fits = (t) => (/different lengths|same four|none, all four/.test(t) || /pinched or bent|bent like a hook|third finger/.test(t) ? 1 : 0);

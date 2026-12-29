@@ -210,10 +210,10 @@ export class Beside {
       if (!["clear", "covered", "nothing_yet"].includes(r.view) || typeof r.there !== "boolean" || typeof r.note !== "string"
         || (r.off !== null && typeof r.off !== "string")
         || !(r.done >= 0 && r.done <= 1) || (r.part !== null && !Number.isInteger(r.part))) throw new Error("Invalid page check");
-      this.notes?.looked(performance.now() - t); if (light) this.notes?.add(light === "dark" ? "page in the dark" : "light on the page"); else if (r.view === "covered") this.notes?.add("page not in view");
+      this.notes?.looked(performance.now() - t); if (light) this.notes?.add(light === "dark" ? "page in the dark" : "light on the page"); else if (r.hand) this.notes?.add("hand over drawing"); else if (r.view === "covered") this.notes?.add("page not in view");
       this.trial?.checked(id, true, this.state.talking, !!this.session?.mind.talking);
-      const grew = lies % 1 !== 0 && r.view === "clear" && this.had.step === step && r.done > this.had.done; if (r.view === "clear") this.had = { step, done: r.done };
-      const provisional = this.session?.mind.prepared?.id === id;
+      const mind = this.session!.mind, provisional = mind.prepared?.id === id;
+      const grew = lies % 1 !== 0 && r.view === "clear" && !light && !r.hand && mind.best !== null && r.done > mind.best;
       const candidate = remarkOf(r.remark);
       const remark = candidate && (!more.sure || this.lies !== lies) ? { ...candidate, focus: undefined } : candidate;
       if (more.sure && remark?.claim && remark.tip && !light && r.view === "clear" && (!provisional || !prior)) {
@@ -222,7 +222,11 @@ export class Beside {
         this.expiry = setTimeout(() => this.forgetPage(), RULES.open);
       }
       this.spot = { note: r.note, highlight: !r.there || r.part !== null, part: r.part };
-      if (!provisional && r.view !== this.state.view) this.set({ view: r.view });
+      // A hand crossing the paper is normal. Warn only on a direct request or repeated loss of the page.
+      const obscured = r.hand || r.view === "covered";
+      const warn = mind.asked?.id === id || (!r.hand && mind.glance?.view === "covered" && !mind.glance.hand);
+      const view = obscured ? (warn ? "covered" : null) : r.view;
+      if (!provisional && view !== this.state.view) this.set({ view });
       this.film?.note("looked", { ...r, step, lies, ms: Math.round(performance.now() - t) });
       if (!provisional && this.state.show.part !== null && (!this.saying || this.session?.mind.asked?.id === id) && r.view === "clear" && r.part !== this.state.show.part) {
         this.set({ eye: "small", fix: "", show: { ...this.state.show, part: null } });
@@ -232,7 +236,7 @@ export class Beside {
       const status = Number((e as { status?: number }).status) || 0; if (gone()) return; this.notes?.add("look failed", performance.now() - t, status);
       this.trial?.checked(id, false, false, false);
       this.film?.note("look failed", { step, why: e instanceof Error ? e.message : "" });
-      this.session?.tell({ t: "unseen", id, ...(status === 429 && { refused: true as const }) }); // 429 is our own server: too many at once, or a limit is full
+      this.session?.tell({ t: "unseen", id, ...(status === 429 && { refused: true as const, retryMs: (e as { retryMs?: number }).retryMs }) }); // 429 is our own server: too many at once, or a limit is full
     }
   }
   /** Sample only new camera frames. A small local view keeps running during
@@ -265,9 +269,9 @@ export class Beside {
     this.undo.push(() => clearInterval(t));
   }
   private voice = ""; /** How far the drawing is turned in the camera picture, in quarter turns. */ private lies = 0;
-  private upright: Upright | null = null; /** How much of the step was there in the last photo. */ private had = { step: -1, done: 0 }; private turning: Promise<void> | null = null;
+  private upright: Upright | null = null; private turning: Promise<void> | null = null;
   /** How the camera stands, in quarter turns, and by how many of those they turned the screen themselves. */ private stands = 0; private side = 0;
-  private stand(lies: number) { this.upright = this.services.turn ? new Upright(lies) : null; this.had = { step: -1, done: 0 }; this.lie(lies); }
+  private stand(lies: number) { this.upright = this.services.turn ? new Upright(lies) : null; this.lie(lies); }
   /** With the rotation lock on, a phone on its side still films as if it stood upright. Whoever turned the screen by hand has told us how it lies, so the photos turn along. */
   private onSide() { const side = keptTurn() === 90 ? 1 : keptTurn() === -90 ? 3 : 0; if (side === this.side) return; this.side = side; this.stand((this.stands + side) % 4); }
   private lie(lies: number) { if (lies === this.lies) return; this.shown = false; this.clearPoint(); this.lies = lies; }
@@ -384,7 +388,7 @@ export class Beside {
     const { drawing, lang } = this.state, s = drawing.stages[step], page = this.pages[step];
     if (ended) this.sound?.chime();
     this.shown = false; this.clearPoint();
-    this.arrived = true; this.spot = null; this.set({ step, screen: "lesson", ready: false, show: { part: null, n: this.state.show.n + 1 }, note: ended ? "" : this.state.note, fix: "", aloud: "", waiting: false, eye: ended && ended !== "moved" ? "right" : "small", line: "", task: lang === "en-IN" ? s.say : "", seen: page && (this.eyes || this.sees) ? page.image : null });
+    this.arrived = true; this.spot = null; this.set({ step, screen: "lesson", view: null, ready: false, show: { part: null, n: this.state.show.n + 1 }, note: ended ? "" : this.state.note, fix: "", aloud: "", waiting: false, eye: ended && ended !== "moved" ? "right" : "small", line: "", task: lang === "en-IN" ? s.say : "", seen: page && (this.eyes || this.sees) ? page.image : null });
     this.eyes?.postMessage({ t: "begin", old: this.lines[step - 1]?.all ?? [], add: this.lines[step]?.add ?? [], at: performance.now() / 1000 } satisfies ToEyes);
   }
   /** A step has just begun, so its strokes are already playing. */

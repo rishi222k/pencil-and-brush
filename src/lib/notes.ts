@@ -3,7 +3,7 @@ import type { Lang } from "./languages";
 
 /** Everything a note can say. Nothing outside this list is ever sent or kept, so a note can't hold a word anyone said. */
 export const WHATS = [
-  "look too slow", "look failed", "page not in view", "page in the dark", "light on the page",
+  "look too slow", "look failed", "page not in view", "hand over drawing", "page in the dark", "light on the page",
   "asked, nothing said", "voice lost", "words not understood", "connection dropped", "talking used up", "heard itself",
 ] as const;
 export type What = (typeof WHATS)[number];

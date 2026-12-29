@@ -8,8 +8,9 @@ const tidy = (now: number) => { while (recent.length && now - recent[0].at >= MI
 const sum = (list: Reservation[], start: number) => list.reduce((total, r) => total + r.count, start);
 
 /** Sarvam answers 50 photo questions a minute, for everybody together. The last 8 are only for the plain looks that move a lesson on.
- * As soon as someone else draws too, everybody gets the same share, but never less than 24, or 14 with extras. Alone, they may have them all. */
-const MOST: Record<Priority, { all: number; least: number }> = { lesson: { all: 50, least: 24 }, extra: { all: 42, least: 14 } };
+ * Share the rolling minute across active visitors. Keep room for a single multi-question request
+ * even in a busy class. No reservation may cross the instance-wide limit. */
+const MOST: Record<Priority, { all: number; least: number }> = { lesson: { all: 50, least: 3 }, extra: { all: 42, least: 4 } };
 function fits(list: Reservation[], count: number, priority: Priority, visitor: string) {
   const { all, least } = MOST[priority], people = new Set([...list.map((r) => r.visitor), visitor]).size;
   if (sum(list, count) > all) return false;
@@ -29,10 +30,10 @@ export function reservePhotos(count: number, priority: Priority, visitor = "") {
     if (i >= 0) recent.splice(i, 1);
   };
 }
-/** How many milliseconds until this many extras fit again. Asking before that would only use up plain looks. */
-export function roomIn(count: number, visitor = "") {
+/** How many milliseconds until this many questions fit again. Asking before that would only use up plain looks. */
+export function roomIn(count: number, visitor = "", priority: Priority = "extra") {
   const now = Date.now(); tidy(now);
-  for (let i = 0; i <= recent.length; i++) if (fits(recent.slice(i), count, "extra", visitor)) return i ? recent[i - 1].at + MINUTE - now : 0;
+  for (let i = 0; i <= recent.length; i++) if (fits(recent.slice(i), count, priority, visitor)) return i ? recent[i - 1].at + MINUTE - now : 0;
   return MINUTE;
 }
 /** Somebody else has drawn in this minute too, so the photo questions have to last for both. */

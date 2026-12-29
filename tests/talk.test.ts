@@ -233,6 +233,17 @@ test("Hindi spoken to someone else in the room does not change the language, and
   tongue = "hindi"; wants = "next"; c.got.length = 0; expect(await judge("अगला step English में")).toMatchObject({ lang: "en-IN", wants: "next" });
   tongue = ""; wants = "question"; c.w.close();
 });
+test("recorded room fragments cannot switch language, persist as a fact, or turn into a command", async () => {
+  const c = await call("/en");
+  try {
+    tongue = "hindi"; wants = "next"; forUs = 0.74;
+    for (const id of ["Haan bol", "Haan. Mainne yahan par", "हाँ बोल", "Okay. Yes.", "Yes.", "I'm still on the phone"]) {
+      if (id.startsWith("I'm")) { forUs = 0.1; about = 0.91; }
+      c.got.length = 0; c.send({ t: "judge", id, lesson: "eye", step: 1 }); const got = await c.until("judged");
+      expect(got, id).toMatchObject({ wants: "nothing" }); expect(got).not.toHaveProperty("lang"); expect(got).not.toHaveProperty("about");
+    }
+  } finally { tongue = ""; wants = "question"; forUs = undefined; about = 0; c.w.close(); }
+});
 test("talk in the room gets no answer, moves no step and changes no language, but the same words said to the app do", async () => {
   const c = await call("/en"), judge = async (id: string) => { c.got.length = 0; c.send({ t: "judge", id, lesson: "shell", step: 1 }); return c.until("judged"); };
   for (const said of ["next", "back", "question"]) {

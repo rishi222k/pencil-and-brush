@@ -15,7 +15,7 @@ import { endsInOurs, friendly, ours, SIZE_LINES, toTranslate } from "./lines.ts"
 import { reservePhotos } from "./photos.ts";
 import { howTo } from "../lib/lesson-text.ts";
 import { TIPS_IN } from "./tips.ts";
-import { aboutPage, meaning } from "../live/session.ts";
+import { aboutPage, incidental, meaning } from "../live/session.ts";
 import { drawing } from "../lib/lessons.ts";
 import { ABOUT_PENCILS, pencilsIn } from "../lib/pencils.ts";
 import { CALL, PRICE } from "../lib/prices.ts";
@@ -314,19 +314,25 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const other = native || !any ? undefined : bySound(m.id).then(async (said) => (said ? { said, a: await prism(said, every) } : undefined)).catch(() => undefined);
       return void Promise.all([prism(id, native && any ? every : QUESTIONS), other]).then(([own, heard]) => {
       if (over) return;
-      let a = own, asked = wanted(id, a), to = asked; const other = () => !!to && to !== lang, forUs = (x: typeof own) => !(x.ours?.noul < OURS);
+      const forUs = (x: typeof own) => !(x.ours?.noul < OURS);
+      const aside = () => { page = ""; say({ t: "judged", id, whole: 1, wants: "nothing", sure: 1, part: false, aside: true }); };
+      // Decide before changing languages, remembering a fact or reacting to the words.
+      if (incidental(id)) return aside();
+      let a = own, asked = wanted(id, a), to = asked; const other = () => !!to && to !== lang;
+      if (!asked && (!forUs(own) || heard && !forUs(heard.a))) {
+        const intent = meaning(id, own.wants.choice, own.wants.probabilities, own.done.noul);
+        if (intent.wants !== "wait" && intent.wants !== "there" && !(heard && wanted(heard.said, heard.a))) return aside();
+      }
       // Speaking another language is enough to change, unless the words were for someone else in the room.
-      if (!to && any && (native || heard)) { const by = heard?.a ?? a, now = spokenIn(lang as Lang, heard?.said ?? id, forUs(own) && forUs(by) ? by.wants.choice : "nothing", by.tongue, sounded); to = now.to; sounded = now.sounds; }
+      if (!to && any && (native || heard)) { const by = heard?.a ?? a, now = spokenIn(lang as Lang, heard?.said ?? id, by.wants.choice, by.tongue, sounded); if (forUs(own) && forUs(by) && by.wants.choice !== "nothing") { to = now.to; sounded = now.sounds; } }
       else if (!to && a.wants.choice !== "nothing" && forUs(a) && id.includes(" ") && a.tongue?.probabilities[a.tongue.choice] > 0.8 && Object.values(TONGUES).includes(lang as Lang)) to = TONGUES[a.tongue.choice];
       if (!to && heard) to = asked = wanted(heard.said, heard.a);
       const said = heard && other() && wanted(id, own) !== to ? heard.said : undefined; if (said) { a = heard!.a; really = { id, said }; } // the ears of the language before wrote down something else
       const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, moved = other(); if (moved) change(to!);
       // "Please speak in Hindi" and no more: say the step again in Hindi. The same for all eleven.
       const again = moved && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
-      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), fact = a.about?.noul > 0.7;
+      const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), fact = forUs(a) && a.about?.noul > 0.7;
       // "Why does my bottom circle look weird?" sounds like a follow-up too, but it names the part, so it needs no earlier answer.
-      // Words for someone else in the room get no answer. Not being sure is no reason to talk.
-      if (!moved && !fact && a.ours?.noul < OURS && what.wants !== "wait" && what.wants !== "there") { what.wants = "nothing"; what.sure = 1; }
       const part = !fact && what.wants !== "nothing" && a.part?.noul > 0.4;
       const follow = !fact && !part && what.wants === "question" && a.follow?.noul > 0.5;
       // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.

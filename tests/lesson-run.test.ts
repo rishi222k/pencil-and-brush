@@ -94,6 +94,18 @@ beforeEach(() => {
 });
 afterEach(() => { room.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
+test("normal hand movements and single camera misses don't flash a warning, sustained loss does", async () => {
+  const hidden = { ...clear, view: "covered", there: false, done: 0 };
+  vi.mocked(post).mockResolvedValueOnce({ ...hidden, hand: true }).mockResolvedValue(hidden);
+  await start();
+  await wait(4500); expect(room.get().view).toBeNull();
+  await wait(2500); expect(room.get().view).toBeNull();
+  await wait(21_000); expect(room.get().view).toBe("covered");
+  vi.mocked(post).mockResolvedValue({ ...clear, there: false, done: 0.5 });
+  room.check(); await wait(500); expect(room.get().view).toBe("clear");
+  room.next(); expect(room.get().view).toBeNull();
+});
+
 test("the connection says which drawing it is, also when it comes back", async () => {
   await start(DRAWINGS[5]); const lesson = () => new URL(socket().url).searchParams.get("lesson"), before = sockets.length;
   expect(lesson()).toBe(DRAWINGS[5].id); socket().close(); await wait(10_000);
