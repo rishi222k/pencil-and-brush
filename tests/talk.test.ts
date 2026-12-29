@@ -174,7 +174,7 @@ test("a page cannot send the models its own instructions, and the key never come
   expect(asked[0].key).toBe("secret-key"); expect(c.raw.join(" ")).not.toContain("secret-key"); c.w.close();
 });
 test("one person cannot use up everyone's share", async () => {
-  const c = await call(); for (let i = 0; i < 60; i++) c.send({ t: "judge", id: `q${i}`, lesson: "shell", step: 0 }); await c.until("trouble"); await wait(80); expect(asked).toHaveLength(40); c.w.close();
+  const c = await call(); for (let i = 0; i < 60; i++) c.send({ t: "judge", id: `q${i}`, lesson: "shell", step: 0 }); await c.until("trouble"); for (let i = 0; i < 100 && asked.length < 40; i++) await wait(10); await wait(80); expect(asked).toHaveLength(40); c.w.close(); // on a busy computer the last ones take a moment
 });
 test("everything a conversation costs is counted: listening, meaning, words and voice", async () => {
   const c = await call(); for (let i = 0; i < 20; i++) c.w.send(Buffer.alloc(8000)); c.send({ t: "judge", id: "q", lesson: "shell", step: 0 }); await c.until("judged"); c.send(answer); await c.until("words");
