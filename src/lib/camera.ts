@@ -91,6 +91,11 @@ export class LessonMic {
 
 export const NO_CAMERA = "I can't see without the camera, so tap Next after each part.";
 const facing = (camera: PhoneCamera, phone: boolean) => ({ facingMode: phone ? camera : "user", width: { ideal: 1280 }, height: { ideal: 720 } });
+/** Asks for the camera again, in the middle of a drawing. Gives back what they can do when that didn't work, and nothing when it did. */
+export async function askCamera(camera: PhoneCamera) {
+  try { const s = await navigator.mediaDevices.getUserMedia({ video: facing(camera, matchMedia("(pointer: coarse)").matches), audio: false }); s.getTracks().forEach((t) => t.stop()); return ""; }
+  catch (e) { return e instanceof DOMException && e.name === "NotAllowedError" ? "Allow Camera in this site's browser settings, then turn it on in the menu." : "Camera unavailable. Check that no other app is using it and try again."; }
+}
 /** The camera can be taken away in the middle: another app wants it, or its cable comes out. Says so, and opens it again as soon as the page is in front. The microphone is left alone. */
 export function keepCamera(stream: MediaStream | null, camera: PhoneCamera, gone: () => boolean, on: { lost: () => void; back: (s: MediaStream) => void }) {
   stream?.getVideoTracks()[0]?.addEventListener?.("ended", async () => {
