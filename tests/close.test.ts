@@ -25,10 +25,9 @@ test("a tied comparison or an unavailable close-up is not independent confirmati
   expect((await look(1, blocked)).fine).toBe(false);
 });
 test("the thumb can be unfinished even when the fingers are dark", async () => {
-  fits = t => /dark, firm|thin single/.test(t) ? 1 : 0;
+  fits = t => /dark, firm|just as thin/.test(t) ? 1 : 0;
   expect((await look(3)).slip?.tip).toContain("thumb");
-  expect(asked).toHaveLength(1);
-  fits = t => /dark, firm|traced over/.test(t) ? 1 : 0;
+  fits = t => /dark, firm|clearly darker/.test(t) ? 1 : 0;
   expect(await look(3)).toEqual({ slip: null, fine: true });
 });
 

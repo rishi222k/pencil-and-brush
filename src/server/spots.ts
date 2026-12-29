@@ -40,6 +40,6 @@ export async function bare(b: { seen: string; drawing: Drawing; step: number }, 
 }
 /** The place that is most clearly still empty, as something to say about it. */
 export function emptiest(name: string, found: (number | null)[] | null): Remark | null {
-  const of = SPOTS[name]; if (!of || !found) return null; const most = Math.max(...found.map((p) => p ?? 0)); if (most < BARE) return null;
+  const of = SPOTS[name]; if (!of || !found) return null; const most = Math.max(...found.map((p) => p ?? 0)); if (most < (of.limit ?? BARE)) return null;
   const spot = of.spots[found.indexOf(most)]; return { about: of.about, tip: spot.tip, good: "", claim: seal(spot.lacks) };
 }

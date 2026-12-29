@@ -26,9 +26,9 @@ export const POST = route("check", 24, async (b, _, spare) => {
   // Something else altogether is on the page. Once a second question has made sure of that, the parts we thought we saw don't count.
   if (r.view === "clear" && remark?.about === "subject") return b.sure === true || !r.there ? { view: r.view, there: false, done: 0, off: null, need: null, part: null, note: "", remark: said } : { ...r, remark: said };
   const slip = second?.slip;
-  // Missing limbs and an untouched outline are requirements, not optional refinements.
+  // A missing limb is a requirement, not an optional refinement.
   // Returning there=true would let two identical warnings complete the step.
-  if (slip && (slip.about === "unfinished" || (about.drawing.id === "hand" && step === 3 && slip.about === "pressure"))) {
+  if (slip?.about === "unfinished") {
     return { ...r, there: false, need: "add required", note: slip.tip, technique: undefined };
   }
   if (slip && !remark?.tip) return { ...r, ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }), remark: slip };

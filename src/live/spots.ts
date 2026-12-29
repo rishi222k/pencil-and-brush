@@ -11,7 +11,11 @@ const firm = (who: string) => ({ has: `${who} has a dark, firm outline`, lacks: 
  * "Shade the right side" is one instruction, and a look at the whole page says yes as soon as most of it is done. On 29 December a thumb without any grey was called finished that way.
  * So each place is held next to the same place in the picture, one by one. `unfinished` holds the step open. Anything else is only mentioned, and the step can still be done.
  */
-export const SPOTS: Record<string, { about: Remark["about"]; spots: Spot[] }> = {
+export const SPOTS: Record<string, { about: Remark["about"]; /** From here on it is worth mentioning, where that is not the usual limit. */ limit?: number; spots: Spot[] }> = {
+  // The fingers are traced first and the thumb is easily left out. A thumb that was not traced gave 0.65, traced ones 0.09 to 0.19.
+  "hand-4": { about: "pressure", limit: 0.6, spots: [
+    { box: [0, 0.3, 0.38, 0.62], has: "the lines around the outside are clearly darker and thicker than the lines across the inside", lacks: "the lines around the outside are just as thin and light as the lines across the inside", tip: "Your thumb is still light. Go round the outside of it once more, a bit darker." },
+  ] },
   "hand-5": { about: "shading", spots: [
     { box: [0, 0.3, 0.38, 0.62], ...grey("the thumb"), tip: "Your thumb is still white. Add a few grey strokes down its right side." },
     { box: [0.2, 0.05, 0.5, 0.42], ...grey("the finger on the left"), tip: "Your first finger, next to the thumb, is still white. Add a few grey strokes down its right side." },

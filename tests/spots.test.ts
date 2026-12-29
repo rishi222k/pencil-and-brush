@@ -23,7 +23,7 @@ const hand = DRAWINGS.find((d) => d.id === "hand") as Drawing;
 
 test("every place lies inside its drawing, belongs to a real step, and is spoken of in our own plain words", () => {
   for (const [name, { spots }] of Object.entries(SPOTS)) {
-    const [id, step] = name.split("-"), d = DRAWINGS.find((x) => x.id === id); expect(d?.stages[+step - 1], name).toBeTruthy(); expect(LIVE[id].parts[+step - 1], name).toBeTruthy(); expect(spots.length).toBeGreaterThan(1);
+    const [id, step] = name.split("-"), d = DRAWINGS.find((x) => x.id === id); expect(d?.stages[+step - 1], name).toBeTruthy(); expect(LIVE[id].parts[+step - 1], name).toBeTruthy(); expect(spots.length).toBeGreaterThan(0);
     for (const { box: [l, t, r, b], has, lacks, tip } of spots) { expect(l < r && t < b && l >= 0 && t >= 0 && r <= 1 && b <= 1, `${name} ${tip}`).toBe(true); expect(has).not.toBe(lacks); expect(tip).toMatch(/^(Your|The) .+ is still .+\. .+\.$/); expect(tip.length).toBeLessThan(110); }
     expect(new Set(spots.map((s) => s.tip)).size).toBe(spots.length);
   }

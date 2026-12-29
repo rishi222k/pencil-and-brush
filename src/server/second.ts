@@ -7,7 +7,6 @@ import { seal, type Remark } from "./notice";
 import { compared } from "./sarvam";
 import { bare, emptiest } from "./spots";
 import { SPOTS } from "../live/spots";
-import { zoomed } from "./zoom";
 
 /** How sure Clef has to be that the slip fits the page better. */
 export const SLIPPED = 0.6;
@@ -81,24 +80,6 @@ export async function slipped(b: Look, flattened = flat(b.paper)) {
   const { first, second } = await compared(about(b, "seen from straight above"), [b.seen, await whole(page)], { first: choice(pair.right, pair.slip), second: choice(pair.slip, pair.right) }, SOON);
   const p = ((first?.probabilities.b ?? NaN) + (second?.probabilities.a ?? NaN)) / 2; return Number.isFinite(p) ? p : null;
 }
-/** A perspective correction can blur the difference between a single line and one traced over.
- * Keep the original strokes and check the thumb separately. One request, both choice orders. */
-async function outline(b: Look) {
-  const { right, slip } = PAIRS["hand-4"];
-  const thumb = "The outside of the thumb on the left has been traced over with visibly darker thicker strokes.";
-  const thin = "The thumb at the left has a thin single pencil line, no darker than the guidelines inside it.";
-  const a = await compared({
-    drawing: "Someone is sketching a hand in pencil on paper.",
-    photo: "Image 1 is the picture they follow. Image 2 is a photo of their drawing. Shaky lines are fine.",
-  }, [b.seen, await zoomed(b.paper)], {
-    edgeA: choice(right, slip), edgeB: choice(slip, right), thumbA: choice(thumb, thin), thumbB: choice(thin, thumb),
-  }, SOON);
-  const risk = (key: string) => ((a[key + "A"]?.probabilities.b ?? NaN) + (a[key + "B"]?.probabilities.a ?? NaN)) / 2;
-  const edge = risk("edge"), left = risk("thumb");
-  const tip = "Trace the outside of the thumb and fingers once more, a little darker than the lines inside.";
-  if (edge >= SLIPPED || left >= SLIPPED) return { slip: { about: "pressure" as const, tip, claim: seal(left >= SLIPPED ? thin : slip), good: "" }, fine: false };
-  return { slip: null, fine: edge <= 1 - SLIPPED && left <= 1 - SLIPPED };
-}
 /** The same for what only shows close up: a crooked finger, or a part that is missing. How sure it is, and which part it means, if it can say. */
 export async function closer(b: Look, c: Close, page: Promise<string | null>) {
   const photo = await page; if (!photo) return null;
@@ -123,7 +104,6 @@ const quiet = (e: unknown) => { console.error("second look", e instanceof Error 
 /** The step looks finished. Before anyone hears that, one more pair of eyes. If it can't tell or takes too long, the first look stands. */
 export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean }> {
   const name = `${b.drawing.id}-${b.step + 1}`;
-  if (name === "hand-4") return await outline(b).catch(quiet) ?? { slip: null, fine: false };
   const pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], places = !!SPOTS[name], up = close.length || places ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
   const [p, empty, ...found] = await Promise.all([slipped(b, page).catch(quiet), bare(b, up, SOON).catch(quiet), ...close.map((c) => closer(b, c, up).catch(quiet))]);
   // A missing part comes before a refinement such as finger lengths.
