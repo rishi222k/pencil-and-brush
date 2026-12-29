@@ -6,6 +6,10 @@
 @custom-variant short (@media (max-height: 44rem) and (max-width: 47.99rem));
 /* A phone turned sideways, as on the drawing screen. Wide, but with very little height. */
 @custom-variant low (@media (min-width: 48rem) and (max-height: 31rem) and (orientation: landscape));
+/* Any phone turned sideways: there is room beside, and hardly any above and below. */
+@custom-variant flat (@media (max-height: 31rem) and (orientation: landscape));
+/* The drawing screen on its side, whether the phone turned it or they did. */
+@custom-variant side (@container frame (orientation: landscape) and (max-height: 496px));
 /* The same on a small phone, with no room for two things beside each other. */
 @custom-variant slim (@media (max-width: 47.99rem) and (max-height: 26rem) and (orientation: landscape));
 @custom-variant dark (&:is(.dark *));
@@ -88,6 +92,9 @@
 }
 
 
+/* Clear of the notch, which is beside the page on a phone turned sideways. */
+@utility gutter-* { padding-left: max(--spacing(--value(number)), env(safe-area-inset-left)); padding-right: max(--spacing(--value(number)), env(safe-area-inset-right)); }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -101,6 +108,31 @@
     scroll-padding-bottom: 12rem; /* or the keyboard would reach things behind the buttons at the lower end */
   }
 }
+
+/* Two halves beside each other on a phone turned sideways: one that stays, with the main button under it, and one that scrolls. */
+@media (max-height: 31rem) and (orientation: landscape) {
+  .beside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 1.75rem; max-width: 60rem; padding: 0 max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+    > * { grid-column: 2; padding-block: 1rem max(1.25rem, env(safe-area-inset-bottom)); }
+    > .stays, > .bar { grid-column: 1; grid-row: 1; position: sticky; margin: 0; } > .stays { top: 0; height: 100dvh; } > .stays > * + * { margin-top: 1rem; }
+    > .bar { align-self: end; padding: 0 0 max(1rem, env(safe-area-inset-bottom)); background: none; > [aria-hidden] { display: none; } }
+    > [aria-hidden] { display: none; }
+  }
+}
+
+/* The last page, on a computer: the same two halves, with more room. */
+@media (min-width: 64rem) and (min-height: 31.01rem) {
+  .finish { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3rem; max-width: 70rem; padding: 0 2rem;
+    > * { grid-column: 2; padding-block: 4.75rem 3rem; }
+    > .stays, > .bar { grid-column: 1; grid-row: 1; position: sticky; margin: 0; } > .stays { top: 0; height: 100dvh; padding-block: 0; }
+    > .bar { align-self: end; padding: 0 0 2rem; background: none; > [aria-hidden] { display: none; } }
+    > [aria-hidden] { display: none; }
+  }
+}
+/* There the drawing takes all the height that the name above it and the buttons under it leave. */
+@media (min-width: 64rem), (max-height: 31rem) and (orientation: landscape) {
+  .finish > .stays { display: flex; flex-direction: column; > * + * { margin-top: 0; } > .hero { flex: 1; min-height: 0; margin-bottom: 6.5rem; img { max-height: 100%; } } }
+}
+@media (max-height: 31rem) and (orientation: landscape) { .finish > .stays { padding-block: 0; > :first-child { margin: 0; padding: 1rem 0 0.75rem; } > .hero { margin-bottom: calc(4.25rem + max(1rem, env(safe-area-inset-bottom))); padding: 0.75rem 0.75rem 1.25rem; > [role="img"] { width: auto; height: 100%; } } } }
 
 @keyframes wave { 50% { transform: scaleY(0.4); } }
 
@@ -120,21 +152,34 @@
 /* White things float a little above the page. One shadow for all of them. */
 @utility float { box-shadow: 0 0 0 1px oklch(0.3 0.05 262 / 0.045), 0 1px 2px oklch(0.3 0.05 262 / 0.04), 0 10px 28px -6px oklch(0.35 0.08 262 / 0.09); }
 /* The screen and its menu share these. */
-.lesson, .menu { --sheet: oklch(0.997 0.002 247.8); --tile: oklch(0.971 0.011 256.7); --card: var(--sheet); --muted: var(--tile); --secondary: var(--tile); --secondary-foreground: var(--foreground); --foreground: oklch(0.264 0.035 262.7); --muted-foreground: oklch(0.459 0.029 262); --primary: var(--foreground); color: var(--foreground); }
+.room, .menu { --sheet: oklch(0.997 0.002 247.8); --tile: oklch(0.971 0.011 256.7); --card: var(--sheet); --muted: var(--tile); --secondary: var(--tile); --secondary-foreground: var(--foreground); --foreground: oklch(0.264 0.035 262.7); --muted-foreground: oklch(0.459 0.029 262); --primary: var(--foreground); color: var(--foreground); }
+/* The drawing screen measures itself by its frame, not by the phone. So when they turn it by itself, because the rotation lock is on, it is exactly the screen of a phone that turned. The notch and the home bar are then on other sides. */
+.room { position: relative; height: 100dvh; overflow: hidden; background: var(--sheet); container: room / size; }
+.frame { --in-t: env(safe-area-inset-top); --in-r: env(safe-area-inset-right); --in-b: env(safe-area-inset-bottom); --in-l: env(safe-area-inset-left); position: absolute; inset: 0; container: frame / size; contain: layout; }
+.frame[data-turn] { inset: auto; left: 50%; top: 50%; width: 100cqh; height: 100cqw; translate: -50% -50%; rotate: 90deg; --in-l: env(safe-area-inset-top); --in-r: env(safe-area-inset-bottom); --in-t: env(safe-area-inset-right); --in-b: env(safe-area-inset-left); }
+/* Without this a finger can't scroll it once it is turned. */
+.frame[data-turn] [data-slot="select-content"] { overflow-x: auto; }
+.frame[data-turn="-90"] { rotate: -90deg; --in-r: env(safe-area-inset-top); --in-l: env(safe-area-inset-bottom); --in-b: env(safe-area-inset-right); --in-t: env(safe-area-inset-left); }
+/* A menu is placed by measuring the page, which doesn't know about the turn. The button is always in the same place here, so the menu is too. */
+.frame[data-turn] [data-slot="select-positioner"] { --available-height: calc(100cqh - 4.75rem) !important; position: absolute !important; inset: 3.75rem calc(max(1rem, var(--in-r)) + 2.25rem) auto auto !important; transform: none !important; }
 .lesson {
   --move: 620ms cubic-bezier(0.65, 0, 0.35, 1);
-  --top: calc(0.25rem + env(safe-area-inset-top)); --bot: max(0.875rem, env(safe-area-inset-bottom));
-  position: relative; isolation: isolate; height: 100dvh; overflow: hidden; display: grid; grid-template: "top" 2.75rem "stage" minmax(0, 1fr) "words" auto "talk" 5.75rem "foot" 4.75rem / minmax(0, 1fr); padding: var(--top) 1rem var(--bot); background: var(--sheet);
+  --top: calc(0.25rem + var(--in-t)); --bot: max(0.875rem, var(--in-b));
+  position: relative; isolation: isolate; height: 100%; overflow: hidden; display: grid; grid-template: "top" 2.75rem "stage" minmax(0, 1fr) "words" auto "talk" 5.75rem "foot" 4.75rem / minmax(0, 1fr); padding: var(--top) 1rem var(--bot); background: var(--sheet);
 
   .top { grid-area: top; display: flex; align-items: center; gap: 0.5rem; margin: 0 -0.5rem; }
   .bars { flex: 1; display: flex; gap: 5px; i { flex: 1; height: 4px; border-radius: 9px; background: color-mix(in oklab, var(--foreground) 13%, transparent); transition: background 0.4s; } i[data-on="true"] { background: var(--light); } }
   .stage { grid-area: stage; position: relative; }
   .band { display: flex; justify-content: space-between; padding-top: 0.5rem; }
-  .spot { width: min(7rem, 13.2dvh); aspect-ratio: 4 / 3; }
+  .spot { width: min(7rem, 13.2cqh); aspect-ratio: 4 / 3; }
+  /* Between the two small cards, where nothing else ever is, so it can come and go without moving anything. */
+  .script { grid-area: stage; z-index: 5; place-self: start center; margin-top: 0.625rem; }
+  .turn { grid-area: stage; z-index: 5; place-self: end; margin-right: -0.5rem; }
 
   .card { position: absolute; left: 0; top: 0; z-index: 1; overflow: hidden; border-radius: 1.875rem; transition: transform var(--move), width var(--move), height var(--move), border-radius var(--move), box-shadow var(--move), background-color 0.3s; }
   .card[data-front="false"] { z-index: 3; border-radius: 1.375rem; background: var(--tile); box-shadow: 0 0 0 3px #fff, 0 0 0 4px oklch(0.27 0.05 262 / 0.09), 0 5px 16px oklch(0.35 0.08 262 / 0.08); }
-  .card.camera { z-index: 4; background: oklch(0.9 0 0); } .card.finished[data-front="true"] { z-index: 4; }
+  .eye { position: absolute; left: 50%; top: 50%; width: 100cqw; height: 100cqh; translate: -50% -50%; }
+  .card.camera { container: camera / size; z-index: 4; background: oklch(0.9 0 0); } .card.finished[data-front="true"] { z-index: 4; }
   .tag { position: absolute; z-index: 2; left: 50%; bottom: 6px; translate: -50% 0; display: flex; align-items: center; gap: 5px; height: 21px; padding: 0 8px; border-radius: 99px; background: rgb(255 255 255 / 0.88); font-size: 0.78125rem; font-weight: 500; white-space: nowrap; transition: opacity 0.3s 0.3s; b { width: 7px; height: 7px; border-radius: 9px; background: var(--live); animation: live 1.9s ease-in-out infinite; } }
   .card[data-front="true"] .tag { opacity: 0; transition-delay: 0s; }
   /* The picture keeps to the part of a small card above its name. A close-up fades out towards its edges, because the drawing goes on there. */
@@ -169,24 +214,28 @@
   .mic { position: relative; display: grid; place-items: center; width: 3.625rem; height: 3.625rem; border-radius: 99px; overflow: hidden; background: var(--foreground); color: #fff; outline: none; svg { width: 1.75rem; height: 1.75rem; } span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 99px; background: #fff; color: var(--foreground); box-shadow: inset 0 0 0 1.5px oklch(0.27 0.03 262 / 0.24); transition: opacity 0.3s; } &[aria-pressed="true"] span { opacity: 0; } &:focus-visible { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--ring); } &:active { scale: 0.96; } &:disabled { opacity: 0.6; } }
   .next { justify-self: end; height: 3.375rem; padding: 0 1.6875rem; font-size: 1.1875rem; background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 2px 10px oklch(0.35 0.08 262 / 0.07); transition: background-color 0.3s, color 0.3s; &[data-ready="true"] { background: var(--foreground); color: #fff; } }
 }
-@media (max-height: 43.75rem) and (max-width: 55.99rem), (orientation: landscape) and (max-height: 31rem) { .lesson { grid-template-rows: 2.75rem minmax(0, 1fr) auto 4.75rem 4.25rem; .words { height: 6.875rem; padding-top: 0.5rem; } .state { top: 0.875rem; } .yours { top: 0; } .thinking { --one: 2.375rem; --two: 3.6875rem; } } }
-@media (min-width: 56rem) and (min-height: 31.01rem) {
+/* In px, as everywhere in this file where the size of the screen decides: larger text is no other screen. */
+@container frame ((max-height: 700px) and (max-width: 895.99px)) or ((orientation: landscape) and (max-height: 496px)) { .lesson { grid-template-rows: 2.75rem minmax(0, 1fr) auto 4.75rem 4.25rem; .words { height: 6.875rem; padding-top: 0.5rem; } .state { top: 0.875rem; } .yours { top: 0; } .thinking { --one: 2.375rem; --two: 3.6875rem; } } }
+@container frame (min-width: 896px) and (min-height: 496.01px) {
   .lesson { grid-template: "top top" 2.75rem "stage words" minmax(0, 1fr) "talk talk" 5.75rem "foot foot" 6.5rem / minmax(0, 1fr) 26.25rem; column-gap: 3.5rem; padding: 1rem 2rem 1.375rem;
     .glow { height: 26.25rem; } .top { margin: 0; justify-content: space-between; } .bars { flex: none; width: 28.75rem; gap: 7px; i { height: 5px; } }
-    .band { position: absolute; left: calc(100% + 3.5rem); top: 0.875rem; width: 26.25rem; padding: 0; } .spot { width: min(12.625rem, 28dvh); }
+    .band { position: absolute; left: calc(100% + 3.5rem); top: 0.875rem; width: 26.25rem; padding: 0; } .spot { width: min(12.625rem, 28cqh); }
+    .script { grid-area: top; place-self: center end; margin: 0 6.25rem 0 0; }
     .card { border-radius: 2.125rem; } .card[data-front="false"] { border-radius: 1.75rem; .inside { inset: 10px 10px 38px; } } .tag { bottom: 11px; height: 28px; padding: 0 12px; font-size: 0.9375rem; } .corners { --edge: 12px; --long: 20px; --thick: 2.5px; }
-    .words { height: 100%; font-size: 2.25rem; line-height: 2.6875rem; &[data-size="1"] { font-size: 1.875rem; line-height: 2.375rem; } &[data-size="2"] { font-size: 1.5rem; line-height: 2rem; } &[data-size="3"], &[data-size="4"] { font-size: 1.25rem; line-height: 1.75rem; } padding: calc(min(9.46rem, 21dvh) + 2.5rem) 0 0; }
+    .words { height: 100%; font-size: 2.25rem; line-height: 2.6875rem; &[data-size="1"] { font-size: 1.875rem; line-height: 2.375rem; } &[data-size="2"] { font-size: 1.5rem; line-height: 2rem; } &[data-size="3"], &[data-size="4"] { font-size: 1.25rem; line-height: 1.75rem; } padding: calc(min(9.46rem, 21cqh) + 2.5rem) 0 0; }
     .state p:first-child { font-size: 1.25rem; } .state p { font-size: 1.125rem; line-height: 1.5625rem; } .yours { inset: 0.5rem 50% auto auto; translate: 50% 0; width: 40rem; height: 4.375rem; font-size: 1.5rem; line-height: 1.9375rem; } .thinking { --one: 3.1875rem; --two: 4.9375rem; font-size: 1.125rem; line-height: 1.5rem; }
     .mic { width: 4.25rem; height: 4.25rem; } .next { height: 3.875rem; padding: 0 2.125rem; font-size: 1.3125rem; }
   }
 }
-/* A phone turned sideways, for paper turned sideways. The drawing has the whole left half, with the two small pictures beside it, and the words and buttons are on the right. */
-@media (orientation: landscape) and (max-height: 31rem) {
-  .lesson { --beside: 6.25rem; grid-template: "stage top" 2.75rem "stage words" minmax(0, 1fr) "stage talk" 4.25rem "stage foot" 3.875rem / minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.5rem; padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-    .glow { height: 75dvh; } .top { margin: 0; } .stage { margin-left: var(--beside); } .band { position: absolute; left: calc(var(--beside) * -1); top: 0; flex-direction: column; gap: 0.75rem; padding: 0; } .spot { width: 5.5rem; }
-    .words { height: 100%; padding-top: 0.25rem; } .state { top: 0.25rem; } .yours { inset: 0 0 auto; height: 3.125rem; font-size: 1.0625rem; line-height: 1.375rem; } .thinking { --one: 2rem; --two: 3.25rem; }
+/* A phone on its side, as many put it on a stand. The drawing has the larger half, the small things stand in one column beside it, and the words and buttons are on the right. */
+@container frame (orientation: landscape) and (max-height: 496px) {
+  .lesson { --beside: 6.5rem; --above: max(0.75rem, var(--in-t)); grid-template: "stage top" 2.75rem "stage words" minmax(0, 1fr) "stage talk" 4.75rem "stage foot" 3.75rem / minmax(0, 1fr) clamp(17.5rem, 44%, 22rem); column-gap: 1.25rem; padding: var(--above) max(1rem, var(--in-r)) max(0.75rem, var(--in-b)) max(1rem, var(--in-l));
+    .glow { height: 75cqh; } .top { margin: 0 -0.5rem; } .stage { margin-left: var(--beside); } .band { position: absolute; left: calc(var(--beside) * -1); top: 0; flex-direction: column; gap: 0.75rem; padding: 0; } .spot { width: 5.5rem; }
+    .script { place-self: start; width: 5.5rem; margin-top: 9.875rem; display: grid; justify-content: center; } .turn { place-self: end start; margin: 0 0 0 1.375rem; }
+    .words { height: 100%; padding-top: 0.25rem; } .state { top: 0.75rem; } .yours { inset: 0.125rem 0 auto; height: 3.125rem; font-size: 1.0625rem; line-height: 1.375rem; p { padding-top: 0.125rem; } } .thinking { --one: 1.875rem; --two: 3.1875rem; }
   }
 }
+.frame[data-turn] .eye { width: 100cqh; height: 100cqw; rotate: -90deg; } .frame[data-turn="-90"] .eye { rotate: 90deg; }
 @keyframes live { 50% { opacity: 0.35; } }
 @keyframes say { from { opacity: 0.32; } }
 @keyframes word { from { opacity: 0; filter: blur(3px); } }

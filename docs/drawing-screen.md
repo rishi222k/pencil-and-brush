@@ -90,6 +90,31 @@ When two things happen at once, the first of these wins: the camera starts, you 
 - Nothing changes size or jumps because of how long a sentence is.
 - With reduced motion turned on, the drawing is shown complete, the glow holds still, and nothing slides.
 
+## On its side
+
+Many people put the phone on a stand sideways, because the camera then sees more of the page. The drawing screen works both ways, and nothing on it is missing either way.
+
+- **Upright**, the drawing is in the middle, the small pictures are above it and the words are below it. **Sideways**, the small pictures are at the left edge, the drawing is beside them, and the words and buttons are on the right.
+- When the phone turns, everything glides from where it was to its new place, all at once and in the same time. The words are not said again, the camera keeps going and the step stays the same.
+- An iPhone with its rotation lock on never tells the page that it was turned. So on an upright phone there is a small button at the lower right of the drawing, and a row in the three-dots menu, that turns the whole screen by itself: once for the top of the phone to the left, again for the other side, and again to go back. The menus that open from it are turned too. The next drawing starts the same way.
+- The button is gone when the phone really is sideways, and on a computer, because it isn't needed there.
+- The camera doesn't know about that button. With the lock on, its picture stays upright to the phone, so a page that is straight to you lies on its side in it. The photo on the last page is turned back.
+- The screen measures itself by its own frame and not by the phone's, so a screen that was turned by hand is the same as one on a phone that turned. The code is in [`turning.tsx`](../src/components/turning.tsx) and [`places.ts`](../src/components/places.ts).
+
+## Which letters
+
+In every language but English a small switch, "Abc" and one letter of the language's own script, changes the letters of everything on the screen. It stands between the two small pictures, below them on a phone turned sideways, and beside the language button on a computer. Nothing else ever uses that place, so it can come and go with the language without moving anything, and the first line of the instruction stays where it is.
+
+## The last page
+
+After the last step you see your drawing, then what the app sees in it, then the next drawing.
+
+- The voice says that the drawing is done. That sentence isn't written under the picture, because you have just heard it. A screen reader still gets it.
+- One card says roughly how close the drawing is to the picture, what works, and what to work on. While the app looks, that same card is there with empty lines, so nothing moves when the words arrive.
+- The next drawing is a card to tap, with its picture and level. It waits until the app has looked, because it would move otherwise.
+- Without a photo the finished picture of the lesson stands there instead, and without anything to say the next drawing comes straight after it.
+- Sideways and on a computer your drawing and the buttons stay in place while the rest scrolls beside them.
+
 ## Where the pictures come from
 
 Every lesson already holds its strokes, step by step and part by part, in `public/guides`. The order the lines appear in and the close-ups both come from those strokes, so a new lesson needs nothing extra.

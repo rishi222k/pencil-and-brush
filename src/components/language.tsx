@@ -1,8 +1,10 @@
 "use client";
 import { Languages } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { use } from "react";
 import { LANGUAGES, nameOf, type Lang } from "@/lib/languages";
 import { cn } from "cn";
+import { Frame } from "./turning";
 
 /** Every language, by its name in English and in its own letters, because someone may read only one of them. */
 export const Tongues = () => (Object.keys(LANGUAGES) as Lang[]).map((l) => <SelectItem key={l} value={l}>{nameOf(l)}{l !== "en-IN" && <span className="text-muted-foreground" lang={l}>{LANGUAGES[l]}</span>}</SelectItem>);
@@ -16,10 +18,10 @@ export function LanguageMenu({ lang, own, small, label = "Talk to me in", disabl
   return (
     <Select value={lang} onValueChange={(l) => l && l !== lang && onPick(l as Lang)} disabled={disabled}>
       <SelectTrigger aria-label={`Language: ${nameOf(lang)}`} className={cn("shrink-0 rounded-full border-0 text-base font-medium transition-[background-color,scale] duration-150 active:scale-97 motion-reduce:transition-none",
-        small ? "size-11! justify-center p-0 data-popup-open:bg-muted [&_svg]:size-5! [&>svg:last-child]:hidden" : "h-11! gap-2 bg-card pr-3 pl-3.5 float data-popup-open:bg-secondary [&>svg:first-child]:size-4.5 max-[23.4rem]:gap-1.5 max-[23.4rem]:pr-3.5 max-[23.4rem]:[&>svg:last-child]:hidden")}>
+        small ? "size-11! justify-center p-0 data-popup-open:bg-muted [&_svg]:size-5! [&>svg:last-child]:hidden" : "h-11! gap-1.5 bg-transparent pr-2.5 pl-3.5 data-popup-open:bg-muted [&>svg:first-child]:size-4.5 max-[23.4rem]:pr-3 max-[23.4rem]:pl-3 max-[23.4rem]:[&>svg:last-child]:hidden")}>
         <Languages aria-hidden />{!small && <SelectValue><span lang={own ? lang : undefined}>{name}</span></SelectValue>}
       </SelectTrigger>
-      <SelectContent align="end" sideOffset={8} alignItemWithTrigger={false} className="w-auto min-w-[min(15rem,var(--available-width))]">
+      <SelectContent container={use(Frame) ?? undefined} align="end" sideOffset={8} alignItemWithTrigger={false} className="w-auto min-w-[min(15rem,var(--available-width))]">
         <SelectGroup><SelectLabel>{label}</SelectLabel><Tongues /></SelectGroup>
       </SelectContent>
     </Select>

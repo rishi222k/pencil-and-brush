@@ -14,7 +14,7 @@ export function Bar({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div ref={end} aria-hidden />
-      <div ref={bar} className="pointer-events-none sticky bottom-0 z-10 -mx-6 bg-linear-to-t from-background from-[calc(100%-4rem)] to-transparent px-6 pt-16 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <div ref={bar} className="bar pointer-events-none sticky bottom-0 z-10 -mx-6 mt-auto bg-linear-to-t from-background from-[calc(100%-4rem)] to-transparent px-6 pt-16 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div aria-hidden className={`absolute inset-x-0 top-0 h-16 bg-background transition-opacity duration-200 before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-background before:to-transparent motion-reduce:transition-none ${more ? "opacity-100" : "opacity-0"}`} />
         <button type="button" tabIndex={-1} aria-hidden onClick={down} className={`absolute top-1 left-1/2 flex size-11 -translate-x-1/2 items-center justify-center rounded-full bg-card shadow-md transition-opacity duration-200 motion-reduce:transition-none ${more ? "pointer-events-auto opacity-100" : "opacity-0"}`}><ArrowDown className="size-5" /></button>
         <div className="pointer-events-auto">{children}</div>

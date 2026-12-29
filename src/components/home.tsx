@@ -19,10 +19,11 @@ import { Pill } from "./rows";
 
 const MARK: Record<Difficulty, [name: string, tint: string]> = { easy: ["Easy", "bg-light/12 text-thinks"], medium: ["Medium", "bg-live/14 text-you"], hard: ["Hard", "bg-plum/12 text-plum"] };
 
-/** How hard it is, in a pill, and how long. It only informs. Nobody has to choose a difficulty. */
+/** How hard it is, in a pill. It only informs. Nobody has to choose a difficulty. */
+export const Level = ({ drawing: d }: { drawing: Drawing }) => <Pill className={MARK[d.difficulty][1]}>{MARK[d.difficulty][0]}</Pill>;
+/** The same, and how long it is. */
 function Mark({ drawing: d }: { drawing: Drawing }) {
-  const [name, tint] = MARK[d.difficulty];
-  return <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-muted-foreground"><Pill className={tint}>{name}</Pill><span>{d.stages.length} steps</span></span>;
+  return <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-muted-foreground"><Level drawing={d} /><span>{d.stages.length} steps</span></span>;
 }
 
 /** Nobody is talking here, so the light only breathes. */
@@ -38,7 +39,7 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
         <p className="text-muted-foreground text-pretty">{about}</p>
       </div>
       {/* Two beside each other on a phone. With much larger text one, so no name runs out of its card. */}
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-3 md:grid-cols-4">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-3 md:grid-cols-4 flat:grid-cols-4">
         {items.map((d) => (
           <li key={d.id}>
             <button type="button" onClick={() => onPick(d)} className="group flex size-full flex-col gap-3 rounded-[1.75rem] bg-card p-3 text-left outline-none float focus-visible:ring-3 focus-visible:ring-ring">
@@ -84,8 +85,8 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
   const above = found ? (found.fits ? t.fits : t.notYet) : going ? `Step ${going.step + 1} of ${d.stages.length}` : progress.done[d.id] ? "Draw it again" : begun ? "Next for you" : "Start here", waiting = finding || saying.now === "sent";
   const hint = saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (live ? t.wish : t.wishTyped);
   return (
-    <div className="space-y-5">
-      <h1 className="title-1 text-balance">What do you want to draw today?</h1>
+    <div className="space-y-5 flat:-mt-3 flat:space-y-4">
+      <h1 className="title-1 text-balance flat:text-4xl">What do you want to draw today?</h1>
       <div className="space-y-3">
         {asks && <form className="flex h-14 items-center gap-1 rounded-lg bg-card pr-1.5 pl-4 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring" onSubmit={(e) => { e.preventDefault(); void find(); }}>
           <input ref={box} type="text" value={wish} maxLength={200} aria-label={BUTTONS.sayWish} placeholder={hint} enterKeyHint="search" autoComplete="off" onChange={(e) => { saying.cancel(); turn.current?.abort(); setFinding(false); setSays(""); setWish(e.target.value); }} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
@@ -93,11 +94,11 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
         </form>}
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-[var(--sheet)] float" aria-busy={waiting}>
           <Glow turn="either" loud={QUIET} />
-          <button type="button" onClick={() => onPick(d)} className="group flex w-full flex-col rounded-[2rem] p-5 text-left md:flex-row md:items-center md:gap-8 outline-none focus-visible:ring-3 focus-visible:ring-ring">
-            <Growing key={d.id} drawing={d} className="mx-auto w-full max-w-56 shrink-0 bg-transparent! mix-blend-multiply md:mx-0 md:w-64 md:max-w-none" />
+          <button type="button" onClick={() => onPick(d)} className="group flex w-full flex-col rounded-[2rem] p-5 text-left md:flex-row md:items-center md:gap-8 flat:flex-row flat:items-center flat:gap-6 flat:py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            <Growing key={d.id} drawing={d} className="mx-auto w-full max-w-56 shrink-0 bg-transparent! mix-blend-multiply md:mx-0 md:w-64 md:max-w-none flat:mx-0 flat:w-40" />
             {/* With larger text the button goes under the words, so it never runs off the card. */}
-            <span className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-3 md:flex-col md:items-start">
-              <span className="block leading-tight"><span className="block text-foreground/80 md:text-muted-foreground">{above}</span><span className="block title-2">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
+            <span className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-3 md:flex-col md:items-start flat:flex-row flat:flex-nowrap flat:items-center flat:pt-0">
+              <span className="block leading-tight"><span className="block text-foreground/80 md:text-muted-foreground">{above}</span><span className="block title-2">{d.title}</span><span className="hidden pt-1 text-pretty text-muted-foreground md:block">{d.learn}</span></span>
               <span className="inline-flex h-13 shrink-0 items-center rounded-full bg-primary px-7 text-lg font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{going ? "Carry on" : BUTTONS.start}</span>
             </span>
           </button>
@@ -118,25 +119,26 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
 export function Home({ progress, lang, own, live, asks, onPick, onLang, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; asks: boolean; onPick: (d: Drawing, step?: number) => void; onLang: (l: Lang) => void; onSetup: () => void; onHow: () => void }) {
   const goTo = (d: Drawing) => onPick(d, stepIn(progress, d)); // its card carries on too, so a tap there never loses their step
   return (
-    <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
-      <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
-        {/* On a phone the name is in two lines, so the language and the settings fit beside it. */}
-        <p className="flex items-center gap-2.5 title-4 font-medium! max-md:text-[1.1875rem] max-md:leading-[1.05]"><Logo className="size-[min(2rem,8.9vw)] shrink-0 md:size-6" /><span className="whitespace-nowrap">Pencil <br className="md:hidden" />and Brush</span></p>
-        <div className="flex items-center gap-1.5">
+    <main className="mx-auto w-full max-w-md space-y-10 gutter-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl flat:max-w-4xl flat:space-y-8 flat:pt-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-3">
+        {/* In one line wherever the language leaves room for it, and in two where it doesn't. */}
+        <p className="flex flex-1 items-center gap-2 title-4 font-medium! max-md:text-[1.0625rem] max-md:leading-[1.1]"><Logo className="size-5.5 shrink-0 md:size-6" /><span>Pencil and&nbsp;Brush</span></p>
+        <div className="flex items-center rounded-full bg-card float">
           <LanguageMenu lang={lang} own={own} onPick={onLang} />
-          <Button variant="secondary" size="icon" className="size-11" onClick={onSetup} aria-label="Settings"><Settings className="size-5" /></Button>
+          <span aria-hidden className="h-5 w-px bg-foreground/12" />
+          <Button variant="ghost" size="icon" className="size-11 rounded-full" onClick={onSetup} aria-label="Settings"><Settings className="size-5" /></Button>
         </div>
       </header>
 
       <Wish progress={progress} lang={lang} live={live} asks={asks} onPick={goTo} />
 
       {CATEGORIES.map((c) => <Category key={c.id} {...c} progress={progress} onPick={goTo} />)}
-      <section className="grid items-center gap-6 rounded-[2rem] bg-card p-6 float md:grid-cols-2 md:gap-10 md:p-10" aria-labelledby="how">
+      <section className="grid items-center gap-6 rounded-[2rem] bg-card p-6 float md:grid-cols-2 md:gap-10 md:p-10 flat:grid-cols-2 flat:p-6" aria-labelledby="how">
         <Desk place="phone" className="mx-auto w-full max-w-72 pointer-fine:hidden" /><Desk place="laptop" className="hidden w-full pointer-fine:block" />
         <div className="space-y-4">
-          <h2 id="how" className="title-3 text-balance md:text-5xl">It sees what you draw</h2>
+          <h2 id="how" className="title-3 text-balance md:text-5xl flat:text-3xl">It sees what you draw</h2>
           <p className="text-lg leading-snug text-pretty">Draw on real paper. It hears you too, and talks you through each step while you draw.</p>
-          <Button className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
+          <Button variant="secondary" className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
         </div>
       </section>
     </main>

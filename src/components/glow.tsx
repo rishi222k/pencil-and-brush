@@ -87,5 +87,5 @@ export function Glow({ turn, loud }: { turn: Turn; loud: () => { you: number; ap
     const watch = new IntersectionObserver((all) => { seen = all.at(-1)!.isIntersecting; if (seen) wake(); }); watch.observe(el); lights.push(wake); wake();
     return () => { watch.disconnect(); cancelAnimationFrame(frame); lights.splice(lights.indexOf(wake), 1); lights.at(-1)?.(); g.getExtension("WEBGL_lose_context")?.loseContext(); c.remove(); };
   }, []);
-  return <div ref={box} aria-hidden data-turn={turn} className="glow" />;
+  return <div ref={box} aria-hidden data-turn={turn} data-moves="light" className="glow" />;
 }
