@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, Check, Mic, Pencil as PencilIcon, Square, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { getPass } from "@/lib/api";
 import { audioMode, MIC_OPTIONS, type PhoneCamera } from "@/lib/camera";
 import { instruction } from "@/lib/lesson-text";
@@ -22,6 +23,7 @@ import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
 import { Pencils } from "./pencils";
+import { ROW, Rows, Set as End, TopBar } from "./rows";
 import { AWAY, Share } from "./share";
 import { Tilting } from "./sketch";
 import { Step } from "./step";
@@ -32,13 +34,10 @@ const Photo = ({ src, alt, className }: { src: string; alt: string; className: s
 
 function Choice<T extends string>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: Record<string, string>; onChange: (v: T) => void }) {
   return (
-    <div className="space-y-2">
-      <label id={id} className="font-medium">{label}</label>
-      <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
-        <SelectTrigger aria-labelledby={id} className="h-14! w-full rounded-2xl border-transparent bg-card px-4 text-base float"><SelectValue /></SelectTrigger>
-        <SelectContent>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
-      </Select>
-    </div>
+    <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
+      <SelectTrigger aria-labelledby={id} className={`${ROW} h-auto! rounded-none border-0`}><span id={id}>{label}</span><SelectValue className="ml-auto flex-none text-right text-muted-foreground" /></SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false}>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
+    </Select>
   );
 }
 
@@ -52,16 +51,17 @@ function latency(average: number | null, slowest: number | null) {
 /** What works in their drawing, what to work on, and roughly how close it is. The words are never about them, only about what is on the page. */
 function LookingBack({ s }: { s: LessonState }) {
   const { t, read, code } = useLetters(s.lang), { after } = s; if (!after) return null;
-  if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none" lang={code}>{t.lookingBack}</p>;
+  const picture = <Step drawing={s.drawing} step={s.drawing.stages.length - 1} label={t.finished} className="size-16 shrink-0 rounded-2xl ring-1 ring-foreground/7" />;
+  if (after === "looking") return <div className="flex items-center gap-4 rounded-[1.75rem] bg-card p-4 float">{picture}<p role="status" className="animate-pulse text-lg leading-snug text-muted-foreground motion-reduce:animate-none" lang={code}>{t.lookingBack}</p></div>;
   const row = "flex gap-3 text-lg leading-snug text-pretty";
   return (
-    <section className="space-y-5 rounded-[1.75rem] bg-card p-5 float" aria-live="polite">
-      {after.back.match !== null && <div lang={code}><p className="title-4">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="text-muted-foreground">{t.guess}</p></div>}
-      <div className="space-y-2.5">
+    <section className="space-y-5 rounded-[1.75rem] bg-card p-4 pb-5 float" aria-live="polite">
+      {after.back.match !== null && <div className="flex items-center gap-4" lang={code}>{picture}<div><p className="title-4">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="leading-snug text-muted-foreground">{t.guess}</p></div></div>}
+      <div className="space-y-2.5 px-1">
         <h2 className="text-muted-foreground" lang={code}>{t.working}</h2>
         <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-light/12 text-light"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
       </div>
-      <div className="space-y-2.5">
+      <div className="space-y-2.5 px-1">
         <h2 className="text-muted-foreground" lang={code}>{t.nextTime}</h2>
         <ul className="space-y-2.5" lang={code}>{after.said.next.map((n) => <li key={n} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-live/12 text-live"><PencilIcon className="size-3.5" /></span>{read(n)}</li>)}</ul>
       </div>
@@ -72,21 +72,17 @@ function LookingBack({ s }: { s: LessonState }) {
 function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay, loud }: { s: LessonState; live: boolean; loud: () => { you: number; app: number }; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
   const next = afterwards(progress, s.lang, useTips(s.lang)), { t, own, read, code } = useLetters(s.lang);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 md:max-w-2xl">
       <div className="space-y-5">
-        <div className="flex h-11 items-center justify-between gap-3">
-          <h1 {...arrive} className="text-lg font-medium outline-none">{s.drawing.title}</h1>
-          {/* It always sits in the same place, so it can be found while something is being said. */}
-          <Button variant="secondary" className="h-11 px-4 text-base" onClick={s.talking ? onQuiet : onReplay}>{s.talking ? <Square className="fill-current" /> : <Volume2 />}{s.talking ? t.quiet : t.again}</Button>
-        </div>
-        <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-[2rem] bg-[var(--sheet)] p-3 float">
+        {/* It always sits in the same place, so it can be found while something is being said. */}
+        <TopBar className="sticky top-0 z-10 -mx-6 h-auto bg-linear-to-b from-background from-70% to-transparent px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-4"
+          left={<Button variant="secondary" size="icon" className="size-11" onClick={onBack} aria-label={t.reopen}><ArrowLeft className="size-5" /></Button>}
+          right={<Button variant="secondary" size="icon" className="size-11" onClick={s.talking ? onQuiet : onReplay} aria-label={s.talking ? t.quiet : t.again}>{s.talking ? <Square className="size-4 fill-current" /> : <Volume2 className="size-5" />}</Button>}
+        ><h1 {...arrive} className="title-4 outline-none">{s.drawing.title}</h1></TopBar>
+        {/* What they made, like a print on the light of the voice that talks about it. The picture they followed is beside what it says. */}
+        <div className="relative isolate -mt-1! flex items-center justify-center overflow-hidden rounded-[2rem] bg-[var(--sheet)] p-6 pb-12 float">
           <Glow turn={s.talking ? "app" : "either"} loud={loud} />
-          <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
-          <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-[1.25rem]" />
-          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-[1.25rem] bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
-        </div>
-        {/* The photo itself is never mirrored, only shown so. A computer's own camera sees the page from the far side, so there it starts turned round. */}
-        {s.shot && <Share drawing={s.drawing} shot={s.shot} turned={s.facing ? 2 : 0} lang={s.lang} latin={s.lang !== "en-IN" && !own} live={live} onQuiet={onQuiet} />}
+          {s.shot ? <Photo src={s.shot} alt="Your drawing" className={`max-h-[min(24rem,44dvh)] max-w-full rounded-2xl border-[6px] border-card shadow-[0_0_0_1px_oklch(0.3_0.05_262/0.06),0_18px_40px_-12px_oklch(0.3_0.08_262/0.35)] ${s.facing ? "-scale-x-100" : ""}`} /> : <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="w-full max-w-72 bg-transparent! mix-blend-multiply" />}
         </div>
         <p className="title-3 text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
         <LookingBack s={s} />
@@ -115,8 +111,9 @@ function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay, loud }: { 
       </div>
       <Bar>
         <div className="flex gap-2">
-          <Button variant="secondary" className="h-14 flex-auto px-4 text-base" onClick={onBack}>{t.reopen}</Button>
-          <Button className="h-14 flex-auto px-4 text-base" onClick={onHome}>{t.home}</Button>
+          {/* The photo itself is never mirrored, only shown so. A computer's own camera sees the page from the far side, so there it starts turned round. */}
+          {s.shot && <Share drawing={s.drawing} shot={s.shot} turned={s.facing ? 2 : 0} lang={s.lang} latin={s.lang !== "en-IN" && !own} live={live} onQuiet={onQuiet} />}
+          <Button className="h-14 flex-1 px-4 text-base" onClick={onHome}>{t.home}</Button>
         </div>
       </Bar>
     </main>
@@ -156,12 +153,11 @@ function SoundCheck({ lang }: { lang: Lang }) {
     } catch { t.over("", "I couldn't use the microphone. Check it in this site's browser settings."); }
   };
   return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" className="h-12 text-base" onClick={() => void voice()}>{busy === "voice" ? <Square /> : <Volume2 />}{busy === "voice" ? "Stop" : "Test voice"}</Button>
-        <Button variant="secondary" className="h-12 text-base" onClick={() => void mic()}>{says && !busy ? <Check /> : <Mic />}{says || "Test mic"}</Button>
-      </div>
-      <p role="status" className={wrong ? "text-muted-foreground" : "sr-only"}>{wrong || says}</p>
+    <div>
+      <button type="button" className={`${ROW} border-b border-foreground/7`} onClick={() => void voice()}>{busy === "voice" ? "Stop" : "Test voice"}<End>{busy === "voice" ? <Square className="size-4 fill-current" /> : <Volume2 className="size-5" />}</End></button>
+      <button type="button" className={ROW} onClick={() => void mic()}>{says || "Test mic"}<End>{says && !busy ? <Check className="size-5" /> : <Mic className="size-5" />}</End></button>
+      {/* Only when something went wrong. The row itself says the rest. */}
+      <p role="status" className={wrong ? "px-4 py-3 leading-snug text-muted-foreground" : "sr-only"}>{wrong || says}</p>
     </div>
   );
 }
@@ -201,27 +197,27 @@ export function DrawingApp({ services }: { services: Services }) {
   useEffect(() => { const back = (e: PopStateEvent) => { if (!entry.current || e.state?.away) return; entry.current = false; setSetup(null); lesson.stop(); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, [lesson]);
 
   if (s.screen === "start" && setup) return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
-      <div className="space-y-8">
-        <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
-        {setup === "settings" ? <h1 {...arrive} className="title-2 outline-none">Language and settings</h1> : <>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))]">
+      <div className="space-y-7">
+        <TopBar left={<Button variant="secondary" size="icon" className="size-11" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft className="size-5" /></Button>}>{setup === "settings" && <h1 {...arrive} className="title-4 outline-none">Settings</h1>}</TopBar>
+        {setup !== "settings" && <>
         <div className="rounded-[1.75rem] bg-card px-6 py-5 float"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
           <h1 {...arrive} className="title-2 outline-none">Show me your page</h1>
           <p className="text-lg text-pretty text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Put your phone on a stand above your paper, back camera down. A few books work too. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
         </div></>}
-        <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
-        {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
-        <div className="space-y-3">
-          {services.sarvam && <label className="flex min-h-11 items-center gap-3 text-lg"><input type="checkbox" checked={useMic} onChange={(e) => setUseMic(e.target.checked)} className="size-5 accent-foreground" />Let it hear me while I draw</label>}
+        <Rows>
+          <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
+          {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
+          {services.sarvam && <label className={ROW}>Let it hear me while I draw<End><Switch checked={useMic} onCheckedChange={setUseMic} /></End></label>}
+          {services.talk && <Choice id="coaching" label="Feedback" value={coaching} options={{ quiet: "Quiet, only when I ask", balanced: "Balanced, one thing at a time", intensive: "Intensive, whenever I pause" }} onChange={setCoaching} />}
           <SoundCheck key={lang} lang={lang} />
-        </div>
-        {services.talk && <Choice id="coaching" label="Feedback while I draw" value={coaching} options={{ quiet: "Quiet, only when I ask", balanced: "Balanced, one thing at a time", intensive: "Intensive, whenever I pause" }} onChange={setCoaching} />}
+        </Rows>
         <Pencils have={progress?.pencils ?? []} onChange={(pencils) => store.set({ ...(progress ?? fresh()), pencils })} />
         <div className="hidden pointer-coarse:block">
-          <Choice id="camera" label="Camera for drawings" value={camera} options={{ environment: "Back camera", user: "Front camera" }} onChange={setCamera} />
+          <Rows><Choice id="camera" label="Camera" value={camera} options={{ environment: "Back", user: "Front" }} onChange={setCamera} /></Rows>
         </div>
-        <p className="text-lg text-pretty text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam. This app does not save them." : "Live help isn't connected here. The steps are still read out loud, and your camera stays on this device."}</p>
+        <p className="px-4 leading-snug text-pretty text-muted-foreground">{services.sarvam ? "While you draw, your camera, and your voice when the mic is on, go to Sarvam. This app does not save them." : "Live help isn't connected here. The steps are still read out loud, and your camera stays on this device."}</p>
       </div>
       <Bar>
         <Button className="h-14 w-full text-lg" onClick={() => { const d = setup; setSetup(null); if (d === "settings") return; setReady(true); start(d, from); }}>{setup === "settings" ? "Done" : "Begin"}</Button>

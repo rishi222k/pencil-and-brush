@@ -113,8 +113,8 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
             <div className="hidden justify-end md:flex"><Drawer.Close render={<Button variant="ghost" className="-mr-1 h-11 px-4 text-base text-muted-foreground" />}>Skip</Drawer.Close></div>
             <div key={at} className="animate-in space-y-4 duration-300 fade-in slide-in-from-right-3 motion-reduce:animate-none">
               {at === 0 && <>
-                <Drawer.Title ref={title} tabIndex={-1} className={heading}>Anyone can begin</Drawer.Title>
-                <Drawer.Description className={words}>Pick up a pencil and draw on real paper. It sees the page, hears you, and talks you through it while you draw.</Drawer.Description>
+                <Drawer.Title ref={title} tabIndex={-1} className={heading}>Learn to sketch, live</Drawer.Title>
+                <Drawer.Description className={words}>Pick up a pencil and draw on real paper. It watches your page, listens and talks, all while you draw.</Drawer.Description>
               </>}
               {at === 1 && <>
                 <Drawer.Title ref={title} tabIndex={-1} className={heading}>It speaks your language</Drawer.Title>

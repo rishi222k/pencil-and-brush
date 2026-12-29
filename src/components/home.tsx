@@ -14,13 +14,14 @@ import { Desk } from "./sketch";
 import { Logo } from "./logo";
 import { Glow } from "./glow";
 import { Growing, Step } from "./step";
+import { Pill } from "./rows";
 
-const MARK: Record<Difficulty, [name: string, tint: string]> = { easy: ["Easy", "bg-light"], medium: ["Medium", "bg-live"], hard: ["Hard", "bg-plum"] };
+const MARK: Record<Difficulty, [name: string, tint: string]> = { easy: ["Easy", "bg-light/12 text-thinks"], medium: ["Medium", "bg-live/14 text-you"], hard: ["Hard", "bg-plum/12 text-plum"] };
 
-/** How hard it is and how long, in one quiet line. It only informs. Nobody has to choose a difficulty. */
+/** How hard it is, in a pill, and how long. It only informs. Nobody has to choose a difficulty. */
 function Mark({ drawing: d }: { drawing: Drawing }) {
   const [name, tint] = MARK[d.difficulty];
-  return <span className="flex items-center gap-2 text-sm text-muted-foreground"><span aria-hidden className={`size-2 rounded-full ${tint}`} /><span>{name}, {d.stages.length} steps</span></span>;
+  return <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-muted-foreground"><Pill className={tint}>{name}</Pill><span>{d.stages.length} steps</span></span>;
 }
 
 /** Nobody is talking here, so the light only breathes. */

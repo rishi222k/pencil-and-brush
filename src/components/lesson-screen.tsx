@@ -12,6 +12,7 @@ import { LettersSwitch, useLetters } from "./letters";
 import { Guide, Whole } from "./guide";
 import { HowDark } from "./pencils";
 import { fitWords, usePlaces, type Rect } from "./places";
+import { ROW, Rows, Set } from "./rows";
 import { useTips } from "./tips";
 
 /** A box with two lines across and two down, like the grid in a phone's camera. It helps to see how big things are and where they go. */
@@ -33,7 +34,7 @@ function How({ s, have }: { s: LessonState; have: Pencil[] }) {
 
 /** Everything that isn't needed all the time, one tap away. */
 function More({ s, canLook, have, act }: { s: LessonState; canLook: boolean; have: Pencil[]; act: LessonActions }) {
-  const { t, read } = useLetters(s.lang), [open, setOpen] = useState(false), item = "h-14 w-full justify-start gap-3 px-5 text-base", then = (f: () => void) => () => { setOpen(false); f(); };
+  const { t, read } = useLetters(s.lang), [open, setOpen] = useState(false), then = (f: () => void) => () => { setOpen(false); f(); };
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger render={<Button variant="ghost" size="icon" className="size-11 [&_svg]:size-6" aria-label={t.more} />}><Ellipsis /></Dialog.Trigger>
@@ -43,20 +44,20 @@ function More({ s, canLook, have, act }: { s: LessonState; canLook: boolean; hav
           <div className="flex items-center justify-between gap-3"><Dialog.Title className="font-medium">{t.step} {s.step + 1} {s.lang === "en-IN" ? "of" : "/"} {s.drawing.stages.length}</Dialog.Title><LettersSwitch lang={s.lang} /></div>
           <Dialog.Description className="leading-snug text-muted-foreground text-pretty">{t.hint}</Dialog.Description>
           <How s={s} have={have} />
-          <div className="grid gap-2">
-            {canLook && !!s.seen && !!s.stream && <Button className={item} disabled={s.status !== "watching"} onClick={then(act.check)}><Eye />{momentOf(s) === "fixing" ? t.recheck : t.check}</Button>}
-            {!s.stream && s.status !== "connecting" && <Button variant="secondary" className={item} onClick={then(act.turnOnCamera)}><CameraIcon />{t.camera}</Button>}
-            <Button variant="secondary" className={item} onClick={then(act.repeat)}><Volume2 />{t.again}</Button>
-            <Button variant="secondary" className={item} onClick={then(act.toggleGrid)} aria-pressed={s.grid}><Grid3x3 />{t.grid}<State on={s.grid} /></Button>
-            {s.torch !== null && <Button variant="secondary" className={item} onClick={then(act.toggleTorch)} aria-pressed={s.torch}><Flashlight />{t.light}<State on={s.torch} /></Button>}
-          </div>
+          <Rows className="bg-muted shadow-none">
+            {canLook && !!s.seen && !!s.stream && <button type="button" className={ROW} disabled={s.status !== "watching"} onClick={then(act.check)}><Eye />{momentOf(s) === "fixing" ? t.recheck : t.check}</button>}
+            {!s.stream && s.status !== "connecting" && <button type="button" className={ROW} onClick={then(act.turnOnCamera)}><CameraIcon />{t.camera}</button>}
+            <button type="button" className={ROW} onClick={then(act.repeat)}><Volume2 />{t.again}</button>
+            <button type="button" className={ROW} onClick={then(act.toggleGrid)} aria-pressed={s.grid}><Grid3x3 />{t.grid}<State on={s.grid} /></button>
+            {s.torch !== null && <button type="button" className={ROW} onClick={then(act.toggleTorch)} aria-pressed={s.torch}><Flashlight />{t.light}<State on={s.torch} /></button>}
+          </Rows>
           <div className="sticky -bottom-5 -mx-5 -mb-5 bg-card px-5 pb-5"><Dialog.Close render={<Button variant="ghost" className="h-11 w-full text-base text-muted-foreground" />}>{read("Close")}</Dialog.Close></div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
-const State = ({ on }: { on: boolean }) => <span aria-hidden className="ml-auto text-muted-foreground">{on ? "On" : "Off"}</span>;
+const State = ({ on }: { on: boolean }) => <Set><span aria-hidden>{on ? "On" : "Off"}</span></Set>;
 
 /** A picture that can be big, or small in one of the two places at the top. It is one element throughout, so it never blinks. */
 function Card({ at, front, name, live, label, onTap, className = "", children }: { at: Rect; front: boolean; name: string; live?: boolean; label: string; onTap?: () => void; className?: string; children: React.ReactNode }) {
