@@ -1,5 +1,5 @@
 import { getPass, passNow, post } from "../lib/api.ts";
-import { keepCamera, NO_CAMERA, ASKED, CLOSE, KEPT, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
+import { keepCamera, NO_CAMERA, ASKED, CLOSE, glance, KEPT, LessonMic, MIC_OPTIONS, NO_MIC, openCamera, PHOTO, photo, SMALL, type PhoneCamera } from "../lib/camera.ts";
 import { Notes } from "../lib/notes.ts";
 import type { Lang } from "../lib/languages.ts";
 import { Lesson, type LessonState, type Said, type Services } from "../lib/lesson.ts";
@@ -12,6 +12,8 @@ import { begin, finished, spoke } from "../lib/speed.ts";
 import { asking, LIVE, looks, type Lines } from "./books.ts";
 import { RULES, slow, waits, type Clip, type Remark, type Slip } from "./decide.ts";
 import { cameraPoint, type Coaching, type Focus } from "./coaching.ts";
+import { leanOf } from "./lean.ts";
+import { Upright } from "./upright.ts";
 import { Ears } from "./ears.ts";
 import type { Turn } from "./eyes.ts";
 import { Hands, PageChanges } from "./hands.ts";
@@ -37,6 +39,8 @@ const BREATH = 650;
 const WAITING = 5000;
 /** The lesson waits this long for its pictures and its first sentence. After that the step is on the screen without them, and they can begin to draw or go on. */
 const PATIENCE = 4000;
+/** A look at a slanted page waits this long to hear which side is up. */
+const TURN_WAIT = 1500;
 /** They asked how or where, or they are stuck, so the drawing shows the lines again. */
 const HOW = /\b(?:where|how|show|draw|stuck|help|struggl\w+|confus\w+|not getting|don't (?:get|understand)|can't (?:get|do|draw))\b|\b(?:kahaa?n?|kidhar|kaise|dikha\w*|madad|mushkil|samajh na\w*)\b|कहाँ|कहां|कैसे|दिखा|किधर|मदद|मुश्किल|समझ न|नहीं बन|नहीं हो (?:रहा|पा)|अटक/i;
 type Looked = import("../server/sarvam").Parts & { remark?: Remark | null; fixed?: string | null; unchanged?: boolean; later?: number; shared?: boolean };
@@ -97,7 +101,7 @@ export class Beside {
     const media = await openCamera(camera, useMic ? MIC_OPTIONS : false, gone);
     if (!media) return;
     const { stream, torch, mic: hears, front, note } = media, guess: Turn = front ? 2 : 0;
-    this.lies = guess;
+    this.lies = guess; this.upright = this.services.turn ? new Upright(guess) : null; this.had = { step: -1, done: 0 };
     this.set({ stream, torch, mic: null, micPending: !!hears, half: front, note: note.replace(NO_MIC, "").trim() }); this.attach(this.video);
     keepCamera(stream, camera, gone, { lost: () => { if (this.video) this.video.srcObject = null; this.set({ stream: null, torch: null, view: null, note: NO_CAMERA }); }, back: (s) => { this.set({ stream: s, ...(this.state.note === NO_CAMERA && { note: "" }) }); this.attach(this.video); } });
     this.due = performance.now() + PATIENCE;
@@ -162,7 +166,7 @@ export class Beside {
     const v = this.video;
     if (!v?.videoWidth || !v.videoHeight || !focus || !(focus.x > 0 && focus.x < 1 && focus.y > 0 && focus.y < 1)) return;
     this.clearPoint();
-    this.set({ focus: { ...cameraPoint(focus, this.lies), width: v.videoWidth, height: v.videoHeight } });
+    this.set({ focus: { ...cameraPoint(focus, this.lies, v.videoWidth, v.videoHeight), width: v.videoWidth, height: v.videoHeight } });
     if (region !== undefined && LIVE[this.state.drawing.id]?.parts[this.state.step]?.[region]) this.strokes(region);
     this.focusTimer = setTimeout(() => this.clearPoint(), 6500);
   }
@@ -182,16 +186,17 @@ export class Beside {
   /** The photo on its way. When we stop waiting for it, it stops too, or it would hold up the next one. */
   private photo: AbortController | null = null;
   /** The evidence behind a verified tip. Kept in RAM for this step only. */
-  private evidence?: { claim: string; paper: string; at: number; grid: boolean; lies: Turn };
+  private evidence?: { claim: string; paper: string; at: number; grid: boolean; lies: number };
   private expiry?: ReturnType<typeof setTimeout>;
   private forgetPage() { clearTimeout(this.expiry); this.evidence = undefined; }
   /** One photo of everything the camera sees, compared with this step's picture. */
   private async compare(id: number, step: number, run: number, more: { notice?: true; sure?: true; retry?: true; open?: string }) {
     if (this.session?.mind.asked?.id === id) this.set({ status: "checking", eye: "looking" });
-    const v = this.video, seen = this.pages[step]?.image, lies = this.lies, t = performance.now();
+    const v = this.video, seen = this.pages[step]?.image, t = performance.now();
     const gone = () => run !== this.run || this.state.step !== step || this.state.screen !== "lesson" || this.session?.mind.looking?.id !== id;
     try {
       if (!v || !seen || !this.state.drawing) throw new Error("nothing to compare");
+      const turning = this.straighten(v, step, seen); if (turning) { await turning; if (gone()) return; } const lies = this.lies;
       const asks = looks(this.state.drawing.id, step), weak = slow(this.session!.mind), { image: paper, light } = photo(v, lies, true, weak ? SMALL : asks > 1 ? CLOSE : PHOTO); // a small part needs all the detail the camera has
       const prior = this.evidence, grid = this.state.grid;
       const before = prior && prior.claim === more.open && prior.grid === grid && prior.lies === lies && t - prior.at < RULES.open &&
@@ -206,6 +211,7 @@ export class Beside {
         || !(r.done >= 0 && r.done <= 1) || (r.part !== null && !Number.isInteger(r.part))) throw new Error("Invalid page check");
       this.notes?.looked(performance.now() - t); if (light) this.notes?.add(light === "dark" ? "page in the dark" : "light on the page"); else if (r.view === "covered") this.notes?.add("page not in view");
       this.trial?.checked(id, true, this.state.talking, !!this.session?.mind.talking);
+      const grew = lies % 1 !== 0 && r.view === "clear" && this.had.step === step && r.done > this.had.done; if (r.view === "clear") this.had = { step, done: r.done };
       const provisional = this.session?.mind.prepared?.id === id;
       const candidate = remarkOf(r.remark);
       const remark = candidate && (!more.sure || this.lies !== lies) ? { ...candidate, focus: undefined } : candidate;
@@ -220,7 +226,7 @@ export class Beside {
       if (!provisional && this.state.show.part !== null && (!this.saying || this.session?.mind.asked?.id === id) && r.view === "clear" && r.part !== this.state.show.part) {
         this.set({ eye: "small", fix: "", show: { ...this.state.show, part: null } });
       }
-      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark, ...(r.unchanged === true && { unchanged: true }), ...(Number.isFinite(r.later) && { later: r.later }), ...(r.shared === true && { shared: true }), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }), ...(light && { light }) });
+      this.session?.tell({ t: "looked", id, view: r.view, there: r.there, done: r.done, off: r.off, need: r.need ?? null, note: r.note, technique: r.technique, remark, ...(r.unchanged === true && { unchanged: true }), ...(Number.isFinite(r.later) && { later: r.later }), ...(r.shared === true && { shared: true }), ...(grew && { grew }), ...(typeof r.fixed === "string" ? { fixed: r.fixed } : r.fixed === null && { fixed: null }), ...(light && { light }) });
     } catch (e) {
       const status = Number((e as { status?: number }).status) || 0; if (gone()) return; this.notes?.add("look failed", performance.now() - t, status);
       this.trial?.checked(id, false, false, false);
@@ -257,7 +263,20 @@ export class Beside {
     }, 100);
     this.undo.push(() => clearInterval(t));
   }
-  private voice = ""; private lies: Turn = 0;
+  private voice = ""; /** How far the drawing is turned in the camera picture, in quarter turns. */ private lies = 0;
+  private upright: Upright | null = null; /** How much of the step was there in the last photo. */ private had = { step: -1, done: 0 }; private turning: Promise<void> | null = null;
+  private lie(lies: number) { if (lies === this.lies) return; this.shown = false; this.clearPoint(); this.lies = lies; }
+  /** Keeps every photo upright while they turn their paper. A page that lies straight from the start is never asked about and never waits, and its photo stays exactly as the camera took it. */
+  private straighten(v: HTMLVideoElement, step: number, seen: string): Promise<unknown> | undefined {
+    const up = this.upright; if (!up || !this.sees) return;
+    let ask = false; try { ask = up.see(leanOf(glance(v)), step); } catch { return; } this.lie(up.lies); if (!ask || this.turning) return;
+    const run = this.run, ways = up.ways(), wait = !up.straight, t = performance.now();
+    const asked = this.turning = post<{ way: number | null }>("turn", { lesson: this.state.drawing!.id, step, seen, paper: photo(v, 0, true, SMALL).image, ways }, AbortSignal.timeout(3000)).then(({ way }) => way, () => null).then((way) => {
+      if (this.turning === asked) this.turning = null; if (run !== this.run || this.upright !== up) return;
+      up.told(typeof way === "number" && ways.includes(way) ? way : null); this.lie(up.lies); this.film?.note("turned", { ways, way, ms: Math.round(performance.now() - t) });
+    });
+    if (wait) return Promise.race([asked, new Promise((ok) => setTimeout(ok, TURN_WAIT))]);
+  }
 
   private voices: Voices | null = null;
   /** They spoke another language, so the words on the screen, the prepared sentences and the answers change to it. */
@@ -418,7 +437,7 @@ export class Beside {
 
   private over() {
     this.forgetPage(); this.photo?.abort(); this.closing = []; this.turn++;
-    const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, this.lies, false, KEPT).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
+    const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, Math.round(this.lies) % 4, false, KEPT).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing)); this.notes?.now("finished"); this.mic.deafen();
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
