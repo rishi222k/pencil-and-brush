@@ -27,6 +27,11 @@ export function glowOf(s: LessonState): Glow {
   return hears ? "either" : "off";
 }
 
+/** Why it can't hear them, although the mic is on: it was never connected, or the connection is gone. The screen says so once it has lasted `MISSED`, and never promises then that it hears or sees them. */
+export const missingOf = (s: LessonState): "connecting" | "lost" | "" => !s.mic && !s.micPending || s.linked !== false ? "" : s.dropped ? "lost" : "connecting";
+/** In milliseconds. A connection that is back at once is never mentioned. */
+export const MISSED = { connecting: 4000, lost: 2000, "": 0 };
+
 export type Moment =
   | "opening" /* the camera is starting, and nothing has been said yet */
   | "you" /* they are talking */

@@ -36,14 +36,14 @@ function Drawn() {
   return (
     <div className="relative flex w-full max-w-104 flex-col items-center px-1 short:max-w-56 md:max-w-md">
       <Growing drawing={SHELL} pace={1900} onStep={setAt} className="w-full bg-transparent! mix-blend-multiply" />
-      <p className="relative -mt-6 flex min-h-13 items-center gap-3 rounded-full whitespace-nowrap bg-white px-5 float" aria-hidden><Wave on /><span key={at} className="animate-in font-medium duration-300 fade-in motion-reduce:animate-none">{ALONG[at]}</span></p>
+      <p className="relative -mt-6 flex min-h-13 items-center gap-3 rounded-full whitespace-nowrap bg-card px-5 float" aria-hidden><Wave on /><span key={at} className="animate-in font-medium duration-300 fade-in motion-reduce:animate-none">{ALONG[at]}</span></p>
     </div>
   );
 }
 
 /** The idea itself: the screen leans over, the page comes into view, and it says so. */
 function Spot() {
-  const says = "relative mt-4 flex h-13 animate-in items-center gap-3 rounded-full bg-white px-5 font-medium whitespace-nowrap float delay-1700 duration-500 fill-mode-both fade-in slide-in-from-bottom-2 motion-reduce:animate-none md:mt-6 short:mt-1";
+  const says = "relative mt-4 flex h-13 animate-in items-center gap-3 rounded-full bg-card px-5 font-medium whitespace-nowrap float delay-1700 duration-500 fill-mode-both fade-in slide-in-from-bottom-2 motion-reduce:animate-none md:mt-6 short:mt-1";
   return (
     <div className="flex w-full flex-col items-center px-4">
       <Tilting place="phone" className="w-full max-w-72 pointer-fine:hidden short:max-w-40" /><Tilting place="laptop" className="hidden w-full max-w-xl pointer-fine:block" />
@@ -52,13 +52,16 @@ function Spot() {
   );
 }
 
+/** Which of the three moments this is. */
+const Where = ({ at, className }: { at: number; className: string }) => <div className={`flex gap-1.5 ${className}`} role="img" aria-label={`${at + 1} of 3`}>{[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-panel motion-reduce:transition-none ${i === at ? "w-6 bg-foreground" : "w-1.5 bg-foreground/20"}`} />)}</div>;
+
 /** What the voice just said, large, in letters anyone can read and in its own. */
 function Said({ lang, on, again }: { lang: Lang; on: boolean; again: () => void }) {
   return (
     <div className="flex w-full flex-col items-center gap-4 px-2 text-center short:gap-3">
-      <button type="button" onClick={again} aria-label="Hear it again" className="grid size-14 place-items-center rounded-full bg-white float transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-96 motion-reduce:transition-none short:size-12">{on ? <Wave on /> : <Volume2 className="size-6" />}</button>
+      <button type="button" onClick={again} aria-label="Hear it again" className="grid size-14 place-items-center rounded-full bg-card float transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-96 motion-reduce:transition-none short:size-12">{on ? <Wave on /> : <Volume2 className="size-6" />}</button>
       <div key={lang} className="min-h-22 max-w-92 animate-in space-y-2 duration-300 fade-in motion-reduce:animate-none short:min-h-20" aria-live="polite">
-        <p className="font-heading text-[1.75rem] leading-[1.12] tracking-[-0.035em] text-balance short:text-3xl" lang={lang === "en-IN" ? lang : `${lang.slice(0, 2)}-Latn-IN`}>{lang === "en-IN" ? HELLO[lang] : inEnglish(HELLO[lang], lang)}</p>
+        <p className="title-3 text-balance short:text-2xl" lang={lang === "en-IN" ? lang : `${lang.slice(0, 2)}-Latn-IN`}>{lang === "en-IN" ? HELLO[lang] : inEnglish(HELLO[lang], lang)}</p>
         {lang !== "en-IN" && <p className="text-balance" lang={lang}>{HELLO[lang]}</p>}
       </div>
     </div>
@@ -70,7 +73,7 @@ function Languages({ lang, onPick }: { lang: Lang; onPick: (l: Lang) => void }) 
     <fieldset className="flex flex-wrap gap-2">
       <legend className="sr-only">Language</legend>
       {(Object.keys(LANGUAGES) as Lang[]).map((l) => (
-        <label key={l} className="relative flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 font-medium float transition-colors duration-150 has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring md:bg-background">
+        <label key={l} className="relative flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-card px-4 font-medium float transition-colors duration-150 has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring md:bg-background">
           <input type="radio" name="hello" value={l} checked={l === lang} onChange={() => {}} onClick={() => onPick(l)} className="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none" />
           {nameOf(l)}{l !== "en-IN" && <span className="font-normal opacity-65 short:hidden" lang={l}>{LANGUAGES[l]}</span>}
         </label>
@@ -88,18 +91,20 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
   const go = (n: number) => { setAt(n); if (n === 1) hello.say(lang); else hello.hush(); };
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, [at]); // each moment is read out from its heading
   const leave = (then: () => void) => { hello.hush(); then(); };
-  const heading = "font-heading text-[2.125rem] leading-[1.06] tracking-[-0.042em] text-balance outline-none short:text-4xl md:text-6xl", words = "text-lg leading-snug text-muted-foreground text-pretty";
+  const heading = "title-2 text-balance outline-none short:text-3xl md:text-6xl", words = "text-lg leading-snug text-muted-foreground text-pretty";
   return (
     <Drawer.Root open={open} disablePointerDismissal onOpenChange={(o) => { if (!o) leave(onClose); }} onOpenChangeComplete={(o) => { if (!o) setAt(0); }}>
       <Drawer.Portal>
         <Drawer.Backdrop className="fixed inset-0 z-40 bg-foreground/45 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-300 data-swiping:duration-0 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
-        <Drawer.Popup initialFocus={title} className="h-[min(48rem,100dvh-env(safe-area-inset-top)-1.75rem)] w-full touch-auto overflow-y-auto overscroll-contain rounded-t-[2.25rem] bg-[var(--sheet)] outline-none isolate transition-[transform,opacity,scale] duration-400 ease-panel data-swiping:select-none data-swiping:duration-0 max-md:[transform:translateY(var(--drawer-swipe-movement-y))] max-md:data-ending-style:[transform:translateY(100%)] max-md:data-starting-style:[transform:translateY(100%)] md:h-[min(40rem,100dvh-3rem)] md:w-[min(62rem,100vw-3rem)] md:rounded-[2rem] md:bg-card md:duration-300 md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
+        <Drawer.Popup initialFocus={title} className="relative h-[min(48rem,100dvh-env(safe-area-inset-top)-1.75rem)] w-full touch-auto overflow-y-auto overscroll-contain rounded-t-[2.25rem] bg-[var(--sheet)] outline-none isolate transition-[transform,opacity,scale] duration-400 ease-panel data-swiping:select-none data-swiping:duration-0 max-md:[transform:translateY(var(--drawer-swipe-movement-y))] max-md:data-ending-style:[transform:translateY(100%)] max-md:data-starting-style:[transform:translateY(100%)] md:h-[min(40rem,100dvh-3rem)] md:w-[min(62rem,100vw-3rem)] md:rounded-[2rem] md:bg-card md:duration-300 md:data-ending-style:scale-97 md:data-ending-style:opacity-0 md:data-starting-style:scale-97 md:data-starting-style:opacity-0 motion-reduce:transition-none">
           <div aria-hidden className="sticky top-0 z-10 flex h-6 items-center justify-center md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
           <Glow turn={hello.on ? "app" : "either"} loud={SPEECH} />
           <Drawer.Content className="flex min-h-[calc(100%-1.5rem)] flex-col gap-5 px-3 md:grid md:h-full md:min-h-0 md:grid-cols-2 md:gap-0 md:p-3">
-          <div className={`relative flex min-h-56 flex-1 items-center justify-center py-5 short:min-h-44 short:py-3 md:min-h-0 md:py-6`}>
-            {at > 0 && <Button variant="secondary" size="icon" className="absolute top-1 left-2 size-11 bg-white float" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
+          <div className="relative flex min-h-56 flex-1 items-center justify-center pt-10 pb-4 short:min-h-44 short:pt-9 short:pb-1 md:min-h-0 md:py-6">
+            {/* Up here on a phone, where nothing ever scrolls over them. */}
+            <Where at={at} className="absolute top-5 left-1/2 -translate-x-1/2 md:hidden" />
+            {at > 0 && <Button variant="secondary" size="icon" className="absolute top-1 left-2 size-11" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
             <Drawer.Close render={<Button variant="ghost" className="absolute top-1 right-1 h-11 px-4 text-base text-muted-foreground md:hidden" />}>Skip</Drawer.Close>
             {at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}
           </div>
@@ -123,7 +128,7 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
               </>}
             </div>
             <div className="sticky bottom-0 -mx-3 space-y-4 px-3 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:bg-transparent md:p-0">
-              <div className="flex justify-center gap-1.5 md:justify-start" role="img" aria-label={`${at + 1} of 3`}>{[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ease-panel motion-reduce:transition-none ${i === at ? "w-6 bg-foreground" : "w-1.5 bg-foreground/20"}`} />)}</div>
+              <Where at={at} className="max-md:hidden" />
               {at < 2 ? <Button className="h-14 w-full text-lg" onClick={() => go(at + 1)}>{at === 0 ? "Get started" : "Sounds good"}</Button> : <Button className="h-14 w-full text-lg" onClick={() => leave(onClose)}>Choose what to draw</Button>}
             </div>
           </div>

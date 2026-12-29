@@ -21,6 +21,8 @@ export class Voices {
   }
   /** The words of a line in their language, for when only the voice was lost. */
   words(text: string) { return this.known.get(text) ?? text; }
+  /** The same before its voice is here. Empty when we don't have them, because English would look like a mistake. */
+  async said(text: string) { return (await this.index)[text]?.said ?? ""; }
   private async load(text: string): Promise<Line> {
     const f = (await this.index)[text]; if (f) this.known.set(text, f.said);
     if (f) { const r = await fetch(`/voices/${this.lang}/${f.file}`); if (r.ok) return { said: f.said, sound: await this.sound.decode(await r.arrayBuffer()) }; }

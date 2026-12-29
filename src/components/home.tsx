@@ -7,7 +7,7 @@ import { post } from "@/lib/api";
 import { BUTTONS } from "@/lib/lesson-text";
 import { CATEGORIES, drawing, DRAWINGS, type Difficulty, type Drawing } from "@/lib/lessons";
 import { pageText } from "@/lib/page-text";
-import { goingOn, pick, type Progress } from "@/lib/progress";
+import { goingOn, pick, stepIn, type Progress } from "@/lib/progress";
 import { byWords, type Found } from "@/lib/wishes";
 import { Go, MicButton, useSaying } from "./saying";
 import { Desk } from "./sketch";
@@ -32,7 +32,7 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
   return (
     <section className="space-y-5" aria-labelledby={id}>
       <div>
-        <div className="flex items-baseline justify-between gap-4"><h2 id={id} className="font-heading text-[1.875rem] leading-tight tracking-[-0.035em]">{title}</h2>{drawn > 0 && <p className="shrink-0 text-muted-foreground tabular-nums">{drawn} of {items.length} drawn</p>}</div>
+        <div className="flex items-baseline justify-between gap-4"><h2 id={id} className="title-3">{title}</h2>{drawn > 0 && <p className="shrink-0 text-muted-foreground tabular-nums">{drawn} of {items.length} drawn</p>}</div>
         <p className="text-muted-foreground text-pretty">{about}</p>
       </div>
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -42,7 +42,7 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
               <Step drawing={d} step={d.stages.length - 1} label="" className="w-full rounded-2xl transition-transform duration-150 ease-out group-active:scale-98 motion-reduce:transition-none" />
               <span className="flex w-full flex-1 flex-col justify-between gap-3 px-1 pb-1">
                 <span className="space-y-1">
-                  <span className="flex items-center justify-between gap-2"><span className="font-heading text-[1.375rem] leading-none tracking-[-0.03em]">{d.title}</span>{progress.done[d.id] && <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /><span className="sr-only">Drawn</span></span>}</span>
+                  <span className="flex items-center justify-between gap-2"><span className="title-4">{d.title}</span>{progress.done[d.id] && <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-light/12 text-light"><Check className="size-3.5" strokeWidth={3} aria-hidden /><span className="sr-only">Drawn</span></span>}</span>
                   <span className="block text-sm text-muted-foreground">{d.skill}</span>
                 </span>
                 <Mark drawing={d} />
@@ -60,7 +60,7 @@ const LIMITS = { most: 10_000, pause: 1100, patience: 6000 };
 const PATIENCE = 4500;
 
 /** The drawing that is offered. With `asks`, also a line where they say or type what they want to draw, and then the one that fits is offered. */
-function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang: Lang; live: boolean; asks: boolean; onPick: (d: Drawing, step?: number) => void }) {
+function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang: Lang; live: boolean; asks: boolean; onPick: (d: Drawing) => void }) {
   const t = pageText(lang), open = goingOn(progress), next = open?.drawing ?? pick(progress), begun = DRAWINGS.some((d) => progress.done[d.id]);
   const [wish, setWish] = useState(""), [asked, setAsked] = useState(""), [found, setFound] = useState<Found | null>(null), [says, setSays] = useState(""), [finding, setFinding] = useState(false);
   const box = useRef<HTMLInputElement>(null), turn = useRef<AbortController | null>(null);
@@ -77,12 +77,12 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
     if (turn.current !== mine || (mine.signal.aborted && mine.signal.reason !== "late")) return; // they have moved on
     setFinding(false); show(words, r?.found ?? null);
   };
-  const [first, ...others] = (found?.drawings ?? []).flatMap((id) => drawing(id) ?? []), d = first ?? next, going = first ? null : open; // a lesson they were in the middle of is offered first, until they ask for something else
+  const [first, ...others] = (found?.drawings ?? []).flatMap((id) => drawing(id) ?? []), d = first ?? next, going = open?.drawing === d ? open : null; // a lesson they were in the middle of is offered first, until they ask for something else
   const above = found ? (found.fits ? t.fits : t.notYet) : going ? `Step ${going.step + 1} of ${d.stages.length}` : progress.done[d.id] ? "Draw it again" : begun ? "Next for you" : "Start here", waiting = finding || saying.now === "sent";
   const hint = saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (live ? t.wish : t.wishTyped);
   return (
     <div className="space-y-5">
-      <h1 className="font-heading text-[2.625rem] leading-[1.02] tracking-[-0.042em] text-balance md:text-6xl">What do you want to draw today?</h1>
+      <h1 className="title-1 text-balance">What do you want to draw today?</h1>
       <div className="space-y-3">
         {asks && <form className="flex h-14 items-center gap-1 rounded-lg bg-card pr-1.5 pl-4 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring" onSubmit={(e) => { e.preventDefault(); void find(); }}>
           <input ref={box} type="text" value={wish} maxLength={200} aria-label={BUTTONS.sayWish} placeholder={hint} enterKeyHint="search" autoComplete="off" onChange={(e) => { saying.cancel(); turn.current?.abort(); setFinding(false); setSays(""); setWish(e.target.value); }} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
@@ -90,10 +90,11 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
         </form>}
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-[var(--sheet)] float" aria-busy={waiting}>
           <Glow turn="either" loud={QUIET} />
-          <button type="button" onClick={() => onPick(d, going?.step)} className="group flex w-full flex-col rounded-[2rem] p-5 text-left md:flex-row md:items-center md:gap-8 outline-none focus-visible:ring-3 focus-visible:ring-ring">
+          <button type="button" onClick={() => onPick(d)} className="group flex w-full flex-col rounded-[2rem] p-5 text-left md:flex-row md:items-center md:gap-8 outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Growing key={d.id} drawing={d} className="mx-auto size-56 shrink-0 bg-transparent! mix-blend-multiply md:mx-0 md:size-64" />
-            <span className="flex min-w-0 flex-1 items-end justify-between gap-4 pt-3 md:flex-col md:items-start">
-              <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block font-heading text-[2.125rem] leading-none tracking-[-0.038em]">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
+            {/* With larger text the button goes under the words, so it never runs off the card. */}
+            <span className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-3 md:flex-col md:items-start">
+              <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block title-2">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
               <span className="inline-flex h-13 shrink-0 items-center rounded-full bg-primary px-7 text-lg font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{going ? "Carry on" : BUTTONS.start}</span>
             </span>
           </button>
@@ -112,20 +113,21 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
 
 /** Everything at once: one suggestion, then the whole catalog by category. */
 export function Home({ progress, lang, own, live, asks, onPick, onSetup, onHow }: { progress: Progress; lang: Lang; own: boolean; live: boolean; asks: boolean; onPick: (d: Drawing, step?: number) => void; onSetup: () => void; onHow: () => void }) {
+  const goTo = (d: Drawing) => onPick(d, stepIn(progress, d)); // its card carries on too, so a tap there never loses their step
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
-        <p className="flex items-center gap-2.5 font-heading text-[1.375rem] leading-none font-medium tracking-[-0.035em]"><Logo className="size-6" />Pencil and Brush</p>
-        <Button variant="outline" className="h-11 border-transparent bg-card px-5 text-base float" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
+        <p className="flex items-center gap-2.5 title-4 font-medium!"><Logo className="size-6" />Pencil and Brush</p>
+        <Button variant="secondary" className="h-11 px-5 text-base" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
       </header>
 
-      <Wish progress={progress} lang={lang} live={live} asks={asks} onPick={onPick} />
+      <Wish progress={progress} lang={lang} live={live} asks={asks} onPick={goTo} />
 
-      {CATEGORIES.map((c) => <Category key={c.id} {...c} progress={progress} onPick={onPick} />)}
+      {CATEGORIES.map((c) => <Category key={c.id} {...c} progress={progress} onPick={goTo} />)}
       <section className="grid items-center gap-6 rounded-[2rem] bg-card p-6 float md:grid-cols-2 md:gap-10 md:p-10" aria-labelledby="how">
         <Desk place="phone" className="mx-auto w-full max-w-72 pointer-fine:hidden" /><Desk place="laptop" className="hidden w-full pointer-fine:block" />
         <div className="space-y-4">
-          <h2 id="how" className="font-heading text-[1.875rem] leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">It sees what you draw</h2>
+          <h2 id="how" className="title-3 text-balance md:text-5xl">It sees what you draw</h2>
           <p className="text-lg leading-snug text-pretty">Draw on real paper. It hears you too, and talks you through each step while you draw.</p>
           <Button className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
         </div>

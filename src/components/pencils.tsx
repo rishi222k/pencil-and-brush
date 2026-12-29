@@ -14,7 +14,7 @@ export function Pencils({ have, onChange }: { have: Pencil[]; onChange: (have: P
       <div className="grid grid-cols-2 gap-2 pt-1">
         {PENCILS.map((p, i) => { const on = have.includes(p); return (
           <button key={p} type="button" aria-pressed={on} onClick={() => onChange(on ? have.filter((x) => x !== p) : PENCILS.filter((x) => x === p || have.includes(x)))}
-            className={`flex min-h-16 items-center gap-3 rounded-2xl bg-card p-2.5 text-left leading-tight outline-none transition-shadow duration-150 focus-visible:ring-3 focus-visible:ring-ring ${on ? "ring-2 ring-foreground" : ""}`}>
+            className={`flex min-h-16 items-center gap-3 rounded-2xl bg-card p-2.5 text-left leading-tight outline-none transition-shadow duration-150 focus-visible:ring-3 focus-visible:ring-ring ${on ? "ring-2 ring-foreground" : "float"}`}>
             <span aria-hidden className="size-11 shrink-0 rounded-xl bg-paper ring-1 ring-foreground/10" style={cell("/pencils.webp", i, PENCILS.length)} />
             <span className="min-w-0"><span className="block font-medium">{PENCIL[p].name}</span><span className="block text-sm text-muted-foreground">{PENCIL[p].about}</span></span>
           </button>

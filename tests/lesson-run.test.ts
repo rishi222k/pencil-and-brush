@@ -14,12 +14,16 @@ vi.mock("@/lib/api", () => ({ post: vi.fn(), getPass: async () => "pass", passNo
 vi.mock("@/lib/camera", async (original) => ({
   ...await original<typeof import("@/lib/camera")>(), photo: () => ({ image: "private photo" }),
 }));
-vi.mock("@/lib/picture", () => ({ stepPicture: async (_: Drawing, step: number) => ({ image: "step " + step }) }));
+/** On a slow line the pictures and the voices take this long. */
+let slow = { pictures: 0, voices: 0 };
+const takes = (ms: number) => ms ? new Promise<void>((ok) => setTimeout(ok, ms)) : undefined;
+vi.mock("@/lib/picture", () => ({ stepPicture: async (_: Drawing, step: number) => { if (slow.pictures) await takes(slow.pictures); return { image: "step " + step }; } }));
 vi.mock("@/live/voices", () => ({
   Voices: class {
     constructor(private lang: string) {}
     async ready() {}
-    async get(s: string) { return { said: this.lang === "hi-IN" ? HINDI[s] : s }; }
+    async get(s: string) { if (slow.voices) await takes(slow.voices); return { said: this.lang === "hi-IN" ? HINDI[s] : s }; }
+    async said(s: string) { return `${this.lang} ${s}`; }
   },
 }));
 let mic: (frame: Float32Array) => void;
@@ -69,7 +73,7 @@ function finish() {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  saved = null;
+  saved = null; slow = { pictures: 0, voices: 0 };
   sockets.length = 0;
   vi.stubGlobal("localStorage", { getItem: () => saved, setItem: (_: string, s: string) => { saved = s; } });
   vi.stubGlobal("WebSocket", Socket);
@@ -89,6 +93,27 @@ test("the connection says which drawing it is, also when it comes back", async (
   await start(DRAWINGS[5]); const lesson = () => new URL(socket().url).searchParams.get("lesson"), before = sockets.length;
   expect(lesson()).toBe(DRAWINGS[5].id); socket().close(); await wait(10_000);
   expect(sockets.length).toBeGreaterThan(before); expect(lesson()).toBe(DRAWINGS[5].id);
+});
+
+/** The steps at which it began to talk. */
+const talks = () => { const at: number[] = []; let was = false; room.subscribe(() => { const { talking, step } = room.get(); if (talking && !was) at.push(step); was = talking; }); return at; };
+test("on a slow line nobody is stuck: after four seconds the step is there, and it looks once the pictures are", async () => {
+  slow = { pictures: 30_000, voices: 20_000 }; const s = () => room.get(), at = talks(); void room.start(DRAWINGS[4], "en-IN", "environment");
+  await wait(3900); expect(s()).toMatchObject({ status: "connecting", begun: false });
+  await wait(200); expect(s()).toMatchObject({ status: "watching", begun: true, talking: false, task: DRAWINGS[4].stages[0].say, seen: null, step: 0 });
+  room.next(); expect(s().step).toBe(1); await wait(19_800); expect(at).toEqual([]); await wait(300); expect(at).toEqual([1]); // the voice joins in, for the step they are on
+  expect(vi.mocked(post).mock.calls.filter(([what]) => what === "check")).toHaveLength(0);
+  await wait(6000); expect(s()).toMatchObject({ seen: "step 1", step: 1 }); await wait(6000); expect(post).toHaveBeenCalledWith("check", expect.objectContaining({ step: 1, seen: "step 1" }), expect.anything());
+});
+test("a step whose voice is late has its words in their language, and a quick one never shows them early", async () => {
+  slow = { pictures: 0, voices: 9000 }; const at = talks(); void room.start(DRAWINGS[4], "ta-IN", "environment"); await wait(3900); expect(room.get()).toMatchObject({ begun: false, task: "" });
+  await wait(200); expect(room.get()).toMatchObject({ begun: true, task: `ta-IN ${DRAWINGS[4].stages[0].say}` }); expect(at).toEqual([]); await wait(5000); expect(at).toEqual([0]);
+  slow.voices = 2000; room.next(); await wait(1900); expect(room.get()).toMatchObject({ step: 1, task: "" }); await wait(200); expect(at).toEqual([0, 1]);
+});
+test("a lost connection is known as lost until it is back, and one that was never there is not", async () => {
+  await room.start(DRAWINGS[0], "en-IN", "environment"); await wait(); expect(room.get()).toMatchObject({ linked: false }); expect(room.get().dropped).toBeFalsy();
+  socket().receive({ t: "ready" }); expect(room.get()).toMatchObject({ linked: true, dropped: false });
+  socket().close(); expect(room.get()).toMatchObject({ linked: false, dropped: true }); await wait(3000); socket().receive({ t: "ready" }); expect(room.get()).toMatchObject({ linked: true, dropped: false });
 });
 
 test.each(DRAWINGS)("$title goes from the first picture to saved progress on two agreeing looks per step", async (drawing) => {
@@ -187,6 +212,23 @@ test("a denied microphone leaves the camera working and denied video still permi
   expect(room.get()).toMatchObject({ shot: null, after: null });
   expect(vi.mocked(post).mock.calls.filter(([name]) => name === "after")).toHaveLength(1);
   expect(Object.keys(store.get()!.done)).toEqual(DRAWINGS.slice(0, 2).map((d) => d.id));
+});
+
+test("the camera can be turned on later: nothing changes while the browser still says no, and then the same step goes on with it", async () => {
+  const no = () => Promise.reject(new DOMException("denied", "NotAllowedError")); media.mockImplementationOnce(no); await room.start(DRAWINGS[4], "en-IN", "environment", 0, false, "quiet"); await wait(); room.next(); await wait(3000);
+  expect(room.get()).toMatchObject({ stream: null, step: 1, status: "idle" }); const was = room.get();
+  media.mockImplementationOnce(no); await room.turnOnCamera(); expect(room.get()).toEqual({ ...was, note: "Allow Camera in this site's browser settings, then turn it on in the menu." });
+  media.mockImplementationOnce(() => Promise.reject(new Error("in use"))); await room.turnOnCamera(); expect(room.get().note).toMatch(/^Camera unavailable/);
+  media.mockClear(); track.stop.mockClear(); await Promise.all([room.turnOnCamera(), room.turnOnCamera()]); await wait();
+  expect(media).toHaveBeenCalledTimes(2); expect(track.stop).toHaveBeenCalledOnce(); // asked once, closed, and opened by the lesson itself
+  for (const [o] of media.mock.calls) expect(o).toMatchObject({ audio: false }); // a mic that is off stays off
+  expect(room.get()).toMatchObject({ step: 1, status: "watching", seen: "step 1", note: "" }); expect(room.get().stream).toBeTruthy();
+  media.mockClear(); await room.turnOnCamera(); expect(media).not.toHaveBeenCalled(); // it is on
+});
+test("a yes to the camera that comes after they have left opens nothing", async () => {
+  media.mockImplementationOnce(() => Promise.reject(new Error("no"))); await room.start(DRAWINGS[4], "en-IN", "environment", 0, false); await wait();
+  const late = Promise.withResolvers<Awaited<ReturnType<typeof media>>>(); media.mockReturnValueOnce(late.promise); const asked = room.turnOnCamera(); room.stop(); media.mockClear(); track.stop.mockClear();
+  late.resolve({ getVideoTracks: () => [track], getAudioTracks: () => [], getTracks: () => [track] }); await asked; expect(track.stop).toHaveBeenCalledOnce(); expect(media).not.toHaveBeenCalled(); expect(room.get().screen).toBe("start");
 });
 
 const advice = { good: ["The shadow touches the pear."], next: ["Keep the bright spot white."], match: 70 };

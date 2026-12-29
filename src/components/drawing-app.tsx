@@ -17,6 +17,7 @@ import type { Drawing } from "@/lib/lessons";
 import { fresh, store, type Progress, type Ways } from "@/lib/progress";
 import { Bar } from "./bar";
 import { FirstTime } from "./first-time";
+import { Glow } from "./glow";
 import { Home } from "./home";
 import { LessonScreen } from "./lesson-screen";
 import { Letters, useLetters } from "./letters";
@@ -34,7 +35,7 @@ function Choice<T extends string>({ id, label, value, options, onChange }: { id:
     <div className="space-y-2">
       <label id={id} className="font-medium">{label}</label>
       <Select value={value} onValueChange={(v) => v && onChange(v as T)} items={options}>
-        <SelectTrigger aria-labelledby={id} className="h-14! w-full rounded-lg bg-card px-4 text-base"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-labelledby={id} className="h-14! w-full rounded-2xl border-transparent bg-card px-4 text-base float"><SelectValue /></SelectTrigger>
         <SelectContent>{Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k} className="min-h-11 text-base">{v}</SelectItem>)}</SelectContent>
       </Select>
     </div>
@@ -51,24 +52,24 @@ function latency(average: number | null, slowest: number | null) {
 /** What works in their drawing, what to work on, and roughly how close it is. The words are never about them, only about what is on the page. */
 function LookingBack({ s }: { s: LessonState }) {
   const { t, read, code } = useLetters(s.lang), { after } = s; if (!after) return null;
-  if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none">{t.lookingBack}</p>;
+  if (after === "looking") return <p role="status" className="animate-pulse text-lg text-muted-foreground motion-reduce:animate-none" lang={code}>{t.lookingBack}</p>;
   const row = "flex gap-3 text-lg leading-snug text-pretty";
   return (
-    <section className="space-y-5 rounded-3xl bg-card p-5" aria-live="polite">
-      {after.back.match !== null && <div><p className="font-heading text-2xl font-medium">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="text-muted-foreground">{t.guess}</p></div>}
+    <section className="space-y-5 rounded-[1.75rem] bg-card p-5 float" aria-live="polite">
+      {after.back.match !== null && <div lang={code}><p className="title-4">{t.match.replaceAll("%%", `${after.back.match}%`)}</p><p className="text-muted-foreground">{t.guess}</p></div>}
       <div className="space-y-2.5">
-        <h2 className="text-muted-foreground">{t.working}</h2>
-        <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
+        <h2 className="text-muted-foreground" lang={code}>{t.working}</h2>
+        <ul className="space-y-2.5" lang={code}>{after.said.good.map((g) => <li key={g} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-light/12 text-light"><Check className="size-3.5" strokeWidth={3} /></span>{read(g)}</li>)}</ul>
       </div>
       <div className="space-y-2.5">
-        <h2 className="text-muted-foreground">{t.nextTime}</h2>
-        <ul className="space-y-2.5" lang={code}>{after.said.next.map((n) => <li key={n} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-peach text-peach-foreground"><PencilIcon className="size-3.5" /></span>{read(n)}</li>)}</ul>
+        <h2 className="text-muted-foreground" lang={code}>{t.nextTime}</h2>
+        <ul className="space-y-2.5" lang={code}>{after.said.next.map((n) => <li key={n} className={row}><span aria-hidden className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-live/12 text-live"><PencilIcon className="size-3.5" /></span>{read(n)}</li>)}</ul>
       </div>
     </section>
   );
 }
 
-function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay }: { s: LessonState; live: boolean; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
+function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay, loud }: { s: LessonState; live: boolean; loud: () => { you: number; app: number }; progress: Progress; onHome: () => void; onBack: () => void; onQuiet: () => void; onReplay: () => void }) {
   const next = afterwards(progress, s.lang, useTips(s.lang)), { t, own, read, code } = useLetters(s.lang);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))] md:max-w-2xl">
@@ -76,15 +77,18 @@ function Done({ s, live, progress, onHome, onBack, onQuiet, onReplay }: { s: Les
         <div className="flex h-11 items-center justify-between gap-3">
           <h1 {...arrive} className="text-lg font-medium outline-none">{s.drawing.title}</h1>
           {/* It always sits in the same place, so it can be found while something is being said. */}
-          <Button variant="outline" className="h-11 border-transparent bg-card px-4 text-base" onClick={s.talking ? onQuiet : onReplay}>{s.talking ? <Square className="fill-current" /> : <Volume2 />}{s.talking ? t.quiet : t.again}</Button>
+          <Button variant="secondary" className="h-11 px-4 text-base" onClick={s.talking ? onQuiet : onReplay}>{s.talking ? <Square className="fill-current" /> : <Volume2 />}{s.talking ? t.quiet : t.again}</Button>
         </div>
-        <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
-          <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-2xl" />
-          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-2xl bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
+        <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-[2rem] bg-[var(--sheet)] p-3 float">
+          <Glow turn={s.talking ? "app" : "either"} loud={loud} />
+          <div className={`grid gap-3 ${s.shot ? "grid-cols-2" : ""}`}>
+          <Step drawing={s.drawing} step={s.drawing.stages.length - 1} className="rounded-[1.25rem]" />
+          {s.shot && <Photo src={s.shot} alt="Your drawing" className={`aspect-square w-full rounded-[1.25rem] bg-paper object-contain ${s.facing ? "-scale-x-100" : ""}`} />}
         </div>
         {/* The photo itself is never mirrored, only shown so. A computer's own camera sees the page from the far side, so there it starts turned round. */}
         {s.shot && <Share drawing={s.drawing} shot={s.shot} turned={s.facing ? 2 : 0} lang={s.lang} latin={s.lang !== "en-IN" && !own} live={live} onQuiet={onQuiet} />}
-        <p className="font-heading text-3xl leading-tight font-medium text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
+        </div>
+        <p className="title-3 text-balance" lang={code} aria-live="polite">{read(instruction(s.drawing, s.drawing.stages.length, s.lang, s.line))}</p>
         <LookingBack s={s} />
         {next && <p className="text-lg text-muted-foreground" lang={code}>{read(next)}</p>}
         {s.trial && <details className="rounded-2xl bg-card p-4">
@@ -200,10 +204,10 @@ export function DrawingApp({ services }: { services: Services }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
       <div className="space-y-8">
         <Button variant="secondary" size="icon" className="size-12" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>
-        {setup === "settings" ? <h1 {...arrive} className="font-heading text-4xl leading-none font-medium tracking-tight outline-none">Language and settings</h1> : <>
-        <div className="rounded-3xl bg-forest/15 px-6 py-5"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
+        {setup === "settings" ? <h1 {...arrive} className="title-2 outline-none">Language and settings</h1> : <>
+        <div className="rounded-[1.75rem] bg-card px-6 py-5 float"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
-          <h1 {...arrive} className="font-heading text-4xl leading-none font-medium tracking-tight outline-none">Show me your page</h1>
+          <h1 {...arrive} className="title-2 outline-none">Show me your page</h1>
           <p className="text-lg text-pretty text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Put your phone on a stand above your paper, back camera down. A few books work too. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
         </div></>}
         <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang} />
@@ -229,7 +233,7 @@ export function DrawingApp({ services }: { services: Services }) {
     <FirstTime open={progress === null || tour} lang={lang} live={services.sarvam} onLang={setLang} onClose={() => { met(); scrollTo(0, 0); }} />
   </>;
   const letters = { own, setOwn };
-  if (s.screen === "done") return <Letters value={letters}><Done s={s} live={services.sarvam} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching, true); }} /></Letters>;
+  if (s.screen === "done") return <Letters value={letters}><Done s={s} live={services.sarvam} progress={progress ?? fresh()} onQuiet={lesson.quiet} onReplay={lesson.replay} loud={lesson.loud} onHome={() => { scrollTo(0, 0); lesson.stop(); }} onBack={() => { scrollTo(0, 0); void lesson.start(s.drawing, s.lang, camera, s.drawing.stages.length - 1, useMic, coaching, true); }} /></Letters>;
 
-  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
+  return <Letters value={letters}><LessonScreen s={s} canLook={services.sarvam} have={progress?.pencils ?? []} act={{ attach: lesson.attach, loud: lesson.loud, toggleMic: lesson.toggleMic, turnOnCamera: () => void lesson.turnOnCamera(), stop: lesson.stop, toggleTorch: () => void lesson.toggleTorch(), toggleGrid: lesson.toggleGrid, check: lesson.check, next: lesson.next, back: lesson.back, repeat: lesson.repeat }} /></Letters>;
 }
