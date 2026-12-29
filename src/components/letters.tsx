@@ -22,14 +22,13 @@ export function useLetters(lang: Lang) {
 /** The first letter of each script. Everyone who reads it knows it, and it is what keyboards show on this key. */
 const FIRST: Record<Exclude<Lang, "en-IN">, string> = { "hi-IN": "अ", "bn-IN": "অ", "gu-IN": "અ", "kn-IN": "ಅ", "ml-IN": "അ", "mr-IN": "अ", "od-IN": "ଅ", "pa-IN": "ਅ", "ta-IN": "அ", "te-IN": "అ" };
 
-/** Switches the letters during a lesson. It is there only when the lesson isn't in English, which can change by voice. `small` shows one letter of each, for the drawing itself. */
-export function LettersSwitch({ lang, small }: { lang: Lang; small?: boolean }) {
+/** Switches the letters during a lesson. It is there only when the lesson isn't in English, which can change by voice. */
+export function LettersSwitch({ lang }: { lang: Lang }) {
   const { own, setOwn } = useLetters(lang); if (lang === "en-IN") return null;
-  const side = (on: boolean) => `rounded-full transition-colors duration-150 ${small ? "grid h-7 min-w-9.5 place-items-center px-2" : "px-3 py-0.5"} ${on ? "bg-card text-foreground shadow-xs" : "text-muted-foreground"}`;
+  const side = (on: boolean) => `grid h-[30px] min-w-[40px] place-items-center rounded-full px-[7px] transition-colors duration-150 ${on ? "bg-foreground/9 text-foreground" : "text-muted-foreground"}`;
   return (
-    <button type="button" aria-pressed={own} aria-label={`${LANGUAGES[lang]} letters`} onClick={() => setOwn(!own)}
-      className="relative flex rounded-full bg-secondary p-1 text-sm leading-5 font-medium outline-none after:absolute after:-inset-1.5 focus-visible:ring-3 focus-visible:ring-ring">
-      <span className={side(!own)}>Abc</span><span lang={lang} className={side(own)}>{small ? FIRST[lang] : LANGUAGES[lang]}</span>
+    <button type="button" aria-pressed={own} aria-label={`${LANGUAGES[lang]} letters`} onClick={() => setOwn(!own)} className="group grid h-[48px] place-items-center rounded-full text-[min(0.875rem,17px)] leading-5 font-medium outline-none">
+      <span className="flex rounded-full bg-card p-[4px] float transition-transform duration-150 group-focus-visible:ring-3 group-focus-visible:ring-ring group-active:scale-97 motion-reduce:transition-none"><span className={side(!own)}>Abc</span><span lang={lang} className={side(own)}>{FIRST[lang]}</span></span>
     </button>
   );
 }

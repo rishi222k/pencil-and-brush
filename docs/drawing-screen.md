@@ -17,7 +17,7 @@ Each colour has one job.
 | Warm: rose, orange and amber | You | The glow while it is your turn, and your words in it |
 | Graphite | What is on the paper already | Everything from earlier steps. New blue lines turn to graphite when the step is done |
 | Coral | The camera | The dot beside "Live". The corners, when it can't see the page |
-| White | Things to tap | Next and the small pictures float above the page like cards, with the same soft shadow |
+| White | Things to tap | Every button and the small pictures float above the page like cards, with the same soft shadow |
 | Dark ink | Words and buttons | The instruction, the mic while it is on, and Next once the step looks done |
 
 ## Type
@@ -31,6 +31,14 @@ Two typefaces, and each one has one job, like the colours. A third one is for th
 | Google Sans | The same two things, in Hindi, Tamil and the other scripts | Wherever a language is shown in its own letters |
 
 The first two only have Latin letters. The browser loads Google Sans only when one of its scripts is on the page, and only that script. Until a typeface is here, the phone's own is used, so there is always something to read.
+
+## Things to tap
+
+- No sign stands loose on the page. A button on its own is round and white. The language and the three dots belong together, so they share one white island with a thin line between them, like the language and the settings on the home page.
+- Back, the mic and Next stand on one line and are equally high. The mic is dark while it is on, and white with a line through it while it is off. Next turns dark once the step looks done.
+- Everything to tap is at least 48 by 48 px, with at least 8 px to the next thing, on every phone and also with larger letters. The signs in the buttons are all equally large and have the same line.
+- The buttons don't grow with the letters, and the large words grow only so far, because the drawing has to keep its place. A sentence that is still too long gets smaller letters and is never cut off.
+- Nothing to tap moves or changes size between one moment and the next.
 
 ## The glow
 

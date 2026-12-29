@@ -15,7 +15,7 @@ import { LettersSwitch, useLetters } from "./letters";
 import { Guide, Whole } from "./guide";
 import { HowDark } from "./pencils";
 import { fitWords, usePlaces, type Rect } from "./places";
-import { ROW, Rows, Set } from "./rows";
+import { Island, ROUND, ROW, Rows, Set } from "./rows";
 import { useTips } from "./tips";
 import { Frame, Room, useUpright } from "./turning";
 
@@ -41,12 +41,12 @@ function More({ s, canLook, have, act, onTurn }: { s: LessonState; canLook: bool
   const { t, read } = useLetters(s.lang), [open, setOpen] = useState(false), then = (f: () => void) => () => { setOpen(false); f(); };
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger render={<Button variant="ghost" size="icon" className="size-11 [&_svg]:size-6" aria-label={t.more} />}><Ellipsis /></Dialog.Trigger>
+      <Dialog.Trigger render={<Button variant="ghost" size="icon" className={ROUND} aria-label={t.more} />}><Ellipsis /></Dialog.Trigger>
       <Dialog.Portal container={use(Frame)}>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-foreground/25 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="menu fixed inset-x-3 bottom-[calc(0.75rem+var(--in-b))] z-50 mx-auto max-h-[85cqh] max-w-md space-y-3 overflow-y-auto overscroll-contain rounded-[2rem] bg-card p-5 shadow-xl ring-1 ring-foreground/6 outline-none transition-[translate,opacity] duration-350 ease-panel data-ending-style:translate-y-6 data-ending-style:opacity-0 data-starting-style:translate-y-6 data-starting-style:opacity-0 motion-reduce:transition-none min-[56rem]:bottom-auto min-[56rem]:top-1/2 min-[56rem]:-translate-y-1/2 side:top-auto side:bottom-[max(0.75rem,var(--in-b))] side:grid side:max-h-[calc(100cqh-1.5rem)] side:max-w-2xl side:translate-y-0 side:grid-cols-2 side:items-start side:gap-5 side:space-y-0">
+        <Dialog.Popup className="menu fixed inset-x-3 bottom-[calc(0.75rem+var(--in-b))] z-50 mx-auto max-h-[85cqh] max-w-md space-y-3 overflow-y-auto overscroll-contain rounded-[2rem] bg-card p-5 shadow-xl ring-1 ring-foreground/6 outline-none transition-[translate,opacity] duration-350 ease-panel data-ending-style:translate-y-6 data-ending-style:opacity-0 data-starting-style:translate-y-6 data-starting-style:opacity-0 motion-reduce:transition-none min-[56rem]:bottom-auto min-[56rem]:top-1/2 min-[56rem]:-translate-y-1/2 side:top-auto side:bottom-[max(0.75rem,var(--in-b))] side:grid side:max-h-[calc(100cqh-0.75rem-max(0.75rem,var(--in-b)))] side:max-w-2xl side:translate-y-0 side:grid-cols-2 side:items-start side:gap-5 side:space-y-0">
           <div className="space-y-3">
-          <div className="flex items-center gap-3"><Dialog.Title className="font-medium">{t.step} {s.step + 1} {s.lang === "en-IN" ? "of" : "/"} {s.drawing.stages.length}</Dialog.Title><span className="ml-auto"><LettersSwitch lang={s.lang} /></span><Dialog.Close render={<Button variant="secondary" size="icon" className="-my-1 hidden size-11 side:inline-flex" aria-label={read("Close")} />}><X className="size-5" /></Dialog.Close></div>
+          <div className="flex items-center gap-3"><Dialog.Title className="font-medium">{t.step} {s.step + 1} {s.lang === "en-IN" ? "of" : "/"} {s.drawing.stages.length}</Dialog.Title><Dialog.Close render={<Button variant="secondary" size="icon" className={`${ROUND} -mt-1 -mr-1 ml-auto`} aria-label={read("Close")} />}><X /></Dialog.Close></div>
           <Dialog.Description className="leading-snug text-muted-foreground text-pretty">{t.hint}</Dialog.Description>
           <How s={s} have={have} />
           </div>
@@ -58,7 +58,6 @@ function More({ s, canLook, have, act, onTurn }: { s: LessonState; canLook: bool
             {onTurn && <button type="button" className={ROW} onClick={then(onTurn)}><RotateCwSquare />{t.turnScreen}</button>}
             {s.torch !== null && <button type="button" className={ROW} onClick={then(act.toggleTorch)} aria-pressed={s.torch}><Flashlight />{t.light}<State on={s.torch} /></button>}
           </Rows>
-          <div className="sticky -bottom-5 -mx-5 -mb-5 bg-card px-5 pb-5 side:hidden"><Dialog.Close render={<Button variant="ghost" className="h-11 w-full text-base text-muted-foreground" />}>{read("Close")}</Dialog.Close></div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
@@ -72,7 +71,7 @@ function Card({ at, front, name, live, label, onTap, className = "", children }:
     <div data-front={front} className={`card ${className}`} style={{ transform: `translate(${at.x}px, ${at.y}px)`, width: at.w, height: at.h }}>
       {children}
       <span aria-hidden className="tag">{live && <b />}{name}</span>
-      {onTap && <button type="button" onClick={onTap} aria-label={label} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset" />}
+      {onTap && <button type="button" onClick={onTap} aria-label={label} className="absolute inset-0 rounded-[inherit] outline-none transition-colors active:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset" />}
     </div>
   );
 }
@@ -153,12 +152,12 @@ function Drawing({ s, canLook, have, act, turn, onTurn }: { s: LessonState; canL
     <main ref={main} tabIndex={-1} lang={code} data-moment={moment} data-front={front} data-camera={camera} className="lesson outline-none">
       <Glow turn={glow} loud={act.loud} />
       <header className="top" data-moves="top">
-        <Button variant="ghost" size="icon" className="size-11 [&_svg]:size-5.5" onClick={act.stop} aria-label={t.stop}><X /></Button>
+        <Button variant="secondary" size="icon" className={ROUND} onClick={act.stop} aria-label={t.stop}><X /></Button>
         <div className="bars" role="progressbar" aria-label={t.step} aria-valuemin={1} aria-valuemax={steps} aria-valuenow={s.step + 1}>{s.drawing.stages.map((_, i) => <i key={i} data-on={i <= s.step} />)}</div>
-        <div className="flex"><LanguageMenu small lang={s.lang} own={own} disabled={connecting} onPick={act.speakIn} /><More s={s} canLook={canLook} have={have} act={act} onTurn={onTurn} /></div>
+        <Island><LanguageMenu small lang={s.lang} own={own} disabled={connecting} onPick={act.speakIn} /><More s={s} canLook={canLook} have={have} act={act} onTurn={onTurn} /></Island>
       </header>
-      <div className="script" data-moves="script"><LettersSwitch small lang={s.lang} /></div>
-      {onTurn && <Button variant="ghost" size="icon" className="turn size-11 text-muted-foreground [&_svg]:size-5.5" data-moves="turn" onClick={onTurn} aria-label={t.turnScreen}><RotateCwSquare /></Button>}
+      <div className="script" data-moves="script"><LettersSwitch lang={s.lang} /></div>
+      {onTurn && <Button variant="secondary" size="icon" className={`turn ${ROUND}`} data-moves="turn" onClick={onTurn} aria-label={t.turnScreen}><RotateCwSquare /></Button>}
       <section ref={stage} className="stage" aria-label="The drawing"><div className="band"><div ref={left} className="spot" /><div ref={right} className="spot" /></div></section>
       {places && <>
         <Card at={front === "drawing" ? places.drawing : front === "camera" ? places.right : places.left} front={front === "drawing"} name={t.guide} label="Back to the guide" onTap={front === "drawing" ? undefined : choose("drawing")} className="drawing">
@@ -169,11 +168,11 @@ function Drawing({ s, canLook, have, act, turn, onTurn }: { s: LessonState; canL
       </>}
       <Words text={words} spoken={s.talking && !scene.back && moment !== "looking"} back={!!scene.back} english={english} />
       <section className="talk" data-moves="talk" aria-label="What was said">
-        <div className="state" data-on={scene.under === "state"} role="status"><p>{state}</p><p data-lost={!note && s.view === "covered"}>{more}</p></div>
+        <div className="state" data-on={scene.under === "state"} data-note={!!note} role="status"><p>{note ? "" : state}</p><p data-lost={!note && s.view === "covered"}>{more}</p></div>
         <Yours text={read(s.you ?? "")} on={scene.under === "yours"} thinks={moment === "thinking"} thinking={t.thinking} />
       </section>
       <footer className="foot" data-moves="foot">
-        <Button variant="ghost" size="icon" className="size-13 justify-self-start text-muted-foreground [&_svg]:size-6" disabled={connecting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
+        <Button variant="secondary" size="icon" className="back" disabled={connecting || s.step === 0} onClick={act.back} aria-label={t.back}><ArrowLeft /></Button>
         {talks ? <button type="button" className="mic" onClick={act.toggleMic} disabled={s.micPending} aria-pressed={s.mic ?? false} aria-label={s.micPending ? "Connecting" : s.mic === null ? "Turn on the mic" : s.mic ? "Mic on" : "Mic off"}><Mic /><span><MicOff /></span></button> : <span />}
         <Button variant="ghost" className="next" data-ready={s.ready} disabled={connecting} onClick={act.next}>{s.step === steps - 1 ? t.finish : t.next}</Button>
       </footer>

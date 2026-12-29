@@ -22,7 +22,7 @@ import { Tongues } from "./language";
 import { LessonScreen } from "./lesson-screen";
 import { Letters } from "./letters";
 import { Pencils } from "./pencils";
-import { ROW, Rows, Set as End, TopBar } from "./rows";
+import { ROUND, ROW, Rows, Set as End, TopBar } from "./rows";
 import { AWAY } from "./share";
 import { Tilting } from "./sketch";
 import { loadTips } from "./tips";
@@ -74,7 +74,7 @@ function SoundCheck({ lang }: { lang: Lang }) {
   };
   return (
     <div>
-      <button type="button" className={`${ROW} border-b border-foreground/7`} onClick={() => void voice()}>{busy === "voice" ? "Stop" : "Test voice"}<End>{busy === "voice" ? <Square className="size-4 fill-current" /> : <Volume2 className="size-5" />}</End></button>
+      <button type="button" className={`${ROW} border-b border-foreground/7`} onClick={() => void voice()}>{busy === "voice" ? "Stop" : "Test voice"}<End>{busy === "voice" ? <Square className="size-4 fill-current" /> : <Volume2 />}</End></button>
       <button type="button" className={ROW} onClick={() => void mic()}>{says || "Test mic"}<End>{says && !busy ? <Check className="size-5" /> : <Mic className="size-5" />}</End></button>
       {/* Only when something went wrong. The row itself says the rest. */}
       <p role="status" className={wrong ? "px-4 py-3 leading-snug text-muted-foreground" : "sr-only"}>{wrong || says}</p>
@@ -124,7 +124,7 @@ export function DrawingApp({ services }: { services: Services }) {
     <main className="beside mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-[calc(1rem+env(safe-area-inset-top))]">
       {/* On a phone turned sideways this half stays, with the button under it, and only the choices beside it scroll. */}
       <div className="stays space-y-7">
-        <TopBar left={<Button variant="secondary" size="icon" className="size-11" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft className="size-5" /></Button>}>{setup === "settings" && <h1 {...arrive} className="title-4 outline-none">Settings</h1>}</TopBar>
+        <TopBar left={<Button variant="secondary" size="icon" className={ROUND} onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft /></Button>}>{setup === "settings" && <h1 {...arrive} className="title-4 outline-none">Settings</h1>}</TopBar>
         {setup !== "settings" && <>
         <div className="rounded-[1.75rem] bg-card px-6 py-5 float flat:hidden"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">

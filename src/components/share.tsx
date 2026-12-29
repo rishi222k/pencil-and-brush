@@ -10,7 +10,7 @@ import { BUTTONS } from "@/lib/lesson-text";
 import type { Drawing } from "@/lib/lessons";
 import { pageText } from "@/lib/page-text";
 import { addressOf, canShare, fileOf, isApple, lookOf, pageOf, paint, POSTER } from "@/lib/poster";
-import { TopBar } from "./rows";
+import { ROUND, TopBar } from "./rows";
 import { MicButton, useSaying } from "./saying";
 
 type Props = { drawing: Drawing; /** The photo of their page, as the camera took it. */ shot: string; /** Quarter turns until it is the right way up. */ turned: number; lang: Lang; /** They read this language in English letters. */ latin: boolean; live: boolean; onQuiet: () => void };
@@ -84,8 +84,8 @@ function Sheet({ drawing, shot, lang, latin, live, onQuiet, caption, setCaption,
       <div aria-hidden className="flex h-5 items-center justify-center md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
       <Drawer.Content className="grid grid-cols-[minmax(0,1fr)] gap-3 px-6 md:grid-cols-2 md:grid-rows-[auto_auto_1fr] md:gap-x-10 md:p-8 slim:grid-cols-[auto_minmax(0,1fr)] slim:grid-rows-[auto_auto_1fr] slim:gap-x-6 slim:pb-5">
         <TopBar className="md:col-start-2 slim:col-start-2"
-          left={<Drawer.Close render={<Button variant="secondary" size="icon" className="size-11" aria-label={BUTTONS.close} />}><X className="size-5" /></Drawer.Close>}
-          right={<Button variant="secondary" size="icon" className="size-11" aria-label={BUTTONS.turn} onClick={() => setTurns((turns + 1) % 4)}><RotateCw className="size-5" /></Button>}
+          left={<Drawer.Close render={<Button variant="secondary" size="icon" className={ROUND} aria-label={BUTTONS.close} />}><X /></Drawer.Close>}
+          right={<Button variant="secondary" size="icon" className={ROUND} aria-label={BUTTONS.turn} onClick={() => setTurns((turns + 1) % 4)}><RotateCw /></Button>}
         ><Drawer.Title ref={title} tabIndex={-1} className="title-4 outline-none">{t.shareTitle}</Drawer.Title></TopBar>
         {/* As wide as everything below it on a phone. */}
         <div className="relative mx-auto w-full md:col-start-1 md:row-span-3 md:row-start-1 md:max-w-[calc((100dvh-8rem)*0.8)] slim:col-start-1 slim:row-span-3 slim:row-start-1 slim:w-[calc((100dvh-4rem)*0.8)]">

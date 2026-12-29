@@ -12,7 +12,7 @@ import { Bar } from "./bar";
 import { Glow } from "./glow";
 import { Level } from "./home";
 import { useLetters } from "./letters";
-import { Pill, Rows, TopBar } from "./rows";
+import { Pill, ROUND, Rows, TopBar } from "./rows";
 import { Share } from "./share";
 import { Step } from "./step";
 import { useTips } from "./tips";
@@ -100,8 +100,8 @@ export function Finish({ s, live, progress, onHome, onBack, onQuiet, onReplay, o
       <div className="stays contents">
         {/* It always sits in the same place, so it can be found while something is being said. */}
         <TopBar className="sticky top-0 z-10 -mx-6 h-auto bg-linear-to-b from-background from-70% to-transparent px-6 pt-[calc(1rem+env(safe-area-inset-top))] pb-4"
-          left={<Button variant="secondary" size="icon" className="size-11" onClick={onBack} aria-label={t.reopen}><ArrowLeft className="size-5" /></Button>}
-          right={<Button variant="secondary" size="icon" className="size-11" onClick={s.talking ? onQuiet : onReplay} aria-label={s.talking ? t.quiet : t.again}>{s.talking ? <Square className="size-4 fill-current" /> : <Volume2 className="size-5" />}</Button>}
+          left={<Button variant="secondary" size="icon" className={ROUND} onClick={onBack} aria-label={t.reopen}><ArrowLeft /></Button>}
+          right={<Button variant="secondary" size="icon" className={ROUND} onClick={s.talking ? onQuiet : onReplay} aria-label={s.talking ? t.quiet : t.again}>{s.talking ? <Square className="size-4 fill-current" /> : <Volume2 />}</Button>}
         ><h1 tabIndex={-1} ref={arrive} className="title-4 outline-none">{s.drawing.title}</h1></TopBar>
         {/* What they made, like a print on the light of the voice that talks about it. */}
         <div className="hero relative isolate flex shrink-0 items-center justify-center overflow-hidden rounded-[2rem] bg-[var(--sheet)] p-5 pb-10 float">
