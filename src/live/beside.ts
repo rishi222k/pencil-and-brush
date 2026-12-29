@@ -336,7 +336,7 @@ export class Beside {
       if (gone() || !this.wire) return;
       const was = ears.speaking, h = ears.hear(x, this.sound?.loud() ?? 0), raw = toRaw(x); this.level = ears.speaking ? Math.sqrt(x.reduce((e, v) => e + v * v, 0) / x.length) : 0; if (h) this.hears(h === "start");
       if (h === "start") { if (this.trial && this.state.talking) this.trial.interruptions++; this.session?.voice(true); before.splice(0).forEach((b) => this.wire?.send(b)); }
-      if (was || h === "start") this.wire?.send(raw); else { before.push(raw); if (before.length > 15) before.shift(); } // the 300 ms before a word matter
+      if (was || h === "start") this.wire?.send(raw); else { before.push(raw); if (before.length > 24) before.shift(); } // half a second from before a word matters
       if (h === "pause") { const at = performance.now() - pause; this.trial?.paused(at); begin("you stopped talking", at); finished("sure that you had stopped"); this.session?.voice(false); }
     }).catch(() => null);
     if (gone()) { stop?.(); return; }

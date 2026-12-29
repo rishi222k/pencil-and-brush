@@ -39,12 +39,15 @@ export const QUESTIONS = {
     there: 'Calling the helper, or asking whether it can see or hear them, such as "hello?", "can you see it now?" or "दिख रहा है?"',
     nothing: 'Nothing: talking to someone else, or only thinking aloud, such as "oh, I see"',
   } },
+  ours: { type: "noul", instructions: 'Someone is drawing alone with a voice helper. Are these words meant for the helper: about the drawing, the step, pencils, or how the helper behaves? Not when they talk to another person in the room or on the phone, about food, plans, people, work or a recording, and not when it is a television or a song.' },
   part: { type: "noul", instructions: "Are they asking about a particular part or problem in their own drawing, so that someone would have to look at their page to answer? Such as \"why does my ear look weird\", \"is the left side okay\", \"how do I fix this line\" or \"मेरा circle टेढ़ा क्यों है\". Not when they ask how the whole drawing is going, how to draw something, or about pencils." },
   follow: { type: "noul", instructions: 'Does the question depend on the previous observation without naming a part, such as "how do I fix that?", "and the other one?" or "उसे कैसे ठीक करूँ?" Exclude general instructions, where to draw a new part, pencil questions and whole-page checks.' },
   about: { type: "noul", instructions: "Are they telling the helper a lasting fact about themselves, what they have or how they like to be helped, such as \"I'm left-handed\", \"I only have an HB pencil\", \"I'm drawing this for my mother\" or \"please talk less\"? Not a question, and not how the drawing is going." },
   speak: { type: "choice", instructions: "Are they asking the helper to speak another language from now on, such as \"Can you speak in Tamil?\", \"Kannada, please\" or \"मराठी में बोलो\"? Which one? It has to be a request to the helper. A word's name in a language, someone's language, or how well they know it, a paper, a class or a film is no.", criteria: { no: "No", ...Object.fromEntries((Object.keys(ENGLISH_NAME) as Lang[]).map((l) => [l.slice(0, 2), nameOf(l)])) } },
   tongue: { type: "choice", instructions: "Which language are they speaking? The words may be written in the wrong alphabet.", criteria: { english: "English, also when it is written in Hindi letters, such as डू यू मीन लाइक दिस", hindi: "Hindi, also when it is written in English letters, such as kya yeh theek hai, or mixed with English words", unclear: "Only a name, a sound, or a word used in both" } },
 };
+/** Less sure than this that they spoke to us, and we keep quiet. */
+const OURS = 0.35;
 /** What the first question can name, for when the English ears are not there. */
 const TONGUES: Record<string, Lang> = { english: "en-IN", hindi: "hi-IN" };
 const NAMED_LANG = Object.fromEntries((Object.keys(ENGLISH_NAME) as Lang[]).map((l) => [nameOf(l).toLowerCase(), l])) as Record<string, Lang>;
@@ -311,10 +314,10 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const other = native || !any ? undefined : bySound(m.id).then(async (said) => (said ? { said, a: await prism(said, every) } : undefined)).catch(() => undefined);
       return void Promise.all([prism(id, native && any ? every : QUESTIONS), other]).then(([own, heard]) => {
       if (over) return;
-      let a = own, asked = wanted(id, a), to = asked; const other = () => !!to && to !== lang;
+      let a = own, asked = wanted(id, a), to = asked; const other = () => !!to && to !== lang, forUs = (x: typeof own) => !(x.ours?.noul < OURS);
       // Speaking another language is enough to change, unless the words were for someone else in the room.
-      if (!to && any && (native || heard)) { const by = heard?.a ?? a, now = spokenIn(lang as Lang, heard?.said ?? id, by.wants.choice, by.tongue, sounded); to = now.to; sounded = now.sounds; }
-      else if (!to && a.wants.choice !== "nothing" && id.includes(" ") && a.tongue?.probabilities[a.tongue.choice] > 0.8 && Object.values(TONGUES).includes(lang as Lang)) to = TONGUES[a.tongue.choice];
+      if (!to && any && (native || heard)) { const by = heard?.a ?? a, now = spokenIn(lang as Lang, heard?.said ?? id, forUs(own) && forUs(by) ? by.wants.choice : "nothing", by.tongue, sounded); to = now.to; sounded = now.sounds; }
+      else if (!to && a.wants.choice !== "nothing" && forUs(a) && id.includes(" ") && a.tongue?.probabilities[a.tongue.choice] > 0.8 && Object.values(TONGUES).includes(lang as Lang)) to = TONGUES[a.tongue.choice];
       if (!to && heard) to = asked = wanted(heard.said, heard.a);
       const said = heard && other() && wanted(id, own) !== to ? heard.said : undefined; if (said) { a = heard!.a; really = { id, said }; } // the ears of the language before wrote down something else
       const { choice: wants, probabilities: p } = a.wants, n = id.split(" ").length, moved = other(); if (moved) change(to!);
@@ -322,7 +325,9 @@ export function talk(me: WebSocket, lang: string, key: string, pay: (rupees: num
       const again = moved && asked && n <= 8 && !(p[wants] > 0.7 && (wants === "next" || wants === "check"));
       const what = again ? { wants: "repeat", sure: 1 } : meaning(id, wants, p, a.done.noul, Number(m.step) === book.stages.length - 1), fact = a.about?.noul > 0.7;
       // "Why does my bottom circle look weird?" sounds like a follow-up too, but it names the part, so it needs no earlier answer.
-      const part = !fact && a.part?.noul > 0.4;
+      // Words for someone else in the room get no answer. Not being sure is no reason to talk.
+      if (!moved && !fact && a.ours?.noul < OURS && what.wants !== "wait" && what.wants !== "there") { what.wants = "nothing"; what.sure = 1; }
+      const part = !fact && what.wants !== "nothing" && a.part?.noul > 0.4;
       const follow = !fact && !part && what.wants === "question" && a.follow?.noul > 0.5;
       // "What's wrong with this circle?" is torn between a check and a question. Both are answered by looking at the circle, so there is nothing to wait for.
       if (part && (what.wants === "check" || what.wants === "question")) what.sure = Math.max(what.sure, (p.check ?? 0) + (p.question ?? 0));
