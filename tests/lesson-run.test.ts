@@ -17,6 +17,7 @@ vi.mock("@/lib/camera", async (original) => ({
 }));
 /** How each photo was turned, in quarter turns. */
 const taken: number[] = [];
+const silentTip = "The circles are nearly the same size. Try a smaller circle on top.";
 /** On a slow line the pictures and the voices take this long. */
 let slow = { pictures: 0, voices: 0 };
 const takes = (ms: number) => ms ? new Promise<void>((ok) => setTimeout(ok, ms)) : undefined;
@@ -25,7 +26,8 @@ vi.mock("@/live/voices", () => ({
   Voices: class {
     constructor(private lang: string) {}
     async ready() {}
-    async get(s: string) { if (slow.voices) await takes(slow.voices); return { said: this.lang === "hi-IN" ? HINDI[s] : s }; }
+    words(s: string) { return s; }
+    async get(s: string) { if (s === silentTip) throw new Error("voice unavailable"); if (slow.voices) await takes(slow.voices); return { said: this.lang === "hi-IN" ? HINDI[s] : s }; }
     async said(s: string) { return `${this.lang} ${s}`; }
   },
 }));
@@ -93,6 +95,27 @@ beforeEach(() => {
   room.attach({ videoWidth: 640, videoHeight: 480, readyState: 4, get currentTime() { return Date.now(); }, play: async () => {} } as unknown as HTMLVideoElement);
 });
 afterEach(() => { room.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+test.each([false, true])("a tip still has time to be read after voice failure, manual Next %s", async manual => {
+  vi.mocked(post).mockResolvedValue({ ...clear, part: 1, note: silentTip });
+  await start(DRAWINGS.find(d => d.id === "pear")!);
+  socket().close(); room.check(); await wait(2000);
+  expect(room.get()).toMatchObject({ step: 0, line: silentTip, talking: false, waiting: false });
+  if (manual) room.next(); else await wait(4500);
+  expect(room.get().step).toBe(1);
+});
+
+test("normal hand movements and single camera misses don't flash a warning, sustained loss does", async () => {
+  const hidden = { ...clear, view: "covered", there: false, done: 0 };
+  vi.mocked(post).mockResolvedValueOnce({ ...hidden, hand: true }).mockResolvedValue(hidden);
+  await start();
+  await wait(4500); expect(room.get().view).toBeNull();
+  await wait(2500); expect(room.get().view).toBeNull();
+  await wait(5000); expect(room.get().view).toBe("covered");
+  vi.mocked(post).mockResolvedValue({ ...clear, there: false, done: 0.5 });
+  room.check(); await wait(500); expect(room.get().view).toBe("clear");
+  room.next(); expect(room.get().view).toBeNull();
+});
 
 test("the connection says which drawing it is, also when it comes back", async () => {
   await start(DRAWINGS[5]); const lesson = () => new URL(socket().url).searchParams.get("lesson"), before = sockets.length;

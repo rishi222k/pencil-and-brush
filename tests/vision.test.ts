@@ -119,6 +119,16 @@ describe("a vision model leads", () => {
     const what = (need: string, loose: number[] = [0]) => play((_, step) => (step ? {} : { done: 0.5, need, note: "Darker on the right." }), [], 90_000, loose);
     const shade = what("more 0"); expect(notes(shade)).toEqual(["Darker on the right."]); expect(shade.clips.map((c) => c.what)).toEqual(["step", "fine", "step"]); expect(what("add 1").m.step).toBe(0);
   });
+  it("previous shading cannot complete a new step after a reminder, even on a direct check", () => {
+    // Untouched Ball 3 and Pear 4 both returned a half-finished shading step in the replay.
+    const check = (facts: [number, Fact][]) => play(() => ({ done: 0.5, need: "more 0", note: "Darker on the right." }),
+      [[3000, { t: "next" }], ...facts], 80_000, [1]);
+    for (const facts of [[], ask(16000), [...ask(16000), ...ask(48000)]]) {
+      const r = check(facts); expect(r.m.step).toBe(1); expect(r.m.kind).toBe(false);
+    }
+    expect(check([[30000, { t: "changed" }]]).m.step).toBe(2);
+    expect(check([[30000, { t: "next" }]]).m.step).toBe(2);
+  });
   it("cut off before they heard what to draw: it answers, and then says it again, once", () => {
     const empty = () => ({ view: "nothing_yet" as const, done: 0 }), asks = (on: number, left: number, wants: "question" | "wait" | "next" = "question"): [number, Fact][] => [[on, { t: "voice", on: true, left }], [on + 700, { t: "voice", on: false }], [on + 900, { t: "meant", wants, words: "which side?" }]];
     const what = (facts: [number, Fact][]) => play(empty, facts, 15_000).clips; expect(what(asks(800, 6)).map((c) => c.what)).toEqual(["step", "step"]); expect(what(asks(800, 6))[1].at).toBe(800 + 900 + 2000);

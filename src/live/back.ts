@@ -64,4 +64,6 @@ const LEFT = any(
 );
 /** "What's left?" and "Is anything missing?" ask us to look, and "I haven't done this before" is about them. */
 const ASKING = any(String.raw`\b(?:before|ever|never|what|which|how|why|where|anything|something else|kya|kyaa|kaun\w*|kitn\w+|enna|emi|yenu|enthu|ki ki)\b`, "क्या|कौन|कितन|काय|কি" + END + "|કયું|શું|ਕੀ" + END + "|என்ன|ఏమి|ఏం|ಏನು|എന്ത്");
-export const missing = (words: string) => { const w = same(words); return !/[?？]\s*$/.test(words) && !ASKING.test(w) && (UNDONE.test(w) || LEFT.test(w)); };
+/** "Nothing is left" and "everything else is done" say the opposite, and "left of the palm" is a side. */
+const NONE = any(String.raw`\b(?:nothing|none|no more|not anything)\b|\bleft${S}(?:of|side|to${S}right|hand)\b|\b(?:baa?ki|baaqi)${S}sab\b|\b(?:baa?ki|baaqi)${S}(?:(?:hai|kuch)${S})?nah?i+n?\b`, `बाक[ीि]${S}सब|(?:कुछ|कोई)${S}(?:\\S+${S}){0,2}बाक[ीि]${S}(?:\\S+${S})?(?:नहीं|नही)|બાકી${S}બધ`);
+export const missing = (words: string) => { const w = same(words); return !/[?？]\s*$/.test(words) && !ASKING.test(w) && !NONE.test(w) && (UNDONE.test(w) || LEFT.test(w)); };

@@ -1,3 +1,4 @@
+import { LIVE } from "./books.ts";
 import { missing, toTheStepBefore, unfinished } from "./back.ts";
 import type { Coaching, Focus } from "./coaching.ts";
 import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
@@ -73,6 +74,14 @@ export const STAY = /\b(?:do not|did not|don't|didn't|dont|didnt|never|no need t
 const SLOWER = /^(?:(?:hey|ok|okay|please|no|can you|could you|just)[\s,]+)*slow down(?: (?:please|a (?:bit|little)|for me))*[\s.!?]*$|\byou(?:'re| are)(?: (?:going|moving|talking|speaking|drawing))?(?: way| a bit| a little| much)? too fast\b/i;
 /** "Okay" and the like never take the drawing back, whatever Prism makes of them. */
 const AGREED = /^(?:(?:all ?right|okay|ok|cool|sure|fine|yeah|yes|yep|right|great|nice|good|got it|hmm+|हाँ|हां|ठीक है|अच्छा|ओके|theek hai|thik hai|achh?a|haan?)\s*)+$/i;
+const plainly = (words: string) => words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
+/** Acknowledgements and unfinished conversational phrases by themselves give no direction.
+ * "Theek hai?" is a request for feedback. Keep questions and longer commands intact. */
+export function incidental(words: string) {
+  const plain = plainly(words);
+  return !/[?？]/.test(words) && (AGREED.test(plain) || /^(?:haan?|हाँ|हां|acha|achha|अच्छा) (?:bol|bolo|बोल|बोलो|sun|सुन|mai+n(?:ne|e) yah[aā]n? par|मैंने यहाँ पर)$/iu.test(plain));
+}
+const FINISHED = /^(?:(?:yes|okay|ok|yeah) )?(?:(?:i (?:have )?|i ve )(?:done|finished|completed) (?:it|that|this)(?: already|(?: really)* (?:dark|light|lightly))?|i (?:am|m) (?:done|finished)|ho gay[ai]|हो ग(?:या|ई))$/i;
 /** Calling us, and nothing more. */
 const CALL = /^(?:(?:hey|hello|hallo|hi|are you there|can you (?:see|hear)(?: (?:me|it|this|now|my page|my drawing))*|हेलो|हैलो|हेल्लो|सुनिए|सुनो)\s*)+$/i;
 /** Thanking us is not asking to go on, though Prism often takes it for that. */
@@ -92,6 +101,7 @@ export function meaning(words: string, wants: string, p: Record<string, number>,
   const plain = words.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim();
   if (/^(?:(?:hey|please|arre|arey) )?(?:(?:wait|stop|hold on|hold up|hang on|pause|one sec(?:ond)?|ruko|ruk jao|ek second|bas ruko|रुको|रुक जाओ|एक सेकंड)\s*)+(?:please|zara|ना)?$/i.test(plain)) return { wants: "wait", sure: 1 };
   if (CALL.test(plain)) return { wants: "there", sure: 1 };
+  if (wants === "wait" && whole > 0.7 && !/[?？]/.test(words) && FINISHED.test(plain)) return { wants: "next", sure: 1 };
   if (THANKS.test(plain)) return { wants: "maybe", sure: 1 };
   if (FEEDBACK.test(plain) && (!OKAY.test(plain) || words.includes("?"))) return { wants: "check", sure: 1 };
   if (STAY.test(words.replace(/’/g, "'"))) return { wants: "nothing", sure: 1 }; // the lesson itself knows whether it has just gone back
@@ -117,7 +127,7 @@ export class Session {
   private wentBack = -1e9;
   private body: Body; private lesson: Drawing;
   constructor(body: Body, lesson: Drawing, loose: number[], sees = false, from = 0, coaching: Coaching = "balanced", again = false) {
-    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from, coaching, again }); this.mind = m; this.act(acts, m);
+    this.body = body; this.lesson = lesson; const [m, acts] = begin(lesson.stages.length, body.now(), { loose, sees, from, coaching, again, requireChange: LIVE[lesson.id]?.requireChange }); this.mind = m; this.act(acts, m);
   }
   tell(f: Fact) {
     if (this.finished) return;
@@ -178,11 +188,17 @@ export class Session {
     if (m.t === "heard") {
       this.forget(); this.held = null; if (!this.parts.length && (this.mind.cut || this.mind.saying || this.body.now() - this.mind.spokeAt < 2500) && isEcho(m.text, this.body.aloud?.() ?? "")) { this.body.echoed?.(); return this.tell({ t: "meant", wants: "nothing", words: m.text }); } // our own voice, back from the speaker
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all);
-      const { kind, again, refining, open } = this.mind; if (kind && !again && !refining && !open && AGREED.test(all.replace(/[^\p{L}\p{M}\s]/gu, " ").replace(/\s+/g, " ").trim())) { this.parts = []; return this.tell({ t: "meant", wants: this.from === this.mind.step ? "maybe" : "nothing", words: all }); } // "okay", right after we said it is done: nothing to find out
+      const { kind, again, refining, open, kindAt } = this.mind; if (kind && !again && !refining && !open && this.body.now() - kindAt < RULES.fresh && !/[?？]/.test(all) && AGREED.test(plainly(all))) { this.parts = []; return this.tell({ t: "meant", wants: this.from === this.mind.step ? "maybe" : "nothing", words: all }); } // "okay", right after we said it is done: nothing to find out
       this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); this.tell({ t: "words" }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); this.tell({ t: "words", lost: true }); }
     if (m.t === "judged") {
-      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (meant: Wants) => {
+      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget();
+      if (m.aside) {
+        this.parts = []; this.held = null;
+        // A bare "okay" in the middle of a step gives no direction, but it may mean that they are ready. So look, and speak only if there is something to say.
+        return this.tell({ t: "meant", wants: !this.mind.kind && AGREED.test(plainly(m.id)) ? "maybe" : "nothing", words: m.id });
+      }
+      const go = (meant: Wants) => {
         // Once we have said that the step is done, "my fourth finger is still left" takes it back. It is not a question.
         const wants = missing(m.id) && (meant === "next" || meant === "wait" || this.mind.kind && !this.mind.again) ? "undone" : meant; this.wentBack = wants === "back" ? this.body.now() : -1e9; this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back" || wants === "undone") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       const { mind } = this, early = mind.step > 0 && !mind.again && !mind.kind && this.body.now() - mind.begunAt < JUST && (m.wants === "wait" && unfinished(m.id) || m.wants === "back" && missing(m.id));

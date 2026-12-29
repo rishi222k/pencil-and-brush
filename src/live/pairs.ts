@@ -69,7 +69,7 @@ export const PAIRS: Record<string, Pair> = {
 
 /** What only shows close up, or is missing altogether. Asked beside the pair above, each in a question of its own, because that is how it was measured. The first one at or above its limit is told, and only if the pair found nothing.
  *  `pairs`: right and slip, asked both ways round. `which`: asks for the part by name, `turned` the second time with the choices in reverse. `by` says which of the two decides. The other is asked along, because the answers shift a little with the questions beside them. `say`: the tip and what it rests on, for the part it named, or for `any`. */
-export type Close = { about: About; limit: number; by: "pairs" | "which"; pairs?: [right: string, slip: string][]; which?: { asks: [ask: string, none: string][]; parts: Record<string, string>; turned?: boolean }; say: Record<string, { tip: string; claim: string }> & { any: { tip: string; claim: string } } };
+export type Close = { about: About; /** Without this part the step is not done, so it stays open. Only where photos of real pages have shown that the check can be trusted. */ must?: true; limit: number; by: "pairs" | "which"; pairs?: [right: string, slip: string][]; which?: { asks: [ask: string, none: string][]; parts: Record<string, string>; turned?: boolean }; say: Record<string, { tip: string; claim: string }> & { any: { tip: string; claim: string } } };
 const FINGERS = { first: "the first finger, at the left", middle: "the middle finger, the longest", third: "the third finger, right of the middle one", little: "the little finger, at the right" };
 const crooked = (finger: string) => ({ tip: `Your ${finger} finger came out a bit crooked. Draw it again beside the old line: one long tube with a round tip.`, claim: `The ${finger} finger is pinched or bent like a hook, and does not look like a tube` });
 export const CLOSE: Record<string, Close[]> = {
@@ -77,7 +77,7 @@ export const CLOSE: Record<string, Close[]> = {
     { about: "shape", limit: 0.75, by: "pairs", pairs: [["every finger is a tube, about as wide at the bottom as near its tip", "one finger is pinched or bent like a hook, and has lost its tube shape"], ["every finger is a tube, about equally wide at both ends", "one finger is bent like a hook, or squeezed to a point or a stump"]],
       which: { asks: [["Which finger on their page is crooked, pinched, or a stump?", "none, all of them are tubes"]], parts: FINGERS, turned: true },
       say: { any: { tip: "One finger came out a bit crooked. Draw it again beside the old line: one long tube with a round tip.", claim: "One finger is pinched or bent like a hook, and does not look like a tube" }, first: crooked("first"), middle: crooked("middle"), third: crooked("third"), little: crooked("little") } },
-    { about: "unfinished", limit: 0.6, by: "which", pairs: [["their hand has the same four fingers as image 1", "one of the four fingers of image 1 is missing on their page"]], which: { asks: [["Which finger is missing on their page?", "none, all four are there"], ["Which finger is missing on their page?", "none, all four are there, even if one looks odd"]], parts: { first: FINGERS.first, little: FINGERS.little } },
+    { about: "unfinished", must: true, limit: 0.6, by: "which", pairs: [["their hand has the same four fingers as image 1", "one of the four fingers of image 1 is missing on their page"]], which: { asks: [["Which finger is missing on their page?", "none, all four are there"], ["Which finger is missing on their page?", "none, all four are there, even if one looks odd"]], parts: { first: FINGERS.first, little: FINGERS.little } },
       say: { any: { tip: "I count three fingers so far. There's room for one more tube on top of the palm.", claim: "Only three fingers stand on top of the palm" }, first: { tip: "I count three fingers so far. Add the first one, at the left end of the palm.", claim: "The first finger, at the left end of the palm, is missing" }, little: { tip: "I count three fingers so far. Add the little one, at the right end of the palm.", claim: "The little finger, at the right end of the palm, is missing" } } },
   ],
   "body-3": [
@@ -86,6 +86,11 @@ export const CLOSE: Record<string, Close[]> = {
   ],
   "heads-4": [
     { about: "unfinished", limit: 0.6, by: "pairs", pairs: [["the biggest head, at the bottom, has a nose and a mouth", "the biggest head, at the bottom, has no nose or no mouth"]], which: { asks: [["What is missing on the biggest head, the one at the bottom?", "nothing: it has a nose and a mouth"]], parts: { nose: "the nose", mouth: "the mouth", both: "the nose and the mouth" } },
-      say: { any: { tip: "The biggest head has no nose yet. Draw a small wedge for it, below the brow line.", claim: "The biggest head has no nose" } } },
+      say: {
+        any: { tip: "Check the biggest head for a small nose below the brow and a short mouth line beneath it.", claim: "The biggest head is missing the nose or mouth" },
+        nose: { tip: "The biggest head has no nose yet. Draw a small wedge for it, below the brow line.", claim: "The biggest head has no nose" },
+        mouth: { tip: "Add a short line for the mouth just below the nose on the biggest head.", claim: "The biggest head has no mouth" },
+        both: { tip: "On the biggest head, add a small wedge for the nose and a short line below it for the mouth.", claim: "The biggest head has no nose or mouth" },
+      } },
   ],
 };

@@ -3,6 +3,7 @@ import { stepOf } from "@/server/lesson";
 import { LIVE, needed } from "@/live/books";
 import { beside, look, lookAtParts } from "@/server/sarvam";
 import { secondLook } from "@/server/second";
+import { handAt } from "@/server/touch";
 
 /** Stands in for what isn't here yet, as if it had not been asked for. */
 const LATER: Promise<Awaited<ReturnType<typeof beside>>> = Promise.resolve({ remark: undefined, fixed: undefined, unchanged: undefined });
@@ -11,14 +12,25 @@ export const POST = route("check", 24, async (b, _, spare) => {
   if (!live?.parts[step]) return look(about);
   const before = b.open && b.before !== undefined ? image(b.before, "before") : undefined;
   const more = beside({ ...about, notice: b.notice === true, retry: b.retry === true, sure: b.sure === true, open: b.open, before, spare }), room = { ...(typeof b.later === "number" && { later: b.later }), ...(b.shared === true && { shared: true }) };
-  const r = { ...(await lookAtParts({ ...about, parts: needed(about.drawing.id, step), near: live.near?.[step] })), ...room };
+  const [found, hand] = await Promise.all([lookAtParts({ ...about, parts: needed(about.drawing.id, step), near: live.near?.[step] }), handAt(about.paper)]);
+  // Whoever is still drawing is not done. The model misses many hands and fills in what they hide, so the photo itself is measured as well.
+  const r = { ...found, ...(!found.hand && hand === "at" && { hand: true }), ...room };
+  // The page may be in frame while the part being drawn is hidden. No verdict until the hand lifts. One that rests beside the drawing hides nothing, so the lesson decides how long to wait for it.
+  if (found.hand && hand === "at") return { ...room, view: "covered", hand: true, there: false, done: 0, off: null, need: null, part: null, note: "" };
   // It looks finished. Someone else compares the same photo with the likeliest slips, and that takes a third of a second. What a friend might add about it takes two to three, and nobody should wait for that with their pencil down. It counts only if it is already here.
-  const finished = r.view === "clear" && r.there && !r.hand, second = finished ? await secondLook({ ...about, step }) : null, { remark, fixed, unchanged } = second?.fine ? await Promise.race([more, LATER]) : await more;
+  const finished = r.view === "clear" && r.there;
+  const second = finished ? await secondLook({ ...about, step }) : null;
+  const { remark, fixed, unchanged } = second?.fine && !b.sure && !b.open ? await Promise.race([more, LATER]) : await more;
   // A page that is hidden or still empty has nothing on it to talk about, and neither has a part that is not drawn all the way.
   const { part, ...said } = remark ?? {}, drawn = part === undefined ? r.done > 0 : r.there || (r.done > 0 && !r.need?.endsWith(` ${part}`) && (part === 0 || !r.need));
   // Something else altogether is on the page. Once a second question has made sure of that, the parts we thought we saw don't count.
   if (r.view === "clear" && remark?.about === "subject") return b.sure === true || !r.there ? { view: r.view, there: false, done: 0, off: null, need: null, part: null, note: "", remark: said } : { ...r, remark: said };
-  // About to be called finished. If nothing has been found to say, someone else has a look first, because praise for a slip is worse than none.
-  if (r.view === "clear" && r.there && !remark?.tip) { const { slip } = second ?? (await secondLook({ ...about, step })); if (slip) return { ...r, ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }), remark: slip }; }
-  return r.view === "clear" ? { ...r, ...(second?.fine && !remark?.tip && { sure: true }), ...(remark !== undefined && { remark: remark && drawn ? said : null }), ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }) } : r;
+  const slip = second?.slip;
+  // A missing limb is a requirement, not an optional refinement.
+  // Returning there=true would let two identical warnings complete the step.
+  if (slip && second?.missing) {
+    return { ...r, there: false, need: "add required", note: slip.tip, technique: undefined };
+  }
+  if (slip && !remark?.tip) return { ...r, ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }), remark: slip };
+  return r.view === "clear" ? { ...r, ...(second?.fine && !r.hand && !remark?.tip && { sure: true, ...(hand === "near" && { near: true }) }), ...(remark !== undefined && { remark: remark && drawn ? said : null }), ...(fixed !== undefined && { fixed }), ...(unchanged && { unchanged }) } : r;
 });

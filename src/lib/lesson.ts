@@ -183,7 +183,7 @@ export class Lesson {
       let shot: string | null = null, paper = ""; const lies = this.state.half ? 2 : 0; if (this.state.stream && this.video) try { shot = photo(this.video, lies, false, KEPT).image; if (this.services.sarvam) paper = photo(this.video, lies, true).image; } catch { /* finishing matters more than the photo */ }
       store.set(finish(store.get() ?? fresh(), drawing));
       this.set({ screen: "done", step, status: "idle", shot, line: "", after: paper ? "looking" : null }); this.announce(drawing.done);
-      if (paper) { const run = this.run; void lookBack(drawing, lang, paper).then((after) => { if (run === this.run) this.set({ after }); }); }
+      if (paper) { const run = this.run; void lookBack(drawing, lang, paper, this.state.grid, this.pages.at(-1)?.image).then((after) => { if (run === this.run) this.set({ after }); }); }
       this.stopWatching();
       this.state.stream?.getTracks().forEach((t) => t.stop());
       this.release(false);
@@ -234,12 +234,12 @@ export class Lesson {
         shot.width = page.width; shot.height = page.height;
         ctx.putImageData(new ImageData(page.data, page.width, page.height), 0, 0);
       }
-      const r = await post<{ view: string; there: boolean; note: string; part: number | null }>("check", { lesson: drawing.id, step, seen, paper: shot.toDataURL("image/jpeg", 0.85), live: true });
+      const r = await post<{ view: string; there: boolean; hand?: boolean; note: string; part: number | null }>("check", { lesson: drawing.id, step, seen, paper: shot.toDataURL("image/jpeg", 0.85), live: true });
       if (stale()) return;
-      if (r.view !== "clear") {
-        this.set({ view: r.view === "covered" ? "covered" : "nothing_yet" });
+      if (r.hand || r.view !== "clear") {
+        this.set({ view: r.hand || r.view === "covered" ? "covered" : "nothing_yet", ready: false });
         if (auto) return;
-        return this.announce(r.view === "covered" ? "I can't see the drawing. Lift your hand for a second." : "I don't see any lines yet. Take your time.");
+        return this.announce(r.hand || r.view === "covered" ? "I can't see the drawing. Lift your hand for a second." : "I don't see any lines yet. Take your time.");
       }
       if (typeof r.there !== "boolean" || !r.note) throw new Error("Invalid page check");
       this.set({ view: "clear", ready: r.there });
