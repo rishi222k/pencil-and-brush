@@ -114,12 +114,12 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
           {/* On a phone the picture and the words scroll together. On a wide screen only the words do, beside the picture. */}
           <div ref={page} className={`-mb-2 min-h-0 flex-1 scroll-pb-12 overflow-x-hidden overflow-y-auto overscroll-contain md:contents ${more ? "max-md:[mask-image:linear-gradient(to_top,transparent_0.5rem,#000_3rem)]" : ""}`}>
           <div className="flex min-h-full flex-col gap-5 px-3 pb-8 md:contents short:gap-3 short:pb-6">
-          <div className="relative flex min-h-56 flex-1 items-center justify-center pt-10 pb-4 short:min-h-40 short:pt-9 short:pb-1 md:col-start-1 md:row-span-3 md:row-start-1 md:min-h-0 md:py-6 low:py-0">
+          <div className="relative flex min-h-56 flex-1 items-center justify-center pt-10 pb-4 short:min-h-40 short:pt-9 short:pb-1 slim:min-h-12 slim:flex-none md:col-start-1 md:row-span-3 md:row-start-1 md:min-h-0 md:py-6 low:py-0">
             {/* Up here on a phone, where nothing ever scrolls over them. */}
             <Where at={at} className="absolute top-5 left-1/2 -translate-x-1/2 md:hidden" />
             {at > 0 && <Button variant="secondary" size="icon" className="absolute top-1 left-2 size-11" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
             <Drawer.Close render={<Button variant="ghost" className="absolute top-1 right-1 h-11 px-4 text-base text-muted-foreground md:hidden" />}>Skip</Drawer.Close>
-            {at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}
+            <div className="contents slim:hidden">{at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}</div>
           </div>
 
           <div ref={words} className={`px-3 md:col-start-2 md:row-start-2 md:-mb-2 md:max-h-[calc(100%+0.5rem)] md:scroll-pb-12 md:self-center md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain md:pt-6 md:pr-5 md:pb-8 md:pl-10 low:pt-1 ${more ? "md:[mask-image:linear-gradient(to_top,transparent_0.5rem,#000_3rem)]" : ""}`}>

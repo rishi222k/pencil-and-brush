@@ -6,6 +6,8 @@
 @custom-variant short (@media (max-height: 44rem) and (max-width: 47.99rem));
 /* A phone turned sideways, as on the drawing screen. Wide, but with very little height. */
 @custom-variant low (@media (min-width: 48rem) and (max-height: 31rem) and (orientation: landscape));
+/* The same on a small phone, with no room for two things beside each other. */
+@custom-variant slim (@media (max-width: 47.99rem) and (max-height: 26rem) and (orientation: landscape));
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
