@@ -2,6 +2,8 @@
 export const switches = {
   /** The line on the first page where they say or type what they want to draw. Off while there are only 13 drawings, because most wishes would end at "Not here yet". SAY_WISH=on turns it on. */
   wish: () => process.env.SAY_WISH === "on",
+  /** Speaking any of the eleven languages in the middle of a drawing, and the app goes on in it. TONGUES=off goes back to only Hindi and English. */
+  tongues: () => process.env.TONGUES !== "off",
   /** Turning a photo upright before the models see it, when someone draws on a slanted page. TURN_PAGES=off goes back to photos just as the camera takes them. */
   turn: () => process.env.TURN_PAGES !== "off",
 };

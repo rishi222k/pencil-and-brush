@@ -85,7 +85,7 @@ export class Beside {
   private mic = new LessonMic(p => this.set(p));
   async start(drawing: Drawing, lang: Lang, camera: PhoneCamera = "environment", from = 0, useMic = true, coaching: Coaching = "balanced", again = false) {
     this.release(); const run = ++this.run, gone = () => run !== this.run, sound = (this.sound = new Sound()), sharing = shareScreen(this.services.talk);
-    this.keep = this.gridded = false;
+    this.gridded = false;
     this.mic = new LessonMic(p => this.set(p));
     this.spot = this.telling = null; this.told = this.voice = ""; this.unsaid = null; this.looked = false;
     this.trial = new URLSearchParams(location.search).has("speed") ? new Trial() : undefined;
@@ -131,7 +131,7 @@ export class Beside {
       send: (m) => { if (m.t === "tell") this.telling = this.spot?.note && m.note.endsWith(this.spot.note) ? this.spot : null; if (m.t === "answer" || m.t === "tell") { this.topic = m.t === "tell" || m.look || this.looked ? "page" : "answer"; this.looked = false; this.trial?.answering(m.id); }
         if (m.t === "answer" && m.look) this.set({ eye: "looking", waiting: false }); // it answers from their page, so their page is in front until it does
         if (m.t === "answer" && m.look && !this.shown) this.showPage();
-        this.wire?.send(m.t === "answer" ? { ...m, said: this.told, have: store.get()?.pencils, past: past(this.state.talk, m.words), ...(this.state.grid && { grid: true as const }) } : m.t === "judge" ? { ...m, keep: this.keep } : m);
+        this.wire?.send(m.t === "answer" ? { ...m, said: this.told, have: store.get()?.pencils, past: past(this.state.talk, m.words), ...(this.state.grid && { grid: true as const }) } : m);
         if (m.t === "judge") { this.shown = false; if (m.id.split(" ").length > 2) this.showPage(); } if (m.t === "answer") this.shown = false; },
       hush: () => { this.clearPoint(); this.saying = null; this.unsaid = null; this.sound?.hush(); this.set({ talking: false }); this.fold(2200); },
       show: (step, ended) => this.show(step, ended),
@@ -278,7 +278,7 @@ export class Beside {
     if (wait) return Promise.race([asked, new Promise((ok) => setTimeout(ok, TURN_WAIT))]);
   }
 
-  private voices: Voices | null = null; private keep = false;
+  private voices: Voices | null = null;
   /** They spoke another language, so the words on the screen, the prepared sentences and the answers change to it. */
   private goOnIn(lang: Lang) {
     const { drawing, step } = this.state, run = this.run; if (!this.sound) return; const voices = (this.voices = new Voices(lang, this.sound, this.trial?.prepared)), now = drawing.stages[step].say, here = () => run === this.run && this.voices === voices && this.state.screen === "lesson";
@@ -308,9 +308,8 @@ export class Beside {
         else if (m.t === "trouble" && m.at === "limit") this.rest();
         else {
           if (m.t === "heard") { this.trial?.heard(); finished("Saaras heard"); }
-          if (m.t === "judged" && m.asked) this.keep = true;
           if (m.t === "judged" && (m.about || m.wants === "nothing")) this.mark(m.id, m.about ? { keep: true } : { aside: true });
-          if (m.t === "judged" && m.lang && m.lang !== this.state.lang) this.goOnIn(m.lang);
+          if (m.t === "judged" && m.lang && m.lang !== this.state.lang) { this.goOnIn(m.lang); if (m.said && this.state.you) this.set({ you: m.said }); }
           if (m.t === "judged") { this.trial?.understood(); finished("Prism understood"); }
           if (m.t === "judged" && m.whole > 0.7 && (m.wants === "nothing" || m.wants === "maybe")) this.answered();
           if (m.t === "judged" && (m.wants === "check" || m.wants === "question")) this.notes?.asked();
@@ -477,10 +476,10 @@ export class Beside {
   check = () => { this.notes?.asked(); this.session?.tell({ t: "meant", wants: "check", words: "", tapped: true }); };
   next = () => this.session?.tell({ t: "next" });
   back = () => this.session?.tell({ t: "back" });
-  /** They picked a language from the menu. It is the same as asking for it out loud: the step they are on is said again in it, and only asking or picking changes it after that. */
+  /** They picked a language from the menu. It is the same as asking for it out loud: the step they are on is said again in it. */
   speakIn = (lang: Lang) => {
     if (this.state.screen !== "lesson" || lang === this.state.lang) return;
-    this.keep = true; this.wire?.send({ t: "speak", lang }); this.goOnIn(lang); this.repeat();
+    this.wire?.send({ t: "speak", lang }); this.goOnIn(lang); this.set({ you: "" }); this.repeat();
   };
   repeat = () => { this.sound?.unlock(); this.session?.tell({ t: "meant", wants: "repeat", words: "", tapped: true }); };
   toggleMic = () => {
