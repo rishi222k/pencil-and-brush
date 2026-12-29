@@ -1,3 +1,4 @@
+import { keepTurn } from "@/lib/turned";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { post } from "@/lib/api";
 import { DRAWINGS, type Drawing } from "@/lib/lessons";
@@ -138,6 +139,11 @@ test("a page on the slant is looked at upright, and the question about it is ask
   room = new Room({ talk: "/api/talk", sarvam: true, turn: true }); room.attach({ videoWidth: 640, videoHeight: 480, readyState: 4, get currentTime() { return Date.now(); }, play: async () => {} } as unknown as HTMLVideoElement); taken.length = 0;
   await start(DRAWINGS[0]); for (let i = 0; i < 6; i++) { draw(); await wait(2500); }
   expect(asked()).toHaveLength(1); expect(taken.slice(0, 2)).toEqual([0, 0]); expect(taken.length).toBeGreaterThan(3); for (const lies of taken.slice(2)) expect(lies).toBeCloseTo(2.5, 1); // one photo as it is, and one for the question
+});
+test("whoever turns the screen by hand has the photos turned along, and turned back they are as before", async () => {
+  const some = async () => { taken.length = 0; for (let i = 0; i < 3; i++) { draw(); await wait(2500); } return [...new Set(taken)]; };
+  await start(DRAWINGS[0]); expect(await some()).toEqual([0]);
+  try { keepTurn(90); expect(await some()).toEqual([1]); keepTurn(-90); expect(await some()).toEqual([3]); keepTurn(0); expect(await some()).toEqual([0]); } finally { keepTurn(0); }
 });
 test("if nobody can say which side is up, the lesson goes on as it always did", async () => {
   vi.mocked(post).mockImplementation(async (what: string) => { if (what === "turn") throw new Error("busy"); return clear as never; }); room = new Room({ talk: "/api/talk", sarvam: true, turn: true });

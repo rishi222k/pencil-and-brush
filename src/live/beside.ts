@@ -24,6 +24,7 @@ import { record, shareScreen } from "./record.ts";
 import { isEcho, Session, type Ended } from "./session.ts";
 import { microphone, Sound, toRaw } from "./sound.ts";
 import { Voices } from "./voices.ts";
+import { keptTurn } from "../lib/turned.ts";
 import { Trial } from "./trial";
 import { Wire } from "./wire.ts";
 import { always, opening } from "./words.ts";
@@ -101,7 +102,7 @@ export class Beside {
     const media = await openCamera(camera, useMic ? MIC_OPTIONS : false, gone);
     if (!media) return;
     const { stream, torch, mic: hears, front, note } = media, guess: Turn = front ? 2 : 0;
-    this.lies = guess; this.upright = this.services.turn ? new Upright(guess) : null; this.had = { step: -1, done: 0 };
+    this.lies = this.stands = guess; this.side = 0; this.stand(guess); this.onSide();
     this.set({ stream, torch, mic: null, micPending: !!hears, half: front, note: note.replace(NO_MIC, "").trim() }); this.attach(this.video);
     keepCamera(stream, camera, gone, { lost: () => { if (this.video) this.video.srcObject = null; this.set({ stream: null, torch: null, view: null, note: NO_CAMERA }); }, back: (s) => { this.set({ stream: s, ...(this.state.note === NO_CAMERA && { note: "" }) }); this.attach(this.video); } });
     this.due = performance.now() + PATIENCE;
@@ -265,10 +266,14 @@ export class Beside {
   }
   private voice = ""; /** How far the drawing is turned in the camera picture, in quarter turns. */ private lies = 0;
   private upright: Upright | null = null; /** How much of the step was there in the last photo. */ private had = { step: -1, done: 0 }; private turning: Promise<void> | null = null;
+  /** How the camera stands, in quarter turns, and by how many of those they turned the screen themselves. */ private stands = 0; private side = 0;
+  private stand(lies: number) { this.upright = this.services.turn ? new Upright(lies) : null; this.had = { step: -1, done: 0 }; this.lie(lies); }
+  /** With the rotation lock on, a phone on its side still films as if it stood upright. Whoever turned the screen by hand has told us how it lies, so the photos turn along. */
+  private onSide() { const side = keptTurn() === 90 ? 1 : keptTurn() === -90 ? 3 : 0; if (side === this.side) return; this.side = side; this.stand((this.stands + side) % 4); }
   private lie(lies: number) { if (lies === this.lies) return; this.shown = false; this.clearPoint(); this.lies = lies; }
   /** Keeps every photo upright while they turn their paper. A page that lies straight from the start is never asked about and never waits, and its photo stays exactly as the camera took it. */
   private straighten(v: HTMLVideoElement, step: number, seen: string): Promise<unknown> | undefined {
-    const up = this.upright; if (!up || !this.sees) return;
+    this.onSide(); const up = this.upright; if (!up || !this.sees) return;
     let ask = false; try { ask = up.see(leanOf(glance(v)), step); } catch { return; } this.lie(up.lies); if (!ask || this.turning) return;
     const run = this.run, ways = up.ways(), wait = !up.straight, t = performance.now();
     const asked = this.turning = post<{ way: number | null }>("turn", { lesson: this.state.drawing!.id, step, seen, paper: photo(v, 0, true, SMALL).image, ways }, AbortSignal.timeout(3000)).then(({ way }) => way, () => null).then((way) => {
@@ -437,7 +442,7 @@ export class Beside {
 
   private over() {
     this.forgetPage(); this.photo?.abort(); this.closing = []; this.turn++;
-    const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { shot = photo(this.video, Math.round(this.lies) % 4, false, KEPT).image; if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
+    const { drawing, step } = this.state; this.sound?.chime(); void this.voices?.get(drawing.done).then((a) => this.closing.unshift(a.sound), () => {}); let shot: string | null = null, paper = ""; if (this.video && this.state.stream) try { this.onSide(); shot = photo(this.video, (Math.round(this.lies) + 4 - this.side) % 4, false, KEPT).image; /* the last page turns this one itself */ if (this.sees) paper = photo(this.video, this.lies, true).image; } catch { /* finishing matters more than the photo */ }
     store.set(finish(store.get() ?? fresh(), drawing)); this.notes?.now("finished"); this.mic.deafen();
     this.wire?.close(); this.wire = null;
     const camera = !this.state.stream ? "none" : this.state.stream.getVideoTracks()[0]?.getSettings?.().facingMode ?? "unknown";
