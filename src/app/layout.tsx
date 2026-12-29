@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Google_Sans, Google_Sans_Flex, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Google_Sans, Google_Sans_Flex } from "next/font/google";
 import "./globals.css";
 
 // Bricolage Grotesque is what the app says: titles and instructions. Google Sans Flex is everything you tap or look up.
@@ -7,8 +7,7 @@ import "./globals.css";
 const sans = Google_Sans({ variable: "--font-app", subsets: ["latin"] });
 const flex = Google_Sans_Flex({ variable: "--font-flex", subsets: ["latin"], axes: ["ROND"], adjustFontFallback: false });
 const title = Bricolage_Grotesque({ variable: "--font-title", subsets: ["latin"], axes: ["opsz"], adjustFontFallback: false });
-const accent = Instrument_Serif({ variable: "--font-accent", subsets: ["latin"], weight: "400", style: ["normal", "italic"], adjustFontFallback: false });
-const fonts = [sans, flex, title, accent].map((f) => f.variable).join(" ");
+const fonts = [sans, flex, title].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "Pencil and Brush: learn to sketch, live",

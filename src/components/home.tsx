@@ -11,6 +11,7 @@ import { goingOn, pick, type Progress } from "@/lib/progress";
 import { byWords, type Found } from "@/lib/wishes";
 import { Go, MicButton, useSaying } from "./saying";
 import { Desk } from "./sketch";
+import { Logo } from "./logo";
 import { Glow } from "./glow";
 import { Growing, Step } from "./step";
 
@@ -114,7 +115,7 @@ export function Home({ progress, lang, own, live, asks, onPick, onSetup, onHow }
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
-        <p className="font-heading text-[1.375rem] leading-none font-medium tracking-[-0.035em]">Pencil and Brush</p>
+        <p className="flex items-center gap-2.5 font-heading text-[1.375rem] leading-none font-medium tracking-[-0.035em]"><Logo className="size-6" />Pencil and Brush</p>
         <Button variant="outline" className="h-11 border-transparent bg-card px-5 text-base float" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
       </header>
 

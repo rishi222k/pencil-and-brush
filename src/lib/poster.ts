@@ -1,5 +1,6 @@
 import { straighten } from "./paper";
 import { tidy } from "./caption";
+import { VOICES } from "@/components/logo";
 
 /** The picture they share, in pixels: upright, four by five, the shape every feed shows whole. */
 export const POSTER = { width: 1080, height: 1350 };
@@ -85,7 +86,7 @@ export async function paint(to: HTMLCanvasElement, page: HTMLCanvasElement, capt
   let y = top + h;
   if (text) { colour(look.ink, "#0a0a0a"); x.font = `500 ${text.size}px ${look.serif}`; y += 40; for (const line of text.lines) { x.fillText(line, middle, y + text.step * 0.76, WIDE); y += text.step; } y += 18; } else y += 26;
   colour(look.soft, "#636363"); x.font = `400 34px ${look.sans}`; x.fillText(small, middle, y + 32, WIDE);
-  x.textAlign = "left"; colour(look.ink, "#0a0a0a"); x.font = `500 36px ${look.serif}`; x.fillText("Pencil and Brush", EDGE, foot);
+  x.textAlign = "left"; colour(look.ink, "#0a0a0a"); x.font = `500 36px ${look.serif}`; x.save(); x.translate(EDGE, foot - 30); x.scale(36 / 64, 36 / 64); for (const d of VOICES) x.fill(new Path2D(d)); x.restore(); x.fillText("Pencil and Brush", EDGE + 50, foot);
   x.textAlign = "right"; colour(look.soft, "#636363"); x.font = `400 28px ${look.sans}`; x.fillText(ADDRESS, POSTER.width - EDGE, foot);
   if (to.width !== all.width) { to.width = all.width; to.height = all.height; }
   to.getContext("2d")!.drawImage(all, 0, 0); return true;
