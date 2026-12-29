@@ -27,8 +27,8 @@ describe("going on by itself", () => {
   });
   it("answers a question before it goes on, however long it takes to work out what they meant", () => {
     for (const [sure, meaning] of [[0.6, 400], [0.95, 1300], [0.95, 3000]]) for (const [steps, from] of [[2, 1], [3, 0]]) {
-      const r = run({ steps, from, sure, meaning, page: (_, n) => n === from ? there : {}, facts: [[3000, (s) => s.tell({ t: "changed" })], [9400, (_, ask) => ask("Can I make the shadow darker here")]], ms: 30_000 }), went = r.over || r.moves[0];
-      expect(r.heard).toContain("answer"); expect(went).toBeGreaterThan(9400 + 900 + 300 + meaning + 700 + 2500);
+      const r = run({ steps, from, sure, meaning, page: (_, n) => n === from ? there : {}, facts: [[3000, (s) => s.tell({ t: "changed" })], [7000, (_, ask) => ask("Can I make the shadow darker here")]], ms: 30_000 }), went = r.over || r.moves[0];
+      expect(r.heard).toContain("answer"); expect(went).toBeGreaterThan(7000 + 900 + 300 + meaning + 700 + 2500);
     }
   });
   it("still answers when they draw on before its first sound, and a tip nobody heard is not held against them", () => {

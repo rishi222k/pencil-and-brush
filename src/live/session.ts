@@ -1,4 +1,4 @@
-import { toTheStepBefore, unfinished } from "./back.ts";
+import { missing, toTheStepBefore, unfinished } from "./back.ts";
 import type { Coaching, Focus } from "./coaching.ts";
 import { begin, decide, RULES, type Act, type Clip, type Fact, type Mind, type Slip, type Wants } from "./decide.ts";
 import { differs, LINES, look, opening, PAGE, WAITS, way } from "./words.ts";
@@ -180,7 +180,9 @@ export class Session {
       this.parts.push(m.text); const all = this.parts.join(" ").slice(-400); this.parts = [all]; this.body.heard?.(all); this.body.send({ t: "judge", id: all, lesson: this.lesson.id, step: this.mind.step }); this.tell({ t: "words" }); }
     if (m.t === "trouble" && m.at === "judge") { this.forget(); this.parts = []; this.held = null; this.body.missed?.(); this.tell({ t: "words", lost: true }); }
     if (m.t === "judged") {
-      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (wants: Wants) => { this.wentBack = wants === "back" ? this.body.now() : -1e9; this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
+      if (m.id !== this.parts[0]) return; this.held = m; if (this.speaking) return; this.forget(); const go = (meant: Wants) => {
+        // Once we have said that the step is done, "my fourth finger is still left" takes it back. It is not a question.
+        const wants = missing(m.id) && (meant === "next" || meant === "wait" || this.mind.kind && meant !== "back") ? "undone" : meant; this.wentBack = wants === "back" ? this.body.now() : -1e9; this.parts = []; this.held = null; this.tell({ t: "meant", wants: (wants === "next" || wants === "back" || wants === "undone") && this.from !== this.mind.step ? "nothing" : wants, words: m.id, ...(m.follow && { follow: true }), ...(m.part !== undefined ? { part: m.part } : PENCIL.test(m.id) && { part: false }) }); }; // they pressed the button as well, so they have what they asked for
       const { mind } = this, early = m.wants === "wait" && mind.step > 0 && !mind.again && this.body.now() - mind.begunAt < JUST && unfinished(m.id);
       if (STAY.test(m.id.replace(/’/g, "'")) && mind.again && mind.step + 1 < mind.steps && this.body.now() - this.wentBack < UNDO) return go("next"); // we misheard them and went back, so this puts it right
       if (m.whole > 0.7 && m.sure > 0.7) return go(early ? "back" : m.wants as Wants);
