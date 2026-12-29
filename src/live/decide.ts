@@ -164,6 +164,8 @@ function backward(m: Mind): [Mind, Act[]] {
 /** All of it is on the page, we said the one thing we had to say about it, and they left it like that. Then it is done. How dark is dark enough is theirs to say, and nobody should be held back by a photo. A part that is not drawn yet is another matter. */
 function heeded(m: Mind, g: Glance) {
   const left = g.off ?? g.need ?? "shading"; if (g.view !== "clear" || g.done < (m.loose.includes(m.step) ? 0.1 : 0.5) || left.startsWith("add")) return false;
+  // Earlier steps can already look half shaded. Hearing a reminder is not evidence of a new stroke.
+  if (m.changedAt === null && (m.undoneAt !== null || m.step > 0 && !g.there)) return false;
   // Half a circle that nobody has touched since is not done, and "that looks good" would not be true. If they add to it, they get time, and a new look.
   if (!g.off && !m.loose.includes(m.step) && m.advisedAt >= 0 && (m.changedAt === null || m.changedAt < m.advisedAt || m.now - m.changedAt < RULES.attempt || g.at < m.changedAt)) return false;
   return m.told.includes(left) || (!!g.off && SPOTS.some((x) => m.told.includes(x)));

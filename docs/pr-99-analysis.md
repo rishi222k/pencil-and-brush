@@ -12,6 +12,14 @@ The highest risk is premature praise. Two models looking at the same photo can a
 * A separate stress test rendered the current and previous stages of all 62 steps in 13 lessons with the lab photo generator, at 40% drawing scale and 960 pixels. Using the live parts check and second opinion, 59 of 62 completed steps passed and 60 of 62 previous stages were rejected. Both models accepted untouched Feather 4 and Shell 6. A 1280-pixel repeat of the five problematic pairs recovered Eye 7, which already uses that resolution on a fast connection. Heads 5 and Hand 3 still missed. Both false positives persisted. These are individual photo outcomes. The lesson also checks for progress before advancing.
 * These samples differ from the original PR's. They cannot establish a change in overall accuracy, a device latency improvement or a guarantee against future model errors.
 
+### What happened when the same answers were repeated
+
+I replayed the recorded completion, hand, progress, need and confirmation fields through `begin` and `decide` for each step separately. Each run allowed 70 seconds, with 50 ms ticks, 1.8 seconds for speech and the recorded photo response time. The three scenarios held the previous page still, kept a hand over the drawing while reporting a confident completion, or simulated drawing from second 3 to second 10 followed by a settled change at 10.2 seconds. Eye 7 used the existing high-resolution capture. This isolates progression. It omits free-form coaching, real camera jitter, network contention and carry-over between steps.
+
+The first replay exposed a separate bug. Untouched Ball 3 and Pear 4 each returned half done with a request for more shading. After one reminder, the lesson could treat silence as acceptance and move on. The regression test in [vision.test.ts](../tests/vision.test.ts) failed before the fix. On a later step the app now requires evidence of work before it can accept an incomplete result after advice.
+
+On replay after the fix, **none of the 62 untouched steps or 62 covered steps received praise or advanced**. Of the 62 drawing runs, 60 advanced automatically. Heads 5 and Hand 3 offered Next and advanced when it was pressed. None advanced before the simulated drawing finished. These are state-machine results, not 186 independent live sessions.
+
 ## Findings and changes
 
 | User experience | Finding and follow-up |
