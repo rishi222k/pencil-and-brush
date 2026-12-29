@@ -21,11 +21,7 @@ export function boxOf(grey: (x: number, y: number) => number, w: number, h: numb
   for (let i = 0; i < n; i++) { const all: number[] = []; for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) all.push(grey((i % cols) * C + x, ((i / cols) | 0) * C + y)); all.sort((a, b) => a - b); light[i] = all[(C * C * 0.7) | 0]; deep[i] = all[(C * C * 0.03) | 0]; }
   // A hand, a shadow or the table is dark all over. Paper is among the lightest things there are.
   const paper = [...light].sort((a, b) => a - b)[(n * 0.85) | 0], bare = (i: number) => light[i] > paper * 0.72; if (paper < 90) return null;
-  // A one-pixel stroke can be only 5% darker than its tile after resizing.
-  // Lower the threshold only above the noise measured on this sheet.
-  const noise = [...light.keys()].filter(bare).map(i => 1 - deep[i] / light[i]).sort((a,b) => a - b);
-  const contrast = Math.max(0.045, Math.min(0.09, noise[Math.floor(noise.length * 0.6)] * 2.5));
-  const lines = new Uint8Array(n); for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const i = r * cols + c; if (1 - deep[i] / light[i] > contrast && [-1, 0, 1].every((v) => [-1, 0, 1].every((u) => bare(i + v * cols + u)))) lines[i] = 1; }
+  const lines = new Uint8Array(n); for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const i = r * cols + c; if (1 - deep[i] / light[i] > 0.09 && [-1, 0, 1].every((v) => [-1, 0, 1].every((u) => bare(i + v * cols + u)))) lines[i] = 1; }
   // Squares with lines that lie together belong together. A drawing may have several groups, such as rows of strokes. A speck is none.
   const seen = new Uint8Array(n), groups: number[][] = [];
   for (let i = 0; i < n; i++) if (lines[i] && !seen[i]) {
@@ -34,7 +30,7 @@ export function boxOf(grey: (x: number, y: number) => number, w: number, h: numb
     groups.push(group);
   }
   const most = Math.max(0, ...groups.map((g) => g.length)); if (most < 8) return null;
-  const all = groups.filter((g) => g.length >= 3).flat(), xs = all.map((i) => i % cols), ys = all.map((i) => (i / cols) | 0);
+  const all = groups.filter((g) => g.length >= Math.max(3, most * 0.06)).flat(), xs = all.map((i) => i % cols), ys = all.map((i) => (i / cols) | 0);
   const l = Math.min(...xs), r = Math.max(...xs) + 1, t = Math.min(...ys), b = Math.max(...ys) + 1, pad = Math.max(2.5, 0.15 * Math.max(r - l, b - t)); // a faint line may reach further than what was found
   const box = { left: Math.max(0, (l - pad) * C), top: Math.max(0, (t - pad) * C), right: Math.min(w, (r + pad) * C), bottom: Math.min(h, (b + pad) * C) };
   const table = beyond(bare, cols, rows);
