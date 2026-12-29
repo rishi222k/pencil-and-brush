@@ -1,0 +1,72 @@
+# Box, with the timing change (4facaea)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.59 screen {"is":["-","/",null]}
+   0.69 screen {"is":["-","/","What do you want to draw today?"]}
+   2.30 screen {"is":["-","/","Show me your page"]}
+   2.76 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.82 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.84 screen {"is":["page","camera","1","true","Turn your paper sideways for this one, and use most of the page.","","false",false]}
+   7.14 screen {"is":["step","camera","1","true","Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.","","false",false]}
+   7.14 screen {"is":["step","drawing","1","true","Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.","","false",false]}
+   8.10 api check {"step":0,"took":1254,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Once the plus is there, join its four ends. That's the top o"}}
+  11.49 api check {"step":0,"notice":true,"took":2153,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Once the plus is there, join its four ends. That's the top o","remark":null}}
+  14.04 api check {"step":0,"took":800,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"The outline of your box is done."}}
+  14.55 DRAWN {"step":1}
+  15.73 screen {"is":["drawing","drawing","1","false","Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.","","false",false]}
+  16.14 api check {"step":0,"took":1002,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The outline of your box is done.","sure":true}}
+  16.68 app > tell {"id":"6","lesson":"box","step":0,"note":"The outline of your box is done.","plain":true}
+  16.73 screen {"is":["drawing","drawing","1","false","Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.","","true",false]}
+  16.83 screen {"is":["page","drawing","1","true","The outline of your box is done.","","true",false]}
+  16.83 screen {"is":["page","camera","1","true","The outline of your box is done.","","true",false]}
+  17.02 app < spoken {"id":"6"}
+  19.08 screen {"is":["drawing","camera","1","false","The outline of your box is done.","","true",false]}
+  19.08 screen {"is":["drawing","drawing","1","false","The outline of your box is done.","","true",false]}
+  19.33 screen {"is":["drawing","drawing","2","false","Rub out the plus. The light comes from the upper left. Leave the top white. Shade the left side light grey.","","false",false]}
+  19.33 screen {"is":["step","drawing","2","true","Rub out the plus. The light comes from the upper left. Leave the top white. Shade the left side light grey.","","false",false]}
+  19.35 MOVED ON {"step":1,"by":4.8}
+  19.93 api check {"step":1,"took":384,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Put a light grey on the left side. Leave the top white."}}
+  24.04 api check {"step":1,"notice":true,"took":2000,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Put a light grey on the left side. Leave the top white.","remark":null}}
+  26.16 api check {"step":1,"took":514,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"The light side is done."}}
+  26.73 DRAWN {"step":2}
+  27.33 screen {"is":["drawing","drawing","2","false","Rub out the plus. The light comes from the upper left. Leave the top white. Shade the left side light grey.","","false",false]}
+  27.75 api check {"step":1,"took":610,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The light side is done.","sure":true}}
+  28.23 app > tell {"id":"12","lesson":"box","step":1,"note":"The light side is done.","plain":true}
+  28.28 screen {"is":["drawing","drawing","2","false","Rub out the plus. The light comes from the upper left. Leave the top white. Shade the left side light grey.","","true",false]}
+  28.36 screen {"is":["page","drawing","2","true","The light side is done.","","true",false]}
+  28.36 screen {"is":["page","camera","2","true","The light side is done.","","true",false]}
+  28.55 app < spoken {"id":"12"}
+  30.53 screen {"is":["drawing","camera","2","false","The light side is done.","","true",false]}
+  30.53 screen {"is":["drawing","drawing","2","false","The light side is done.","","true",false]}
+  30.83 screen {"is":["drawing","drawing","3","false","Now shade the right side, much darker. Keep the edge between the two sides sharp.","","false",false]}
+  30.83 screen {"is":["step","drawing","3","true","Now shade the right side, much darker. Keep the edge between the two sides sharp.","","false",false]}
+  30.86 MOVED ON {"step":2,"by":4.1}
+  31.47 api check {"step":2,"took":437,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Now shade the right side, a lot darker than the left."}}
+  36.83 screen {"is":["drawing","drawing","3","false","Now shade the right side, much darker. Keep the edge between the two sides sharp.","","false",false]}
+  37.18 api check {"step":2,"took":636,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"The dark side is done. The box looks solid now."}}
+  38.17 api check {"step":2,"took":535,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"The dark side is done. The box looks solid now."}}
+  38.24 DRAWN {"step":3}
+  39.29 app > tell {"id":"18","lesson":"box","step":2,"note":"The dark side is done. The box looks solid now.","plain":true}
+  39.29 api check {"step":2,"took":505,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The dark side is done. The box looks solid now.","sure":true}}
+  39.33 screen {"is":["drawing","drawing","3","false","Now shade the right side, much darker. Keep the edge between the two sides sharp.","","true",false]}
+  39.44 screen {"is":["page","drawing","3","true","The dark side is done. The box looks solid now.","","true",false]}
+  39.44 screen {"is":["page","camera","3","true","The dark side is done. The box looks solid now.","","true",false]}
+  39.81 app < spoken {"id":"18"}
+  43.73 screen {"is":["drawing","camera","3","false","The dark side is done. The box looks solid now.","","true",false]}
+  43.73 screen {"is":["drawing","drawing","3","false","The dark side is done. The box looks solid now.","","true",false]}
+  44.03 screen {"is":["drawing","drawing","4","false","Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.","","false",false]}
+  44.03 screen {"is":["step","drawing","4","true","Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.","","false",false]}
+  44.05 MOVED ON {"step":3,"by":5.8}
+  44.67 api check {"step":3,"took":433,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start the shadow at the bottom corner on the right. Draw it "}}
+  50.28 screen {"is":["drawing","drawing","4","false","Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.","","false",false]}
+  51.44 DRAWN {"step":4}
+  54.09 app > tell {"id":"22","lesson":"box","step":3,"note":"The shadow is done. The box sits on the table now.","plain":true}
+  54.09 api check {"step":3,"took":1150,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The shadow is done. The box sits on the table now.","sure":true}}
+  54.13 screen {"is":["drawing","drawing","4","false","Last step. Draw the shadow on the table, on the right. Make it darkest next to the box.","","true",false]}
+  54.24 screen {"is":["page","drawing","4","true","The shadow is done. The box sits on the table now.","","true",false]}
+  54.24 screen {"is":["page","camera","4","true","The shadow is done. The box sits on the table now.","","true",false]}
+  54.59 app < spoken {"id":"22"}
+  58.08 screen {"is":["drawing","camera","4","false","The shadow is done. The box sits on the table now.","","true",false]}
+  58.08 screen {"is":["drawing","drawing","4","false","The shadow is done. The box sits on the table now.","","true",false]}
+  58.36 screen {"is":["-","/","Box"]}
+  58.40 MOVED ON {"step":4,"by":6.9}
+  59.51 api after {"took":1147,"back":{"back":{"good":["The box shows its top and two sides.","Three clear shades, so it's easy to see where the light is.","The shadow touches the box, so it sits on the table.","Your shading stops neatly at the edges."],"next":["Next time, try a tall box, with the same light."],"match":90},"said":{"g

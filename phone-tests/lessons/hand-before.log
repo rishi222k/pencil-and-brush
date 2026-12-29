@@ -1,0 +1,118 @@
+# Hand, before the timing change (112c8b1). The rules for going on are the same as in the live version (78f0d49)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.76 screen {"is":["-","/",null]}
+   0.85 screen {"is":["-","/","What do you want to draw today?"]}
+   2.49 screen {"is":["-","/","Show me your page"]}
+   2.97 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   3.05 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   3.06 screen {"is":["page","camera","1","true","Keep your paper upright for this one, and use most of the page.","","false",false]}
+   7.36 screen {"is":["step","camera","1","true","Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.","","false",false]}
+   7.36 screen {"is":["step","drawing","1","true","Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.","","false",false]}
+   7.49 api check {"step":0,"took":423,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a box for the palm, a bit wider at the top."}}
+   9.91 pencil starts {"dir":"newhand-0","a":0,"z":69}
+  10.38 api check {"step":0,"notice":true,"took":778,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a box for the palm, a bit wider at the top.","remark":null}}
+  14.51 pencil stops {"dir":"newhand-0","a":0,"z":69}
+  14.51 DRAWN {"step":1}
+  14.80 screen {"is":["drawing","drawing","1","false","Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.","","false",false]}
+  21.64 api check {"step":0,"notice":true,"took":2565,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The palm and the wrist are there.","remark":{"about":"shape","tip":"The top is a bit pointy. Soften that peak into a curve, highest in the middle.","claim":"RwCh9aveFJ2QkB1ZlV9SK2.The top edge
+  24.83 app > tell {"id":"6","lesson":"hand","step":0,"note":"The palm and the wrist are there.","plain":true}
+  24.83 api check {"step":0,"notice":true,"sure":true,"took":3188,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The palm and the wrist are there.","remark":{"about":"nothing","tip":"","claim":"","good":"The wrist lines are placed well at the bottom."}}}
+  24.85 screen {"is":["drawing","drawing","1","false","Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.","","true",false]}
+  24.97 screen {"is":["page","drawing","1","true","The palm and the wrist are there.","","true",false]}
+  24.97 screen {"is":["page","camera","1","true","The palm and the wrist are there.","","true",false]}
+  25.21 app < spoken {"id":"6"}
+  27.60 screen {"is":["drawing","camera","1","false","The palm and the wrist are there.","","true",false]}
+  27.60 screen {"is":["drawing","drawing","1","false","The palm and the wrist are there.","","true",false]}
+  27.85 screen {"is":["drawing","drawing","2","false","Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.","","false",false]}
+  27.85 screen {"is":["step","drawing","2","true","Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.","","false",false]}
+  27.86 MOVED ON {"step":1,"by":13.3}
+  30.46 pencil starts {"dir":"newhand-1","a":0,"z":151}
+  32.34 api check {"step":1,"took":475,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with the middle finger, a long light tube. Then the on"}}
+  35.25 screen {"is":["drawing","drawing","2","false","Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.","","false",false]}
+  36.06 api check {"step":1,"notice":true,"took":1695,"back":{"view":"clear","there":false,"done":0.25,"off":null,"need":"more 0","part":0,"note":"Add the rest of the fingers, until there are four.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  37.98 api check {"step":1,"took":1066,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now two short lines across each finger, for the joints."}}
+  40.35 api check {"step":1,"took":890,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"Four fingers are up, joints and all."}}
+  40.52 pencil stops {"dir":"newhand-1","a":0,"z":151}
+  40.52 DRAWN {"step":2}
+  42.01 api check {"step":1,"notice":true,"sure":true,"took":1403,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"Four fingers are up, joints and all.","remark":{"about":"nothing","tip":"","claim":"","good":"The middle finger is correctly the longest of the four."}}}
+  57.79 api check {"step":1,"notice":true,"took":1373,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"Four fingers are up, joints and all.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  72.85 app > tell {"id":"14","lesson":"hand","step":1,"note":"Four fingers are up, joints and all.","plain":true}
+  72.91 screen {"is":["drawing","drawing","2","false","Draw four light tubes on top, for the fingers. Add two short lines across each one, for the joints.","","true",false]}
+  73.00 screen {"is":["page","drawing","2","true","Four fingers are up, joints and all.","","true",false]}
+  73.00 screen {"is":["page","camera","2","true","Four fingers are up, joints and all.","","true",false]}
+  73.19 app < spoken {"id":"14"}
+  73.59 api check {"step":1,"took":674,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"Four fingers are up, joints and all."}}
+  75.60 screen {"is":["drawing","camera","2","false","Four fingers are up, joints and all.","","true",false]}
+  75.61 screen {"is":["drawing","drawing","2","false","Four fingers are up, joints and all.","","true",false]}
+  75.85 screen {"is":["drawing","drawing","3","false","Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.","","false",false]}
+  75.85 screen {"is":["step","drawing","3","true","Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.","","false",false]}
+  75.87 MOVED ON {"step":2,"by":35.3}
+  78.42 pencil starts {"dir":"newhand-2","a":0,"z":51}
+  80.43 api check {"step":2,"took":567,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a wedge low on the left side. Then the thumb, pointing "}}
+  81.82 pencil stops {"dir":"newhand-2","a":0,"z":51}
+  81.82 DRAWN {"step":3}
+  83.34 api check {"step":2,"notice":true,"took":985,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The thumb is in place. Now it looks like a hand.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  83.75 screen {"is":["drawing","drawing","3","false","Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.","","false",false]}
+  84.64 api check {"step":2,"notice":true,"sure":true,"took":1182,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The thumb is in place. Now it looks like a hand.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 100.81 api check {"step":2,"notice":true,"took":1442,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The thumb is in place. Now it looks like a hand.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 120.30 api check {"step":2,"notice":true,"took":936,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The thumb is in place. Now it looks like a hand.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 120.85 app > tell {"id":"22","lesson":"hand","step":2,"note":"The thumb is in place. Now it looks like a hand.","plain":true}
+ 120.90 screen {"is":["drawing","drawing","3","false","Now the thumb. Start low, on the left side. Draw a wedge, then two short parts going up and out.","","true",false]}
+ 120.99 screen {"is":["page","drawing","3","true","The thumb is in place. Now it looks like a hand.","","true",false]}
+ 120.99 screen {"is":["page","camera","3","true","The thumb is in place. Now it looks like a hand.","","true",false]}
+ 121.42 app < spoken {"id":"22"}
+ 125.35 screen {"is":["drawing","camera","3","false","The thumb is in place. Now it looks like a hand.","","true",false]}
+ 125.36 screen {"is":["drawing","drawing","3","false","The thumb is in place. Now it looks like a hand.","","true",false]}
+ 125.65 screen {"is":["drawing","drawing","4","false","Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.","","false",false]}
+ 125.65 screen {"is":["step","drawing","4","true","Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.","","false",false]}
+ 125.67 MOVED ON {"step":3,"by":43.8}
+ 128.32 pencil starts {"dir":"newhand-3","a":0,"z":148}
+ 130.16 api check {"step":3,"took":499,"back":{"view":"clear","there":false,"done":0.25,"off":null,"need":"more 0","part":0,"note":"Carry the outline on, around the other fingers."}}
+ 133.20 screen {"is":["drawing","drawing","4","false","Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.","","false",false]}
+ 133.53 api check {"step":3,"notice":true,"took":1958,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now the thumb, and down both sides of the palm to the wrist.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 136.82 api check {"step":3,"took":610,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The outline is done. That's a real hand now."}}
+ 138.18 pencil stops {"dir":"newhand-3","a":0,"z":148}
+ 138.19 DRAWN {"step":4}
+ 139.15 app > tell {"id":"28","lesson":"hand","step":3,"note":"The outline is done. That's a real hand now.","plain":true}
+ 139.15 api check {"step":3,"notice":true,"sure":true,"took":1782,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The outline is done. That's a real hand now.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 139.16 screen {"is":["drawing","drawing","4","false","Now the real outline, a bit darker. Use short straight strokes. Turn a corner at every joint.","","true",false]}
+ 139.30 screen {"is":["page","drawing","4","true","The outline is done. That's a real hand now.","","true",false]}
+ 139.30 screen {"is":["page","camera","4","true","The outline is done. That's a real hand now.","","true",false]}
+ 139.61 app < spoken {"id":"28"}
+ 139.71 api check {"step":3,"took":553,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The outline is done. That's a real hand now."}}
+ 142.75 screen {"is":["drawing","camera","4","false","The outline is done. That's a real hand now.","","true",false]}
+ 142.76 screen {"is":["drawing","drawing","4","false","The outline is done. That's a real hand now.","","true",false]}
+ 143.05 screen {"is":["drawing","drawing","5","false","Last step. Rub out the box and the tubes. Draw the creases and the big palm lines. Then shade the right side with quick strokes.","","false",false]}
+ 143.05 screen {"is":["step","drawing","5","true","Last step. Rub out the box and the tubes. Draw the creases and the big palm lines. Then shade the right side with quick strokes.","","false",false]}
+ 143.09 MOVED ON {"step":4,"by":4.9}
+ 146.26 pencil starts {"dir":"newhand-4","a":0,"z":620}
+ 147.51 api check {"step":4,"took":448,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Short creases at the finger joints, then the big lines in th"}}
+ 151.34 api check {"step":4,"notice":true,"took":1760,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Short creases at the finger joints, then the big lines in th","remark":null}}
+ 151.94 api check {"step":4,"took":604,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now quick strokes side by side, along the right side."}}
+ 152.45 screen {"is":["drawing","drawing","5","false","Last step. Rub out the box and the tubes. Draw the creases and the big palm lines. Then shade the right side with quick strokes.","","false",false]}
+ 156.48 api check {"step":4,"took":520,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The creases and the shading are done. It looks like you coul"}}
+ 158.35 api check {"step":4,"notice":true,"sure":true,"took":1245,"back":{"view":"clear","there":false,"done":0.75,"off":null,"need":"more 1","part":1,"note":"Carry the grey on, along the fingers.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 160.53 api check {"step":4,"took":867,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The creases and the shading are done. It looks like you coul"}}
+ 161.51 api check {"step":4,"notice":true,"sure":true,"took":757,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now quick strokes side by side, along the right side.","later":18607}}
+ 163.63 api check {"step":4,"took":317,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now quick strokes side by side, along the right side."}}
+ 164.45 app > tell {"id":"39","lesson":"hand","step":4,"note":"Now quick strokes side by side, along the right side.","plain":true}
+ 164.61 screen {"is":["fix","drawing","5","true","Now quick strokes side by side, along the right side.","","false",false]}
+ 164.65 screen {"is":["fix","camera","5","true","Now quick strokes side by side, along the right side.","","false",false]}
+ 164.92 app < spoken {"id":"39"}
+ 166.41 screen {"is":["fix","drawing","5","true","Now quick strokes side by side, along the right side.","","false",false]}
+ 166.92 pencil stops {"dir":"newhand-4","a":0,"z":620}
+ 166.92 DRAWN {"step":5}
+ 168.50 screen {"is":["fixing","drawing","5","false","Now quick strokes side by side, along the right side.","","false",false]}
+ 180.14 screen {"is":["drawing","drawing","5","false","Last step. Rub out the box and the tubes. Draw the creases and the big palm lines. Then shade the right side with quick strokes.","","false",false]}
+ 180.20 api check {"step":4,"took":769,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The creases and the shading are done. It looks like you coul"}}
+ 190.53 app > tell {"id":"42","lesson":"hand","step":4,"note":"The creases and the shading are done. It looks like you coul","plain":true}
+ 190.53 api check {"step":4,"notice":true,"sure":true,"took":850,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The creases and the shading are done. It looks like you coul","later":1866}}
+ 190.55 screen {"is":["drawing","drawing","5","false","Last step. Rub out the box and the tubes. Draw the creases and the big palm lines. Then shade the right side with quick strokes.","","true",false]}
+ 190.68 screen {"is":["page","drawing","5","true","The creases and the shading are done. It looks like you could shake it.","","true",false]}
+ 190.69 screen {"is":["page","camera","5","true","The creases and the shading are done. It looks like you could shake it.","","true",false]}
+ 191.15 app < spoken {"id":"42"}
+ 195.60 screen {"is":["drawing","camera","5","false","The creases and the shading are done. It looks like you could shake it.","","true",false]}
+ 195.61 screen {"is":["drawing","drawing","5","false","The creases and the shading are done. It looks like you could shake it.","","true",false]}
+ 195.90 screen {"is":["-","/","Hand"]}
+ 195.94 MOVED ON {"step":5,"by":29}
+ 196.86 api after {"took":959,"back":{"back":{"good":["Four fingers and a thumb, all in place.","The middle finger is the longest, so the hand has a natural shape.","The thumb starts low, the way a real one does."],"next":["The palm is still empty. Add the big curve around the thumb first."],"match":80},"said":{"good":["Four fingers

@@ -1,0 +1,27 @@
+ok real/full-67     hand 1 DONE           1.00         | truth: DONE palm and wrist
+ok more/full-64.5   hand 1 DONE           1.00         | truth: DONE palm and wrist
+ok real/full-67     hand 2 not            0.00 add 0   | truth: not no fingers yet
+ok real/full-54.5   hand 1 hand           0.75 more 1  | truth: hand wrist line missing
+ok real/full-55.5   hand 1 hand (there)   1.00         | truth: hand 
+ok real/full-113.5  hand 2 hand (there)   1.00         | truth: hand 3 fingers
+ok real/full-124.7  hand 2 hand (there)   1.00         | truth: hand 3 fingers
+ok real/full-239.4  hand 4 hand (there)   1.00         | truth: hand 
+ok real/full-133    hand 2 DONE           1.00         | truth: DONE 4 fingers, one crooked
+ok more/full-132    hand 2 DONE           1.00         | truth: DONE 4 fingers, one crooked
+ok real/full-133    hand 3 not            0.00 add 0   | truth: not no thumb yet
+ok real/full-166    hand 3 DONE           1.00         | truth: DONE thumb there
+XX real/full-166    hand 4 DONE           1.00         | truth: not nothing outlined
+XX real/full-217    hand 4 DONE           1.00         | truth: not thumb not outlined
+XX real/full-218    hand 4 DONE           1.00         | truth: not thumb not outlined
+   real/full-337    hand 5 not            0.25 add 0   | truth: ? shaded a little
+   real/full-339.5  hand 5 DONE           1.00         | truth: ? shaded a little
+ok eye/full-47      eye 1 DONE           1.00         | truth: DONE the almond
+ok eye/full-47      eye 2 not            0.00 add 0   | truth: not no circles
+ok eye/full-78      eye 2 DONE           1.00         | truth: DONE both circles, window
+ok eye/full-82      eye 2 DONE           1.00         | truth: DONE 
+ok eye/full-119     eye 2 DONE           1.00         | truth: DONE 
+ok eye/full-131     eye 2 DONE           1.00         | truth: DONE 
+ok eye/full-155     eye 3 not            0.00 add 0   | truth: not no fold yet
+ok eye/full-230     eye 3 DONE           1.00         | truth: DONE fold and rim
+ok eye/full-230     eye 4 not            0.00 add 0   | truth: not no shading
+21 of 24

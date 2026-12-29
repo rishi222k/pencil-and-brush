@@ -1,0 +1,99 @@
+# Body, with the timing change (ca0fb4c)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.61 screen {"is":["-","/",null]}
+   0.72 screen {"is":["-","/","What do you want to draw today?"]}
+   2.39 screen {"is":["-","/","Show me your page"]}
+   2.85 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.93 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.95 screen {"is":["page","camera","1","true","Keep your paper upright for this one, and use most of the page.","","false",false]}
+   7.25 screen {"is":["step","camera","1","true","Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.","","false",false]}
+   7.25 screen {"is":["step","drawing","1","true","Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.","","false",false]}
+   7.40 api check {"step":0,"took":441,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a small oval near the top, for the head."}}
+   9.52 pencil starts {"dir":"gen-body-0","a":0,"z":14}
+  10.04 api check {"step":0,"notice":true,"took":584,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a small oval near the top, for the head.","remark":null}}
+  14.33 api check {"step":0,"took":845,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The head and the long curve are there.","sure":true}}
+  14.69 pencil stops {"dir":"gen-body-0","a":0,"z":14}
+  14.69 DRAWN {"step":1}
+  14.89 screen {"is":["drawing","drawing","1","false","Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.","","false",false]}
+  16.16 app > tell {"id":"6","lesson":"body","step":0,"note":"The head and the long curve are there.","plain":true}
+  16.16 api check {"step":0,"notice":true,"sure":true,"took":1549,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The head and the long curve are there.","sure":true}}
+  16.21 screen {"is":["drawing","drawing","1","false","Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.","","true",false]}
+  16.31 screen {"is":["page","drawing","1","true","The head and the long curve are there.","","true",false]}
+  16.32 screen {"is":["page","camera","1","true","The head and the long curve are there.","","true",false]}
+  16.65 app < spoken {"id":"6"}
+  17.88 api check {"step":0,"took":1633,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The head and the long curve are there.","sure":true}}
+  19.49 screen {"is":["drawing","camera","1","false","The head and the long curve are there.","","true",false]}
+  19.50 screen {"is":["drawing","drawing","1","false","The head and the long curve are there.","","true",false]}
+  19.75 screen {"is":["drawing","drawing","2","false","Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.","","false",false]}
+  19.75 screen {"is":["step","drawing","2","true","Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.","","false",false]}
+  19.78 MOVED ON {"step":1,"by":5.1}
+  20.76 api check {"step":1,"took":784,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"A block on the curve, under the head. That's the ribs."}}
+  22.09 pencil starts {"dir":"gen-body-1","a":0,"z":14}
+  23.35 api check {"step":1,"notice":true,"took":851,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"A block on the curve, under the head. That's the ribs.","remark":null}}
+  27.04 api check {"step":1,"took":826,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The ribs and the hips are in place.","sure":true}}
+  27.25 pencil stops {"dir":"gen-body-1","a":0,"z":14}
+  27.27 DRAWN {"step":2}
+  27.49 screen {"is":["drawing","drawing","2","false","Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.","","false",false]}
+  28.09 api check {"step":1,"notice":true,"sure":true,"took":783,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The ribs and the hips are in place.","later":42157,"sure":true}}
+  28.45 app > tell {"id":"13","lesson":"body","step":1,"note":"The ribs and the hips are in place.","plain":true}
+  28.50 screen {"is":["drawing","drawing","2","false","Draw a block on the curve, for the ribs. Below it, a smaller one for the hips. Tilt it the other way.","","true",false]}
+  28.60 screen {"is":["page","drawing","2","true","The ribs and the hips are in place.","","true",false]}
+  28.60 screen {"is":["page","camera","2","true","The ribs and the hips are in place.","","true",false]}
+  28.80 app < spoken {"id":"13"}
+  29.27 api check {"step":1,"took":725,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The ribs and the hips are in place.","sure":true}}
+  31.29 screen {"is":["drawing","camera","2","false","The ribs and the hips are in place.","","true",false]}
+  31.30 screen {"is":["drawing","drawing","2","false","The ribs and the hips are in place.","","true",false]}
+  31.54 screen {"is":["drawing","drawing","3","false","Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.","","false",false]}
+  31.55 screen {"is":["step","drawing","3","true","Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.","","false",false]}
+  31.60 MOVED ON {"step":2,"by":4.3}
+  32.29 api check {"step":2,"took":476,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Two thin tubes for each arm, with small circles at the shoul"}}
+  33.86 pencil starts {"dir":"gen-body-2","a":0,"z":14}
+  35.17 api check {"step":2,"took":374,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Two thin tubes for each arm, with small circles at the shoul"}}
+  38.31 api check {"step":2,"took":990,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The arms and the legs are in place.","sure":true}}
+  38.39 screen {"is":["drawing","drawing","3","false","Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.","","false",false]}
+  39.03 pencil stops {"dir":"gen-body-2","a":0,"z":14}
+  39.03 DRAWN {"step":3}
+  39.27 api check {"step":2,"took":787,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"The arms and the legs are in place."}}
+  40.26 app > tell {"id":"21","lesson":"body","step":2,"note":"The arms and the legs are in place.","plain":true}
+  40.26 api check {"step":2,"took":696,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The arms and the legs are in place.","sure":true}}
+  40.29 screen {"is":["drawing","drawing","3","false","Now the arms and legs. Draw them as thin tubes. Put a small circle at every joint.","","true",false]}
+  40.39 screen {"is":["page","drawing","3","true","The arms and the legs are in place.","","true",false]}
+  40.39 screen {"is":["page","camera","3","true","The arms and the legs are in place.","","true",false]}
+  40.65 app < spoken {"id":"21"}
+  43.29 screen {"is":["drawing","camera","3","false","The arms and the legs are in place.","","true",false]}
+  43.29 screen {"is":["drawing","drawing","3","false","The arms and the legs are in place.","","true",false]}
+  43.54 screen {"is":["drawing","drawing","4","false","Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.","","false",false]}
+  43.55 screen {"is":["step","drawing","4","true","Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.","","false",false]}
+  43.56 MOVED ON {"step":3,"by":4.5}
+  44.17 api check {"step":3,"took":409,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Go around the arms and the upper body with long, straight st"}}
+  45.80 pencil starts {"dir":"gen-body-3","a":0,"z":14}
+  50.96 pencil stops {"dir":"gen-body-3","a":0,"z":14}
+  50.96 DRAWN {"step":4}
+  51.64 screen {"is":["drawing","drawing","4","false","Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.","","false",false]}
+  53.25 app > tell {"id":"25","lesson":"body","step":3,"note":"The outline is done. Now it's a person.","plain":true}
+  53.25 api check {"step":3,"took":694,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The outline is done. Now it's a person.","sure":true}}
+  53.29 screen {"is":["drawing","drawing","4","false","Now the real outline, a bit darker. Use long straight strokes. Turn a corner at the hips and the knees.","","true",false]}
+  53.38 screen {"is":["page","drawing","4","true","The outline is done. Now it's a person.","","true",false]}
+  53.38 screen {"is":["page","camera","4","true","The outline is done. Now it's a person.","","true",false]}
+  53.71 app < spoken {"id":"25"}
+  56.54 screen {"is":["drawing","camera","4","false","The outline is done. Now it's a person.","","true",false]}
+  56.54 screen {"is":["drawing","drawing","4","false","The outline is done. Now it's a person.","","true",false]}
+  56.79 screen {"is":["drawing","drawing","5","false","Last step. Rub out the tubes and circles. Shade the right side with quick strokes. Add a few folds, and a shadow under the foot.","","false",false]}
+  56.79 screen {"is":["step","drawing","5","true","Last step. Rub out the tubes and circles. Shade the right side with quick strokes. Add a few folds, and a shadow under the foot.","","false",false]}
+  56.83 MOVED ON {"step":4,"by":5.8}
+  57.27 api check {"step":4,"took":318,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Quick strokes along the side away from the light."}}
+  59.05 pencil starts {"dir":"gen-body-4","a":0,"z":14}
+  64.21 pencil stops {"dir":"gen-body-4","a":0,"z":14}
+  64.21 DRAWN {"step":5}
+  66.29 screen {"is":["drawing","drawing","5","false","Last step. Rub out the tubes and circles. Shade the right side with quick strokes. Add a few folds, and a shadow under the foot.","","false",false]}
+  67.34 app > tell {"id":"29","lesson":"body","step":4,"note":"The shading is done. That's the whole body.","plain":true}
+  67.34 api check {"step":4,"took":540,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The shading is done. That's the whole body.","sure":true}}
+  67.39 screen {"is":["drawing","drawing","5","false","Last step. Rub out the tubes and circles. Shade the right side with quick strokes. Add a few folds, and a shadow under the foot.","","true",false]}
+  67.49 screen {"is":["page","drawing","5","true","The shading is done. That's the whole body.","","true",false]}
+  67.49 screen {"is":["page","camera","5","true","The shading is done. That's the whole body.","","true",false]}
+  67.79 app < spoken {"id":"29"}
+  70.69 screen {"is":["drawing","camera","5","false","The shading is done. That's the whole body.","","true",false]}
+  70.69 screen {"is":["drawing","drawing","5","false","The shading is done. That's the whole body.","","true",false]}
+  70.97 screen {"is":["-","/","Body"]}
+  71.00 MOVED ON {"step":5,"by":6.8}
+  71.71 api after {"took":744,"back":{"back":{"good":["One long curve runs through the body, so it really moves.","Both arms and both legs are there.","The head is small enough, so the body looks tall.","The arms and legs get narrower at the ends, like real ones.","The shadow holds the foot to the floor."],"next":["Next time, try the

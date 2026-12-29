@@ -1,0 +1,133 @@
+# Eye, before the timing change (112c8b1)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.60 screen {"is":["-","/",null]}
+   0.70 screen {"is":["-","/","What do you want to draw today?"]}
+   2.32 screen {"is":["-","/","Show me your page"]}
+   2.78 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.87 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.89 screen {"is":["page","camera","1","true","Turn your paper sideways for this one, and use most of the page.","","false",false]}
+   7.18 screen {"is":["step","camera","1","true","Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.","","false",false]}
+   7.19 screen {"is":["step","drawing","1","true","Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.","","false",false]}
+   7.25 api check {"step":0,"took":360,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with two light lines, one across and one down the midd"}}
+   9.71 pencil starts {"dir":"eye-s0","a":0,"z":16}
+  10.30 api check {"step":0,"notice":true,"took":857,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with two light lines, one across and one down the midd","remark":null}}
+  10.78 pencil stops {"dir":"eye-s0","a":0,"z":16}
+  10.78 DRAWN {"step":1}
+  14.73 screen {"is":["drawing","drawing","1","false","Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.","","false",false]}
+  20.54 api check {"step":0,"notice":true,"took":1633,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The top curve rises higher than the lower one dips. That giv","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  22.04 app > tell {"id":"6","lesson":"eye","step":0,"note":"The top curve rises higher than the lower one dips. That giv","plain":true}
+  22.04 api check {"step":0,"notice":true,"sure":true,"took":1499,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The top curve rises higher than the lower one dips. That giv","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  22.08 screen {"is":["drawing","drawing","1","false","Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.","","true",false]}
+  22.21 screen {"is":["page","drawing","1","true","The top curve rises higher than the lower one dips. That gives the lid room.","","true",false]}
+  22.21 screen {"is":["page","camera","1","true","The top curve rises higher than the lower one dips. That gives the lid room.","","true",false]}
+  22.80 app < spoken {"id":"6"}
+  29.13 screen {"is":["drawing","camera","1","false","The top curve rises higher than the lower one dips. That gives the lid room.","","true",false]}
+  29.13 screen {"is":["drawing","drawing","1","false","The top curve rises higher than the lower one dips. That gives the lid room.","","true",false]}
+  29.38 screen {"is":["drawing","drawing","2","false","Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.","","false",false]}
+  29.39 screen {"is":["step","drawing","2","true","Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.","","false",false]}
+  29.42 MOVED ON {"step":1,"by":18.6}
+  32.15 pencil starts {"dir":"eye-s1","a":0,"z":16}
+  33.22 pencil stops {"dir":"eye-s1","a":0,"z":16}
+  33.22 DRAWN {"step":2}
+  34.42 api check {"step":1,"took":983,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The lid covers the top of the big circle, so it looks calm."}}
+  37.45 api check {"step":1,"notice":true,"sure":true,"took":2868,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The lid covers the top of the big circle, so it looks calm.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  37.63 screen {"is":["drawing","drawing","2","false","Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.","","false",false]}
+  51.65 api check {"step":1,"notice":true,"took":1207,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The lid covers the top of the big circle, so it looks calm.","remark":{"region":1,"about":"place","tip":"Your small circle is a bit to the right. Slide it le
+  54.83 api check {"step":1,"notice":true,"sure":true,"took":1834,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The lid covers the top of the big circle, so it looks calm.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  73.87 api check {"step":1,"notice":true,"took":878,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The lid covers the top of the big circle, so it looks calm.","remark":{"region":1,"about":"place","tip":"Your small circle is a bit to the right. Nudge it lef
+  76.05 app > tell {"id":"14","lesson":"eye","step":1,"note":"The lid covers the top of the big circle, so it looks calm.","plain":true}
+  76.05 api check {"step":1,"notice":true,"sure":true,"took":509,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The lid covers the top of the big circle, so it looks calm.","later":3353}}
+  76.08 screen {"is":["drawing","drawing","2","false","Draw a big circle in the middle. Hide its top under the lid. Add a small circle inside, and a tiny window for the light.","","true",false]}
+  76.20 screen {"is":["page","drawing","2","true","The lid covers the top of the big circle, so it looks calm.","","true",false]}
+  76.20 screen {"is":["page","camera","2","true","The lid covers the top of the big circle, so it looks calm.","","true",false]}
+  76.68 app < spoken {"id":"14"}
+  81.23 screen {"is":["drawing","camera","2","false","The lid covers the top of the big circle, so it looks calm.","","true",false]}
+  81.23 screen {"is":["drawing","drawing","2","false","The lid covers the top of the big circle, so it looks calm.","","true",false]}
+  81.48 screen {"is":["drawing","drawing","3","false","Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.","","false",false]}
+  81.48 screen {"is":["step","drawing","3","true","Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.","","false",false]}
+  81.49 MOVED ON {"step":2,"by":48.3}
+  84.02 pencil starts {"dir":"eye-s2","a":0,"z":16}
+  85.09 pencil stops {"dir":"eye-s2","a":0,"z":16}
+  85.09 DRAWN {"step":3}
+  86.21 api check {"step":2,"took":722,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The fold follows the lid with a narrow space between them."}}
+  87.95 api check {"step":2,"notice":true,"sure":true,"took":1318,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The fold follows the lid with a narrow space between them.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  89.58 screen {"is":["drawing","drawing","3","false","Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.","","false",false]}
+ 103.44 api check {"step":2,"notice":true,"took":1195,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The fold follows the lid with a narrow space between them.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 123.99 api check {"step":2,"notice":true,"took":1749,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The fold follows the lid with a narrow space between them.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 126.53 app > tell {"id":"20","lesson":"eye","step":2,"note":"The fold follows the lid with a narrow space between them.","plain":true}
+ 126.58 screen {"is":["drawing","drawing","3","false","Now the lids. Draw a long fold above the eye, and a thin rim below it. Rub out the two straight lines.","","true",false]}
+ 126.67 screen {"is":["page","drawing","3","true","The fold follows the lid with a narrow space between them.","","true",false]}
+ 126.67 screen {"is":["page","camera","3","true","The fold follows the lid with a narrow space between them.","","true",false]}
+ 127.05 app < spoken {"id":"20"}
+ 130.93 screen {"is":["drawing","camera","3","false","The fold follows the lid with a narrow space between them.","","true",false]}
+ 130.93 screen {"is":["drawing","drawing","3","false","The fold follows the lid with a narrow space between them.","","true",false]}
+ 131.18 screen {"is":["drawing","drawing","4","false","Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.","","false",false]}
+ 131.18 MOVED ON {"step":3,"by":46.1}
+ 131.18 screen {"is":["step","drawing","4","true","Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.","","false",false]}
+ 133.75 pencil starts {"dir":"eye-s3","a":0,"z":16}
+ 134.82 pencil stops {"dir":"eye-s3","a":0,"z":16}
+ 134.82 DRAWN {"step":4}
+ 135.15 api check {"step":3,"notice":true,"took":1059,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Shade the two corners, very lightly.","remark":null}}
+ 137.73 screen {"is":["drawing","drawing","4","false","Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.","","false",false]}
+ 139.31 api check {"step":3,"took":575,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The grey under the lid fades into a bright middle, so the ey"}}
+ 141.38 app > tell {"id":"25","lesson":"eye","step":3,"note":"The grey under the lid fades into a bright middle, so the ey","plain":true}
+ 141.38 api check {"step":3,"notice":true,"sure":true,"took":1542,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The grey under the lid fades into a bright middle, so the ey","remark":{"about":"nothing","tip":"","claim":"","good":"The shape of
+ 141.43 screen {"is":["drawing","drawing","4","false","Shade both corners of the eye, very lightly. Then add a soft shadow under the top lid.","","true",false]}
+ 142.22 screen {"is":["page","drawing","4","true","The grey under the lid fades into a bright middle, so the eye looks round.","","true",false]}
+ 142.22 screen {"is":["page","camera","4","true","The grey under the lid fades into a bright middle, so the eye looks round.","","true",false]}
+ 142.72 app < spoken {"id":"25"}
+ 147.88 screen {"is":["drawing","camera","4","false","The grey under the lid fades into a bright middle, so the eye looks round.","","true",false]}
+ 147.88 screen {"is":["drawing","drawing","4","false","The grey under the lid fades into a bright middle, so the eye looks round.","","true",false]}
+ 148.18 screen {"is":["drawing","drawing","5","false","Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.","","false",false]}
+ 148.18 screen {"is":["step","drawing","5","true","Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.","","false",false]}
+ 148.20 MOVED ON {"step":4,"by":13.4}
+ 151.17 pencil starts {"dir":"eye-s4","a":0,"z":16}
+ 152.23 pencil stops {"dir":"eye-s4","a":0,"z":16}
+ 152.25 DRAWN {"step":5}
+ 154.61 api check {"step":4,"notice":true,"took":1297,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The white window stands out against the dark pupil. That's t","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 156.17 api check {"step":4,"notice":true,"sure":true,"took":1548,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The white window stands out against the dark pupil. That's t","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 156.78 screen {"is":["drawing","drawing","5","false","Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.","","false",false]}
+ 159.28 app > tell {"id":"29","lesson":"eye","step":4,"note":"The white window stands out against the dark pupil. That's t","plain":true}
+ 159.33 screen {"is":["drawing","drawing","5","false","Fill the small circle dark. Leave the window white. Draw thin lines out to the big circle, then darken its edge.","","true",false]}
+ 159.44 screen {"is":["page","drawing","5","true","The white window stands out against the dark pupil. That's the glint.","","true",false]}
+ 159.44 screen {"is":["page","camera","5","true","The white window stands out against the dark pupil. That's the glint.","","true",false]}
+ 159.93 app < spoken {"id":"29"}
+ 164.33 screen {"is":["drawing","camera","5","false","The white window stands out against the dark pupil. That's the glint.","","true",false]}
+ 164.33 screen {"is":["drawing","drawing","5","false","The white window stands out against the dark pupil. That's the glint.","","true",false]}
+ 164.63 screen {"is":["drawing","drawing","6","false","Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.","","false",false]}
+ 164.63 MOVED ON {"step":5,"by":12.4}
+ 164.63 screen {"is":["step","drawing","6","true","Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.","","false",false]}
+ 167.26 pencil starts {"dir":"eye-s5","a":0,"z":16}
+ 168.32 pencil stops {"dir":"eye-s5","a":0,"z":16}
+ 168.32 DRAWN {"step":6}
+ 170.86 api check {"step":5,"notice":true,"took":1258,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The skin fades out softly into the paper.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 172.38 api check {"step":5,"notice":true,"sure":true,"took":1525,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The skin fades out softly into the paper.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 172.53 screen {"is":["drawing","drawing","6","false","Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.","","false",false]}
+ 175.03 app > tell {"id":"33","lesson":"eye","step":5,"note":"The skin fades out softly into the paper.","plain":true}
+ 175.08 screen {"is":["drawing","drawing","6","false","Shade the skin around the eye. Go darker along the fold, and near the inner corner. Let the rest fade out.","","true",false]}
+ 175.18 screen {"is":["page","drawing","6","true","The skin fades out softly into the paper.","","true",false]}
+ 175.18 screen {"is":["page","camera","6","true","The skin fades out softly into the paper.","","true",false]}
+ 175.46 app < spoken {"id":"33"}
+ 179.08 screen {"is":["drawing","camera","6","false","The skin fades out softly into the paper.","","true",false]}
+ 179.08 screen {"is":["drawing","drawing","6","false","The skin fades out softly into the paper.","","true",false]}
+ 179.38 screen {"is":["drawing","drawing","7","false","Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.","","false",false]}
+ 179.38 screen {"is":["step","drawing","7","true","Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.","","false",false]}
+ 179.38 MOVED ON {"step":6,"by":11.1}
+ 181.97 pencil starts {"dir":"eye-s6","a":0,"z":16}
+ 182.51 pencil stops {"dir":"eye-s6","a":0,"z":16}
+ 182.51 DRAWN {"step":7}
+ 187.63 screen {"is":["drawing","drawing","7","false","Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.","","false",false]}
+ 204.16 api check {"step":6,"took":725,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now the short ones below. Just a few."}}
+ 208.08 api check {"step":6,"notice":true,"took":2032,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"Your lashes curve, and get thin at the tip.","sure":true,"remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 209.57 api check {"step":6,"notice":true,"sure":true,"took":1421,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"Your lashes curve, and get thin at the tip.","sure":true}}
+ 224.38 app > tell {"id":"40","lesson":"eye","step":6,"note":"Your lashes curve, and get thin at the tip.","plain":true}
+ 224.43 screen {"is":["drawing","drawing","7","false","Last step, the lashes. Start at the lid, curve up and out, then lift off. Add short ones below.","","true",false]}
+ 224.59 screen {"is":["page","drawing","7","true","Your lashes curve, and get thin at the tip.","","true",false]}
+ 224.59 screen {"is":["page","camera","7","true","Your lashes curve, and get thin at the tip.","","true",false]}
+ 224.89 app < spoken {"id":"40"}
+ 225.53 api check {"step":6,"notice":true,"took":1425,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"Your lashes curve, and get thin at the tip.","later":39351,"sure":true}}
+ 228.33 screen {"is":["drawing","camera","7","false","Your lashes curve, and get thin at the tip.","","true",false]}
+ 228.33 screen {"is":["drawing","drawing","7","false","Your lashes curve, and get thin at the tip.","","true",false]}
+ 228.66 screen {"is":["-","/","Eye"]}
+ 228.75 MOVED ON {"step":7,"by":46.1}
+ 229.71 api after {"took":1037,"back":{"back":{"good":["The lid covers the top of the big circle, so it looks calm.","The centre is really dark, so it stands out.","The little window is clean and white, so the eye shines.","The skin fades out softly into the paper.","Your lashes curve, and get thin at the tip."],"next":["Next time, d

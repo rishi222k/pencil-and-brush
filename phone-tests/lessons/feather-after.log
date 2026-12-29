@@ -1,0 +1,89 @@
+# Feather, with the timing change (4facaea)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.57 screen {"is":["-","/",null]}
+   0.68 screen {"is":["-","/","What do you want to draw today?"]}
+   2.35 screen {"is":["-","/","Show me your page"]}
+   2.82 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.89 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.91 screen {"is":["page","camera","1","true","Keep your paper upright for this one, and use most of the page.","","false",false]}
+   7.20 screen {"is":["step","camera","1","true","Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.","","false",false]}
+   7.21 screen {"is":["step","drawing","1","true","Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.","","false",false]}
+   8.32 api check {"step":0,"took":1406,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with the long curve, from the lower left up to the rig"}}
+  13.47 api check {"step":0,"notice":true,"took":4070,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with the long curve, from the lower left up to the rig","remark":null}}
+  14.63 DRAWN {"step":1}
+  16.40 screen {"is":["drawing","drawing","1","false","Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.","","false",false]}
+  17.05 api check {"step":0,"took":1400,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The middle line is one smooth curve, and it carries the whol","sure":true}}
+  17.30 app > tell {"id":"5","lesson":"feather","step":0,"note":"The middle line is one smooth curve, and it carries the whol","plain":true}
+  17.35 screen {"is":["drawing","drawing","1","false","Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.","","true",false]}
+  17.56 screen {"is":["page","drawing","1","true","The middle line is one smooth curve, and it carries the whole drawing.","","true",false]}
+  17.56 screen {"is":["page","camera","1","true","The middle line is one smooth curve, and it carries the whole drawing.","","true",false]}
+  18.04 app < spoken {"id":"5"}
+  22.94 screen {"is":["drawing","camera","1","false","The middle line is one smooth curve, and it carries the whole drawing.","","true",false]}
+  22.95 screen {"is":["drawing","drawing","1","false","The middle line is one smooth curve, and it carries the whole drawing.","","true",false]}
+  23.20 screen {"is":["drawing","drawing","2","false","Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.","","false",false]}
+  23.20 screen {"is":["step","drawing","2","true","Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.","","false",false]}
+  23.21 MOVED ON {"step":1,"by":8.6}
+  24.16 api check {"step":1,"took":747,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Cut a few thin gaps into the edge, two or three on each side"}}
+  27.92 api check {"step":1,"notice":true,"took":1862,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"hand":true,"note":"Cut a few thin gaps into the edge, two or three on each side","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  29.20 screen {"is":["drawing","drawing","2","false","Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.","","false",false]}
+  30.20 api check {"step":1,"took":693,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The thin gaps lean towards the stem and break up the edge.","sure":true}}
+  30.60 DRAWN {"step":2}
+  31.20 app > tell {"id":"11","lesson":"feather","step":1,"note":"The thin gaps lean towards the stem and break up the edge.","plain":true}
+  31.20 api check {"step":1,"notice":true,"sure":true,"took":541,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The thin gaps lean towards the stem and break up the edge.","sure":true}}
+  31.25 screen {"is":["drawing","drawing","2","false","Now the real edge. Follow the leaf shape. Cut in a few thin gaps, like a real feather.","","true",false]}
+  31.36 screen {"is":["page","drawing","2","true","The thin gaps lean towards the stem and break up the edge.","","true",false]}
+  31.36 screen {"is":["page","camera","2","true","The thin gaps lean towards the stem and break up the edge.","","true",false]}
+  31.77 app < spoken {"id":"11"}
+  32.20 api check {"step":1,"took":447,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The thin gaps lean towards the stem and break up the edge.","sure":true}}
+  35.59 screen {"is":["drawing","camera","2","false","The thin gaps lean towards the stem and break up the edge.","","true",false]}
+  35.60 screen {"is":["drawing","drawing","2","false","The thin gaps lean towards the stem and break up the edge.","","true",false]}
+  35.85 screen {"is":["drawing","drawing","3","false","Rub out the leaf shape. Fill the feather with quick strokes. Start at the middle line, sweep out to the edge, and lift off.","","false",false]}
+  35.85 screen {"is":["step","drawing","3","true","Rub out the leaf shape. Fill the feather with quick strokes. Start at the middle line, sweep out to the edge, and lift off.","","false",false]}
+  35.87 MOVED ON {"step":2,"by":5.2}
+  36.38 api check {"step":2,"took":327,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Fill the upper left side. Quick strokes, from the middle lin"}}
+  38.91 api check {"step":2,"notice":true,"took":355,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Fill the upper left side. Quick strokes, from the middle lin","later":28355}}
+  41.37 api check {"step":2,"took":308,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"hand":true,"note":"Now the lower right side, the same way."}}
+  43.26 DRAWN {"step":3}
+  44.70 screen {"is":["drawing","drawing","3","false","Rub out the leaf shape. Fill the feather with quick strokes. Start at the middle line, sweep out to the edge, and lift off.","","false",false]}
+  46.43 app > tell {"id":"18","lesson":"feather","step":2,"note":"I can see separate fine lines on both sides. That keeps the ","plain":true}
+  46.45 api check {"step":2,"took":1671,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"I can see separate fine lines on both sides. That keeps the ","sure":true}}
+  46.45 screen {"is":["drawing","drawing","3","false","Rub out the leaf shape. Fill the feather with quick strokes. Start at the middle line, sweep out to the edge, and lift off.","","true",false]}
+  46.59 screen {"is":["page","drawing","3","true","I can see separate fine lines on both sides. That keeps the feather light.","","true",false]}
+  46.59 screen {"is":["page","camera","3","true","I can see separate fine lines on both sides. That keeps the feather light.","","true",false]}
+  47.15 app < spoken {"id":"18"}
+  52.20 screen {"is":["drawing","camera","3","false","I can see separate fine lines on both sides. That keeps the feather light.","","true",false]}
+  52.20 screen {"is":["drawing","drawing","3","false","I can see separate fine lines on both sides. That keeps the feather light.","","true",false]}
+  52.50 screen {"is":["drawing","drawing","4","false","Add a second layer. Use short strokes, close to the middle line. It should get darker there.","","false",false]}
+  52.50 screen {"is":["step","drawing","4","true","Add a second layer. Use short strokes, close to the middle line. It should get darker there.","","false",false]}
+  52.53 MOVED ON {"step":3,"by":9.2}
+  54.05 api check {"step":3,"took":1381,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"It's darker near the middle line, so it has some depth.","sure":true}}
+  55.90 api check {"step":3,"took":591,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"It's darker near the middle line, so it has some depth.","sure":true}}
+  57.01 api check {"step":3,"took":547,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"It's darker near the middle line, so it has some depth.","sure":true}}
+  59.30 screen {"is":["drawing","drawing","4","false","Add a second layer. Use short strokes, close to the middle line. It should get darker there.","","false",false]}
+  59.92 DRAWN {"step":4}
+  60.24 app > tell {"id":"24","lesson":"feather","step":3,"note":"It's darker near the middle line, so it has some depth.","plain":true}
+  60.30 screen {"is":["drawing","drawing","4","false","Add a second layer. Use short strokes, close to the middle line. It should get darker there.","","true",false]}
+  60.41 screen {"is":["page","drawing","4","true","It's darker near the middle line, so it has some depth.","","true",false]}
+  60.41 screen {"is":["page","camera","4","true","It's darker near the middle line, so it has some depth.","","true",false]}
+  60.71 app < spoken {"id":"24"}
+  61.39 api check {"step":3,"took":2470,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"technique":"working","note":"It's darker near the middle line, so it has some depth."}}
+  62.05 api check {"step":3,"took":596,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"It's darker near the middle line, so it has some depth.","sure":true}}
+  64.20 screen {"is":["drawing","camera","4","false","It's darker near the middle line, so it has some depth.","","true",false]}
+  64.20 screen {"is":["drawing","drawing","4","false","It's darker near the middle line, so it has some depth.","","true",false]}
+  64.50 screen {"is":["drawing","drawing","5","false","Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.","","false",false]}
+  64.50 screen {"is":["step","drawing","5","true","Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.","","false",false]}
+  64.50 MOVED ON {"step":4,"by":4.6}
+  66.41 api check {"step":4,"took":1692,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Put a few dark bands across it, from one edge to the other."}}
+  70.50 screen {"is":["drawing","drawing","5","false","Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.","","false",false]}
+  71.89 DRAWN {"step":5}
+  76.11 app > tell {"id":"29","lesson":"feather","step":4,"note":"The dark bands stand out, and give it a pattern.","plain":true}
+  76.12 api check {"step":4,"took":2705,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The dark bands stand out, and give it a pattern.","sure":true}}
+  76.15 screen {"is":["drawing","drawing","5","false","Last step. Add a few dark bands. Darken the tip. Put some loose fluff at the bottom.","","true",false]}
+  76.26 screen {"is":["page","drawing","5","true","The dark bands stand out, and give it a pattern.","","true",false]}
+  76.26 screen {"is":["page","camera","5","true","The dark bands stand out, and give it a pattern.","","true",false]}
+  76.59 app < spoken {"id":"29"}
+  79.89 screen {"is":["drawing","camera","5","false","The dark bands stand out, and give it a pattern.","","true",false]}
+  79.90 screen {"is":["drawing","drawing","5","false","The dark bands stand out, and give it a pattern.","","true",false]}
+  80.18 screen {"is":["-","/","Feather"]}
+  80.19 MOVED ON {"step":5,"by":8.3}
+  89.20 api after {"status":504,"took":9012,"back":{"error":"Sarvam took too long"}}

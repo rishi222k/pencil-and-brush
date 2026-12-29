@@ -1,0 +1,71 @@
+# Ball, with the timing change (4facaea)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.46 screen {"is":["-","/",null]}
+   0.55 screen {"is":["-","/","What do you want to draw today?"]}
+   2.18 screen {"is":["-","/","Show me your page"]}
+   2.64 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.72 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.73 screen {"is":["page","camera","1","true","Turn your paper sideways for this one, and use most of the page.","","false",false]}
+   7.03 screen {"is":["step","camera","1","true","Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.","","false",false]}
+   7.04 screen {"is":["step","drawing","1","true","Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.","","false",false]}
+   7.04 api check {"step":0,"took":297,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Once the plus is there, draw one big circle through its four"}}
+   9.86 api check {"step":0,"notice":true,"took":580,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Once the plus is there, draw one big circle through its four","remark":null}}
+  14.44 DRAWN {"step":1}
+  15.27 screen {"is":["drawing","drawing","1","false","Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.","","false",false]}
+  16.69 api check {"step":0,"took":3438,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"Your circle is in place."}}
+  17.91 app > tell {"id":"6","lesson":"ball","step":0,"note":"Your circle is in place.","plain":true}
+  17.91 api check {"step":0,"took":1220,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"Your circle is in place.","sure":true}}
+  17.92 screen {"is":["drawing","drawing","1","false","Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.","","true",false]}
+  18.09 screen {"is":["page","drawing","1","true","Your circle is in place.","","true",false]}
+  18.09 screen {"is":["page","camera","1","true","Your circle is in place.","","true",false]}
+  18.96 app < spoken {"id":"6"}
+  20.32 screen {"is":["drawing","camera","1","false","Your circle is in place.","","true",false]}
+  20.33 screen {"is":["drawing","drawing","1","false","Your circle is in place.","","true",false]}
+  20.57 screen {"is":["drawing","drawing","2","false","Rub out the plus. The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.","","false",false]}
+  20.57 screen {"is":["step","drawing","2","true","Rub out the plus. The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.","","false",false]}
+  20.58 MOVED ON {"step":1,"by":6.1}
+  22.46 api check {"step":1,"took":1725,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Shade the lower right, in the shape of a thick moon."}}
+  26.09 api check {"step":1,"notice":true,"took":2856,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Shade the lower right, in the shape of a thick moon.","remark":null}}
+  27.85 api check {"step":1,"took":819,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"The first grey is done. You can see the light side now."}}
+  27.96 DRAWN {"step":2}
+  28.72 screen {"is":["drawing","drawing","2","false","Rub out the plus. The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.","","false",false]}
+  29.77 app > tell {"id":"12","lesson":"ball","step":1,"note":"The first grey is done. You can see the light side now.","plain":true}
+  29.77 screen {"is":["drawing","drawing","2","false","Rub out the plus. The light comes from the upper left. Shade the lower right with a light grey, like a thick moon.","","true",false]}
+  29.77 api check {"step":1,"took":1230,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The first grey is done. You can see the light side now.","sure":true}}
+  29.92 screen {"is":["page","drawing","2","true","The first grey is done. You can see the light side now.","","true",false]}
+  29.92 screen {"is":["page","camera","2","true","The first grey is done. You can see the light side now.","","true",false]}
+  30.34 app < spoken {"id":"12"}
+  34.12 screen {"is":["drawing","camera","2","false","The first grey is done. You can see the light side now.","","true",false]}
+  34.13 screen {"is":["drawing","drawing","2","false","The first grey is done. You can see the light side now.","","true",false]}
+  34.42 screen {"is":["drawing","drawing","3","false","Now make it round. Add soft layers, lighter each time. Leave one spot white.","","false",false]}
+  34.42 screen {"is":["step","drawing","3","true","Now make it round. Add soft layers, lighter each time. Leave one spot white.","","false",false]}
+  34.43 MOVED ON {"step":2,"by":6.5}
+  34.89 api check {"step":2,"took":304,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"more 0","part":0,"note":"Keep adding soft layers. There's still a lot of bare paper o"}}
+  38.25 api check {"step":2,"notice":true,"took":917,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"more 0","part":0,"hand":true,"note":"Keep adding soft layers. There's still a lot of bare paper o","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  41.07 screen {"is":["drawing","drawing","3","false","Now make it round. Add soft layers, lighter each time. Leave one spot white.","","false",false]}
+  41.82 DRAWN {"step":3}
+  43.74 app > tell {"id":"17","lesson":"ball","step":2,"note":"The shading is done. The ball looks round now.","plain":true}
+  43.74 api check {"step":2,"took":506,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The shading is done. The ball looks round now.","sure":true}}
+  43.77 screen {"is":["drawing","drawing","3","false","Now make it round. Add soft layers, lighter each time. Leave one spot white.","","true",false]}
+  43.90 screen {"is":["page","drawing","3","true","The shading is done. The ball looks round now.","","true",false]}
+  43.90 screen {"is":["page","camera","3","true","The shading is done. The ball looks round now.","","true",false]}
+  44.29 app < spoken {"id":"17"}
+  47.27 screen {"is":["drawing","camera","3","false","The shading is done. The ball looks round now.","","true",false]}
+  47.27 screen {"is":["drawing","drawing","3","false","The shading is done. The ball looks round now.","","true",false]}
+  47.52 screen {"is":["drawing","drawing","4","false","Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.","","false",false]}
+  47.52 screen {"is":["step","drawing","4","true","Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.","","false",false]}
+  47.54 MOVED ON {"step":3,"by":5.7}
+  47.98 api check {"step":3,"took":299,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Now a flat oval on the table. It starts under the ball and g"}}
+  54.12 screen {"is":["drawing","drawing","4","false","Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.","","false",false]}
+  54.93 DRAWN {"step":4}
+  57.61 app > tell {"id":"21","lesson":"ball","step":3,"note":"The shadow is done. The ball sits on the table now.","plain":true}
+  57.61 api check {"step":3,"took":1030,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The shadow is done. The ball sits on the table now.","sure":true}}
+  57.62 screen {"is":["drawing","drawing","4","false","Last step. Draw the shadow on the table, on the right. Make it darkest under the ball.","","true",false]}
+  57.76 screen {"is":["page","drawing","4","true","The shadow is done. The ball sits on the table now.","","true",false]}
+  57.76 screen {"is":["page","camera","4","true","The shadow is done. The ball sits on the table now.","","true",false]}
+  58.09 app < spoken {"id":"21"}
+  61.32 screen {"is":["drawing","camera","4","false","The shadow is done. The ball sits on the table now.","","true",false]}
+  61.32 screen {"is":["drawing","drawing","4","false","The shadow is done. The ball sits on the table now.","","true",false]}
+  61.61 screen {"is":["-","/","Ball"]}
+  61.64 MOVED ON {"step":4,"by":6.7}
+  63.28 api after {"took":1670,"back":{"back":{"good":["The shading changes slowly, and that's what makes it round.","That dark line under the ball puts it on the table.","You kept the bright spot white.","The ball is nicely round."],"next":["The shading looks scratchy. Use light strokes close together, in two or three layers."],"mat

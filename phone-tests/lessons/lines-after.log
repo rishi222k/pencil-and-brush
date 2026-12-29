@@ -1,0 +1,55 @@
+# Lines, with the timing change (ca0fb4c), stopped after two steps by our own limit, because three lessons ran at once
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.93 screen {"is":["-","/",null]}
+   1.08 screen {"is":["-","/","What do you want to draw today?"]}
+   2.88 screen {"is":["-","/","Show me your page"]}
+   3.38 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   3.59 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   3.62 screen {"is":["page","camera","1","true","Keep your paper upright for this one, and use most of the page.","","false",false]}
+   7.92 screen {"is":["step","camera","1","true","Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.","","false",false]}
+   7.92 screen {"is":["step","drawing","1","true","Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.","","false",false]}
+   8.02 api check {"step":0,"took":391,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"One quick slanted line first. Then the next one, right besid"}}
+  10.28 pencil starts {"dir":"gen-lines-0","a":0,"z":14}
+  10.82 api check {"step":0,"notice":true,"took":646,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"One quick slanted line first. Then the next one, right besid","remark":null}}
+  14.95 screen {"is":["drawing","drawing","1","false","Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.","","false",false]}
+  15.02 api check {"step":0,"took":785,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The slanted lines are done. That's one row.","sure":true}}
+  15.45 pencil stops {"dir":"gen-lines-0","a":0,"z":14}
+  15.46 DRAWN {"step":1}
+  16.25 app > tell {"id":"6","lesson":"lines","step":0,"note":"The slanted lines are done. That's one row.","plain":true}
+  16.27 api check {"step":0,"notice":true,"sure":true,"took":879,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The slanted lines are done. That's one row.","sure":true}}
+  16.30 screen {"is":["drawing","drawing","1","false","Let's warm up your hand. Draw a row of slanted lines at the top. One quick stroke for each.","","true",false]}
+  16.47 screen {"is":["page","drawing","1","true","The slanted lines are done. That's one row.","","true",false]}
+  16.47 screen {"is":["page","camera","1","true","The slanted lines are done. That's one row.","","true",false]}
+  16.74 app < spoken {"id":"6"}
+  17.36 api check {"step":0,"took":859,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The slanted lines are done. That's one row.","sure":true}}
+  19.94 screen {"is":["drawing","camera","1","false","The slanted lines are done. That's one row.","","true",false]}
+  19.95 screen {"is":["drawing","drawing","1","false","The slanted lines are done. That's one row.","","true",false]}
+  20.20 screen {"is":["drawing","drawing","2","false","Under that, draw a row of S curves. Press at the start, then lift off.","","false",false]}
+  20.20 screen {"is":["step","drawing","2","true","Under that, draw a row of S curves. Press at the start, then lift off.","","false",false]}
+  20.22 MOVED ON {"step":1,"by":4.7}
+  20.85 api check {"step":1,"took":412,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Now an S, under the slanted lines. One stroke, from top to b"}}
+  22.56 pencil starts {"dir":"gen-lines-1","a":0,"z":14}
+  23.32 api check {"step":1,"notice":true,"took":366,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Now an S, under the slanted lines. One stroke, from top to b","later":12735}}
+  26.08 api check {"step":1,"took":608,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The S curves are done. That's two rows.","sure":true}}
+  26.40 screen {"is":["drawing","drawing","2","false","Under that, draw a row of S curves. Press at the start, then lift off.","","false",false]}
+  27.64 app > tell {"id":"13","lesson":"lines","step":1,"note":"The S curves are done. That's two rows.","plain":true}
+  27.64 api check {"step":1,"took":1062,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The S curves are done. That's two rows.","sure":true}}
+  27.67 screen {"is":["drawing","drawing","2","false","Under that, draw a row of S curves. Press at the start, then lift off.","","true",false]}
+  27.72 pencil stops {"dir":"gen-lines-1","a":0,"z":14}
+  27.73 DRAWN {"step":2}
+  27.78 screen {"is":["page","drawing","2","true","The S curves are done. That's two rows.","","true",false]}
+  27.78 screen {"is":["page","camera","2","true","The S curves are done. That's two rows.","","true",false]}
+  28.11 app < spoken {"id":"13"}
+  28.64 api check {"step":1,"took":963,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The S curves are done. That's two rows.","sure":true}}
+  30.17 api check {"step":1,"took":909,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The S curves are done. That's two rows.","sure":true}}
+  31.69 screen {"is":["drawing","camera","2","false","The S curves are done. That's two rows.","","true",false]}
+  31.70 screen {"is":["drawing","drawing","2","false","The S curves are done. That's two rows.","","true",false]}
+  32.00 screen {"is":["drawing","drawing","3","false","Now a row of circles. Draw each one in one go. Keep them about the same size.","","false",false]}
+  32.00 screen {"is":["step","drawing","3","true","Now a row of circles. Draw each one in one go. Keep them about the same size.","","false",false]}
+  32.02 MOVED ON {"step":2,"by":4.3}
+  32.54 api check {"step":2,"took":321,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a circle under the curves, all in one go."}}
+  34.25 pencil starts {"dir":"gen-lines-2","a":0,"z":14}
+  35.12 api check {"status":429,"step":2,"took":15,"back":{"error":"Too many photo questions this minute"}}
+  39.09 screen {"is":["drawing","drawing","3","false","Now a row of circles. Draw each one in one go. Keep them about the same size.","","false",false]}
+  39.40 pencil stops {"dir":"gen-lines-2","a":0,"z":14}
+  39.41 DRAWN {"step":3}

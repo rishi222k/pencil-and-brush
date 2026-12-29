@@ -1,0 +1,73 @@
+# Shapes, with the timing change (4facaea)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.58 screen {"is":["-","/",null]}
+   0.67 screen {"is":["-","/","What do you want to draw today?"]}
+   2.29 screen {"is":["-","/","Show me your page"]}
+   2.75 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.81 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.82 screen {"is":["page","camera","1","true","Turn your paper sideways for this one, and use most of the page.","","false",false]}
+   7.12 screen {"is":["step","camera","1","true","Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.","","false",false]}
+   7.12 screen {"is":["step","drawing","1","true","Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.","","false",false]}
+   7.40 api check {"step":0,"took":570,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with a flat diamond, near the top on the left."}}
+  12.78 api check {"step":0,"notice":true,"took":3457,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with a flat diamond, near the top on the left.","remark":null}}
+  14.33 api check {"step":0,"took":1002,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The box is done. You can see its top and two sides.","sure":true}}
+  14.52 DRAWN {"step":1}
+  15.08 api check {"step":0,"notice":true,"sure":true,"took":600,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The box is done. You can see its top and two sides.","sure":true}}
+  15.32 screen {"is":["drawing","drawing","1","false","Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.","","false",false]}
+  16.24 app > tell {"id":"7","lesson":"shapes","step":0,"note":"The box is done. You can see its top and two sides.","plain":true}
+  16.24 api check {"step":0,"took":615,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The box is done. You can see its top and two sides.","sure":true}}
+  16.27 screen {"is":["drawing","drawing","1","false","Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.","","true",false]}
+  16.43 screen {"is":["page","drawing","1","true","The box is done. You can see its top and two sides.","","true",false]}
+  16.43 screen {"is":["page","camera","1","true","The box is done. You can see its top and two sides.","","true",false]}
+  16.97 app < spoken {"id":"7"}
+  21.72 screen {"is":["drawing","camera","1","false","The box is done. You can see its top and two sides.","","true",false]}
+  21.72 screen {"is":["drawing","drawing","1","false","The box is done. You can see its top and two sides.","","true",false]}
+  22.02 screen {"is":["drawing","drawing","2","false","Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.","","false",false]}
+  22.02 screen {"is":["step","drawing","2","true","Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.","","false",false]}
+  22.05 MOVED ON {"step":1,"by":7.5}
+  22.53 api check {"step":1,"took":303,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Now an oval to the right of the box. That's the top of the c"}}
+  25.54 api check {"step":1,"notice":true,"took":814,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Now an oval to the right of the box. That's the top of the c","remark":null}}
+  28.77 api check {"step":1,"took":527,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The cylinder is done. The curves make it look round.","sure":true}}
+  29.42 screen {"is":["drawing","drawing","2","false","Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.","","false",false]}
+  29.44 DRAWN {"step":2}
+  30.05 api check {"step":1,"notice":true,"sure":true,"took":666,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The cylinder is done. The curves make it look round.","sure":true}}
+  30.36 app > tell {"id":"13","lesson":"shapes","step":1,"note":"The cylinder is done. The curves make it look round.","plain":true}
+  30.42 screen {"is":["drawing","drawing","2","false","Next to it, draw a cylinder, like a can. An oval on top, two lines down, and a curve below.","","true",false]}
+  31.49 api check {"step":1,"took":513,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The cylinder is done. The curves make it look round.","sure":true}}
+  32.43 screen {"is":["page","drawing","2","true","The cylinder is done. The curves make it look round.","","true",false]}
+  32.43 screen {"is":["page","camera","2","true","The cylinder is done. The curves make it look round.","","true",false]}
+  32.81 app < spoken {"id":"13"}
+  36.56 screen {"is":["drawing","camera","2","false","The cylinder is done. The curves make it look round.","","true",false]}
+  36.57 screen {"is":["drawing","drawing","2","false","The cylinder is done. The curves make it look round.","","true",false]}
+  36.82 screen {"is":["drawing","drawing","3","false","Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.","","false",false]}
+  36.82 screen {"is":["step","drawing","3","true","Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.","","false",false]}
+  36.85 MOVED ON {"step":2,"by":7.4}
+  38.85 api check {"step":2,"took":1825,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Pick a point under the box, and draw two lines down from it,"}}
+  43.42 screen {"is":["drawing","drawing","3","false","Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.","","false",false]}
+  43.43 api check {"step":2,"notice":true,"took":3508,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Pick a point under the box, and draw two lines down from it,","remark":null}}
+  44.24 DRAWN {"step":3}
+  46.97 app > tell {"id":"19","lesson":"shapes","step":2,"note":"The cone is done. One shape left.","plain":true}
+  46.97 api check {"step":2,"took":1192,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The cone is done. One shape left.","sure":true}}
+  47.02 screen {"is":["drawing","drawing","3","false","Under the box, draw a cone. Draw two lines down from one point. Join them with a curve.","","true",false]}
+  47.13 screen {"is":["page","drawing","3","true","The cone is done. One shape left.","","true",false]}
+  47.13 screen {"is":["page","camera","3","true","The cone is done. One shape left.","","true",false]}
+  47.48 app < spoken {"id":"19"}
+  50.67 screen {"is":["drawing","camera","3","false","The cone is done. One shape left.","","true",false]}
+  50.67 screen {"is":["drawing","drawing","3","false","The cone is done. One shape left.","","true",false]}
+  50.92 screen {"is":["drawing","drawing","4","false","Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.","","false",false]}
+  50.92 MOVED ON {"step":3,"by":6.7}
+  50.92 screen {"is":["step","drawing","4","true","Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.","","false",false]}
+  52.59 api check {"step":3,"took":1457,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Pick a point beside the cone, and draw three straight lines "}}
+  58.34 DRAWN {"step":4}
+  58.41 screen {"is":["drawing","drawing","4","false","Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.","","false",false]}
+  60.45 app > tell {"id":"23","lesson":"shapes","step":3,"note":"The pyramid is done. That's all four shapes.","plain":true}
+  60.45 api check {"step":3,"notice":true,"took":624,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The pyramid is done. That's all four shapes.","later":9496,"sure":true}}
+  60.46 screen {"is":["drawing","drawing","4","false","Last step. Draw a pyramid next to the cone. Three lines down from one point, then join their ends.","","true",false]}
+  60.59 screen {"is":["page","drawing","4","true","The pyramid is done. That's all four shapes.","","true",false]}
+  60.59 screen {"is":["page","camera","4","true","The pyramid is done. That's all four shapes.","","true",false]}
+  60.99 app < spoken {"id":"23"}
+  64.16 screen {"is":["drawing","camera","4","false","The pyramid is done. That's all four shapes.","","true",false]}
+  64.17 screen {"is":["drawing","drawing","4","false","The pyramid is done. That's all four shapes.","","true",false]}
+  64.45 screen {"is":["-","/","Shapes"]}
+  64.48 MOVED ON {"step":4,"by":6.1}
+  65.23 api after {"took":777,"back":{"back":{"good":["Your box shows its top and two sides, so it looks solid.","The bottom of your cylinder is curved, and that makes it round.","Your cone comes up to one clear point.","The pyramid shows two sides, so it looks solid."],"next":["Next time, try one of them lying on its side."],"match"

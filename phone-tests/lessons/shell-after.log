@@ -1,0 +1,114 @@
+# Shell. Steps 1 and 2 never went on: the page filled a quarter of the photo and its lines were about one pixel wide, with the timing change (4facaea)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.52 screen {"is":["-","/",null]}
+   0.62 screen {"is":["-","/","What do you want to draw today?"]}
+   2.22 screen {"is":["-","/","Show me your page"]}
+   2.68 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.76 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.78 screen {"is":["page","camera","1","true","Turn your paper sideways for this one, and use most of the page.","","false",false]}
+   7.07 screen {"is":["step","camera","1","true","Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.","","false",false]}
+   7.08 screen {"is":["step","drawing","1","true","Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.","","false",false]}
+   7.90 api check {"step":0,"took":1120,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with the big oval. That's the body of the shell."}}
+  12.16 api check {"step":0,"notice":true,"took":2833,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Start with the big oval. That's the body of the shell.","remark":null}}
+  13.67 api check {"step":0,"took":386,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"hand":true,"note":"Add the cone next. Take it up to a tip on the upper left."}}
+  14.46 DRAWN {"step":1}
+  15.33 api check {"step":0,"took":354,"back":{"view":"clear","there":false,"done":0.6666666666666666,"off":null,"need":"add 1","part":1,"note":"Add the cone next. Take it up to a tip on the upper left."}}
+  16.11 screen {"is":["drawing","drawing","1","false","Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.","","false",false]}
+  18.46 api check {"step":0,"notice":true,"took":937,"back":{"view":"clear","there":false,"done":0.6666666666666666,"off":null,"need":"add 1","part":1,"note":"Add the cone next. Take it up to a tip on the upper left.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  28.16 app > tell {"id":"7","lesson":"shell","step":0,"note":"Add the cone next. Take it up to a tip on the upper left.","plain":true}
+  28.37 screen {"is":["fix","drawing","1","true","Add the cone next. Take it up to a tip on the upper left.","","false",false]}
+  28.39 screen {"is":["fix","camera","1","true","Add the cone next. Take it up to a tip on the upper left.","","false",false]}
+  28.88 app < spoken {"id":"7"}
+  30.17 screen {"is":["fix","drawing","1","true","Add the cone next. Take it up to a tip on the upper left.","","false",false]}
+  33.31 screen {"is":["fixing","drawing","1","false","Add the cone next. Take it up to a tip on the upper left.","","false",false]}
+  38.31 api check {"step":0,"took":780,"back":{"view":"clear","there":false,"done":0.6666666666666666,"off":null,"need":"add 1","part":1,"note":"Add the cone next. Take it up to a tip on the upper left."}}
+  55.77 api check {"step":0,"notice":true,"took":2543,"back":{"view":"clear","there":false,"done":0.6666666666666666,"off":null,"need":"add 1","part":1,"note":"Add the cone next. Take it up to a tip on the upper left.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  64.49 gave up waiting for: it goes on from 1 {}
+  64.49 MOVED ON {"step":1,"by":"never"}
+  64.53 screen {"is":["drawing","drawing","2","false","Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.","","false",false]}
+  64.53 screen {"is":["step","drawing","2","true","Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.","","false",false]}
+  65.12 api check {"step":1,"took":396,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Go around the outside now, from the tip down to the body."}}
+  68.06 api check {"step":1,"notice":true,"took":831,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Go around the outside now, from the tip down to the body.","remark":null}}
+  71.22 api check {"step":1,"took":539,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"That looks good."}}
+  71.37 screen {"is":["drawing","drawing","2","false","Now draw the real outline over those shapes. Add a few slanted lines near the tip, for the rings.","","false",false]}
+  71.93 DRAWN {"step":2}
+  72.74 api check {"step":1,"took":311,"back":{"view":"clear","there":false,"done":0.3333333333333333,"off":null,"need":"add 0","part":0,"note":"Go around the outside now, from the tip down to the body."}}
+  79.21 api check {"step":1,"notice":true,"took":2125,"back":{"view":"clear","there":false,"done":0.3333333333333333,"off":null,"need":"add 0","part":0,"note":"Go around the outside now, from the tip down to the body.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  79.99 api check {"step":1,"took":364,"back":{"view":"clear","there":false,"done":0.3333333333333333,"off":null,"need":"add 0","part":0,"note":"Go around the outside now, from the tip down to the body."}}
+  84.56 app > tell {"id":"17","lesson":"shell","step":1,"note":"Go around the outside now, from the tip down to the body.","plain":true}
+  84.72 screen {"is":["fix","drawing","2","true","Go around the outside now, from the tip down to the body.","","false",false]}
+  84.74 screen {"is":["fix","camera","2","true","Go around the outside now, from the tip down to the body.","","false",false]}
+  85.08 app < spoken {"id":"17"}
+  86.53 screen {"is":["fix","drawing","2","true","Go around the outside now, from the tip down to the body.","","false",false]}
+  88.86 screen {"is":["fixing","drawing","2","false","Go around the outside now, from the tip down to the body.","","false",false]}
+ 100.02 api check {"step":1,"took":339,"back":{"view":"clear","there":false,"done":0.3333333333333333,"off":null,"need":"add 0","part":0,"note":"Go around the outside now, from the tip down to the body."}}
+ 110.51 api check {"step":1,"notice":true,"took":931,"back":{"view":"clear","there":false,"done":0.3333333333333333,"off":null,"need":"add 0","part":0,"note":"Go around the outside now, from the tip down to the body.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+ 121.94 gave up waiting for: it goes on from 2 {}
+ 121.94 MOVED ON {"step":2,"by":"never"}
+ 121.98 screen {"is":["drawing","drawing","3","false","Rub out the first shapes. Next, the ribs. Draw curved lines down the shell. Bend them with its shape.","","false",false]}
+ 121.98 screen {"is":["step","drawing","3","true","Rub out the first shapes. Next, the ribs. Draw curved lines down the shell. Bend them with its shape.","","false",false]}
+ 122.72 api check {"step":2,"took":544,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a few curved lines down the body. Those are the ribs."}}
+ 127.44 api check {"step":2,"notice":true,"took":2762,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Draw a few curved lines down the body. Those are the ribs.","remark":null}}
+ 129.39 DRAWN {"step":3}
+ 129.44 api check {"step":2,"took":1170,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"technique":"working","note":"Your ribs bend with the body, and that makes it look round."}}
+ 130.39 api check {"step":2,"took":520,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"Your ribs bend with the body, and that makes it look round.","sure":true}}
+ 130.51 screen {"is":["drawing","drawing","3","false","Rub out the first shapes. Next, the ribs. Draw curved lines down the shell. Bend them with its shape.","","false",false]}
+ 131.41 app > tell {"id":"25","lesson":"shell","step":2,"note":"Your ribs bend with the body, and that makes it look round.","plain":true}
+ 131.46 screen {"is":["drawing","drawing","3","false","Rub out the first shapes. Next, the ribs. Draw curved lines down the shell. Bend them with its shape.","","true",false]}
+ 131.63 screen {"is":["page","drawing","3","true","Your ribs bend with the body, and that makes it look round.","","true",false]}
+ 131.64 screen {"is":["page","camera","3","true","Your ribs bend with the body, and that makes it look round.","","true",false]}
+ 131.91 app < spoken {"id":"25"}
+ 135.61 screen {"is":["drawing","camera","3","false","Your ribs bend with the body, and that makes it look round.","","true",false]}
+ 135.62 screen {"is":["drawing","drawing","3","false","Your ribs bend with the body, and that makes it look round.","","true",false]}
+ 135.87 screen {"is":["drawing","drawing","4","false","Time to shade. Put a light grey on the lower right, inside the opening, and on the table.","","false",false]}
+ 135.87 screen {"is":["step","drawing","4","true","Time to shade. Put a light grey on the lower right, inside the opening, and on the table.","","false",false]}
+ 135.88 MOVED ON {"step":3,"by":6.5}
+ 136.52 api check {"step":3,"took":445,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Shade the lower right of the body. That side is away from th"}}
+ 139.58 api check {"step":3,"notice":true,"took":1006,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Shade the lower right of the body. That side is away from th","remark":null}}
+ 141.89 api check {"step":3,"took":616,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"technique":"working","note":"The light rim stands out against the grey inside the opening"}}
+ 142.01 screen {"is":["drawing","drawing","4","false","Time to shade. Put a light grey on the lower right, inside the opening, and on the table.","","false",false]}
+ 143.08 api check {"step":3,"took":498,"back":{"view":"clear","there":false,"done":0.6666666666666666,"off":null,"need":"add 2","part":2,"hand":true,"note":"Now its shadow on the table. Start under the shell and go to"}}
+ 143.27 DRAWN {"step":4}
+ 145.44 app > tell {"id":"32","lesson":"shell","step":3,"note":"The light rim stands out against the grey inside the opening","plain":true}
+ 145.44 api check {"step":3,"took":662,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The light rim stands out against the grey inside the opening","sure":true}}
+ 145.46 screen {"is":["drawing","drawing","4","false","Time to shade. Put a light grey on the lower right, inside the opening, and on the table.","","true",false]}
+ 145.61 screen {"is":["page","drawing","4","true","The light rim stands out against the grey inside the opening.","","true",false]}
+ 145.61 screen {"is":["page","camera","4","true","The light rim stands out against the grey inside the opening.","","true",false]}
+ 145.97 app < spoken {"id":"32"}
+ 149.97 screen {"is":["drawing","camera","4","false","The light rim stands out against the grey inside the opening.","","true",false]}
+ 149.97 screen {"is":["drawing","drawing","4","false","The light rim stands out against the grey inside the opening.","","true",false]}
+ 150.27 screen {"is":["drawing","drawing","5","false","Now make it look round. Go darker towards the lower right. Leave the upper left bright.","","false",false]}
+ 150.27 screen {"is":["step","drawing","5","true","Now make it look round. Go darker towards the lower right. Leave the upper left bright.","","false",false]}
+ 150.31 MOVED ON {"step":4,"by":7}
+ 152.95 api check {"step":4,"took":2467,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The shading fades towards the upper left, so the shell looks","sure":true}}
+ 154.06 api check {"step":4,"took":881,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"technique":"working","note":"The shading fades towards the upper left, so the shell looks"}}
+ 156.41 screen {"is":["drawing","drawing","5","false","Now make it look round. Go darker towards the lower right. Leave the upper left bright.","","false",false]}
+ 157.70 DRAWN {"step":5}
+ 158.75 api check {"step":4,"took":1854,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"technique":"working","note":"The shading fades towards the upper left, so the shell looks"}}
+ 159.73 app > tell {"id":"38","lesson":"shell","step":4,"note":"The shading fades towards the upper left, so the shell looks","plain":true}
+ 159.73 api check {"step":4,"took":981,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The shading fades towards the upper left, so the shell looks","sure":true}}
+ 159.76 screen {"is":["drawing","drawing","5","false","Now make it look round. Go darker towards the lower right. Leave the upper left bright.","","true",false]}
+ 159.95 screen {"is":["page","drawing","5","true","The shading fades towards the upper left, so the shell looks round.","","true",false]}
+ 159.95 screen {"is":["page","camera","5","true","The shading fades towards the upper left, so the shell looks round.","","true",false]}
+ 160.30 app < spoken {"id":"38"}
+ 165.26 screen {"is":["drawing","camera","5","false","The shading fades towards the upper left, so the shell looks round.","","true",false]}
+ 165.27 screen {"is":["drawing","drawing","5","false","The shading fades towards the upper left, so the shell looks round.","","true",false]}
+ 165.57 screen {"is":["drawing","drawing","6","false","Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.","","false",false]}
+ 165.57 screen {"is":["step","drawing","6","true","Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.","","false",false]}
+ 165.59 MOVED ON {"step":5,"by":7.9}
+ 166.53 api check {"step":5,"took":752,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The opening is dark, so it looks deep.","sure":true}}
+ 169.54 api check {"step":5,"took":1067,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"technique":"working","note":"The opening is dark, so it looks deep.","remark":{"about":"shading","tip":"The opening is still a middle grey. Go over it again, until it's nearly black.","goo
+ 172.98 DRAWN {"step":6}
+ 173.07 api check {"step":5,"took":796,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"technique":"working","note":"The opening is dark, so it looks deep."}}
+ 173.48 screen {"is":["drawing","drawing","6","false","Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.","","false",false]}
+ 174.33 api check {"step":5,"took":853,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"technique":"working","note":"The opening is dark, so it looks deep.","sure":true}}
+ 174.41 app > tell {"id":"44","lesson":"shell","step":5,"note":"The opening is dark, so it looks deep.","plain":true}
+ 174.46 screen {"is":["drawing","drawing","6","false","Last step, the darkest parts. Press harder inside the opening, between the rings, and under the shell.","","true",false]}
+ 174.63 screen {"is":["page","drawing","6","true","The opening is dark, so it looks deep.","","true",false]}
+ 174.63 screen {"is":["page","camera","6","true","The opening is dark, so it looks deep.","","true",false]}
+ 174.77 app < spoken {"id":"44"}
+ 177.81 screen {"is":["drawing","camera","6","false","The opening is dark, so it looks deep.","","true",false]}
+ 177.82 screen {"is":["drawing","drawing","6","false","The opening is dark, so it looks deep.","","true",false]}
+ 178.10 screen {"is":["-","/","Shell"]}
+ 178.13 MOVED ON {"step":6,"by":5.1}
+ 178.72 api after {"took":626,"back":{"back":{"good":["It has a clear tip and a big round body.","The opening is dark, so it looks deep.","The upper left stays bright, so it's easy to see where the light is.","Your ribs bend with the body, and that makes it look round.","The rings get closer together towards the tip."],"next":["Next

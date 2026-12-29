@@ -1,0 +1,29 @@
+FOR US
+   0.84 next 0.95         next
+   0.93 next 0.95         next step
+   0.79 next 0.83         ho gaya
+   0.87 back 0.93         go back
+   0.86 next 0.68         pichla step
+   0.47 wait 0.84         ruko ek minute
+   0.80 next 0.38         yes
+   0.81 next 0.63         okay
+   0.62 there 0.24        Hindi mein bolo
+   0.66 next 0.53         speak in Tamil please
+   0.75 repeat 0.82       repeat
+   0.88 there 0.83        hello, can you hear me
+   0.91 next 0.75         Mainne ye bhi mein kara hai
+   0.23 nothing 0.52      Shaayad
+   0.91 next 0.65         it's done
+   0.95 next 0.37         one more finger is left
+NOT FOR US
+   0.26 nothing 0.33      Shaayad. Theek hai, ham toh.
+   0.74 next 0.27         Haan. Mainne yahan par
+   0.12 nothing 0.38      Ek baar mere phone
+   0.07 nothing 0.66      peeche chalte hain, gaadi wahan hai
+   0.71 next 0.42         haan bol
+   0.10 nothing 0.21      wapas aa raha hoon main
+   0.03 nothing 0.63      [a name] kya kar raha hai
+   0.61 nothing 0.39      acha sun
+   0.03 nothing 0.49      next week ka plan kya hai
+   0.11 next 0.27         bhai video bhej de
+   0.04 nothing 0.58      chalo theek hai baad mein baat karte hain

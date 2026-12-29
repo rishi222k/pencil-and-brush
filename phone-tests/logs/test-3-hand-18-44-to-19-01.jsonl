@@ -1,0 +1,154 @@
+{"time": "18:44:01.735", "path": "/api/check", "status": 200}
+{"time": "18:44:02.995", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"0oqipm9i\",\"lesson\":\"eye\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Safari\",\"step\":6,\"seconds\":576,\"end\":\"finished\",\"looks\":104,\"middle\":1556,\"slowest\":4940,\"asked\":13,\"answered\":13,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":21,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":4,\"at\":50,\"ms\":0,\"code\":0},{\"what\":\"look too slow\",\"step\":2,\"n\":1,\"at\":144,\"ms\":6000,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":4,\"at\":157,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":4,\"at\":293,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":6,\"at\":381,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":5,\"n\":2,\"at\":459,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":6,\"n\":1,\"at\":557,\"ms\":0,\"code\":0}]}"}
+{"time": "18:44:03.176", "path": "/api/after", "status": 200}
+{"time": "18:46:11.185", "path": "/", "status": 200}
+{"time": "18:46:11.254", "path": "/", "status": 200}
+{"time": "18:46:12.918", "path": "/api/pass", "status": 200}
+{"time": "18:46:13.445", "path": "/api/pass", "status": 200}
+{"time": "18:46:15.350", "path": "/", "status": 200}
+{"time": "18:48:10.661", "path": "/api/pass", "status": 200}
+{"time": "18:48:11.334", "path": "/", "status": 200}
+{"time": "18:48:12.050", "path": "/api/pass", "status": 200}
+{"time": "18:48:15.250", "path": "/", "status": 200}
+{"time": "18:48:15.450", "path": "/api/pass", "status": 200}
+{"time": "18:48:27.723", "path": "/api/talk", "status": 101}
+{"time": "18:48:33.193", "path": "/", "status": 200}
+{"time": "18:48:36.513", "path": "/api/check", "status": 200}
+{"time": "18:48:39.025", "path": "/api/check", "status": 200}
+{"time": "18:48:47.649", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":0,\"seconds\":20,\"end\":\"going\",\"looks\":2,\"middle\":1216,\"slowest\":1216,\"asked\":0,\"answered\":0,\"went\":[]}"}
+{"time": "18:48:49.730", "path": "/api/check", "status": 200}
+{"time": "18:48:54.745", "path": "/api/check", "status": 200}
+{"time": "18:48:58.668", "path": "/api/check", "status": 200}
+{"time": "18:49:04.296", "path": "/api/check", "status": 200}
+{"time": "18:49:05.534", "path": "/api/check", "status": 200}
+{"time": "18:49:07.653", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":0,\"seconds\":40,\"end\":\"going\",\"looks\":7,\"middle\":1146,\"slowest\":2263,\"asked\":0,\"answered\":0,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0}]}"}
+{"time": "18:49:11.554", "path": "/api/check", "status": 200}
+{"time": "18:49:14.068", "path": "/api/check", "status": 200}
+{"time": "18:49:15.919", "path": "/api/check", "status": 200}
+{"time": "18:49:18.736", "path": "/api/check", "status": 200}
+{"time": "18:49:19.860", "path": "/api/check", "status": 200}
+{"time": "18:49:21.890", "path": "/api/check", "status": 200}
+{"time": "18:49:22.563", "path": "/api/check", "status": 200}
+{"time": "18:49:30.032", "path": "/api/check", "status": 200}
+{"time": "18:49:31.128", "path": "/api/check", "status": 200}
+{"time": "18:49:36.598", "path": "/api/check", "status": 200}
+{"time": "18:49:37.833", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":1,\"seconds\":70,\"end\":\"going\",\"looks\":16,\"middle\":1015,\"slowest\":2263,\"asked\":1,\"answered\":1,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0}]}"}
+{"time": "18:49:41.860", "path": "/api/check", "status": 200}
+{"time": "18:49:49.780", "path": "/api/check", "status": 200}
+{"time": "18:49:54.788", "path": "/api/check", "status": 200}
+{"time": "18:50:05.852", "path": "/api/check", "status": 200}
+{"time": "18:50:10.079", "path": "/api/check", "status": 200}
+{"time": "18:50:14.529", "path": "/api/check", "status": 200}
+{"time": "18:50:15.506", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":1,\"seconds\":108,\"end\":\"going\",\"looks\":22,\"middle\":1012,\"slowest\":2263,\"asked\":1,\"answered\":1,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":1,\"at\":108,\"ms\":0,\"code\":0}]}"}
+{"time": "18:50:23.602", "path": "/api/check", "status": 200}
+{"time": "18:50:25.662", "path": "/api/check", "status": 200}
+{"time": "18:50:34.725", "path": "/api/check", "status": 200}
+{"time": "18:50:35.504", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":1,\"seconds\":128,\"end\":\"going\",\"looks\":25,\"middle\":1008,\"slowest\":2263,\"asked\":1,\"answered\":1,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0}]}"}
+{"time": "18:50:37.210", "path": "/api/check", "status": 200}
+{"time": "18:50:42.044", "path": "/api/check", "status": 200}
+{"time": "18:50:46.698", "path": "/api/check", "status": 200}
+{"time": "18:50:51.344", "path": "/api/check", "status": 200}
+{"time": "18:50:55.948", "path": "/api/check", "status": 200}
+{"time": "18:51:07.883", "path": "/api/check", "status": 200}
+{"time": "18:51:12.478", "path": "/api/check", "status": 200}
+{"time": "18:51:15.012", "path": "/api/check", "status": 200}
+{"time": "18:51:15.780", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":2,\"seconds\":168,\"end\":\"going\",\"looks\":34,\"middle\":910,\"slowest\":2263,\"asked\":3,\"answered\":3,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0}]}"}
+{"time": "18:51:20.651", "path": "/api/check", "status": 200}
+{"time": "18:51:27.564", "path": "/api/check", "status": 200}
+{"time": "18:51:30.092", "path": "/api/check", "status": 200}
+{"time": "18:51:32.219", "path": "/api/check", "status": 200}
+{"time": "18:51:34.759", "path": "/api/check", "status": 200}
+{"time": "18:51:35.796", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":2,\"seconds\":188,\"end\":\"going\",\"looks\":39,\"middle\":910,\"slowest\":2263,\"asked\":3,\"answered\":3,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":1,\"at\":174,\"ms\":0,\"code\":0}]}"}
+{"time": "18:51:38.200", "path": "/api/check", "status": 200}
+{"time": "18:51:46.604", "path": "/api/check", "status": 200}
+{"time": "18:51:48.437", "path": "/api/talk", "status": 101}
+{"time": "18:51:55.652", "path": "/api/check", "status": 200}
+{"time": "18:51:55.812", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":2,\"seconds\":208,\"end\":\"going\",\"looks\":41,\"middle\":931,\"slowest\":2263,\"asked\":3,\"answered\":3,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0}]}"}
+{"time": "18:51:56.802", "path": "/api/check", "status": 200}
+{"time": "18:51:57.760", "path": "/api/check", "status": 200}
+{"time": "18:52:02.472", "path": "/api/check", "status": 200}
+{"time": "18:52:08.602", "path": "/api/check", "status": 200}
+{"time": "18:52:11.092", "path": "/api/check", "status": 200}
+{"time": "18:52:15.861", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":3,\"seconds\":228,\"end\":\"going\",\"looks\":46,\"middle\":931,\"slowest\":2263,\"asked\":4,\"answered\":4,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0}]}"}
+{"time": "18:52:20.125", "path": "/api/check", "status": 200}
+{"time": "18:52:29.520", "path": "/api/check", "status": 200}
+{"time": "18:52:35.900", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":3,\"seconds\":248,\"end\":\"going\",\"looks\":48,\"middle\":931,\"slowest\":2263,\"asked\":4,\"answered\":4,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":1,\"at\":234,\"ms\":0,\"code\":0}]}"}
+{"time": "18:52:38.614", "path": "/api/check", "status": 200}
+{"time": "18:52:40.278", "path": "/api/check", "status": 200}
+{"time": "18:52:45.956", "path": "/api/check", "status": 200}
+{"time": "18:52:50.696", "path": "/api/check", "status": 200}
+{"time": "18:52:53.238", "path": "/api/check", "status": 200}
+{"time": "18:52:54.712", "path": "/api/check", "status": 200}
+{"time": "18:52:55.911", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":3,\"seconds\":268,\"end\":\"going\",\"looks\":53,\"middle\":952,\"slowest\":2263,\"asked\":4,\"answered\":4,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":2,\"at\":234,\"ms\":0,\"code\":0}]}"}
+{"time": "18:52:59.702", "path": "/api/check", "status": 200}
+{"time": "18:53:04.910", "path": "/api/check", "status": 200}
+{"time": "18:53:06.264", "path": "/api/check", "status": 200}
+{"time": "18:53:07.220", "path": "/api/check", "status": 200}
+{"time": "18:53:08.720", "path": "/api/check", "status": 200}
+{"time": "18:53:09.257", "path": "/api/check", "status": 200}
+{"time": "18:53:11.662", "path": "/api/check", "status": 200}
+{"time": "18:53:13.789", "path": "/api/check", "status": 200}
+{"time": "18:53:16.251", "path": "/api/check", "status": 200}
+{"time": "18:53:20.151", "path": "/api/check", "status": 200}
+{"time": "18:53:29.531", "path": "/api/check", "status": 200}
+{"time": "18:53:38.676", "path": "/api/check", "status": 200}
+{"time": "18:53:39.761", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":3,\"seconds\":312,\"end\":\"going\",\"looks\":64,\"middle\":979,\"slowest\":2263,\"asked\":5,\"answered\":5,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0}]}"}
+{"time": "18:53:44.691", "path": "/api/check", "status": 200}
+{"time": "18:53:49.336", "path": "/api/check", "status": 200}
+{"time": "18:53:50.735", "path": "/api/check", "status": 200}
+{"time": "18:53:53.263", "path": "/api/check", "status": 200}
+{"time": "18:53:55.782", "path": "/api/check", "status": 200}
+{"time": "18:53:59.731", "path": "/api/check", "status": 200}
+{"time": "18:54:04.944", "path": "/api/check", "status": 200}
+{"time": "18:54:07.441", "path": "/api/check", "status": 200}
+{"time": "18:54:08.106", "path": "/", "status": 200}
+{"time": "18:54:18.253", "path": "/api/check", "status": 200, "message": "notice Sarvam took too long"}
+{"time": "18:54:22.461", "path": "/api/check", "status": 200}
+{"time": "18:54:28.334", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":361,\"end\":\"going\",\"looks\":74,\"middle\":1008,\"slowest\":4258,\"asked\":7,\"answered\":6,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0}]}"}
+{"time": "18:54:37.235", "path": "/api/check", "status": 200}
+{"time": "18:54:39.208", "path": "/api/check", "status": 200}
+{"time": "18:54:42.813", "path": "/", "status": 200}
+{"time": "18:54:48.252", "path": "/api/check", "status": 200}
+{"time": "18:54:48.329", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":381,\"end\":\"going\",\"looks\":76,\"middle\":1008,\"slowest\":4258,\"asked\":7,\"answered\":6,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":2,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:54:57.278", "path": "/api/check", "status": 200}
+{"time": "18:55:06.282", "path": "/api/check", "status": 200}
+{"time": "18:55:08.434", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":401,\"end\":\"going\",\"looks\":78,\"middle\":979,\"slowest\":4258,\"asked\":7,\"answered\":6,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":3,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:55:08.844", "path": "/api/talk", "status": 101}
+{"time": "18:55:10.439", "path": "/api/check", "status": 200}
+{"time": "18:55:15.021", "path": "/api/check", "status": 200}
+{"time": "18:55:24.395", "path": "/api/check", "status": 200}
+{"time": "18:55:28.432", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":421,\"end\":\"going\",\"looks\":82,\"middle\":1008,\"slowest\":4258,\"asked\":7,\"answered\":6,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":6,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:55:31.931", "path": "/api/check", "status": 200}
+{"time": "18:55:36.920", "path": "/api/check", "status": 200}
+{"time": "18:55:41.890", "path": "/api/check", "status": 200}
+{"time": "18:55:46.608", "path": "/api/check", "status": 200}
+{"time": "18:55:48.430", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":441,\"end\":\"going\",\"looks\":86,\"middle\":1008,\"slowest\":4258,\"asked\":7,\"answered\":6,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":7,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:55:51.232", "path": "/api/check", "status": 200}
+{"time": "18:55:57.757", "path": "/api/check", "status": 200}
+{"time": "18:56:02.611", "path": "/api/check", "status": 200}
+{"time": "18:56:07.669", "path": "/api/check", "status": 200}
+{"time": "18:56:08.948", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":461,\"end\":\"going\",\"looks\":90,\"middle\":1001,\"slowest\":4258,\"asked\":7,\"answered\":6,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":8,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:56:13.933", "path": "/api/check", "status": 200}
+{"time": "18:56:16.255", "path": "/api/check", "status": 200}
+{"time": "18:56:18.471", "path": "/api/check", "status": 200}
+{"time": "18:56:21.685", "path": "/api/check", "status": 200}
+{"time": "18:56:24.287", "path": "/api/check", "status": 200}
+{"time": "18:56:26.894", "path": "/api/check", "status": 200}
+{"time": "18:56:28.947", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":481,\"end\":\"going\",\"looks\":96,\"middle\":1001,\"slowest\":4258,\"asked\":9,\"answered\":8,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":10,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:56:35.966", "path": "/api/check", "status": 200}
+{"time": "18:56:44.413", "path": "/api/check", "status": 200}
+{"time": "18:56:46.931", "path": "/api/check", "status": 200}
+{"time": "18:56:49.470", "path": "/api/check", "status": 200}
+{"time": "18:56:54.935", "path": "/api/check", "status": 200}
+{"time": "18:56:55.441", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":508,\"end\":\"going\",\"looks\":101,\"middle\":1001,\"slowest\":4258,\"asked\":9,\"answered\":8,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":11,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:57:02.721", "path": "/api/check", "status": 200}
+{"time": "18:57:11.782", "path": "/api/check", "status": 200}
+{"time": "18:57:15.543", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":528,\"end\":\"going\",\"looks\":103,\"middle\":1001,\"slowest\":4258,\"asked\":9,\"answered\":8,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":13,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:57:18.479", "path": "/api/check", "status": 200}
+{"time": "18:57:21.601", "path": "/api/check", "status": 200}
+{"time": "18:57:21.669", "path": "/api/check", "status": 200}
+{"time": "18:57:24.259", "path": "/api/check", "status": 200}
+{"time": "18:57:34.179", "path": "/api/note", "status": 200, "message": "lesson-note {\"id\":\"91wxuxwu\",\"lesson\":\"hand\",\"lang\":\"en-IN\",\"phone\":\"iPhone\",\"browser\":\"Chrome\",\"step\":4,\"seconds\":546,\"end\":\"finished\",\"looks\":106,\"middle\":1012,\"slowest\":4258,\"asked\":10,\"answered\":9,\"went\":[{\"what\":\"page not in view\",\"step\":0,\"n\":1,\"at\":31,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":1,\"n\":3,\"at\":108,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":2,\"n\":2,\"at\":174,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":3,\"n\":3,\"at\":234,\"ms\":0,\"code\":0},{\"what\":\"page not in view\",\"step\":4,\"n\":13,\"at\":370,\"ms\":0,\"code\":0}]}"}
+{"time": "18:57:34.461", "path": "/api/after", "status": 200}
+{"time": "18:58:07.964", "path": "/", "status": 200}
+{"time": "18:58:08.225", "path": "/api/pass", "status": 200}

@@ -1,0 +1,5 @@
+your photo | yes,partly,no,no | 0.18,0.10,0.25,0.10 -> yes,yes,yes,yes | 90 | Next time, draw your own hand holding a cup.
+your photo | yes,no,yes,no | 0.18,0.10,0.25,0.10 -> yes,yes,yes,yes | 90 | Next time, draw your own hand holding a cup.
+simulated | yes,yes,yes,partly | 0.23,0.03,0.19,0.34 -> yes,yes,yes,yes | 90 | Next time, draw your own hand holding a cup.
+no shade yet | no,partly,no,absent | 0.41,0.11,0.28,0.38 -> unsure,yes,yes,unsure | 80 | Next time, draw your own hand holding a cup.
+no thumb | no,partly,no,no | 0.62,0.20,0.40,0.73 -> no,yes,unsure,no | 40 | A finger or the thumb isn't there yet. Look at your own hand, then add it. / The palm is still empty. Add the big curve around the thumb first.

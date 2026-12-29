@@ -1,0 +1,79 @@
+# Heads. Step 2 never went on. The rest was still running when this was saved, with the timing change (4facaea)
+# Seconds since the page was opened. "by" is how many seconds after the pencil stopped the next step came up, with everything the app says in between.
+   0.50 screen {"is":["-","/",null]}
+   0.61 screen {"is":["-","/","What do you want to draw today?"]}
+   2.27 screen {"is":["-","/","Show me your page"]}
+   2.73 screen {"is":["opening","drawing","1","false","One moment","","false",false]}
+   2.81 screen {"is":["opening","camera","1","false","Line up your page","","false",false]}
+   2.82 screen {"is":["page","camera","1","true","Keep your paper upright for this one, and use most of the page.","","false",false]}
+   7.12 screen {"is":["step","camera","1","true","Start with three light circles. Two at the top, one below. Each one becomes a head.","","false",false]}
+   7.12 screen {"is":["step","drawing","1","true","Start with three light circles. Two at the top, one below. Each one becomes a head.","","false",false]}
+   7.23 api check {"step":0,"took":410,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a light circle near the top. Then one beside it, and on"}}
+   9.99 api check {"step":0,"notice":true,"took":621,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a light circle near the top. Then one beside it, and on","remark":null}}
+  13.11 screen {"is":["drawing","drawing","1","false","Start with three light circles. Two at the top, one below. Each one becomes a head.","","false",false]}
+  13.83 api check {"step":0,"took":502,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"All three circles are there."}}
+  14.52 DRAWN {"step":1}
+  15.40 app > tell {"id":"6","lesson":"heads","step":0,"note":"All three circles are there.","plain":true}
+  15.40 api check {"step":0,"took":524,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"All three circles are there.","sure":true}}
+  15.41 screen {"is":["drawing","drawing","1","false","Start with three light circles. Two at the top, one below. Each one becomes a head.","","true",false]}
+  15.57 screen {"is":["page","drawing","1","true","All three circles are there.","","true",false]}
+  15.57 screen {"is":["page","camera","1","true","All three circles are there.","","true",false]}
+  15.64 app < spoken {"id":"6"}
+  16.51 api check {"step":0,"took":488,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"All three circles are there.","sure":true}}
+  17.26 screen {"is":["drawing","camera","1","false","All three circles are there.","","true",false]}
+  17.26 screen {"is":["drawing","drawing","1","false","All three circles are there.","","true",false]}
+  17.51 screen {"is":["drawing","drawing","2","false","Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.","","false",false]}
+  17.51 MOVED ON {"step":1,"by":3}
+  17.51 screen {"is":["step","drawing","2","true","Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.","","false",false]}
+  18.16 api check {"step":1,"took":435,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Draw a curved line across each circle, for the brows."}}
+  21.03 api check {"step":1,"notice":true,"took":812,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"hand":true,"note":"Now a line down each face, through the middle.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  24.95 DRAWN {"step":2}
+  25.52 screen {"is":["drawing","drawing","2","false","Now show where each face looks. Draw a curved line across, for the brows. Draw another one down the middle.","","false",false]}
+  25.70 api check {"step":1,"took":2036,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"hand":true,"note":"Now a line down each face, through the middle."}}
+  26.75 api check {"step":1,"took":1032,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now a line down each face, through the middle."}}
+  29.73 api check {"step":1,"took":1505,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now a line down each face, through the middle."}}
+  32.37 api check {"step":1,"notice":true,"took":1597,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now a line down each face, through the middle.","remark":{"about":"nothing","tip":"","claim":"","good":""}}}
+  37.56 app > tell {"id":"15","lesson":"heads","step":1,"note":"Now a line down each face, through the middle.","plain":true}
+  37.71 screen {"is":["fix","drawing","2","true","Now a line down each face, through the middle.","","false",false]}
+  37.73 screen {"is":["fix","camera","2","true","Now a line down each face, through the middle.","","false",false]}
+  38.08 app < spoken {"id":"15"}
+  39.51 screen {"is":["fix","drawing","2","true","Now a line down each face, through the middle.","","false",false]}
+  41.61 screen {"is":["fixing","drawing","2","false","Now a line down each face, through the middle.","","false",false]}
+  71.61 api check {"step":1,"notice":true,"took":4737,"back":{"view":"clear","there":false,"done":0.5,"off":null,"need":"add 1","part":1,"note":"Now a line down each face, through the middle.","remark":null}}
+  74.98 gave up waiting for: it goes on from 2 {}
+  74.98 MOVED ON {"step":2,"by":"never"}
+  75.01 screen {"is":["drawing","drawing","3","false","Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.","","false",false]}
+  75.02 screen {"is":["step","drawing","3","true","Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.","","false",false]}
+  82.26 screen {"is":["drawing","drawing","3","false","Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.","","false",false]}
+  82.42 DRAWN {"step":3}
+  89.95 api check {"status":504,"step":2,"took":8019,"back":{"error":"Sarvam took too long"}}
+  93.82 app > tell {"id":"20","lesson":"heads","step":2,"note":"The jaws and the necks are in place.","plain":true}
+  93.82 api check {"step":2,"took":3864,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"The jaws and the necks are in place.","sure":true}}
+  93.86 screen {"is":["drawing","drawing","3","false","Draw a jaw under each circle. Use straight strokes, down to the chin. Add two lines for the neck.","","true",false]}
+  93.96 screen {"is":["page","drawing","3","true","The jaws and the necks are in place.","","true",false]}
+  93.97 screen {"is":["page","camera","3","true","The jaws and the necks are in place.","","true",false]}
+  94.20 app < spoken {"id":"20"}
+  97.06 screen {"is":["drawing","camera","3","false","The jaws and the necks are in place.","","true",false]}
+  97.06 screen {"is":["drawing","drawing","3","false","The jaws and the necks are in place.","","true",false]}
+  97.31 screen {"is":["drawing","drawing","4","false","Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.","","false",false]}
+  97.31 screen {"is":["step","drawing","4","true","Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.","","false",false]}
+  97.34 MOVED ON {"step":3,"by":14.9}
+ 104.73 DRAWN {"step":4}
+ 105.51 api check {"step":3,"took":1464,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"Now each head has a front and a side."}}
+ 105.91 screen {"is":["drawing","drawing","4","false","Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.","","false",false]}
+ 107.44 app > tell {"id":"24","lesson":"heads","step":3,"note":"Now each head has a front and a side.","plain":true}
+ 107.44 api check {"step":3,"notice":true,"took":1931,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"note":"Now each head has a front and a side.","sure":true}}
+ 107.46 screen {"is":["drawing","drawing","4","false","Make the side of each head flat, and add a small ear. Draw a wedge for the nose, and a line for the mouth.","","true",false]}
+ 107.59 screen {"is":["page","drawing","4","true","Now each head has a front and a side.","","true",false]}
+ 107.59 screen {"is":["page","camera","4","true","Now each head has a front and a side.","","true",false]}
+ 108.05 app < spoken {"id":"24"}
+ 110.76 screen {"is":["drawing","camera","4","false","Now each head has a front and a side.","","true",false]}
+ 110.76 screen {"is":["drawing","drawing","4","false","Now each head has a front and a side.","","true",false]}
+ 111.01 screen {"is":["drawing","drawing","5","false","Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.","","false",false]}
+ 111.01 screen {"is":["step","drawing","5","true","Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.","","false",false]}
+ 111.05 MOVED ON {"step":4,"by":6.3}
+ 113.14 api check {"step":4,"took":1914,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"note":"Go around each head with short straight strokes, a bit darke"}}
+ 116.24 api check {"step":4,"notice":true,"took":2513,"back":{"view":"clear","there":false,"done":0,"off":null,"need":"add 0","part":0,"hand":true,"note":"Go around each head with short straight strokes, a bit darke","remark":null}}
+ 117.96 screen {"is":["drawing","drawing","5","false","Last step. Go around each head with short straight strokes. Then shade the side, and under the jaw.","","false",false]}
+ 118.16 api check {"step":4,"took":633,"back":{"view":"clear","there":true,"done":1,"off":null,"need":null,"part":null,"hand":true,"note":"The outline and the shading are done. That's all three heads"}}
+ 118.44 DRAWN {"step":5}
