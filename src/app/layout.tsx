@@ -1,23 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans, Google_Sans_Flex, Instrument_Serif, Noto_Serif_Bengali, Noto_Serif_Devanagari, Noto_Serif_Gujarati, Noto_Serif_Gurmukhi, Noto_Serif_Kannada, Noto_Serif_Malayalam, Noto_Serif_Oriya, Noto_Serif_Tamil, Noto_Serif_Telugu } from "next/font/google";
+import { Bricolage_Grotesque, Google_Sans, Google_Sans_Flex, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-// Two typefaces, and each one means something. The serif is what is said: the app's words upright, yours in italic.
-// The sans is everything you tap or look up. Its soft Flex version only has Latin letters, so Google Sans follows for every other script.
+// Bricolage Grotesque is what the app says: titles and instructions. Google Sans Flex is everything you tap or look up.
+// Both only have Latin letters. Google Sans follows them for every other script the app speaks in, so a sentence that mixes two scripts still looks like one.
 const sans = Google_Sans({ variable: "--font-app", subsets: ["latin"] });
 const flex = Google_Sans_Flex({ variable: "--font-flex", subsets: ["latin"], axes: ["ROND"], adjustFontFallback: false });
-const title = Instrument_Serif({ variable: "--font-title", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
-// It only has Latin letters, so every other script gets a serif of its own. The browser fetches only the one on the page.
-const hindi = Noto_Serif_Devanagari({ variable: "--serif-deva", subsets: ["devanagari"], preload: false, adjustFontFallback: false });
-const bengali = Noto_Serif_Bengali({ variable: "--serif-beng", subsets: ["bengali"], preload: false, adjustFontFallback: false });
-const gujarati = Noto_Serif_Gujarati({ variable: "--serif-gujr", subsets: ["gujarati"], preload: false, adjustFontFallback: false });
-const punjabi = Noto_Serif_Gurmukhi({ variable: "--serif-guru", subsets: ["gurmukhi"], preload: false, adjustFontFallback: false });
-const kannada = Noto_Serif_Kannada({ variable: "--serif-knda", subsets: ["kannada"], preload: false, adjustFontFallback: false });
-const malayalam = Noto_Serif_Malayalam({ variable: "--serif-mlym", subsets: ["malayalam"], preload: false, adjustFontFallback: false });
-const odia = Noto_Serif_Oriya({ variable: "--serif-orya", subsets: ["oriya"], preload: false, adjustFontFallback: false });
-const tamil = Noto_Serif_Tamil({ variable: "--serif-taml", subsets: ["tamil"], preload: false, adjustFontFallback: false });
-const telugu = Noto_Serif_Telugu({ variable: "--serif-telu", subsets: ["telugu"], preload: false, adjustFontFallback: false });
-const fonts = [sans, flex, title, hindi, bengali, gujarati, punjabi, kannada, malayalam, odia, tamil, telugu].map((f) => f.variable).join(" ");
+const title = Bricolage_Grotesque({ variable: "--font-title", subsets: ["latin"], axes: ["opsz"], adjustFontFallback: false });
+const accent = Instrument_Serif({ variable: "--font-accent", subsets: ["latin"], weight: "400", style: ["normal", "italic"], adjustFontFallback: false });
+const fonts = [sans, flex, title, accent].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "Pencil and Brush: learn to sketch, live",

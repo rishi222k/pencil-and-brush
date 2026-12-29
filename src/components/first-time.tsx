@@ -58,7 +58,7 @@ function Said({ lang, on, again }: { lang: Lang; on: boolean; again: () => void 
     <div className="flex w-full flex-col items-center gap-4 px-2 text-center short:gap-3">
       <button type="button" onClick={again} aria-label="Hear it again" className="grid size-14 place-items-center rounded-full bg-white float transition-transform duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-96 motion-reduce:transition-none short:size-12">{on ? <Wave on /> : <Volume2 className="size-6" />}</button>
       <div key={lang} className="min-h-22 max-w-92 animate-in space-y-2 duration-300 fade-in motion-reduce:animate-none short:min-h-20" aria-live="polite">
-        <p className="font-heading text-[2.25rem] leading-[1.04] tracking-[-0.014em] text-balance short:text-3xl" lang={lang === "en-IN" ? lang : `${lang.slice(0, 2)}-Latn-IN`}>{lang === "en-IN" ? HELLO[lang] : inEnglish(HELLO[lang], lang)}</p>
+        <p className="font-heading text-[1.75rem] leading-[1.12] tracking-[-0.035em] text-balance short:text-3xl" lang={lang === "en-IN" ? lang : `${lang.slice(0, 2)}-Latn-IN`}>{lang === "en-IN" ? HELLO[lang] : inEnglish(HELLO[lang], lang)}</p>
         {lang !== "en-IN" && <p className="text-balance" lang={lang}>{HELLO[lang]}</p>}
       </div>
     </div>
@@ -88,7 +88,7 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
   const go = (n: number) => { setAt(n); if (n === 1) hello.say(lang); else hello.hush(); };
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, [at]); // each moment is read out from its heading
   const leave = (then: () => void) => { hello.hush(); then(); };
-  const heading = "font-heading text-[2.875rem] leading-none tracking-[-0.016em] text-balance outline-none short:text-4xl md:text-6xl", words = "text-lg leading-snug text-muted-foreground text-pretty";
+  const heading = "font-heading text-[2.125rem] leading-[1.06] tracking-[-0.042em] text-balance outline-none short:text-4xl md:text-6xl", words = "text-lg leading-snug text-muted-foreground text-pretty";
   return (
     <Drawer.Root open={open} disablePointerDismissal onOpenChange={(o) => { if (!o) leave(onClose); }} onOpenChangeComplete={(o) => { if (!o) setAt(0); }}>
       <Drawer.Portal>
@@ -98,7 +98,7 @@ export function FirstTime({ open, lang, live, onLang, onClose }: { open: boolean
           <div aria-hidden className="sticky top-0 z-10 flex h-6 items-center justify-center md:hidden"><span className="h-1.5 w-10 rounded-full bg-foreground/15" /></div>
           <Glow turn={hello.on ? "app" : "either"} loud={SPEECH} />
           <Drawer.Content className="flex min-h-[calc(100%-1.5rem)] flex-col gap-5 px-3 md:grid md:h-full md:min-h-0 md:grid-cols-2 md:gap-0 md:p-3">
-          <div className={`relative flex min-h-64 flex-1 items-center justify-center py-8 short:min-h-44 short:py-3 md:min-h-0 md:py-6`}>
+          <div className={`relative flex min-h-56 flex-1 items-center justify-center py-5 short:min-h-44 short:py-3 md:min-h-0 md:py-6`}>
             {at > 0 && <Button variant="secondary" size="icon" className="absolute top-1 left-2 size-11 bg-white float" onClick={() => go(at - 1)} aria-label="Back"><ArrowLeft /></Button>}
             <Drawer.Close render={<Button variant="ghost" className="absolute top-1 right-1 h-11 px-4 text-base text-muted-foreground md:hidden" />}>Skip</Drawer.Close>
             {at === 0 ? <Drawn /> : at === 1 ? <Said lang={lang} on={hello.on} again={() => hello.say(lang)} /> : <Spot />}

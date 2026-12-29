@@ -31,7 +31,7 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
   return (
     <section className="space-y-5" aria-labelledby={id}>
       <div>
-        <div className="flex items-baseline justify-between gap-4"><h2 id={id} className="font-heading text-[2.25rem] leading-tight tracking-[-0.012em]">{title}</h2>{drawn > 0 && <p className="shrink-0 text-muted-foreground tabular-nums">{drawn} of {items.length} drawn</p>}</div>
+        <div className="flex items-baseline justify-between gap-4"><h2 id={id} className="font-heading text-[1.875rem] leading-tight tracking-[-0.035em]">{title}</h2>{drawn > 0 && <p className="shrink-0 text-muted-foreground tabular-nums">{drawn} of {items.length} drawn</p>}</div>
         <p className="text-muted-foreground text-pretty">{about}</p>
       </div>
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -41,7 +41,7 @@ function Category({ id, title, about, progress, onPick }: { id: string; title: s
               <Step drawing={d} step={d.stages.length - 1} label="" className="w-full rounded-2xl transition-transform duration-150 ease-out group-active:scale-98 motion-reduce:transition-none" />
               <span className="flex w-full flex-1 flex-col justify-between gap-3 px-1 pb-1">
                 <span className="space-y-1">
-                  <span className="flex items-center justify-between gap-2"><span className="font-heading text-[1.75rem] leading-none tracking-[-0.01em]">{d.title}</span>{progress.done[d.id] && <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /><span className="sr-only">Drawn</span></span>}</span>
+                  <span className="flex items-center justify-between gap-2"><span className="font-heading text-[1.375rem] leading-none tracking-[-0.03em]">{d.title}</span>{progress.done[d.id] && <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-forest text-forest-foreground"><Check className="size-3.5" strokeWidth={3} aria-hidden /><span className="sr-only">Drawn</span></span>}</span>
                   <span className="block text-sm text-muted-foreground">{d.skill}</span>
                 </span>
                 <Mark drawing={d} />
@@ -81,7 +81,7 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
   const hint = saying.now === "hearing" ? t.hearing : waiting ? t.finding : says || (live ? t.wish : t.wishTyped);
   return (
     <div className="space-y-5">
-      <h1 className="font-heading text-[3.125rem] leading-[0.98] tracking-[-0.018em] text-balance md:text-6xl">What do you want to draw today?</h1>
+      <h1 className="font-heading text-[2.625rem] leading-[1.02] tracking-[-0.042em] text-balance md:text-6xl">What do you want to draw today?</h1>
       <div className="space-y-3">
         {asks && <form className="flex h-14 items-center gap-1 rounded-lg bg-card pr-1.5 pl-4 has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring" onSubmit={(e) => { e.preventDefault(); void find(); }}>
           <input ref={box} type="text" value={wish} maxLength={200} aria-label={BUTTONS.sayWish} placeholder={hint} enterKeyHint="search" autoComplete="off" onChange={(e) => { saying.cancel(); turn.current?.abort(); setFinding(false); setSays(""); setWish(e.target.value); }} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground" />
@@ -92,7 +92,7 @@ function Wish({ progress, lang, live, asks, onPick }: { progress: Progress; lang
           <button type="button" onClick={() => onPick(d, going?.step)} className="group flex w-full flex-col rounded-[2rem] p-5 text-left md:flex-row md:items-center md:gap-8 outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <Growing key={d.id} drawing={d} className="mx-auto size-56 shrink-0 bg-transparent! mix-blend-multiply md:mx-0 md:size-64" />
             <span className="flex min-w-0 flex-1 items-end justify-between gap-4 pt-3 md:flex-col md:items-start">
-              <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block font-heading text-[2.625rem] leading-none tracking-[-0.014em]">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
+              <span className="block leading-tight"><span className="block text-muted-foreground">{above}</span><span className="block font-heading text-[2.125rem] leading-none tracking-[-0.038em]">{d.title}</span><span className="hidden pt-1 text-muted-foreground md:block">{d.learn}</span></span>
               <span className="inline-flex h-13 shrink-0 items-center rounded-full bg-primary px-7 text-lg font-medium text-primary-foreground transition-transform duration-150 ease-out group-active:scale-97 motion-reduce:transition-none">{going ? "Carry on" : BUTTONS.start}</span>
             </span>
           </button>
@@ -114,7 +114,7 @@ export function Home({ progress, lang, own, live, asks, onPick, onSetup, onHow }
   return (
     <main className="mx-auto w-full max-w-md space-y-10 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-16 md:max-w-4xl">
       <header className="flex items-center justify-between">
-        <p className="font-heading text-[1.75rem] leading-none tracking-[-0.01em]">Pencil and Brush</p>
+        <p className="font-heading text-[1.375rem] leading-none font-medium tracking-[-0.035em]">Pencil and Brush</p>
         <Button variant="outline" className="h-11 border-transparent bg-card px-5 text-base float" onClick={onSetup} aria-label={`Language and settings: ${nameOf(lang)}`}>{own ? LANGUAGES[lang] : nameOf(lang)}</Button>
       </header>
 
@@ -124,7 +124,7 @@ export function Home({ progress, lang, own, live, asks, onPick, onSetup, onHow }
       <section className="grid items-center gap-6 rounded-[2rem] bg-card p-6 float md:grid-cols-2 md:gap-10 md:p-10" aria-labelledby="how">
         <Desk place="phone" className="mx-auto w-full max-w-72 pointer-fine:hidden" /><Desk place="laptop" className="hidden w-full pointer-fine:block" />
         <div className="space-y-4">
-          <h2 id="how" className="font-heading text-[2.25rem] leading-none tracking-[-0.012em] text-balance md:text-5xl">It sees what you draw</h2>
+          <h2 id="how" className="font-heading text-[1.875rem] leading-[1.05] tracking-[-0.035em] text-balance md:text-5xl">It sees what you draw</h2>
           <p className="text-lg leading-snug text-pretty">Draw on real paper. It hears you too, and talks you through each step while you draw.</p>
           <Button className="h-11 px-6 text-base" onClick={onHow}>How it works</Button>
         </div>
