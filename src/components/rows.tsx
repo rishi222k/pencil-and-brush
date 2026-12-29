@@ -7,8 +7,13 @@ import { cn } from "cn";
  * Choices are rows in one white card. A pill only says something, and can never be tapped.
  */
 export function TopBar({ left, right, children, className }: { left?: React.ReactNode; right?: React.ReactNode; /** The name of the screen. */ children?: React.ReactNode; className?: string }) {
-  return <div className={cn("grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-3", className)}><div className="flex">{left}</div><div className="min-w-0 text-center">{children}</div><div className="flex justify-end">{right}</div></div>;
+  return <div className={cn("grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-3", className)}><div className="flex">{left}</div><div className="min-w-0 text-center">{children}</div><div className="flex justify-end">{right}</div></div>;
 }
+
+/** A round button on its own: on every screen the same size, with the same size of sign in it. In px, because it holds no text. */
+export const ROUND = "relative size-[40px] rounded-full after:absolute after:-inset-[4px] active:scale-95 active:bg-muted [&_svg]:size-[20px]!";
+/** Two round buttons that belong together, in one white island with a thin line between them. */
+export const Island = ({ children }: { children: [React.ReactNode, React.ReactNode] }) => <div className="flex shrink-0 items-center rounded-full bg-card float">{children[0]}<span aria-hidden className="mx-[3.5px] h-[18px] w-px shrink-0 bg-foreground/12" />{children[1]}</div>;
 
 /** Things that belong together, with a thin line between them. */
 export function Rows({ label, about, children, className }: { label?: string; about?: string; children: React.ReactNode; className?: string }) {
