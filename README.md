@@ -74,7 +74,7 @@ Everything the app sees, hears, understands and says goes through Sarvam. There 
 
 | Product | What it does |
 | --- | --- |
-| **Token Factory** (Gemma 4, an open model that Sarvam hosts) | Looks at your paper next to the picture of the current step, and finds the one thing worth another look |
+| **Token Factory** (Gemma 4, an open model that Sarvam hosts, and Clef) | Gemma 4 looks at your paper next to the picture of the current step, and finds the one thing worth another look. Clef looks once more before a step counts as done |
 | **Saaras** | Hears you, also while the app is speaking |
 | **Prism** | Works out what you want: next, again, a look, an answer, or nothing because you were talking to someone else |
 | **Sarvam 105B** | Answers your questions about the drawing in one or two short sentences |

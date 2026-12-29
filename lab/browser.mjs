@@ -205,8 +205,8 @@ test("feedback preferences and a confirmed mark on the phone camera", async t =>
   await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click();
   const mode = page.getByRole("combobox", { name: "Feedback", exact: true });
   await mode.click();
-  await page.getByRole("option", { name: "Quiet, only when I ask", exact: true }).click();
-  await mode.getByText("Quiet, only when I ask").waitFor();
+  await page.getByRole("option", { name: /^Quiet/ }).click();
+  await mode.getByText("Quiet", { exact: true }).waitFor();
   await button(page, "Begin").click();
   await page.locator("main.lesson").waitFor();
   await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
@@ -261,6 +261,31 @@ test("a phone turned sideways keeps the drawing, the words and the buttons apart
     for (const [, box] of Object.entries(at)) assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= view.width + 1 && box[3] <= view.height + 1, JSON.stringify(at));
     await page.goBack(); await home.waitFor(); assert.equal(page.url(), url); assert.ok(await page.evaluate(() => window.testTracks.every(x => x.readyState === "ended"))); // from a drawing
     await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await atStep(page, 1); await page.locator("header.top button").first().click(); await home.waitFor(); assert.equal(await page.evaluate(() => history.length) < 12, true);
+  }
+});
+
+test("on an upright phone one button turns the whole drawing screen, and everything on it still works", async t => {
+  for (const view of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+    const { page } = await visit(t, view), turned = () => page.locator(".frame").getAttribute("data-turn"), turn = button(page, "Turn the screen");
+    await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await button(page, "Begin").click(); await atStep(page, 1); await page.locator('main.lesson[data-front="drawing"]').waitFor(); assert.equal(await turned(), null);
+    for (const side of ["90", "-90"]) {
+      await turn.click(); await page.waitForTimeout(900); assert.equal(await turned(), side); if (process.env.QA_SHOTS) await page.screenshot({ path: `${process.env.QA_SHOTS}/${view.width}x${view.height}-turned${side}.png` });
+      const all = await page.evaluate(() => [".drawing", ".camera", ".finished", ".words", ".foot", ".turn"].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [q, r.left, r.top, r.right, r.bottom].map(x => typeof x === "string" ? x : Math.round(x)); }));
+      for (const [q, l, top, r, b] of all) assert.ok(l >= 0 && top >= 0 && r <= view.width + 1 && b <= view.height + 1 && r > l && b > top, `${side}: ${q} ${JSON.stringify(all)}`);
+      for (const name of ["Next", "Turn the screen"]) assert.ok(await inReach(page, name), `${side}: ${name}`);
+    }
+    await button(page, "Next").click(); await atStep(page, 2); await turn.click(); await page.waitForTimeout(900); assert.equal(await turned(), null); await atStep(page, 2);
+    await turn.click(); await page.setViewportSize({ width: view.height, height: view.width }); await page.waitForTimeout(900); assert.equal(await turned(), null); assert.equal(await turn.count(), 0); await atStep(page, 2); // the phone itself turned after all
+  }
+});
+
+test("everything to tap while drawing is at least 48 by 48, on the screen and 8 apart, also with larger letters", async t => {
+  for (const [view, letters] of [[{ width: 320, height: 568 }, 16], [{ width: 390, height: 844 }, 16], [{ width: 360, height: 640 }, 24], [{ width: 667, height: 375 }, 24]]) {
+    const { page } = await visit(t, view); await page.locator("li button").filter({ has: page.getByText("Pear", { exact: true }) }).click(); await button(page, "Begin").click(); await atStep(page, 1); await page.addStyleTag({ content: `html { font-size: ${letters}px !important; }` }); await page.locator('main.lesson[data-front="drawing"]').waitFor(); await page.waitForTimeout(1000);
+    const wrong = await page.evaluate(() => { const all = [...document.querySelectorAll(".lesson button, .lesson [role=combobox]")].filter(e => e.offsetWidth && e.closest(".card")?.dataset.front !== "true").map(e => [e.getAttribute("aria-label") ?? e.textContent, e.getBoundingClientRect()]), out = [];
+      for (const [i, [n, r]] of all.entries()) { if (Math.min(r.width, r.height) < 47.5) out.push(`${n} is small`); if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) out.push(`${n} is cut off`); for (const [m, q] of all.slice(i + 1)) if (Math.max(r.left - q.right, q.left - r.right, r.top - q.bottom, q.top - r.bottom) < 7.5) out.push(`${n} is too close to ${m}`); }
+      return all.length < 8 ? [`only ${all.length}`] : out; });
+    assert.deepEqual(wrong, [], `${view.width}×${view.height} at ${letters}px`);
   }
 });
 
@@ -374,12 +399,10 @@ test("voice reconnect, Hindi script switch and English preserve the step", async
   speak("Speak Hindi");
   await page.locator('main[lang="hi-Latn-IN"]').waitFor();
   const toggle = page.getByRole("button", { name: /letters$/ });
-  await button(page, "More").click();
   await toggle.click();
   await page.locator('main[lang="hi-IN"]').waitFor();
   await page.waitForFunction(() => /[\u0900-\u097f]/.test(document.querySelector('h1[aria-live="polite"]').textContent));
   await toggle.click();
-  await page.keyboard.press("Escape");
   speak("Speak English");
   await page.locator('main[lang="en-IN"]').waitFor();
   await finish(page, 5);
