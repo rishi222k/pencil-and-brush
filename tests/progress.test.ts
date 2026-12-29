@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, DIFFICULTIES, drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
+import { toDraw, CATEGORIES, DIFFICULTIES, drawing, DRAWINGS, type Drawing } from "@/lib/lessons";
 import { finish, fresh, goingOn, pick, read, stepIn, streak } from "@/lib/progress";
 import { stripOf } from "@/lib/picture";
 import { LIVE } from "@/live/books";
@@ -54,6 +54,12 @@ describe("drawings", () => {
     const close = await sharp(`public/lessons/${d.id}-close.webp`).metadata(); expect(close.width).toBe(close.height! * d.stages.length);
     d.stages.forEach((s, i) => { expect(s.say.length, s.say).toBeLessThanOrEqual(130); expect(s.compare).toBeTruthy(); expect(s.how).toBeTruthy(); expect(stepOf({ lesson: d.id, step: i })).toEqual({ drawing: d, stage: s }); });
     expect(() => stepOf({ lesson: d.id, step: d.stages.length })).toThrow(); expect(LIVE[d.id]).toBeTruthy();
+  });
+  it("say when to rub out the first light shapes, before anything is shaded over them, and a look never waits for it", () => {
+    const steps = DRAWINGS.flatMap((d) => d.stages.map((s, i) => ({ at: `${d.id} ${i + 1}`, say: s.say })));
+    expect(steps.filter((s) => /Rub out/.test(s.say)).map((s) => s.at)).toEqual(["box 2", "ball 2", "hand 5", "body 5", "pear 3", "feather 3", "shell 3", "eye 3"]);
+    for (const s of steps) { const left = toDraw(s.say); expect(left).not.toMatch(/rub out/i); if (!/Rub out/.test(s.say)) expect(left).toBe(s.say); }
+    expect(toDraw(drawing("hand")!.stages[4].say)).toBe("Last step. Draw the creases and the big palm lines. Then shade the right side with quick strokes.");
   });
   it("are all in the catalog, grouped by category, from easy to hard, and each says what it is for", () => {
     expect(CATEGORIES.flatMap((c) => DRAWINGS.filter((d) => d.category === c.id))).toEqual(DRAWINGS);

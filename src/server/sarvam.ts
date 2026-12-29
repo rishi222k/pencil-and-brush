@@ -3,7 +3,7 @@ import { HttpError } from "./http";
 import { VOICE } from "./voice";
 import { PHOTO } from "@/lib/camera";
 import type { Lang } from "@/lib/languages";
-import type { Drawing, Stage } from "@/lib/lessons";
+import { toDraw, type Drawing, type Stage } from "@/lib/lessons";
 import { focusAt } from "@/live/coaching";
 import { AFTER } from "@/live/after";
 import { says, subject } from "@/live/says";
@@ -168,7 +168,7 @@ export async function look(b: { seen: string; paper: string; drawing: Drawing; s
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema: LOOK } },
     messages: [{ role: "user", content: [
       { type: "text", text: `You help someone draw by comparing their page with a reference. Image 1 is one step of a drawing of ${b.drawing.subject}. Its dark lines are what this step adds. Its pale lines were drawn in earlier steps. Image 2 is their paper, photographed from above. It may be tilted, and a hand or pencil may be in the way.
-This step: "${b.stage.say}"
+This step: "${toDraw(b.stage.say)}"
 Compare only ${b.stage.compare}. ${KIND} Size, position on the page and line quality do not matter. The drawing is unfinished: never mention missing parts, style, neatness or shading unless that is what you are comparing.
 Return JSON:
 - view: "covered" if a hand hides the drawing or the paper is not in image 2, "nothing_yet" if there is no drawing, otherwise "clear".
@@ -335,7 +335,7 @@ export async function lookAtParts(b: { seen: string; paper: string; drawing: Dra
     response_format: { type: "json_schema", json_schema: { name: "look", strict: true, schema } },
     messages: [{ role: "user", content: [
       { type: "text", text: `Someone is sketching ${b.drawing.subject} on paper, one step at a time. Image 1 is the picture they follow. Its dark lines belong to this step, and its pale lines are from earlier steps. Image 2 is a photo of their paper from a camera that may be at any angle, on any table. Look only at pencil lines on the paper. Ignore the table, cloth, pens and shadows.${b.grid ? GRID : ""}
-This step: "${b.stage.say}"
+This step: "${toDraw(b.stage.say)}"
 First, view: "covered" if something hides the drawing or the paper is not in the photo, "nothing_yet" if the paper is empty, otherwise "clear".
 Then look at the photo for each part of this step, one at a time:
 ${b.parts.map((p, i) => `- part${i + 1}: ${p}`).join("\n")}

@@ -18,6 +18,15 @@ test("a page where little of it is there begins with something kind, says one th
   expect(after("ball", ["no", "yes", "partly", "no", "no"])!.next).toHaveLength(4); // something is there, so all of it is said
 });
 test("a part that was never drawn is not criticised for how it looks", () => { const { points } = AFTER.eye; expect(after("eye", ["yes", "yes", "yes", "yes", "absent"])).toEqual({ good: points.slice(0, 4).map((p) => p.good), next: [ABSENT], match: 80 }); });
+test("a row of crosses for the S curves, or a cone without its base, is never called all there", () => {
+  const without = (id: string, about: RegExp, how: string) => after(id, AFTER[id].points.map((p) => (about.test(p.ask) ? how : "yes")))!;
+  for (const [id, about] of [["lines", /S-shaped/], ["shapes", /closes the bottom of the cone/]] as const) {
+    expect(AFTER[id].points.filter((p) => about.test(p.ask)), id).toHaveLength(1);
+    for (const how of ["no", "absent"]) expect(without(id, about, how)).toMatchObject({ next: [ABSENT], match: 80 });
+    expect(without(id, about, "partly").next).toEqual([AFTER[id].more]); // it is there, so nothing is missing
+    expect(after(id, yes(id))).toMatchObject({ next: [AFTER[id].more], match: 90 }); expect(after(id, yes(id))!.good.every(Boolean)).toBe(true);
+  }
+});
 test("the Box is measured, and a crooked one is never called solid, whatever the model makes of it", () => {
   const { points } = AFTER.box, even = after("box", yes("box"), [])!, off = after("box", yes("box"), ["top", "flat"])!;
   expect(even.good).toEqual(points.map((p) => p.good)); expect(even.match).toBe(90); // never "just like the picture" from one photo
