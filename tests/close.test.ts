@@ -21,16 +21,16 @@ const fine = /long as|wide|different lengths|none|same four/;
 
 test("a crooked finger is named, and so is one that is missing", async () => {
   fits = (t) => (/different lengths|same four|none, all four/.test(t) || /pinched or bent|bent like a hook|third finger/.test(t) ? 1 : 0);
-  expect((await look(1))?.tip).toBe(CLOSE["hand-2"][0].say.third.tip); expect(asked).toHaveLength(3);
+  expect((await look(1)).slip?.tip).toBe(CLOSE["hand-2"][0].say.third.tip); expect(asked).toHaveLength(3);
   fits = (t) => (/different lengths|is a tube|all of them are tubes|is missing on their page|little finger/.test(t) ? 1 : 0);
-  expect((await look(1))?.tip).toBe(CLOSE["hand-2"][1].say.little.tip);
+  expect((await look(1)).slip?.tip).toBe(CLOSE["hand-2"][1].say.little.tip);
 });
 test("if it can't say which one, the tip names none. A page that is fine gets no tip", async () => {
-  fits = (t) => (/different lengths|same four|none, all|pinched or bent|bent like a hook/.test(t) ? 1 : 0); expect((await look(1))?.tip).toBe(CLOSE["hand-2"][0].say.any.tip);
-  fits = (t) => (fine.test(t) ? 1 : 0); expect(await look(1)).toBeNull();
+  fits = (t) => (/different lengths|same four|none, all|pinched or bent|bent like a hook/.test(t) ? 1 : 0); expect((await look(1)).slip?.tip).toBe(CLOSE["hand-2"][0].say.any.tip);
+  fits = (t) => (fine.test(t) ? 1 : 0); expect(await look(1)).toEqual({ slip: null, fine: true });
 });
 test("what the first pair finds comes first, and other steps ask nothing more", async () => {
-  fits = (t) => (/like a fence|pinched or bent|bent like a hook/.test(t) ? 1 : 0); expect((await look(1))?.tip).toBe(PAIRS["hand-2"].tip);
+  fits = (t) => (/like a fence|pinched or bent|bent like a hook/.test(t) ? 1 : 0); expect((await look(1)).slip?.tip).toBe(PAIRS["hand-2"].tip);
   asked = []; await look(2); expect(asked).toHaveLength(1);
 });
 test("with a hand over the drawing nothing close up is asked", async () => {

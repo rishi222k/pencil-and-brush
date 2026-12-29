@@ -85,10 +85,10 @@ export async function closer(b: Look, c: Close, page: Promise<string | null>) {
 }
 const quiet = (e: unknown) => { console.error("second look", e instanceof Error ? e.message : e); return null; };
 /** The step looks finished. Before anyone hears that, one more pair of eyes. If it can't tell or takes too long, the first look stands. */
-export async function secondLook(b: Look): Promise<Remark | null> {
+export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean }> {
   const name = `${b.drawing.id}-${b.step + 1}`, pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], up = close.length ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
   const [p, ...found] = await Promise.all([slipped(b, page).catch(quiet), ...close.map((c) => closer(b, c, up).catch(quiet))]);
-  if (p !== null && p >= SLIPPED) return { about: pair.about, tip: pair.tip, good: "", claim: seal(pair.slip) };
-  const i = close.findIndex((c, k) => found[k] && found[k].p >= c.limit); if (i < 0) return null;
-  const c = close[i], said = c.say[found[i]!.part ?? "any"] ?? c.say.any; return { about: c.about, tip: said.tip, good: "", claim: seal(said.claim) };
+  if (p !== null && p >= SLIPPED) return { slip: { about: pair.about, tip: pair.tip, good: "", claim: seal(pair.slip) }, fine: false };
+  const i = close.findIndex((c, k) => found[k] && found[k].p >= c.limit); if (i < 0) return { slip: null, fine: p !== null };
+  const c = close[i], said = c.say[found[i]!.part ?? "any"] ?? c.say.any; return { slip: { about: c.about, tip: said.tip, good: "", claim: seal(said.claim) }, fine: false };
 }

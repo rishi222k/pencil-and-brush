@@ -80,7 +80,7 @@ describe("a photo finds a step that nobody has drawn", () => {
   it("it waits for a new mark, and then goes on as soon as before", () => {
     expect(at([], 40_000)).toMatchObject({ step: 1, told: [] }); // not a word about it either
     const r = at(mark(20_000)); expect(r.moves[0]).toBeGreaterThan(23_300); expect(r.moves[0]).toBeLessThan(34_000);
-    const before = r.looks.filter((l) => l.at < 23_300).length, after = r.looks.filter((l) => l.at >= 23_300 && l.at < r.moves[0]).length; expect(before).toBeGreaterThan(1); expect(after).toBeGreaterThan(1); // two photos of the new page, whatever the old ones showed
+    const before = r.looks.filter((l) => l.at < 23_000).length, after = r.looks.filter((l) => l.at >= 23_000 && l.at < r.moves[0]).length; /* the hand stopped at 23_000 */ expect(before).toBeGreaterThan(1); expect(after).toBeGreaterThan(1); // two photos of the new page, whatever the old ones showed
   });
   it("someone who drew ahead still goes on: after a while, or at once when they say so", () => {
     const r = at(); expect(r.moves[0]).toBeGreaterThan(45_000); expect(r.moves[0]).toBeLessThan(55_000);
