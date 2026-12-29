@@ -43,6 +43,11 @@ describe("a hand on the page", () => {
     expect(r.tells).toHaveLength(1); expect(r.shows[1]).toBeGreaterThan(r.tells[0] + RULES.enough); expect(r.shows[1]).toBeLessThan(60_000);
     expect(play((_, step) => step ? {} : less, [[8200, { t: "changed" }], ...strokes(10_000, 60_000)], 58_000).shows).toHaveLength(1);
   });
+  it("a phone that is never still, or poor light, doesn't keep anyone at a part we count as missing", () => {
+    const less: Seen = { there: false, done: 1, need: "add required", note: "The head at the top left is still not finished." }, shaky: [number, Fact][] = [[1000, { t: "hand", moving: true }], [8200, { t: "changed" }]];
+    const r = play((_, step) => step ? {} : less, shaky, 120_000); expect(r.tells.length).toBeGreaterThanOrEqual(1); expect(r.shows[1]).toBeGreaterThan(r.tells[0] + RULES.leave); expect(r.shows[1]).toBeLessThan(90_000);
+    const dim = play((_, step) => step ? {} : { ...less, light: "glare" } as Seen, [[1000, { t: "hand", moving: true }], [8000, { t: "hand", moving: false }], [8200, { t: "changed" }]], 60_000); expect(dim.shows[1]).toBeLessThan(30_000);
+  });
   it("asked under a hand, it says so once and answers when the hand is gone, instead of asking for it again and again", () => {
     for (const seen of [under, perhaps]) {
       const busy = strokes(1000, 36_000), r = play((t, step) => step ? {} : t < 36_000 ? seen : there, [...busy, [9000, { t: "meant", wants: "check", words: "is this right?" }]], 50_000);

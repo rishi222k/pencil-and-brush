@@ -33,7 +33,7 @@ const whole = async ({ data, width, height }: Flat) => { const { default: sharp 
 export const above = async (photo: string) => { const page = await flat(photo); return page && whole(page); };
 
 /** The page again, close up on the drawing, for what is small: one finger, one arm. People draw small on a big page, and then a crooked finger is a few pixels. Null if no drawing is found. */
-async function near({ data, width: w, height: h }: Flat): Promise<string | null> {
+async function near({ data, width: w, height: h }: Flat, /** The drawing is made of things that stand apart, such as three heads, so all of them belong to it. */ apart = false): Promise<string | null> {
   const { default: sharp } = await import("sharp"), C = 16, cols = Math.floor(w / C), rows = Math.floor(h / C), n = cols * rows, grey = (x: number, y: number) => { const i = (y * w + x) * 3; return (data[i] + data[i + 1] * 2 + data[i + 2]) >> 2; };
   /** How light the bare paper is in each square, and how dark its darkest pixels are. */
   const light = new Float32Array(n), deep = new Float32Array(n), warm = new Float32Array(n);
@@ -45,13 +45,15 @@ async function near({ data, width: w, height: h }: Flat): Promise<string | null>
   const lines = new Uint8Array(n);
   for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) { const i = r * cols + c; if (1 - deep[i] / light[i] > 0.09 && [-1, 0, 1].every((v) => [-1, 0, 1].every((u) => bare(i + v * cols + u)))) lines[i] = 1; }
   // The biggest group of such squares is the drawing. Small gaps are bridged. The edge of the page, its rings and stray marks stay outside.
-  const seen = new Uint8Array(n); let best: number[] = [];
+  const seen = new Uint8Array(n), groups: number[][] = []; let best: number[] = [];
   for (let i = 0; i < n; i++) if (lines[i] && !seen[i]) {
     const group = [i]; seen[i] = 1;
     for (let k = 0; k < group.length; k++) for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const c = (group[k] % cols) + u, r = ((group[k] / cols) | 0) + v, j = r * cols + c; if (r >= 0 && r < rows && c >= 0 && c < cols && lines[j] && !seen[j]) { seen[j] = 1; group.push(j); } }
-    if (group.length > best.length) best = group;
+    if (group.length > best.length) best = group; groups.push(group);
   }
   if (best.length < 8) return null;
+  // The rings and the edge of the page run along its border. A part of the drawing reaches further in.
+  if (apart) { const most = best.length; best = groups.filter((g) => g.length >= Math.max(8, most * 0.12) && g.some((i) => { const c = i % cols, r = (i / cols) | 0; return c > 3 && r > 3 && c < cols - 4 && r < rows - 4; })).flat(); if (!best.length) return null; }
   const inside = new Set(best), all = [...best]; for (let k = 0; k < all.length; k++) for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const c = (all[k] % cols) + u, r = ((all[k] / cols) | 0) + v, j = r * cols + c; if (r > 0 && r < rows - 1 && c > 0 && c < cols - 1 && !inside.has(j) && shade(j)) { inside.add(j); all.push(j); } }
   if (all.length < n * 0.6) best = all; // more than that is a shadow over the whole page
   const xs = best.map((i) => i % cols), ys = best.map((i) => (i / cols) | 0), left = Math.max(0, Math.min(...xs) - 2) * C, top = Math.max(0, Math.min(...ys) - 2) * C, width = Math.min(w, (Math.max(...xs) + 3) * C) - left, height = Math.min(h, (Math.max(...ys) + 3) * C) - top;
@@ -67,7 +69,7 @@ async function near({ data, width: w, height: h }: Flat): Promise<string | null>
   }
   return "data:image/jpeg;base64," + (await sharp(out, { raw: { width, height, channels: 1 } }).resize({ width: 640, height: 640, fit: "inside" }).jpeg({ quality: 88 }).toBuffer()).toString("base64");
 }
-export const closeUp = async (photo: string) => { const page = await flat(photo); return page && near(page); };
+export const closeUp = async (photo: string, apart = false) => { const page = await flat(photo); return page && near(page, apart); };
 
 type Look = { seen: string; paper: string; drawing: Drawing; step: number };
 const about = (b: Look, how: string) => ({ drawing: `A beginner is sketching ${b.drawing.subject}, in pencil on paper, one step at a time.`, step: toDraw(b.drawing.stages[b.step].say), how_it_should_look: LIVE[b.drawing.id].where[b.step],
@@ -104,8 +106,10 @@ const quiet = (e: unknown) => { console.error("second look", e instanceof Error 
 /** The step looks finished. Before anyone hears that, one more pair of eyes. If it can't tell or takes too long, the first look stands. */
 export async function secondLook(b: Look): Promise<{ /** What is wrong with it, or null. */ slip: Remark | null; /** It really looked, and found nothing. */ fine: boolean; /** A part is missing that the step cannot do without. */ missing?: true }> {
   const name = `${b.drawing.id}-${b.step + 1}`;
-  const pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], places = !!SPOTS[name], up = close.length || places ? page.then((f) => f && near(f)).catch(quiet) : Promise.resolve(null);
+  const pair = PAIRS[name], page = flat(b.paper).catch(quiet), close = CLOSE[name] ?? [], places = !!SPOTS[name], up = close.length || places ? page.then((f) => f && near(f, SPOTS[name]?.apart)).catch(quiet) : Promise.resolve(null);
   const [p, empty, ...found] = await Promise.all([slipped(b, page).catch(quiet), bare(b, up, SOON).catch(quiet), ...close.map((c) => closer(b, c, up).catch(quiet))]);
+  // Nothing at all in a place where the step asks for something. That comes before how well the rest is drawn.
+  const gone = SPOTS[name]?.must ? emptiest(name, empty) : null; if (gone) return { slip: gone, fine: false, missing: true };
   // A missing part comes before a refinement such as finger lengths.
   const missing = close.findIndex((c, k) => c.about === "unfinished" && (found[k]?.p ?? 0) >= c.limit);
   if (missing < 0 && p !== null && p >= SLIPPED) return { slip: { about: pair.about, tip: pair.tip, good: "", claim: seal(pair.slip) }, fine: false };
