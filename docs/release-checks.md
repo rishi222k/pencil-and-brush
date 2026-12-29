@@ -16,8 +16,8 @@ node --no-warnings --test --test-timeout=90000 lab/browser.mjs
 
 Rebuild after application changes. The [runner](../lab/browser.mjs) starts and stops its own production server on 127.0.0.1, port 46321. Set `QA_PORT` to another free port if needed, and `QA_CHANNEL=chrome` to use the Chrome you already have. It substitutes browser devices and server replies, so no keys or paid requests are needed.
 
-- Both 360 × 740 and 1366 × 768 exercise all thirteen drawings, the menu, Replay, the finished picture, Back, Next, Finish, download and refresh.
-- The first visit, the last page and their buttons are checked at 360 × 640 too, and the drawing screen with the phone turned sideways.
+- Both 360 × 740 and 1366 × 768 exercise all thirteen drawings, the menu, Replay, the final look, Back, Next, Finish, download and refresh.
+- The first visit, the last page and their buttons are checked at 360 × 640 too. The first visit and the drawing screen are also checked with the phone turned sideways.
 - Separate runs cover a failed check followed by a retry, a late check after moving on, a voice disconnect, Hindi script switching, denied permissions and a normal visit without a report.
 - Browser automation checks whether the guide draws and the controls work. Judge drawing accuracy, spoken language, actual delay and speaker echo in person.
 
