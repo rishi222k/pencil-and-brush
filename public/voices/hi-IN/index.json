@@ -99,6 +99,10 @@
   "said": "बस, हाथ warm up हो गया। आगे हर sketch इन्हीं चार चीज़ों से बनता है।",
   "file": "9a9cb1328e8d.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "बस, हाथ warm up हो गया।",
+  "file": "a4abb033a330.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "ऊपर left में एक box बनाते हैं। पहले एक flat diamond. फिर तीन lines नीचे, और उनको जोड़ दो।",
   "file": "05d55a4c880f.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "चार ठोस shapes, और वो भी सिर्फ़ lines से। कमरे में नज़र घुमाओ, हर जगह यही दिखेंगे।",
   "file": "101d8e38eb86.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "चार ठोस shapes, और वो भी सिर्फ़ lines से।",
+  "file": "6643b08c7179.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Page पर एक लंबी सीधी line बनाओ, बीच से थोड़ा ऊपर। Line के बीच में एक dot लगाओ।",
@@ -139,6 +147,10 @@
   "said": "बस एक dot, और तीन flat squares boxes बन गए। Perspective ऐसे ही काम करता है।",
   "file": "6a83397ec9a4.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "बस एक dot, और तीन flat squares boxes बन गए।",
+  "file": "0a9fb561453f.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Page पर एक लंबा box बनाओ। उसको चार हिस्सों में बाँट दो।",
   "file": "795c885445ed.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "बस इतने ही shades चाहिए। Shading मतलब इनको सही जगह पर लगाना।",
   "file": "36e3398a29e6.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "बस इतने ही shades चाहिए।",
+  "file": "5db4a1f36142.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "एक हल्का plus बनाओ, चौड़ा और कम ऊँचा। उसके सिरे जोड़कर diamond बनाओ। फिर तीन lines नीचे, और उनको भी जोड़ दो।",
@@ -179,6 +195,10 @@
   "said": "Box बन गया। अब इसको उठाकर थोड़ा दूर से देखो।",
   "file": "d46d0ab6569d.mp3"
  },
+ "That's your box done.": {
+  "said": "Box बन गया।",
+  "file": "5a2df3c2e65b.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "एक हल्का plus बनाओ। अब एक बड़ा circle बनाओ, जो चारों सिरों को छुए। Right में shadow की जगह छोड़ दो।",
   "file": "a30b70052edc.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "बस, बन गई तुम्हारी ball. इसको उठाओ और थोड़ा दूर से देखो।",
   "file": "df4b154d8309.mp3"
+ },
+ "And that's your ball.": {
+  "said": "बस, बन गई तुम्हारी ball.",
+  "file": "bbc2b8e37a87.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "तीन हल्के circles से शुरू करो। दो ऊपर, एक नीचे। हर circle एक head बनेगा।",
@@ -223,6 +247,10 @@
   "said": "एक ही head, तीन angles से। अब चेहरा जिधर चाहो उधर घुमा सकते हो।",
   "file": "ccf24fac9466.mp3"
  },
+ "One head, from three angles.": {
+  "said": "एक ही head, तीन angles से।",
+  "file": "b18f82de8528.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "अपनी left हथेली देखो। उसको एक box जैसा बनाओ, ऊपर से चौड़ा। नीचे कलाई के लिए दो lines.",
   "file": "2f6c283f09fa.mp3"
@@ -246,6 +274,10 @@
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
   "said": "और ये रहा हाथ, जो सबको मुश्किल लगता है। अगली बार अपना वाला बनाना।",
   "file": "885e18c59b7f.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "और ये रहा हाथ, जो सबको मुश्किल लगता है।",
+  "file": "2d0d821b4e5b.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "ऊपर एक छोटा oval बनाओ, head के लिए। उसके बगल से एक लंबा curve, नीचे पैर तक।",
@@ -271,6 +303,10 @@
   "said": "पूरी body बन गई, और वो भी चलती हुई। थोड़ा दूर से पकड़कर देखो।",
   "file": "3c9f42b0dde4.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "पूरी body बन गई, और वो भी चलती हुई।",
+  "file": "a99b9c4df027.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "एकदम हल्के हाथ से शुरू करो। नीचे एक बड़ा circle बनाओ। उसके ऊपर एक छोटा, थोड़ा overlap करके।",
   "file": "b91d5586d7a5.mp3"
@@ -295,6 +331,10 @@
   "said": "बस, बन गया तुम्हारा pear. इसको उठाओ और थोड़ा दूर से देखो।",
   "file": "174a45d10207.mp3"
  },
+ "And that's your pear.": {
+  "said": "बस, बन गया तुम्हारा pear.",
+  "file": "c575db6d526f.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "एकदम हल्के हाथ से शुरू करो। ऊपर right की तरफ़ एक लंबा curve बनाओ। उसके चारों तरफ़ पत्ते जैसी shape. नीचे थोड़ा ख़ाली छोड़ो।",
   "file": "c093fe636aa4.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "बस, बन गया तुम्हारा feather. इसको उठाओ और थोड़ा दूर से देखो।",
   "file": "b789dff21262.mp3"
+ },
+ "And that's your feather.": {
+  "said": "बस, बन गया तुम्हारा feather.",
+  "file": "6f8aa568af5e.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "एकदम हल्के हाथ से शुरू करो। Body के लिए एक बड़ा oval बनाओ। Tip तक एक cone, और opening के लिए एक छोटा oval.",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "बस, बन गया तुम्हारा shell. इसको उठाओ और थोड़ा दूर से देखो।",
   "file": "b844bc50700f.mp3"
+ },
+ "And that's your shell.": {
+  "said": "बस, बन गया तुम्हारा shell.",
+  "file": "4f9b826cbb96.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "एकदम हल्के हाथ से शुरू करो। एक line आर-पार, और एक ऊपर से नीचे। उनके ऊपर बादाम जैसी चौड़ी shape बनाओ।",
@@ -378,6 +426,10 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "बस, आँख बन गई। इसको उठाओ और थोड़ा दूर से देखो।",
   "file": "ed19e80ba566.mp3"
+ },
+ "And the eye is done.": {
+  "said": "बस, आँख बन गई।",
+  "file": "bcbdbed47b2e.mp3"
  },
  "Your slanted lines all lean the same way.": {
   "said": "तुम्हारी सारी तिरछी lines एक ही तरफ़ झुकी हैं।",

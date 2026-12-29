@@ -99,6 +99,10 @@
   "said": "మీ చేతికి warm up అయిపోయింది. మీరు గీసే ప్రతి sketch ఈ నాలుగింటితోనే వస్తుంది.",
   "file": "b2c97d1164a4.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "మీ చేతికి warm up అయిపోయింది.",
+  "file": "5cd9111fc205.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "పైన left లో ఒక box గీద్దాం. ముందు ఒక flat diamond గీయండి. కిందకి మూడు lines వేసి, వాటిని కలపండి.",
   "file": "2bd746c480dd.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "నాలుగు solid shapes, అది కూడా ఒట్టి lines తోనే. room లో చుట్టూ చూడండి, అన్ని చోట్లా ఇవే కనిపిస్తాయి.",
   "file": "f80dee289bbf.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "నాలుగు solid shapes, అది కూడా ఒట్టి lines తోనే.",
+  "file": "fe825a7e6b97.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Page కి అడ్డంగా ఒక పొడవాటి line గీయండి, మధ్య కంటే కొంచెం పైన. ఆ line మధ్యలో ఒక dot పెట్టండి.",
@@ -139,6 +147,10 @@
   "said": "ఒక dot, అలాగే మూడు flat squares boxes గా మారాయి. Perspective ఇలాగే పనిచేస్తుంది.",
   "file": "572582264648.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "ఒక dot, అలాగే మూడు flat squares boxes గా మారాయి.",
+  "file": "7c9bdf7b1f72.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Page కి అడ్డంగా ఒక పొడవాటి box గీయండి. దాన్ని నాలుగు భాగాలు చేయండి.",
   "file": "ef72abb85c8a.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "మీకు కావాల్సిన shades అన్నీ ఇవే. shading అంటే వీటిని సరైన చోట పెట్టడమే.",
   "file": "194c89bc75a8.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "మీకు కావాల్సిన shades అన్నీ ఇవే.",
+  "file": "a2b1d39275dc.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "ఒక light plus గీయండి, వెడల్పుగా, ఎత్తు తక్కువగా. దాని చివర్లు కలిపి diamond చేయండి. కిందకి మూడు lines వేసి, వాటినీ కలపండి.",
@@ -179,6 +195,10 @@
   "said": "అంతే, మీ box ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
   "file": "a6767702dd42.mp3"
  },
+ "That's your box done.": {
+  "said": "అంతే, మీ box ready.",
+  "file": "4b3a2e816bf7.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "ఒక light plus గీయండి. ఇప్పుడు ఆ నాలుగు చివర్లని తాకేలా ఒక పెద్ద circle గీయండి. Shadow కోసం right లో చోటు వదలండి.",
   "file": "9480db608e69.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "అంతే, మీ ball ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
   "file": "6fbd95216aaa.mp3"
+ },
+ "And that's your ball.": {
+  "said": "అంతే, మీ ball ready.",
+  "file": "4d251cefa93f.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "మూడు light circles తో start చేయండి. పైన రెండు, కింద ఒకటి. ఒక్కోటి ఒక head అవుతుంది.",
@@ -223,6 +247,10 @@
   "said": "ఒకే head, మూడు angles నుంచి. ఇక ముఖాన్ని మీకు కావాల్సిన వైపు తిప్పొచ్చు.",
   "file": "cd4e9326fbdf.mp3"
  },
+ "One head, from three angles.": {
+  "said": "ఒకే head, మూడు angles నుంచి.",
+  "file": "0260f5f69368.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "మీ left అరచేతిని చూడండి. దాన్ని ఒక box లాగా గీయండి, పైన వెడల్పుగా. కింద మణికట్టు కోసం రెండు lines వేయండి.",
   "file": "8a4afcce6b6c.mp3"
@@ -244,8 +272,12 @@
   "file": "197806713aa4.mp3"
  },
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
-  "said": "అంతే, చేయి ready, అందరికీ కష్టంగా అనిపించేది ఇదే. Next time, మీ చేతినే గీయండి.",
-  "file": "a828b4280b17.mp3"
+  "said": "అంతే, చేయి ready. అందరికీ కష్టంగా అనిపించేది ఇదే. Next time, మీ చేతినే గీయండి.",
+  "file": "050d2f2f91b1.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "అంతే, చేయి ready.",
+  "file": "c25e2880ba5a.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "పైన ఒక చిన్న oval గీయండి, head కోసం. దాని పక్క నుంచి ఒక పొడవాటి curve, కిందకి పాదం దాకా గీయండి.",
@@ -271,6 +303,10 @@
   "said": "మొత్తం body వచ్చేసింది, అది కదులుతోంది కూడా. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
   "file": "aa0a2cbf41c5.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "మొత్తం body వచ్చేసింది, అది కదులుతోంది కూడా.",
+  "file": "3279eba14f9e.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "చాలా light గా start చేయండి. కింద వైపు ఒక పెద్ద circle గీయండి. దాని పైన ఒక చిన్నది, కొంచెం overlap అయ్యేలా.",
   "file": "1893a234af0c.mp3"
@@ -295,6 +331,10 @@
   "said": "అంతే, మీ pear ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
   "file": "45e487d942b8.mp3"
  },
+ "And that's your pear.": {
+  "said": "అంతే, మీ pear ready.",
+  "file": "1c0c144151f9.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "చాలా light గా start చేయండి. పైకి right వైపు ఒక పొడవాటి curve గీయండి. దాని చుట్టూ పొడవాటి leaf shape వేయండి. కింద ఖాళీగా వదిలేయండి.",
   "file": "8b9d12459474.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "అంతే, మీ feather ready. దాన్ని పైకి పట్టి కొంచెం దూరం నుంచి చూడండి.",
   "file": "0f6e56b03acf.mp3"
+ },
+ "And that's your feather.": {
+  "said": "అంతే, మీ feather ready.",
+  "file": "3936da655e82.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "చాలా light గా start చేయండి. Body కోసం ఒక పెద్ద oval గీయండి. Tip దాకా ఒక cone వేయండి, opening కోసం ఒక చిన్న oval.",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "అంతే, మీ shell ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
   "file": "aa5b46e63fea.mp3"
+ },
+ "And that's your shell.": {
+  "said": "అంతే, మీ shell ready.",
+  "file": "da279b0a2707.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "చాలా light గా start చేయండి. అడ్డంగా ఒక line, పై నుంచి కిందకి ఒక line గీయండి. వాటి మీద వెడల్పుగా ఒక lemon shape గీయండి.",
@@ -378,5 +426,9 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "అంతే, కన్ను ready. దాన్ని పైకి పట్టుకుని కొంచెం దూరం నుంచి చూడండి.",
   "file": "b23b222f8b59.mp3"
+ },
+ "And the eye is done.": {
+  "said": "అంతే, కన్ను ready.",
+  "file": "f3ddb4f8405f.mp3"
  }
 }

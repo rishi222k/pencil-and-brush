@@ -99,6 +99,10 @@
   "said": "கை warm up ஆயிடுச்சு. நீங்க வரையுற ஒவ்வொரு sketch-உம் இந்த நாலுல இருந்துதான் வருது.",
   "file": "8966ed9e20c0.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "கை warm up ஆயிடுச்சு.",
+  "file": "3013622ad33d.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "மேல left-ல ஒரு box வரையலாம். முதல்ல ஒரு flat diamond. கீழ மூணு lines போடுங்க, அத join பண்ணுங்க.",
   "file": "4a8c109f0f76.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "நாலு solid shapes, அதுவும் lines மட்டும்தான். Room-ல சுத்தி பாருங்க, எல்லா இடத்துலயும் இதுதான் தெரியும்.",
   "file": "e003f793dbb1.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "நாலு solid shapes, அதுவும் lines மட்டும்தான்.",
+  "file": "ddb353cc9583.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Page முழுக்க ஒரு நீளமான line வரைங்க, நடுவுக்கு கொஞ்சம் மேல. அந்த line நடுவுல ஒரு dot வைங்க.",
@@ -139,6 +147,10 @@
   "said": "ஒரு dot, அப்புறம் மூணு flat square box-ஆ மாறிடுச்சு. இப்படித்தான் perspective வேலை செய்யுது.",
   "file": "856b4741c1e2.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "ஒரு dot, அப்புறம் மூணு flat square box-ஆ மாறிடுச்சு.",
+  "file": "7e74f9b7ce4a.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Page முழுக்க ஒரு நீளமான box வரைங்க. அத நாலு part-ஆ பிரிங்க.",
   "file": "16e5476c0526.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "உங்களுக்கு தேவையான எல்லா shades-உம் இதுதான். shading-னா இத சரியான இடத்துல வைக்கிறது தான்.",
   "file": "e5c48bf311e0.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "உங்களுக்கு தேவையான எல்லா shades-உம் இதுதான்.",
+  "file": "0fb7d28ed6be.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "ஒரு light plus வரைங்க, அகலமா, உயரம் கம்மியா. முனையெல்லாம் join பண்ணி diamond ஆக்குங்க. கீழ மூணு lines போடுங்க, அதையும் join பண்ணுங்க.",
@@ -179,6 +195,10 @@
   "said": "அவ்ளோதான், உங்க box ready. இத தூக்கிப் பிடிச்சு, கொஞ்சம் தூரத்துல இருந்து பாருங்க.",
   "file": "d4f7ffa3b86b.mp3"
  },
+ "That's your box done.": {
+  "said": "அவ்ளோதான், உங்க box ready.",
+  "file": "436770dabba8.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "ஒரு light plus வரைங்க. இப்போ அதோட நாலு முனையும் தொடுற மாதிரி ஒரு பெரிய circle வரைங்க. Right-ல shadow-க்கு இடம் விடுங்க.",
   "file": "b97c14f68294.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "அவ்ளோதான், உங்க ball ready. இத தூக்கிப் பிடிச்சு, கொஞ்சம் தூரத்துல இருந்து பாருங்க.",
   "file": "023be67ad9bc.mp3"
+ },
+ "And that's your ball.": {
+  "said": "அவ்ளோதான், உங்க ball ready.",
+  "file": "b2362fe22339.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "மூணு light circles-ல ஆரம்பிங்க. மேல ரெண்டு, கீழ ஒண்ணு. ஒவ்வொண்ணும் ஒரு head ஆகும்.",
@@ -223,6 +247,10 @@
   "said": "ஒரே head, மூணு angles-ல. இனிமே முகத்த எந்தப் பக்கம் வேணும்னாலும் திருப்பலாம்.",
   "file": "cabcde9a0440.mp3"
  },
+ "One head, from three angles.": {
+  "said": "ஒரே head, மூணு angles-ல.",
+  "file": "4ba0e8dcc937.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "உங்க left உள்ளங்கைய பாருங்க. அத ஒரு box மாதிரி வரைங்க, மேல அகலமா. கீழ மணிக்கட்டுக்கு ரெண்டு lines போடுங்க.",
   "file": "669eb2e03751.mp3"
@@ -246,6 +274,10 @@
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
   "said": "அவ்ளோதான், கை ready. எல்லாருக்கும் கஷ்டமா இருக்குற விஷயம் இது. Next time, உங்க கையவே வரைங்க.",
   "file": "f445a46ab8b7.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "அவ்ளோதான், கை ready.",
+  "file": "6a2f25746e9a.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "மேல ஒரு சின்ன oval வரைங்க, head-க்கு. அதுக்கு பக்கத்துல இருந்து கீழ பாதம் வரைக்கும் ஒரு நீளமான curve வரைங்க.",
@@ -271,6 +303,10 @@
   "said": "முழு body வந்துடுச்சு, அதுவும் அசையுற மாதிரி. இத தூக்கிப் பிடிச்சு, கொஞ்சம் தூரத்துல இருந்து பாருங்க.",
   "file": "4a74aea554d8.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "முழு body வந்துடுச்சு, அதுவும் அசையுற மாதிரி.",
+  "file": "9ed9e3fa4fef.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "ரொம்ப light-ஆ ஆரம்பிங்க. கீழ ஒரு பெரிய circle வரைங்க. அது மேல ஒரு சின்ன circle போடுங்க, ரெண்டும் overlap ஆகுற மாதிரி.",
   "file": "02d77ee104aa.mp3"
@@ -295,6 +331,10 @@
   "said": "அவ்ளோதான், உங்க pear ready. இத தூக்கிப் பிடிச்சு, கொஞ்சம் தூரத்துல இருந்து பாருங்க.",
   "file": "2725a7a287b2.mp3"
  },
+ "And that's your pear.": {
+  "said": "அவ்ளோதான், உங்க pear ready.",
+  "file": "1e731c81c3c7.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "ரொம்ப light-ஆ ஆரம்பிங்க. மேல right பக்கம் ஒரு நீளமான curve வரைங்க. அத சுத்தி ஒரு நீளமான leaf shape போடுங்க. கீழ காலியா விடுங்க.",
   "file": "b6daa5971ea9.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "அவ்ளோதான், உங்க feather ready. இத தூக்கிப் பிடிச்சு, கொஞ்சம் தூரத்துல இருந்து பாருங்க.",
   "file": "5b344605eb3c.mp3"
+ },
+ "And that's your feather.": {
+  "said": "அவ்ளோதான், உங்க feather ready.",
+  "file": "7dca4407a2c5.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "ரொம்ப light-ஆ ஆரம்பிங்க. Body-க்கு ஒரு பெரிய oval வரைங்க. Tip வரைக்கும் ஒரு cone போடுங்க, opening-க்கு ஒரு சின்ன oval.",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "அவ்ளோதான், உங்க shell ready. இத தூக்கிப் பிடிச்சு, கொஞ்சம் தூரத்துல இருந்து பாருங்க.",
   "file": "097a54cb1b10.mp3"
+ },
+ "And that's your shell.": {
+  "said": "அவ்ளோதான், உங்க shell ready.",
+  "file": "a03209b675ea.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "ரொம்ப light-ஆ ஆரம்பிங்க. குறுக்கா ஒரு line, மேல இருந்து கீழ ஒரு line வரைங்க. அது மேல அகலமா ஒரு lemon shape வரைங்க.",
@@ -378,6 +426,10 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "அவ்ளோதான், கண்ணு ready. இத தூக்கிப் பிடிச்சு, கொஞ்சம் தூரத்துல இருந்து பாருங்க.",
   "file": "4de891628db1.mp3"
+ },
+ "And the eye is done.": {
+  "said": "அவ்ளோதான், கண்ணு ready.",
+  "file": "1bc9b26e87e7.mp3"
  },
  "Your slanted lines all lean the same way.": {
   "said": "உங்க சாய்வான lines எல்லாம் ஒரே பக்கம் சாய்ஞ்சிருக்கு.",

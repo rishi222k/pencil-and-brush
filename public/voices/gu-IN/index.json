@@ -99,6 +99,10 @@
   "said": "બસ, હાથ warm up થઈ ગયો. તમે જે પણ sketch બનાવો, એ આ ચાર વસ્તુઓથી જ બને છે.",
   "file": "67db780ccc0d.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "બસ, હાથ warm up થઈ ગયો.",
+  "file": "c375014af189.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "ઉપર left માં એક box દોરીએ. પહેલા એક flat diamond દોરો. પછી ત્રણ lines નીચે દોરો, અને એમને જોડી દો.",
   "file": "c82e62bbfa30.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "ચાર solid shapes, અને ફક્ત lines. રૂમમાં આસપાસ જુઓ, બધે આ જ દેખાશે.",
   "file": "23e42560977e.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "ચાર solid shapes, અને ફક્ત lines.",
+  "file": "607cc0806193.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Page પર એક લાંબી આડી line દોરો, વચ્ચેથી થોડી ઉપર. Line ની વચ્ચે એક dot મૂકો.",
@@ -139,6 +147,10 @@
   "said": "એક dot, અને ત્રણ flat squares માંથી boxes બની ગયા. Perspective આમ જ કામ કરે છે.",
   "file": "6dc0a12df89e.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "એક dot, અને ત્રણ flat squares માંથી boxes બની ગયા.",
+  "file": "51105e4197f8.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Page પર એક લાંબો આડો box દોરો. એના ચાર ભાગ કરો.",
   "file": "70f546b92f19.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "બસ, આટલા જ shades જોઈએ. Shading એટલે ખાલી એમને સાચી જગ્યાએ મૂકવા.",
   "file": "89220c064d02.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "બસ, આટલા જ shades જોઈએ.",
+  "file": "3a73abc7d6d3.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "એક હળવો plus દોરો, પહોળો અને નીચો. એના છેડા જોડીને diamond બનાવો. ત્રણ lines નીચે દોરો, અને એમને પણ જોડી દો.",
@@ -179,6 +195,10 @@
   "said": "તમારો box બની ગયો. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
   "file": "c42a3181832e.mp3"
  },
+ "That's your box done.": {
+  "said": "તમારો box બની ગયો.",
+  "file": "0733e00f98a5.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "એક હળવો plus દોરો. હવે ચારેય છેડાને અડતો એક મોટો circle દોરો. Right માં shadow માટે જગ્યા રાખો.",
   "file": "fb73f676675f.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "બસ, થઈ ગઈ તમારી ball. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
   "file": "bf4b136e5eaa.mp3"
+ },
+ "And that's your ball.": {
+  "said": "બસ, થઈ ગઈ તમારી ball.",
+  "file": "a815849a9d77.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "ત્રણ હળવા circles થી શરૂ કરો. બે ઉપર, એક નીચે. દરેકમાંથી એક head બનશે.",
@@ -223,6 +247,10 @@
   "said": "એક જ head, ત્રણ angles થી. હવે ચહેરો ગમે એ બાજુ ફેરવી શકો.",
   "file": "30446f0559f6.mp3"
  },
+ "One head, from three angles.": {
+  "said": "એક જ head, ત્રણ angles થી.",
+  "file": "275f487db95b.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "તમારી left હથેળી જુઓ. એને એક box જેવી દોરો, ઉપરથી પહોળી. નીચે કાંડા માટે બે lines દોરો.",
   "file": "d537803f7d50.mp3"
@@ -246,6 +274,10 @@
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
   "said": "અને આ રહ્યો હાથ, જે બધાને અઘરો લાગે છે. Next time, તમારો પોતાનો દોરો.",
   "file": "5e7cc318c2a9.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "અને આ રહ્યો હાથ, જે બધાને અઘરો લાગે છે.",
+  "file": "e8c93d144de4.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "ઉપરની બાજુ એક નાનો oval દોરો, head માટે. એની બાજુમાંથી એક લાંબો curve દોરો, નીચે પગ સુધી.",
@@ -271,6 +303,10 @@
   "said": "આખી body થઈ ગઈ, અને એ હલે પણ છે. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
   "file": "0890363f9d03.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "આખી body થઈ ગઈ, અને એ હલે પણ છે.",
+  "file": "de4da8ced6ff.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "એકદમ હળવા હાથે શરૂ કરો. નીચે એક મોટો circle દોરો. એની ઉપર એક નાનો દોરો, થોડો overlap કરીને.",
   "file": "6676ff1d308a.mp3"
@@ -295,6 +331,10 @@
   "said": "બસ, થઈ ગયું તમારું pear. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
   "file": "e541f6d86c1e.mp3"
  },
+ "And that's your pear.": {
+  "said": "બસ, થઈ ગયું તમારું pear.",
+  "file": "42f4a8b71efa.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "એકદમ હળવા હાથે શરૂ કરો. ઉપર right તરફ એક લાંબો curve દોરો. એની ફરતે પાંદડા જેવી લાંબી shape દોરો. નીચેનો ભાગ ખાલી રાખો.",
   "file": "ca877a2914cb.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "બસ, થઈ ગયું તમારું feather. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
   "file": "71b4d44ed9a8.mp3"
+ },
+ "And that's your feather.": {
+  "said": "બસ, થઈ ગયું તમારું feather.",
+  "file": "02e71d149ea6.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "એકદમ હળવા હાથે શરૂ કરો. Body માટે એક મોટો oval દોરો. Tip સુધી એક cone, અને opening માટે એક નાનો oval દોરો.",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "બસ, થઈ ગયું તમારું shell. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
   "file": "bca56dbe996f.mp3"
+ },
+ "And that's your shell.": {
+  "said": "બસ, થઈ ગયું તમારું shell.",
+  "file": "cb909c4b6750.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "એકદમ હળવા હાથે શરૂ કરો. એક આડી line દોરો, અને એક ઊભી. એની ઉપર એક પહોળી lemon shape દોરો.",
@@ -378,5 +426,9 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "બસ, આંખ બની ગઈ. Page ઊંચું કરો અને થોડા દૂરથી જુઓ.",
   "file": "a02a414f3a62.mp3"
+ },
+ "And the eye is done.": {
+  "said": "બસ, આંખ બની ગઈ.",
+  "file": "f6bfe426514b.mp3"
  }
 }

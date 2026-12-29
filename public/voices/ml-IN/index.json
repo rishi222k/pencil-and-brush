@@ -99,6 +99,10 @@
   "said": "കൈ warm up ആയി. നിങ്ങൾ വരയ്ക്കുന്ന ഏത് sketch-ഉം ഈ നാലെണ്ണത്തിൽ നിന്നാണ് വരുന്നത്.",
   "file": "54a6d0a5594a.mp3"
  },
+ "That's your hand warmed up.": {
+  "said": "കൈ warm up ആയി.",
+  "file": "55bffded4405.mp3"
+ },
  "Let's draw a box, at the upper left. Start with a flat diamond. Add three lines down, and join them.": {
   "said": "മുകളിൽ left-ൽ ഒരു box വരയ്ക്കാം. ആദ്യം ഒരു flat diamond. താഴേക്ക് മൂന്ന് lines ഇട്ട് അവ join ചെയ്യൂ.",
   "file": "501e0cce269c.mp3"
@@ -118,6 +122,10 @@
  "Four solid shapes, and only lines. Look around the room, and you'll see them everywhere.": {
   "said": "നാല് solid shapes, അതും വെറും lines കൊണ്ട്. Room-ൽ ഒന്ന് ചുറ്റും നോക്കൂ, എല്ലായിടത്തും ഇവ കാണാം.",
   "file": "5741fbd44a8f.mp3"
+ },
+ "Four solid shapes, and only lines.": {
+  "said": "നാല് solid shapes, അതും വെറും lines കൊണ്ട്.",
+  "file": "f4d925e07292.mp3"
  },
  "Draw one long line across the page, a little above the middle. Put a dot in the middle of the line.": {
   "said": "Page-ന് കുറുകെ ഒരു നീണ്ട line വരയ്ക്കൂ, നടുവിൽ നിന്ന് കുറച്ച് മുകളിൽ. ആ line-ന്റെ നടുക്ക് ഒരു dot ഇടൂ.",
@@ -139,6 +147,10 @@
   "said": "ഒരു dot, പിന്നെ മൂന്ന് flat squares, അത് boxes ആയി മാറി. Perspective ഇങ്ങനെയാണ് work ചെയ്യുന്നത്.",
   "file": "8af6c3b50992.mp3"
  },
+ "One dot, and three flat squares turned into boxes.": {
+  "said": "ഒരു dot, പിന്നെ മൂന്ന് flat squares, അത് boxes ആയി മാറി.",
+  "file": "0b2967f0d722.mp3"
+ },
  "Draw a long box across the page. Split it into four parts.": {
   "said": "Page-ന് കുറുകെ നീണ്ട ഒരു box വരയ്ക്കൂ. അത് നാല് ഭാഗമാക്കൂ.",
   "file": "e85e3246c2cc.mp3"
@@ -158,6 +170,10 @@
  "Those are all the shades you need. Shading is only putting them in the right places.": {
   "said": "നിങ്ങൾക്ക് വേണ്ട shades ഇത്രയേ ഉള്ളൂ. Shading എന്നു പറഞ്ഞാൽ ഇവ ശരിയായ സ്ഥലത്ത് ഇടുന്നതാണ്, അത്രേയുള്ളൂ.",
   "file": "68743c37621e.mp3"
+ },
+ "Those are all the shades you need.": {
+  "said": "നിങ്ങൾക്ക് വേണ്ട shades ഇത്രയേ ഉള്ളൂ.",
+  "file": "bffa07649113.mp3"
  },
  "Draw a light plus, wide and low. Join its ends into a diamond. Add three lines down, and join those too.": {
   "said": "ഒരു light plus ഇടൂ, വീതി കൂട്ടി, ഉയരം കുറച്ച്. അറ്റങ്ങൾ join ചെയ്ത് diamond ആക്കൂ. താഴേക്ക് മൂന്ന് lines ഇട്ട് അവയും join ചെയ്യൂ.",
@@ -179,6 +195,10 @@
   "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ box ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
   "file": "1bc6bfdce0c1.mp3"
  },
+ "That's your box done.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ box ready.",
+  "file": "14a46900a238.mp3"
+ },
  "Draw a light plus. Now draw a big circle that touches all four ends. Leave room on the right for a shadow.": {
   "said": "ഒരു light plus ഇടൂ. ഇനി നാല് അറ്റത്തും തൊടുന്ന ഒരു വലിയ circle വരയ്ക്കൂ. Shadow-ക്ക് right-ൽ സ്ഥലം വിടൂ.",
   "file": "a42db6a1fcdb.mp3"
@@ -198,6 +218,10 @@
  "And that's your ball. Hold it up and look at it from a little further away.": {
   "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ ball ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
   "file": "2113c995976f.mp3"
+ },
+ "And that's your ball.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ ball ready.",
+  "file": "97c3c29e3e3a.mp3"
  },
  "Start with three light circles. Two at the top, one below. Each one becomes a head.": {
   "said": "മൂന്ന് light circles-ൽ തുടങ്ങാം. രണ്ടെണ്ണം മുകളിൽ, ഒരെണ്ണം താഴെ. ഓരോന്നും ഓരോ head ആകും.",
@@ -223,6 +247,10 @@
   "said": "ഒരേ head, മൂന്ന് angles-ൽ നിന്ന്. ഇനി മുഖം ഇഷ്ടമുള്ള വശത്തേക്ക് തിരിക്കാം.",
   "file": "adf7a583475f.mp3"
  },
+ "One head, from three angles.": {
+  "said": "ഒരേ head, മൂന്ന് angles-ൽ നിന്ന്.",
+  "file": "945f38f542e6.mp3"
+ },
  "Look at your left palm. Draw it as a box, wider at the top. Add two lines below, for the wrist.": {
   "said": "നിങ്ങളുടെ left ഉള്ളംകൈ നോക്കൂ. അത് ഒരു box പോലെ വരയ്ക്കൂ, മുകളിൽ വീതി കൂട്ടി. താഴെ കൈക്കുഴയ്ക്ക് രണ്ട് lines ഇടൂ.",
   "file": "ecaa6bd79983.mp3"
@@ -244,8 +272,12 @@
   "file": "2d503bb81ea0.mp3"
  },
  "And that's a hand, the thing everyone finds hard. Next time, draw your own.": {
-  "said": "അത്രേയുള്ളൂ, കൈ ready, എല്ലാവർക്കും ബുദ്ധിമുട്ട് തോന്നുന്നത് ഇതാണ്. അടുത്ത തവണ സ്വന്തം കൈ വരയ്ക്കൂ.",
-  "file": "91d5408266f5.mp3"
+  "said": "അത്രേയുള്ളൂ, കൈ ready. എല്ലാവർക്കും ബുദ്ധിമുട്ട് തോന്നുന്നത് ഇതാണ്. അടുത്ത തവണ സ്വന്തം കൈ വരയ്ക്കൂ.",
+  "file": "6c7e9964cef9.mp3"
+ },
+ "And that's a hand, the thing everyone finds hard.": {
+  "said": "അത്രേയുള്ളൂ, കൈ ready.",
+  "file": "9dd790366762.mp3"
  },
  "Draw a small oval near the top, for the head. Next to it, draw one long curve down to the foot.": {
   "said": "മുകളിൽ ഒരു ചെറിയ oval വരയ്ക്കൂ, head-ന്. അതിന്റെ അടുത്തുകൂടി നീണ്ട ഒരു curve, താഴെ പാദം വരെ.",
@@ -271,6 +303,10 @@
   "said": "ഒരു body മുഴുവൻ ആയി, അത് അനങ്ങുന്നുമുണ്ട്. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
   "file": "1c612758d6aa.mp3"
  },
+ "A whole body, and it moves.": {
+  "said": "ഒരു body മുഴുവൻ ആയി, അത് അനങ്ങുന്നുമുണ്ട്.",
+  "file": "f055ee74b5d2.mp3"
+ },
  "Start very lightly. Draw a big circle near the bottom. Add a smaller one on top, so they overlap.": {
   "said": "വളരെ light ആയി തുടങ്ങൂ. താഴെ ഒരു വലിയ circle വരയ്ക്കൂ. അതിന്റെ മുകളിൽ ചെറിയ ഒരെണ്ണം, കുറച്ച് overlap ആയി.",
   "file": "69312735320c.mp3"
@@ -295,6 +331,10 @@
   "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ pear ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
   "file": "9a3999447918.mp3"
  },
+ "And that's your pear.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ pear ready.",
+  "file": "d11326e5045a.mp3"
+ },
  "Start very lightly. Draw a long curve up to the right. Add a long leaf shape around it. Leave the bottom bare.": {
   "said": "വളരെ light ആയി തുടങ്ങൂ. മുകളിൽ right-ലേക്ക് ഒരു നീണ്ട curve വരയ്ക്കൂ. അതിന് ചുറ്റും നീണ്ട ഒരു leaf shape ഇടൂ. താഴെ ഭാഗം വെറുതെ വിടൂ.",
   "file": "ed4e606c1236.mp3"
@@ -318,6 +358,10 @@
  "And that's your feather. Hold it up and look at it from a little further away.": {
   "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ feather ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
   "file": "36c5c70463f8.mp3"
+ },
+ "And that's your feather.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ feather ready.",
+  "file": "a2341bda55e2.mp3"
  },
  "Start very lightly. Draw a big oval for the body. Add a cone up to the tip, and a small oval for the opening.": {
   "said": "വളരെ light ആയി തുടങ്ങൂ. Body-ക്ക് ഒരു വലിയ oval വരയ്ക്കൂ. Tip വരെ ഒരു cone, opening-ന് ഒരു ചെറിയ oval.",
@@ -346,6 +390,10 @@
  "And that's your shell. Hold it up and look at it from a little further away.": {
   "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ shell ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
   "file": "834045bbbf5e.mp3"
+ },
+ "And that's your shell.": {
+  "said": "അത്രേയുള്ളൂ, നിങ്ങളുടെ shell ready.",
+  "file": "406cff406154.mp3"
  },
  "Start very lightly. Draw a line across, and a line down. Draw a wide lemon shape over them.": {
   "said": "വളരെ light ആയി തുടങ്ങൂ. കുറുകെ ഒരു line, താഴേക്ക് ഒരു line. അതിന്റെ മുകളിൽ വീതിയുള്ള ഒരു lemon shape വരയ്ക്കൂ.",
@@ -378,5 +426,9 @@
  "And the eye is done. Hold it up and look at it from a little further away.": {
   "said": "അത്രേയുള്ളൂ, കണ്ണ് ready. ഒന്ന് ഉയർത്തിപ്പിടിച്ച് കുറച്ച് ദൂരെ നിന്ന് നോക്കൂ.",
   "file": "7e6c2fbf729c.mp3"
+ },
+ "And the eye is done.": {
+  "said": "അത്രേയുള്ളൂ, കണ്ണ് ready.",
+  "file": "20424d996def.mp3"
  }
 }

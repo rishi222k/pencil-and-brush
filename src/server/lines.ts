@@ -1,6 +1,7 @@
 import type { Lang } from "../lib/languages.ts";
+import { DRAWINGS } from "../lib/lessons.ts";
 import { HINDI } from "../live/says.ts";
-import { CLOSE_TO } from "../live/words.ts";
+import { CLOSE_TO, opening } from "../live/words.ts";
 import bn from "./lines/bn-IN.json" with { type: "json" };
 import gu from "./lines/gu-IN.json" with { type: "json" };
 import kn from "./lines/kn-IN.json" with { type: "json" };
@@ -29,7 +30,9 @@ export const SIZE_LINES: Record<Lang, { close: string; compare: string }> = {
 
 /** Everything the app says, already in their language, the way people talk. Hindi is written by hand, the rest by `lab/lines.ts` in the same tone. A translator that works live only knows how to be formal. */
 export const LINES_IN: Partial<Record<Lang, Record<string, string>>> = { "hi-IN": HINDI, "bn-IN": bn, "gu-IN": gu, "kn-IN": kn, "ml-IN": ml, "mr-IN": mr, "od-IN": od, "pa-IN": pa, "ta-IN": ta, "te-IN": te };
-export const ours = (text: string, lang: Lang): string | undefined => { const l = LINES_IN[lang]; return l && Object.hasOwn(l, text) ? l[text] : undefined; };
+/** What is said aloud at the end is the first sentence of a longer line, so it is the first sentence of that line in every language. */
+const LONGER = new Map(DRAWINGS.map((d) => [opening(d.done), d.done]));
+export const ours = (text: string, lang: Lang): string | undefined => { const l = LINES_IN[lang], own = (s?: string) => (l && s && Object.hasOwn(l, s) ? l[s] : undefined), long = own(text) ? undefined : own(LONGER.get(text)); return own(text) ?? (long && opening(long)); };
 /** Something kind about their page, made up on the spot, often comes just before one of our own lines. Only the first part needs a translator. Given both together, it turned "Now the smaller circle, on top of the big one." into "the smaller circle is on top now". */
 export function endsInOurs(text: string, lang: Lang): { made: string; own: string } | null {
   for (const { index } of text.matchAll(/(?<=[.!?]) /g)) { const own = ours(text.slice(index + 1), lang); if (own) return { made: text.slice(0, index), own }; }
