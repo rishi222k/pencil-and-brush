@@ -34,9 +34,6 @@ describe("a hand on the page", () => {
     const r = play((_, step) => step ? {} : perhaps); expect(r.tells[0]).toBeGreaterThanOrEqual(RULES.lying); expect(r.tells[0]).toBeLessThan(16_000); expect(r.shows[1]).toBeLessThan(20_000);
     expect(play((t, step) => step ? {} : t < 40_000 ? perhaps : there, strokes(1000, 40_000), 60_000).tells[0]).toBeGreaterThan(38_000);
   });
-  it("a pencil that has come to rest gets its second look soon after it no longer counts, not nine seconds later", () => {
-    const rest: [number, Fact][] = [[1000, { t: "hand", moving: true }], [8000, { t: "hand", moving: false }]], r = play((_, step) => step ? {} : perhaps, rest); expect(r.tells[0]).toBeLessThan(8000 + RULES.lying + 5000);
-  });
   it("something that both take for a hand and that stays there is mentioned once, and never while they draw", () => {
     const r = play((_, step) => step ? {} : under, [], 90_000); expect(r.clips.filter((c) => c.what === "hand")).toHaveLength(1); expect(r.clips.find((c) => c.what === "hand")!.at).toBeLessThan(40_000);
     expect(play((_, step) => step ? {} : under, strokes(1000, 90_000), 90_000).clips.filter((c) => c.what === "hand")).toHaveLength(0);

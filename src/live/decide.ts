@@ -283,8 +283,6 @@ function due(m: Mind): boolean {
   if (!slow(m) && (m.stirred && (still && (m.agree >= 2 || m.glance?.hand) || m.kind && !m.again && m.lookedAt < tells(m) && m.now >= tells(m)) || m.agree === 1 && free(m) && drawn(m))) return since >= RULES.confirm; // is the hand gone, and is it all there?
   // Their hand has just stopped, so this may be it. The more of the step is there, the sooner we look.
   if (!slow(m) && !m.kind && m.glance && stopped && m.now - m.stillAt >= RULES.stop) return since >= (m.glance.done >= 0.5 ? RULES.confirm : background(m).length < 5 ? RULES.again : RULES.look);
-  // It may only lie there, such as a pencil. After this long that no longer counts as a hand, so look once more.
-  if (!slow(m) && still && !m.kind && m.glance?.hand && pause >= RULES.lying && m.lookedAt < m.stillAt + RULES.lying) return true;
   // Confirm a lost view promptly. A hand can lift without registering as movement on a small drawing.
   if (!slow(m) && still && m.glance?.view === "covered" && since >= (m.obscured === 1 ? RULES.again : m.glance.hand ? (m.kind ? RULES.change : RULES.busy) : RULES.idle)) return true;
   if (m.kind && !m.again && !m.refining && !m.open && !m.asked && m.owed === null && !m.stirred) return since >= RULES.after; // the step is done and they know it
