@@ -203,15 +203,18 @@ export function DrawingApp({ services }: { services: Services }) {
   useEffect(() => { const back = (e: PopStateEvent) => { if (!entry.current || e.state?.away) return; entry.current = false; setSetup(null); lesson.stop(); }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, [lesson]);
 
   if (s.screen === "start" && setup) return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-between px-6 pt-[calc(1rem+env(safe-area-inset-top))]">
-      <div className="space-y-7">
+    <main className="beside mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-[calc(1rem+env(safe-area-inset-top))]">
+      {/* On a phone turned sideways this half stays, with the button under it, and only the choices beside it scroll. */}
+      <div className="stays space-y-7">
         <TopBar left={<Button variant="secondary" size="icon" className="size-11" onClick={() => setSetup(null)} aria-label="Back"><ArrowLeft className="size-5" /></Button>}>{setup === "settings" && <h1 {...arrive} className="title-4 outline-none">Settings</h1>}</TopBar>
         {setup !== "settings" && <>
-        <div className="rounded-[1.75rem] bg-card px-6 py-5 float"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
+        <div className="rounded-[1.75rem] bg-card px-6 py-5 float flat:hidden"><Tilting key={camera} place={across ? "across" : "phone"} className="mx-auto max-h-44 w-full pointer-fine:hidden" /><Tilting place="laptop" className="mx-auto hidden max-h-44 w-full pointer-fine:block" /></div>
         <div className="space-y-2">
-          <h1 {...arrive} className="title-2 outline-none">Show me your page</h1>
-          <p className="text-lg text-pretty text-muted-foreground"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Put your phone on a stand above your paper, back camera down. A few books work too. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
+          <h1 {...arrive} className="title-2 outline-none flat:text-3xl">Show me your page</h1>
+          <p className="text-lg text-pretty text-muted-foreground flat:text-base flat:leading-snug"><span className="pointer-fine:hidden">{across ? "Stand your phone across the paper, facing you, and tilt it down until I can see the whole page." : "Put your phone on a stand above your paper, back camera down. A few books work too. Then I can see the whole page, and both your hands are free."}</span><span className="hidden pointer-fine:inline">Tilt your screen down until I can see your whole page. Even better on your phone.</span>{setup.page && ` ${setup.page === "sideways" ? "Turn your paper sideways for this one," : "Keep your paper upright for this one,"} and use most of it.`}</p>
         </div></>}
+      </div>
+      <div className="space-y-7 pt-7">
         <Rows>
           <Choice id="lang" label="Talk to me in" value={lang} options={BOTH_NAMES} onChange={setLang}><Tongues /></Choice>
           {lang !== "en-IN" && <Choice id="letters" label="Write it in" value={own ? "own" : "english"} options={{ english: "English letters", own: `${LANGUAGES[lang]} letters` }} onChange={(v) => setOwn(v === "own")} />}
